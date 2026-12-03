@@ -1,0 +1,1305 @@
+# Starfall Frontier v3.26 — Clear travel shortcut
+
+A native Python/Pygame space-exploration prototype for Linux.
+
+## Start on Linux
+
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.26 player’s guide](docs/Starfall_Frontier_v3.26_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## How to travel
+
+Press **G** in flight to open **Travel / sector map**, then select a destination.
+If you are too far from a station or jump beacon, click **Approach departure
+point**. When you arrive, press **G** again, click **Travel**, and confirm the
+credit cost. The Travel toolbar button opens the same menu.
+
+The flight hint, boundary hint, and toolbar show your actual assigned key.
+Change **Travel / sector map** in Controls to remap it; the new binding persists
+between sessions. Existing saves work normally (save format 14).
+
+## Ship engine artwork cleanup
+
+v3.25 removes the bright blue circular engine overlay from every player hull.
+The ships now show their original engine artwork without the extra dot. Ship
+orientation, weapon direction, shield-hit effects, and gameplay are unchanged.
+Existing saves work normally; save format remains 14.
+
+## Multi-system route planner
+
+Open **G → Route planner** (or use your rebound Travel key). Select a system
+and click **Add stop**. Queue up to **six different stops in order**; adding your
+current system after another destination creates a return trip. **Remove last**
+undoes the last queued stop, and **Clear route** cancels the itinerary. Number
+keys **1–9, 0, -, =** select systems, and Tab/Enter and mouse controls work too.
+
+The planner automatically inserts intermediate jumps to uncharted destinations.
+Cycle **Preference** to compare routes for each stop:
+
+| Preference | Priorities |
+|---|---|
+| Fewest jumps | Minimize jumps, then credits, then threat |
+| Cheapest | Minimize credits, then jumps, then threat |
+| Safer | Minimize cumulative destination threat, then credits, then jumps |
+
+Safer scores each destination by squared difficulty, with an additional radiation
+penalty. It is a planning preference, not a guarantee of safe encounters. Known
+destinations can still be reached directly under the existing travel rules.
+The search tracks systems revealed along the way: undiscovered jumps require
+310 m or less on the sector chart; arrival reveals neighboring systems within
+330 m. No system is revealed just by planning. Uncharted names remain hidden.
+Each ordered stop is planned in sequence, rather than optimizing stop order.
+
+The itinerary shows **per-leg cost, difficulty, station/beacon, hazard, total
+credits, and any budget shortfall**. Intermediate systems are marked **Via** and
+your destinations **Stop**. Use Prev/Next to review longer itineraries. The sector
+map highlights the planned path, and flight shows the next system and remaining
+jump count/cost. Opening Travel selects the next planned jump automatically.
+
+Click **Next jump** when near a station or jump beacon, then confirm departure.
+**Approach departure** flies to the local departure point; it never jumps for you.
+You only need enough credits for the next leg, so you can earn more between stops.
+Planning/editing is free, and it never reserves or spends your credits.
+
+Reached stops are removed only after arrival. Intermediate hops, detours, newly
+revealed systems, and preference changes recalculate the remaining route.
+Cancelled or unaffordable jumps leave the queue intact. A route with an
+unreachable stop asks you to review the itinerary. Up to 25,000 search states
+are considered per leg; exceptionally complex custom sectors may require a
+nearer stop. The normal game has twelve systems.
+
+Routes persist in **save format 14**. Existing formats **2–14** load normally;
+older campaigns start with an empty route. v3.23 and earlier cannot read new
+format-14 saves, so keep a backup if you might return to an older build.
+
+## Better mining and salvage feedback
+
+v3.23 replaces the small extraction readout with a contextual panel showing:
+
+- **State:** ready, active, stopped, blocked, or complete.
+- **Cycle progress and remaining cycle time**, using your fitted tool and hull bonuses.
+- **Expected next yield**, limited by remaining stock and available cargo room.
+- **Deposit units left, cargo space free, tool range, and hold percentage.**
+- **Last recovered materials and run total**, or the reason extraction stopped.
+
+Select an asteroid or wreck and use **F** (or your rebound key), or click the
+panel's **Start / Stop / Resume** control. Panel clicks cannot fire weapons.
+The panel appears only for a selected resource or active extraction; it fits
+below targeting and maneuver controls, including at 130% text size.
+
+Mining uses a cyan beam; salvage uses amber. Moving pulses and small sparks show
+the contact point on the object's surface, and a brief **+yield** label appears
+beside it after a completed cycle. These world effects render behind the HUD.
+Existing extraction hums and cycle sounds remain available through audio settings.
+
+Routine cycle gains no longer generate repeated center-screen notifications.
+A warning appears at 90% hold capacity, with an amber cargo bar; full cargo and
+depleted deposits have explicit stopping messages. The near-full warning resets
+when you start another run after freeing enough space. Stopped cycles retain
+partial progress. Pause/map screens freeze extraction and its animation.
+
+Cycle time is remaining **uninterrupted tool time**, not an estimate for clearing
+the whole deposit. Range, movement, damage, energy, or cargo limits can stop the
+cycle. Nothing auto-resumes after a stop or reload. Transient effects and run
+feedback reset on load; saved stock and fractional cycle progress are retained.
+Mining rates, energy costs, cargo capacities, and save format **13** are unchanged.
+
+## Varied exploration sites
+
+v3.22 adds **six optional exploration site types**, with **two sites per system**
+and two mutually exclusive approaches at each site. The first contact is known;
+the second can be found with your scanner. These supplement the existing four
+story discoveries and the Silent Forge mission chain.
+
+Open **J → Discoveries** to set a waypoint. Approach the contact, press **Q** to
+scan, then **E** to investigate (or use your rebound keys). Slow below 70 m/s.
+Flight pauses while the page is open. Read both choices: costs, prerequisites,
+and rewards are displayed before you choose. You can back out and return later.
+**K → Sites** lists known local surveys and records your completed approaches.
+
+| Site | First approach | Alternative |
+|---|---|---|
+| Fractured Comet | Mining tool: expose a finite 160-ore seam | Preserve ice layers for research |
+| Silent Convoy Graveyard | Salvage tool: access 48 scrap, 12 engine parts, 8 shield parts | Reconstruct a route for Union reputation and research |
+| Ion Storm Observatory | Spend 30 shield charge for the complete archive | Collect safe passive readings for a smaller reward |
+| Drifting Lifeboat Beacon | Spend 35 energy to power the rescue tender | Dispatch a Union rescue team |
+| Ancient Survey Relay | Spend 25 energy to reveal all local site contacts | Preserve raw telemetry for more research data |
+| Sealed Fabrication Vault | Salvage tool + 15 energy: access 24 scrap, 16 weapon parts, 12 shield parts | Copy fabrication records |
+
+Every approach gives credits, research data, reputation, and 100 score. Each site
+pays once; selecting an approach closes its alternative. Mining and salvage
+rewards become **finite, visible resource contacts**, extracted with the normal
+F command and fitted tool. They remain in space when your hold is full, and
+partial extraction survives saving and travel. The completion page can set a
+waypoint to the remaining resources.
+
+Rescues are resolved through the tender or dispatch, so pods occupy no cargo.
+Research data also uses no cargo space. Storm/energy costs are exact, displayed,
+and blocked if your charge is too low; these choices never damage hull or spawn
+hostiles. Relay mapping reveals locations only: an on-site scan is still needed
+to decode discoveries and surveys. Sites reuse the existing world art with small
+colored markers. The first three systems cover all six types, repeated across
+the sector. Completed records are available when revisiting their system.
+
+Existing campaigns automatically gain the sites. Save format advances to **13**;
+formats **2–13** can be imported. Keep a backup before upgrading if you may return
+to v3.21 or earlier, which cannot read format-13 saves.
+
+## Recognizable hulls
+
+Every player hull now has its own artwork. Six new high-resolution transparent
+sprites give specialists silhouettes that reflect their jobs:
+
+- **Prospector:** broad yellow mining booms and a heavy industrial frame.
+- **Magpie:** orange recovery arms around an open grapple bay.
+- **Mule:** olive cargo pods around a compact transport spine.
+- **Kestrel:** a slim ivory scout with teal sensors and a long pointed nose.
+- **Bastion:** a broad armored red-and-steel combat hull.
+- **Shrike:** a swept blue-and-white corvette with prominent missile pods.
+
+Shipyard and Specialist builds lists include hull thumbnails. Selected previews
+fit above their tabs, including at 130% text size. See **HULL_GUIDE.png** for the
+complete lineup, with both enlarged artwork and normal flight-size sprites.
+
+Existing saves automatically use the new art. Hull sizes, weapons, fitting,
+combat balance, and the larger v3.20 cargo holds are unchanged. Source PNGs retain
+full resolution and alpha transparency for all three graphics-quality modes.
+
+## Longer trips with larger cargo holds
+
+v3.20 gives **every hull four times its previous cargo capacity**. The starter
+Rustwing now holds **180 units** (168 free with the starting 12 scrap), the Mule
+holds **380**, and the Prospector holds **540** before upgrades. Existing saves
+receive the larger capacities automatically when loaded; no new game is needed.
+
+Cargo upgrades scale with the larger holds: Expanded Cargo Hold research adds
+**100**, Advanced Cargo Frames adds another **180**, the Expanded Cargo Rig adds
+**180**, and the Belt Reclaimer Controller adds **60**. Prices, research costs,
+fitting requirements, and speed penalties stay the same.
+
+Resources already stack by type; there is no separate per-stack item limit.
+Each ordinary material unit still occupies one cargo unit. Increasing hold
+capacity keeps inventory counts, mission cargo protection, mining, hangar
+transfers, and material prices consistent. Cargo-specialist ships and upgrades
+keep their relative advantages. Full holds still stop extraction without
+throwing away resources left in the deposit.
+
+## Asteroid and nebula repair
+
+v3.19 replaces the incorrectly cropped asteroid sprites with complete,
+high-resolution rocks. Normal asteroids no longer have transparent holes;
+ore asteroids no longer show a cut-off rock plus a strip from a neighboring
+sprite. Blue mineral deposits remain recognizable. Both replacements work
+with Native, Balanced, and Performance graphics and existing saved systems.
+
+The large purple disc was a placeholder hazard effect. Nebula systems now use
+faint, diffuse background haze with the stars drawn in front. The unrelated
+fixed Ancient Signal outline placeholder is also removed. Actual station,
+scanner, selection, and interaction rings are retained. Gameplay hazards,
+resource amounts, mining behavior, save format, and combat balance are unchanged.
+
+The two sprites were repaired with built-in image generation using the original
+atlas as reference. Their paths and full prompts are in **ASSET_NOTES.md**.
+
+## Higher-resolution graphics
+
+v3.18 renders the world, menus, text, and HUD at your selected display resolution
+up to **3840×2160**. Open **Settings → Video / resolution settings**, select your
+resolution, and leave **Graphics: Native / up to 4K** enabled for the sharpest view.
+The Graphics button cycles modes and saves immediately:
+
+| Graphics quality | Rendering resolution |
+|---|---|
+| Native (default) | Matches the 16:9 viewport, up to 3840×2160 |
+| Balanced | Matches the viewport, capped at 2560×1440 |
+| Performance | 1280×720, scaled to the display |
+
+Text is rasterized at the rendering resolution. Ships, stations, projectiles,
+and other artwork retain their original source pixels instead of being shrunk
+first and then enlarged with the entire screen. Rotation uses filtered source
+art at higher resolutions. The v3.18 renderer uses source artwork directly; v3.19 additionally replaces
+the two asteroid textures. This is not a complete 4K asset pack. Source texture sizes
+still limit fine detail. The field of view, object sizes, aiming, menus, save
+format, and v3.17 combat balance remain the same.
+
+Below 720p, the game downsamples the 720p layout. Different aspect ratios retain
+black bars. Graphics caches have bounded memory use; choose Balanced or
+Performance if those modes run better on your desktop. **--safe-video** starts
+with Performance graphics for that session without overwriting saved settings.
+
+## Weapon and ship alignment
+
+v3.16 fixes a 180-degree ship-rendering error. The ship's nose now points toward
+the aim direction and projectiles leave from the nose. v3.25 removes the
+added engine-glow circles; engine details in the source artwork remain. This shared correction also aligns enemy ships. Existing saves work
+without migration. The v3.17 combat changes below retain this alignment fix.
+
+## Combat balance and ship destruction
+
+v3.17 halves hostile damage again compared with v3.16 and doubles enemy firing
+cooldowns, including bosses and both Forge Warden phases. Normal projectile
+weapons deliver roughly one quarter of their previous sustained damage output.
+The player weapon stats are unchanged. Newly spawned enemies wait 0.8–1.6 seconds
+before their first normal shot. Repeated reinforcement calls now wait 10–15
+seconds, and minelayers wait 8 seconds between mine drops.
+
+Hostile weapon, mine, and collision damage scales with system difficulty:
+
+| System difficulty | Damage compared with v3.14 |
+|---|---|
+| 1 | 25% |
+| 2 | 30% |
+| 3 | 35% |
+| 4 | 40% |
+| 5+ | 42.5% |
+
+Enemies outside engagement range stop pursuing and summoning
+(1,100 m for normal ships; 1,400 m for bosses). Reinforcements cannot increase
+the live encounter beyond 24 enemies. Existing saved enemies and projectiles
+use the damage rebalance immediately, without restarting the campaign.
+
+At zero hull, your ship is destroyed: hull stays at zero, movement/weapons and
+extraction stop, and a visible 2.5-second emergency-recovery countdown starts.
+Further hits cannot restart this timer. Recovery restores the ship at the current
+system's station/beacon entry point and costs **up to 10 surplus scrap**.
+Mission-reserved scrap, other cargo, equipment, unlocks, and station stock remain.
+No debt is created if you have fewer than 10 surplus scrap.
+
+Recovery clears incoming projectiles and nearby mines, then provides a visible
+**five-second recovery shield**. Use that time to move or dock. Esc pauses the
+countdown; saving and loading remain available. Successful recovery autosaves
+when autosaving is enabled. Old saves with negative hull load at zero hull and
+enter recovery. Recovery timers persist in saved games.
+`combat.py` contains the damage scaling and defeat/recovery flow.
+
+## Getting beyond the starting area
+
+- **G / Travel** opens sector travel anywhere. Nearby routes show their names,
+  difficulty, and credit cost. Select a destination, then click Travel and confirm.
+- You start within docking/departure range. **E** docks at the starting station.
+  From a distant location, open Travel and click **Approach departure point**.
+  When the ship arrives, reopen Travel to confirm the jump. Approach never jumps
+  automatically, and movement keys cancel the approach.
+- **J / Nav** lists contacts. Choosing a site selects it, marks a waypoint, and
+  starts Approach. Right-click an object in flight to select it and reveal the
+  Approach, Orbit, and Range buttons. **Z / Orders** opens full flight commands.
+- **WASD / arrows** fly manually; held thrust reaches the hull's rated speed.
+  **M / Map** shows the local system. Flying to its edge does not change systems:
+  use Travel for inter-system journeys.
+
+The flight screen now keeps essentials along the edges. Empty target/command
+panels are hidden; mission and extraction panels appear only when relevant.
+World-site labels and rings appear for the selected or nearby interactable site.
+The bottom bar has clickable weapons and Travel, Nav, Map, Orders, and Help.
+Text sizing, remapped keys, resolution controls, audio, and existing saves remain
+supported. `flight_hud.py` owns the compact HUD, and `travel.py` owns travel UI
+and departure checks. Existing travel data remains compatible.
+
+## Sound and atmosphere
+
+31 original, bundled stereo sounds provide exploration, station, combat, and
+boss scores; space and hazard ambience; engine, mining, and salvage loops;
+weapon, impact, explosion, scanner, boost, travel, pickup, and reward effects.
+Nearby combat changes the score, with smooth music transitions. Distant effects
+fade and pan relative to your ship. Gameplay and all feedback remain usable silently.
+
+Open **Settings → Sound / atmosphere** for separate master, music, ambience,
+and effects levels, mute, test playback, and retry audio. Defaults are 70%, 35%,
+45%, and 75%. Losing focus mutes audio by default; this can be switched off.
+Menus pause flight sounds and soften the exploration score. Preferences persist
+separately from campaign saves.
+
+Audio follows the default desktop output. For optical/TOSLINK, select that output
+in your Linux sound settings. If no audio device is available, play continues
+silently. Use Retry audio after fixing the device, or launch `python main.py
+--no-audio` to skip audio initialization entirely. Audio assets work offline;
+`generate_audio.py` recreates them using only Python's standard library.
+
+ Select windowed or
+fullscreen resolutions from Settings → Video, including 1080p, 1440p, 4K, and
+ultrawide sizes where available. A timed Keep/Revert preview protects display
+changes, and a safe startup option can recover an unusable saved display mode.
+
+Earn standings with
+the Frontier Union, Helix Research, and Belt Cooperative through contracts,
+discoveries, and protected supply deliveries. Reputation changes station prices
+and unlocks three permanent faction modules. Existing campaigns receive credit
+for completed achievements when imported. The v3.10.1 launch and help fixes remain.
+The fleet retains ten hulls, role bonuses, five specialist rigs, and ten complete
+builds you can preview and assemble at a station.
+Approach, Orbit, Keep at range, Stop, and manual flight remain available.
+The complete Operation Silent Forge mission chain, station hangars, mission cargo
+protection, mining and salvage, fitting, discoveries, navigation, save slots,
+and autosaves remain available.
+The original v3 ships, environments, projectiles, and UI artwork are included.
+
+## Install or upgrade on CachyOS / Arch / Manjaro
+
+Install prerequisites if you have not already done so:
+
+```sh
+sudo pacman -Syu python python-pip unzip
+```
+
+Extract this ZIP into a **new folder**, then open a terminal inside the extracted
+`starfall_frontier_v3_art_integrated` directory, beside `main.py`:
+
+```sh
+bash setup_linux.sh
+bash run_linux.sh
+```
+
+These commands work from Bash or Fish. The installer creates `.venv/` locally;
+it does not install packages into the distribution's Python. Initial setup needs
+internet access. Normal gameplay works offline. No Wine, Proton, or AUR helper is
+required. Do not copy an old `.venv` into the new folder.
+
+**Upgrading from v3.2–v3.11?** Your saves and settings under
+`~/.local/share/starfall-frontier/` are detected automatically. Use **Continue**
+or **Load game** normally. Existing custom flight bindings are retained; if one
+uses a new action's key, the new action receives an available key. Check
+Settings → Controls or H for your actual bindings.
+The update adds four discovery sites to each visited system without moving old
+sites or resetting completed encounters. New systems receive the same additions
+when first visited. Discovery rewards are available in your existing campaign;
+you do not need to start over.
+Existing equipment and saved loadouts stay fitted/stored. Saves predating v3.5
+gain empty additional utility and rig slots.
+Power and CPU limits accommodate existing loadouts. Cargo usage is recalculated
+from the materials actually in your inventory; no materials are discarded.
+Each visited system also gains two mining deposits and an industrial salvage
+hulk. Existing encounters remain intact. Previously destroyed enemies are not
+resurrected or given new wrecks; enemies defeated after upgrading leave wrecks.
+Saves predating v3.7 gain Silent Forge as an unaccepted contract. Its
+marked deposit, hulk, and relay are added without resetting other resources or
+encounters. A previously recovered home-system ship log counts toward the first
+objective, without awarding its discovery rewards again.
+Existing Silent Forge progress is retained. Older saves gain empty station
+hangars; nothing is automatically moved out of your ship. Mission reservations
+are calculated from your current objective and stock as soon as you load.
+Saves predating v3.9 start in manual flight; your selected target is retained.
+Flight actions are rebindable and preserve existing custom keys.
+Existing hulls, equipment, custom loadouts, mission cargo, hangars, and active
+v3.9 flight commands carry forward. New hulls and builds appear in every station
+shipyard without starting a new campaign. The original hull base stats and slot
+counts remain; Viper, Mule, Bulwark, and Horizon gain the role bonuses listed below.
+
+**Upgrading from the original v2/v3 or v3.1 Linux build?** Select **Load game**
+and choose **Legacy v2/v3 save** (on a later page), then save to a manual slot.
+If your original save is beside the older `main.py`, copy only
+`save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
+saves are never overwritten by this release. Back up that file before upgrading.
+
+**v3.25 writes save format 14 and imports formats 2–14.** Existing campaigns
+receive two optional survey sites in each visited system without relocating
+existing objects or repeating rewards. Older saves also gain faction standings
+for claimed missions, archived discoveries, and completed Silent Forge. Builds
+v3.23 and earlier cannot read format-14 saves; back up your save folder before
+upgrading if you want to return to an older build.
+
+## Other Linux distributions
+
+Install prerequisites, then run the same setup and launch scripts:
+
+| Distribution | Prerequisite command |
+|---|---|
+| Ubuntu / Debian / Mint / Kali | `sudo apt update && sudo apt install python3 python3-venv python3-pip unzip` |
+| Fedora | `sudo dnf install python3 python3-pip unzip` |
+
+Python 3.10+ is required. The runtime dependency remains `pygame-ce==2.5.8`, which
+provides `import pygame`. Pillow is optional, for art generation only. The setup
+script uses binary wheels; see the troubleshooting section if your Python or CPU
+architecture has no matching wheel. Actual execution here used Python 3.12 on
+Ubuntu x86-64; distribution and physical-display limitations are in VALIDATION.md.
+
+## Start, pause, and exit
+
+- **Continue latest save:** loads the most recently modified usable save, including
+  backup recovery when possible. Unusable slots are skipped.
+- **New game:** starts a fresh session. Existing manual saves stay intact. Starting
+  a new game during a session requires confirmation; rotating autosaves may later
+  replace older autosaves from the prior session.
+- **Resume current session:** appears when returning to the main menu without
+  ending the current session. The session stays in memory while in the menu.
+- **Load game:** choose a specific manual slot, Quicksave, autosave, or legacy save.
+- **Esc / P:** pause flight. Esc backs out of other menus. Esc from flight no longer
+  quits immediately. Losing window focus also pauses flight.
+- **Quit:** during a session, choose Save to Quicksave and quit, Quit without
+  saving, or Cancel. If saving fails, the game stays open. The save-and-quit
+  choice explicitly replaces Quicksave, retaining its previous valid backup.
+
+Menus support **mouse clicks**, **Tab / Shift+Tab**, **Up / Down**, and **Enter**.
+Esc returns or cancels. The mouse wheel or N/B changes paginated lists. A click
+used to close a menu does not also fire your weapon.
+
+## Flight help and version check
+
+New games and loaded games start with help **closed**. A saved `show_help` flag
+from an older version is ignored automatically; you do not need to delete your
+settings or change your key bindings.
+
+- Click **Help [H]** near the top of the flight screen, press **H**, or use
+  **Pause → Flight help** / **Settings → Open flight help**.
+- Help pauses movement, combat, extraction, and active flight commands.
+- **Esc**, your currently bound Help key, or **Close [Esc]** dismisses it.
+  Closing returns to the screen you opened it from. From flight, the first Esc
+  closes help; a subsequent Esc opens Pause.
+- The two pages show your actual key bindings. Use the page buttons or N/B.
+  Rebinding Help preserves the always-available Escape and mouse exits.
+- Closing help with a click does not fire a weapon. Release a held fire control
+  before pressing it again to shoot.
+
+The main menu, window title, launch output, and save metadata now use one release
+value. Both menu and title should show **v3.25**. To check the extracted copy:
+
+```sh
+bash run_linux.sh --version
+```
+
+If you see an earlier version, you are launching an older extracted folder. Extract this
+ZIP into a fresh folder and run its `setup_linux.sh` and `run_linux.sh`.
+
+## Faction reputation
+
+Dock and select **Faction reputation [8]**, or open **Esc → Faction reputation**
+while flying. The screen pauses play, shows each faction's standing, next rank,
+station locations, recent changes, delivery requirements, and equipment reward.
+**Back / Esc** returns to the previous screen. It never opens automatically.
+
+The three civilian factions operate the six frontier stations. Hostile Raiders,
+Drones, Cult, and Sentinels keep their existing combat behavior. This release
+adds civilian reputation, not faction warfare, alliances, or NPC diplomacy.
+
+| Faction | Station locations | Earn standing |
+|---|---|---|
+| Frontier Union | Vesper-9, Riftward | Claim kill contracts or Pirate Ambush Zone contracts: +10 |
+| Helix Research | Kharon Belt, Helix Grave | Archive logs, abandoned research stations, or unusual signals: +4; claim other research/site contracts: +10 |
+| Belt Cooperative | Delta Crown, Ardent Spur | Recover rare deposits: +4; claim Drone Mining Complex or Abandoned Wreck contracts: +10 |
+
+Mission cards identify the sponsor and reputation reward **before acceptance**.
+All mission sponsors accept completed hand-ins at any station. Reputation arrives
+when you claim the mission reward; accepting or merely tracking it grants nothing.
+A discovery awards standing only on its first recovery. Completing Silent Forge
+and claiming its final reward grants **+15 with every faction** once.
+
+To abandon a mission, click its card to track it, then select **Abandon tracked
+(-5 rep)**. Confirmation identifies the sponsor and penalty. Abandonment costs
+5 standing and resets that unfinished contract's progress; it can be accepted
+again. Completed or claimed contracts cannot be abandoned. Cancelling the
+confirmation changes nothing. Helping one faction does not reduce another's standing.
+
+| Standing | Rank | Repair, hull and purchased equipment prices at that faction's stations |
+|---|---|---|
+| -100 to -20 | Disfavored | 10% surcharge |
+| -19 to -1 | Wary | 5% surcharge |
+| 0 to 19 | Neutral | Standard prices |
+| 20 to 49 | Trusted | 5% discount |
+| 50 to 79 | Respected | 10% discount and a faction module to claim |
+| 80 to 100 | Allied | 15% discount |
+
+Standing stays within -100 to +100. Station menus show the current terms, and
+fitting/shipyard previews, specialist-build invoices, and repair buttons use the
+actual price charged (rounded up to a whole credit). Owned gear and hulls remain
+free to reuse. Research/fabrication costs, cargo sale prices, travel costs, and
+mission credit rewards stay fixed. All stations remain open at every standing.
+
+**Repeatable supply deliveries** offer a way to improve or repair your standing.
+Dock at a station owned by the recipient faction, choose it on the reputation
+screen, and select **Deliver supplies (+5)**:
+
+| Recipient | Cost per delivery | Standing |
+|---|---|---|
+| Frontier Union | 12 scrap + 2 shield parts | +5 |
+| Helix Research | 6 research data | +5 |
+| Belt Cooperative | 40 ore | +5 |
+
+The confirmation shows the exact cost and gain. Materials come from the ship,
+then the local hangar. Remote hangars and Silent Forge mission reserves cannot
+be spent. Insufficient stock causes no partial payment. Near +100, the gain is
+capped but the full cost still applies, as shown in confirmation. At +100,
+delivery is disabled and consumes nothing. Mining and salvage support these
+contracts by supplying their materials; each mining cycle is not a reputation event.
+
+At **Respected (50)**, dock at a matching station and claim its free utility
+module. It enters owned equipment; use the **Equipment bay** to fit it manually.
+Fitting power/CPU, utility slots, and cargo checks still apply.
+
+| Permanent reward | Faction | Effects | Power / CPU |
+|---|---|---|---|
+| Union Guard Matrix | Frontier Union | +35 shield capacity, +3 shield recharge/s; -2 energy recharge/s | 14 / 18 |
+| Helix Survey Analyzer | Helix Research | 1.55× baseline scan range, 20% shorter scan cooldown | 9 / 24 |
+| Belt Reclaimer Controller | Belt Cooperative | +20% mining and salvage rate, +60 cargo; extraction tools still required | 12 / 20 |
+
+Scanner range uses your strongest fitted scanner and the hull's role bonus.
+Faction modules are claimed once and remain owned even if standing later falls.
+Each delivery, mission hand-in, abandonment, and equipment claim triggers an
+autosave when enabled; discovery and Silent Forge autosaves also include their
+standing changes. Saves retain standings, claims and the last 12 change records;
+the screen shows the three most recent records. New Game resets faction progress.
+
+## Saves and recovery
+
+Default save directory:
+
+```text
+~/.local/share/starfall-frontier/
+```
+
+| File | Purpose |
+|---|---|
+| `slot_1.json` through `slot_3.json` | Three manual slots |
+| `quicksave.json` | F5 / F9 and Save and quit |
+| `autosave_1.json` through `autosave_3.json` | Three rotating checkpoints |
+| `*.json.bak` | Previous valid version of a slot |
+| `settings.json` | Display, text, controls, autosaves, aim assist, map layers, and preferred maneuver distances/direction |
+| `save_data_v2.json` | Detected as a legacy save; left unchanged |
+
+**F5** quicksaves; replacing an existing Quicksave asks for confirmation. **F9**
+loads Quicksave, with confirmation before replacing an active session. The pause
+menu and station Save / Load screen provide all the other slots.
+
+Autosaves occur when docking, after successful sector travel, after recovering a
+discovery or fabricating exploration equipment, after changing fittings or hulls,
+after storing or applying a loadout or assembling a specialist build, after depleting a resource site or selling
+cargo, after hangar transfers or completed research, at Silent Forge milestones, when surveying its relay or defeating the
+Warden, and every **five minutes of active flight** by default. Settings offers two-, five-, or ten-minute
+intervals and an autosave on/off toggle. Timers do not advance in menus or while
+the system map is open. Autosaves rotate separately from manual slots and
+Quicksave. Manual saving still works when autosaves are disabled.
+
+Slots show time, system, ship, play time, and checkpoint reason. Writes use a
+temporary file and atomic replacement. The prior valid slot is backed up before
+replacement. On loading, the complete candidate is validated before the active
+session is changed. If the primary file is damaged, the game tries its `.bak`;
+a recovery message tells you when that happened. After recovering, save to a
+manual slot to keep it. If both copies are unusable, the current session remains
+unchanged. A backup protects one prior revision, not every historical save.
+
+New saves retain player progression and cooldowns, missions, visited systems,
+POI status, living enemies and their health/timers, loose loot, mines, in-flight
+projectiles, docking state, waypoints, selected target, tracked mission, and
+random-generator state. Discovery survey/completion state, journal entries,
+rare samples, fabricated equipment, all fitted slots, saved loadouts, resource
+stocks, partial extraction progress, stripped wrecks, and each station hangar
+also persist. Mission reservations are recomputed from the saved objective and
+stock, including materials at other stations. Silent
+Forge saves its objective, hand-ins, earned equipment, relay survey, boss health
+and attack timers, and whether its one-time escort wave has already spawned. Loading
+restores the work already done but requires you to restart extraction with F.
+Active flight commands retain their mode, distance, direction, selected target,
+and ship velocity. A valid command resumes when flight resumes after loading;
+press X to stop or use movement controls to take over.
+Defeated enemies stay gone
+when returning to a visited system. Inactive
+systems are frozen while you are elsewhere; they do not simulate in the background.
+Cosmetic floating text and the scanner ring are not saved. Old v2/v3 saves cannot
+recover enemies or loot that the old format never stored.
+
+An absolute `XDG_DATA_HOME` relocates the data folder. For a separate save profile:
+
+```sh
+env STARFALL_SAVE_DIR="$HOME/Games/StarfallSaves" bash run_linux.sh
+```
+
+Each profile has its own slots and settings. A custom profile can read a legacy
+`save_data_v2.json` placed **inside that profile directory**; it does not import
+one from the game directory automatically.
+
+## Video resolutions and recovery
+
+1. Open **Settings → Video / resolution settings** from the main menu or Pause.
+2. Choose **Windowed** or **Fullscreen**, then click a resolution.
+3. Use **Previous / Next page**, mouse wheel, or N/B to browse the list.
+4. Select **Apply display settings**. The game pauses and shows the actual output size.
+5. Select **Keep [Enter]** within **15 seconds** to save it. **Revert [Esc]**, Esc,
+   or F11 returns to the previous setting immediately. Otherwise it reverts automatically.
+
+The countdown uses real elapsed time, including when the window loses focus.
+An unconfirmed mode is never written to settings. Quickload, flight controls and
+other menu actions are blocked during the preview. Keeping or reverting returns
+to the screen you were using, without changing your campaign or opening flight help.
+
+| Mode | Resolution choices |
+|---|---|
+| Windowed | Common presets that fit the detected desktop, plus your current/custom window size |
+| Fullscreen | **Desktop / native**, plus modes reported by the display driver |
+
+Common presets include **800×450, 960×540, 1152×648, 1280×720, 1366×768,
+1600×900, 1920×1080, 2560×1440, and 3840×2160**. There are also 4:3, 5:4,
+16:10 and ultrawide choices, including **2560×1080** and **3440×1440**.
+Availability depends on the detected display. The menu uses the default display;
+there is no monitor or refresh-rate selector in this release. Your compositor may
+adjust the requested window size; the preview shows the actual output.
+
+Windowed and fullscreen resolutions are remembered separately. **F11** switches
+between them using the same preview. You can still resize or maximize a window
+normally; its size is saved after resizing settles. Oversized saved windows are
+reduced to fit when launching on a smaller desktop. Older fullscreen preferences
+migrate to **Desktop / native**.
+
+The world and menus retain a **1280×720 logical layout** while Native graphics
+renders directly at the viewport resolution, up to 4K. Text and drawing gain
+extra pixels; artwork is sampled from its original source. Higher resolutions
+do not increase field of view. Different aspect ratios use black bars instead
+of stretching or cropping. Mouse aiming and menu clicks follow the viewport;
+the existing **100%, 115%, 130% text sizes** still apply.
+
+If a preview fails, the previous mode is restored. If that mode is no longer
+available, the game tries a safe window. Unavailable saved fullscreen modes also
+fall back to windowed startup. To recover manually without deleting preferences
+or touching saves, close the game and run:
+
+```sh
+bash run_linux.sh --safe-video
+```
+
+This starts in a **960×540 window**, reduced only if necessary for the desktop.
+It preserves other preferences and does not write settings during startup.
+Use Video settings to choose and keep a working mode. The menu also has a
+**Safe window: 960 x 540** preset. A custom launch window remains available:
+
+```sh
+bash run_linux.sh --window-size 1600x900
+```
+
+Custom dimensions accept 320×180 through 7680×4320; very small windows make text
+hard to read. Use at least 800×450, preferably 1280×720 or larger. If both command
+options are present, `--safe-video` takes precedence. Saved full-screen behavior
+is ignored for either startup override.
+
+## Settings and readable menus
+
+- Text sizes: **100%, 115%, 130%**. Menu text wraps or shortens to fit each card.
+- Display: **Settings → Video / resolution settings**. **F11** previews a
+  fullscreen/windowed toggle; Keep or Enter confirms it.
+- The last window size is remembered. Resize or maximize the window normally.
+- Flight controls are rebindable. Select an action, then press a new key. If
+  another action uses that key, the two bindings swap. Esc cancels rebinding.
+- Esc, F5, F9, F11, 1–3, and arrow keys remain reserved. Arrow keys always move.
+- Station and list keyboard shortcuts are fixed independently of flight bindings.
+- Help is optional and pauses play while open. Autosave behavior remains configurable.
+- Mouse aiming follows the absolute pointer position and uses your desktop's
+  pointer speed; the game does not add an artificial sensitivity multiplier.
+
+Other settings save automatically; video changes save only after **Keep**.
+The interface keeps a 1280×720 logical canvas and preserves its aspect ratio;
+mouse coordinates follow the scaled view. For a specific initial window size:
+
+```sh
+bash run_linux.sh --window-size 960x540
+```
+
+Station lists use four entries per page. This exposes every unlocked module and
+mission instead of stopping after the old first ten modules / nine missions.
+Research, fitting, ship comparisons, and missions share the same click and
+keyboard actions. Weapon fitting has explicit buttons for the destination slot.
+Hover a button or card for contextual help along the bottom.
+
+## Default controls
+
+| Key | Action |
+|---|---|
+| W/A/S/D or arrows | Move / strafe |
+| Mouse | Aim |
+| Left mouse / Space | Fire selected weapon |
+| Right mouse | Select an object in flight, on the map, or on the minimap |
+| T / Y / U | Nearest hostile / cycle hostiles / clear target |
+| L | Toggle aim assist; off by default |
+| B / N / I | Approach / orbit / keep at range from selected contact |
+| X | Brake to a stop |
+| Z | Flight commands: distance, orbit direction, and command buttons |
+| 1 / 2 / 3 | Select weapon slot |
+| Tab | Cycle weapon |
+| Q | Scanner pulse |
+| E | Interact / dock |
+| Shift | Boost with a compatible engine module |
+| M | System map; pauses flight while open |
+| J | Contact list, with discovery / resource / site / hostile / loot filters |
+| F | Start / stop mining or salvaging |
+| K | Exploration journal: records, blueprints, and rare samples |
+| O | Operation Silent Forge mission journal |
+| R | Set a waypoint to the station or jump beacon |
+| V / C | Waypoint to selected target / clear waypoint |
+| G | Open sector travel anywhere; depart near a station or beacon |
+| H | Open / close paused flight help; Esc and the Close button also dismiss it |
+| P / Esc | Pause flight |
+| F5 / F9 | Quicksave / load Quicksave |
+| F11 | Preview fullscreen/windowed; during a preview, revert |
+
+At the station: **R** repair, **1** research, **2** equipment, **3** missions,
+**4** shipyard, **5** travel, **6** cargo exchange, **7** station hangar, **S** save browser, **L** load browser, **K** journal
+and fabrication, **O** Silent Forge, **Esc** undock.
+
+On research, mission, and shipyard lists, **1–4** select a card. In equipment and
+weapon fitting, **1–4** preview a card; choose **Apply fitting** to commit it.
+In the shipyard and Specialist builds, **1–4** preview a hull/build; use the
+**Buy / board hull** or **Assemble build** button to commit.
+**N/B** or **Page Down/Page Up** changes page. In equipment, **W** opens weapon
+fitting; in weapon fitting, **E** returns to equipment.
+
+## Operation: Silent Forge — complete mission chain
+
+Dock at the **Vesper-9** home station. Open **Mission board [3]** and select
+**Story contract: Operation Silent Forge**, or press **O** at the station.
+Accept the contract to receive **100 credits**, a **Mining Laser**, and a
+**Salvage Cutter**. These tools become owned equipment; fit them in utility slots
+through **Equipment bay [2]** before working the sites. The starter Rustwing can
+fit both tools and the later breach kit alongside its starting weapons.
+
+Open **O** during flight to read the current briefing, progress, requirements,
+and rewards. **Track objective** returns to flight, undocking if necessary, and
+sets a waypoint to the relevant site or station. For an objective in another
+system, it routes you to the local station or jump beacon and names the required
+destination; use sector travel to jump there. Flight O is rebindable in Settings.
+
+| Step | Objective | Result |
+|---|---|---|
+| 1. The lost survey | Track, scan with Q, approach, and recover the Vesper-9 ship log with E and Recover. | Opens the mining objective. An already archived log counts. |
+| 2. Feed the forge | Mine at least 20 ore from **SF-01 ferrite deposit** with F, then dock home and deliver 20 ore through O. | Consumes 20 ore; pays 120 credits. |
+| 3. The broken relay | Fully salvage **SF-02 relay hulk**, then deliver its 8 scrap and 4 engine parts at home. | Consumes those materials; awards the Forge Relay Shield, Breach Coupler, and 4 research data. |
+| 4. Fit the breach kit | Install the new shield and rig. Open O at home and choose **Service ship / continue**. | Restores hull, shield, and energy; pays 200 credits and reveals the destination route. |
+| 5. Trace the silent forge | Travel to **Kharon Belt**, track and scan the Silent Forge relay, then approach with both upgrades fitted. | Choose **Deploy code / fight Warden** to start the encounter. Scanning alone does not start it. |
+| 6. Break the guardian | Defeat the Forge Warden. | Awards 600 score, its wreck and normal loot; secures the archive in mission storage. |
+| 7. Bring the archive home | Return to the Vesper-9 station, open O, and submit the archive. | Awards **900 credits, 12 research data, and an owned Railgun**. |
+
+The **Forge Relay Shield** adds 55 shield capacity and 5 shield regeneration per
+second, using 18 power and 12 CPU. The **Breach Coupler** rig adds 15% weapon
+damage at a cost of 15% more shot energy, using 22 power and 18 CPU. Both are
+exclusive mission rewards and remain yours after completion. Like the final
+Railgun, they are not installed automatically; normal slot and fitting budgets
+still apply. Owned equipment can be refitted without purchasing it again.
+
+The Warden telegraphs plasma attacks with a purple charge. Strafe while it
+charges. At half hull it charges faster and deploys **two mining drones once**.
+You can retreat to repair and return; leaving the system freezes the encounter.
+Saves retain its damage, timers, and deployed escorts. Shields regenerate while
+the boss is active, so keep pressure on it when you can. The archive takes no
+cargo space and remains secured after a ship loss.
+
+The current mining or salvage hand-in automatically reserves its required
+materials against ordinary sales and research. Hand-ins use your ship and the
+home station hangar together, without needing to retrieve stored materials.
+Mining/salvage proof is still required. If you explicitly sell reserved stock,
+the proof remains recorded, but you must gather replacements before delivering.
+The journal shows missing amounts. Extraction stops when the hold fills and
+leaves remaining stock at the site; store materials at the station to make room.
+
+Acceptance, hand-ins, ship service, and final payment each happen once and must
+be completed at the home station. Progress is saved with the campaign and
+milestones trigger enabled autosaves. **New game** resets the chain in the new
+session while retaining existing manual save slots. This release contains one
+authored chain; the existing repeatable station jobs remain available separately.
+
+## Ship fitting and saved loadouts
+
+Dock at a station and open **Equipment bay [2]**. Select a slot on the left,
+then an equipment card in the middle. The right panel previews power/CPU usage,
+hull, shields, energy, speed, cargo, scan range, shot damage/energy, and recharge.
+Choose **Buy and fit** or **Apply fitting** to commit. Selecting a card alone
+does not spend credits or change equipment. Replaced modules remain owned and
+can be refitted free; choosing **Empty slot** removes a utility or rig.
+
+Every hull has one engine, one shield, and three weapon hardpoints. All fitted
+weapons consume power and CPU, although only the selected weapon fires.
+
+| Hull | Power | CPU | Utility slots | Rig slots |
+|---|---:|---:|---:|---:|
+| Rustwing Scout | 110 | 115 | 2 | 1 |
+| Viper Interceptor | 105 | 110 | 2 | 1 |
+| Mule Salvager | 110 | 115 | 2 | 2 |
+| Bulwark Gunship | 145 | 110 | 2 | 2 |
+| Horizon Explorer | 115 | 155 | 3 | 2 |
+| Kestrel Pathfinder | 110 | 145 | 3 | 1 |
+| Prospector Mining Barge | 130 | 125 | 3 | 2 |
+| Magpie Recovery Tug | 120 | 155 | 3 | 2 |
+| Bastion Siege Cruiser | 180 | 130 | 2 | 2 |
+| Shrike Missile Corvette | 135 | 135 | 2 | 2 |
+
+Combine different utilities: for example, a survey array and salvage drone, or
+a targeting computer and repair nanobots. Identical utility modules or rigs
+cannot be fitted twice. Scanner range uses the strongest fitted scanner/rig
+multiplier, then multiplies by the hull bonus. General damage bonuses from
+equipment add together; hull and weapon-family bonuses multiply that result. Rig speed penalties add together and reduce speed
+after engine and research multipliers. Recharge rates cannot fall below zero.
+
+These support units and general rigs are sold without a research requirement:
+
+| Item | Credits | Power / CPU | Effect and tradeoff |
+|---|---:|---:|---|
+| Capacitor Support Unit — utility | 380 | 18 / 18 | +20 energy, +6 energy/s; −3 shield recharge/s |
+| Shield Support Unit — utility | 420 | 22 / 18 | +7 shield recharge/s; −5 energy recharge/s |
+| Expanded Cargo Rig | 300 | 8 / 8 | +180 cargo; −10% speed |
+| Reinforced Armor Rig | 450 | 20 / 8 | +90 hull; −15% speed |
+| Capacitor Reservoir Rig | 500 | 25 / 12 | +70 energy, +8 energy/s; −8% speed |
+| Weapon Overcharger Rig | 650 | 45 / 20 | +20% weapon damage; +40% shot energy cost |
+| Auxiliary Reactor Rig | 550 | 0 / 25 | +35 power capacity; −4 energy recharge/s |
+| Co-Processor Rig | 500 | 12 / 0 | +35 CPU capacity; −5% speed |
+
+Over-budget fits are blocked with an explanation. A hull change also checks slot
+counts and fitting budgets before spending credits. Remove equipment from extra
+slots before switching to a hull with fewer slots. Changes that reduce cargo
+capacity below your current load are blocked: store materials in the hangar, spend surplus on research, or
+retain more cargo capacity first. Hull changes, build assembly, module fitting,
+and applying presets preserve current hull, shields, and energy, clamping them
+to any reduced maximum. They do not refill them; use station repair for servicing.
+Hull/build transactions also reject an already-overloaded hold until it fits.
+
+**Saved loadouts** provides **Combat**, **Exploration**, and **Salvage** slots for
+each owned hull. These labels store your own fittings independently of the
+authored recipes in **Specialist builds**.
+Store your current fitting, then apply it free while docked. Overwriting a preset
+asks for confirmation. Presets include every module and weapon slot, use owned
+equipment, and recheck your current cargo before applying. Loadouts belong to
+the campaign and are included in manual saves and autosaves.
+
+Ordinary materials occupy cargo space, including the starting 12 scrap.
+Spending materials now frees their space consistently. Research data, alien
+fragments, blueprints, and discovery samples use separate storage. If an older
+save contains more materials than its capacity, all are retained; store some in a hangar, spend surplus, or
+increase capacity before collecting additional ordinary cargo.
+
+## Specialized hulls and complete builds
+
+Dock, open **Shipyard [4]**, and click a hull or press **1–4** to preview it.
+Use **N/B**, Page Down/Page Up, the mouse wheel, or the page buttons to browse
+all ten hulls. **Role and stats** compares your current fitted ship with the
+proposal, including power/CPU and utility/rig limits. **Buy / board hull**
+purchases an unowned hull or boards an owned hull with your current equipment.
+No credits are spent by selecting a card.
+
+| Hull | Credits | Hull / shield | Speed | Cargo | Role bonus / tradeoff |
+|---|---:|---:|---:|---:|---|
+| Rustwing Scout | 0 | 125 / 65 | 250 | 180 | Flexible starter. No role modifier. |
+| Viper Interceptor | 900 | 105 / 70 | 325 | 128 | +10% energy-weapon damage. Small hold, light armor. |
+| Mule Salvager | 1100 | 170 / 70 | 205 | 380 | +20% salvage rate. Large hold, low speed. |
+| Bulwark Gunship | 1700 | 245 / 110 | 185 | 220 | +10% kinetic damage. Strong armor, low speed. |
+| Horizon Explorer | 2100 | 150 / 125 | 270 | 280 | +20% scan range; -15% scan cooldown. |
+| Kestrel Pathfinder | 1350 | 90 / 90 | 305 | 160 | +40% scan range; -25% scan cooldown; -15% weapon damage. |
+| Prospector Mining Barge | 1450 | 185 / 65 | 165 | 540 | +50% mining rate; -20% weapon damage. |
+| Magpie Recovery Tug | 1800 | 200 / 85 | 195 | 460 | +50% salvage rate; -15% weapon damage. |
+| Bastion Siege Cruiser | 2800 | 320 / 140 | 145 | 220 | +25% kinetic damage. Heavy defenses; very slow. |
+| Shrike Missile Corvette | 2350 | 120 / 105 | 285 | 160 | +25% missile damage; +20% missile speed. |
+
+Prices are for bare hull ownership; stats above are before fitted equipment or
+research. All hulls retain three weapon hardpoints. All ten hulls have unique
+ship artwork as of v3.21, with thumbnails in the shipyard and build browser.
+
+From **Shipyard → Specialist builds** (also available from **Saved loadouts**),
+select one of these authored recipes:
+
+| Build | Hull | Intended use |
+|---|---|---|
+| Frontier Starter | Rustwing Scout | Affordable first mining fit. Keep the scanner and all three starter weapons. |
+| Laser Skirmisher | Viper Interceptor | Mobile energy-weapon fighter with a larger capacitor. Use orbit and manual thrust. |
+| Wreck Runner | Mule Salvager | Accessible salvage fit with extra cargo. Slow down and start extraction near a wreck. |
+| Armor Brawler | Bulwark Gunship | Close combat with reinforced armor and kinetic damage. Heavy fitting reduces speed. |
+| Deep Survey | Horizon Explorer | Long expeditions using earned discovery equipment, a salvage tool, and extra cargo. |
+| Signal Runner | Kestrel Pathfinder | Fast scanning and light salvage. Fragile armor makes range control important. |
+| Belt Harvester | Prospector Mining Barge | Strip mining with a large hold and rapid cycles. Higher throughput consumes more energy. |
+| Wreck Reclaimer | Magpie Recovery Tug | Fast salvage cycles, loot attraction, and a large hold. Tools still need manual activation. |
+| Rail Siege | Bastion Siege Cruiser | Heavy railgun platform with capacitor support. Slow pursuit; use keep-at-range. |
+| Missile Kiter | Shrike Missile Corvette | Missile damage and speed bonuses with capacitor support. Hold distance from heavy guns. |
+
+Open **Equipment and cost** to see every included item, what you already own,
+and which entries are locked. Hover a locked row for its requirement. The total
+covers only missing hulls and purchasable equipment; required research and
+separate discovery fabrication must be completed first. Owning equipment already
+satisfies its unlock requirement. Deep Survey uses three earned discovery items;
+Rail Siege requires an unlocked/owned Railgun. Builds grant no research or rewards.
+
+**Assemble build** buys missing items and replaces the complete fitting in one
+transaction. Insufficient credits, missing unlocks, excess power/CPU, unavailable
+slots, remote access, or too much cargo block the entire transaction. No partial
+purchase occurs. Previously owned hulls and equipment remain yours; shared items
+are bought once and reused without charge. Your custom saved loadouts are kept.
+Store a customized fitting in **Saved loadouts** before replacing it if you want
+to restore that arrangement later. A build does not automatically save the fit
+it replaces, repair your ship, or start mining/firing. Refit mission equipment
+when an objective requires it; it stays owned after a build change.
+
+The **Frontier Starter** recipe costs 120 credits on a fresh campaign and adds a
+Mining Laser beside the Basic Scanner. It is affordable from the starting 160
+credits. The **Belt Harvester** costs 3,540 credits with starter equipment and
+Shield Capacitor research already unlocked; the total decreases for owned gear.
+Its Strip Miner completes 6-unit cycles every **1.6 seconds**, using **15 energy
+per cycle**, before cargo or depletion limits. Extra speed does not create more
+ore in a deposit. The comparable Magpie fit salvages 4 units every 1.6 seconds
+with its Salvage Drone, at 7.2 energy per cycle.
+
+Five specialist rigs can also be fitted manually on any compatible hull:
+
+| Rig | Credits | Power / CPU | Effect and tradeoff |
+|---|---:|---:|---|
+| Mining Focus Rig | 460 | 22 / 22 | +25% mining rate; +25% mining energy per cycle. Requires a mining tool. |
+| Salvage Processor Rig | 490 | 18 / 26 | +25% salvage rate; +20% salvage energy per cycle. Requires a salvage tool. |
+| Survey Telemetry Rig | 420 | 8 / 24 | Scan range x1.15 (strongest array wins); -25% scan cooldown; +10% weapon energy cost. |
+| Missile Fire-Control Rig | 540 | 30 / 22 | +15% missile damage; +25% energy cost for all weapons. |
+| Kinetic Stabilizer Rig | 540 | 32 / 18 | +15% kinetic weapon damage; -6% base speed. |
+
+Mining/salvage hull and rig rate multipliers shorten cycle time; they leave units
+per cycle, stock, range, and tool requirements intact. Energy modifiers apply to
+energy **per cycle**, so faster cycles also increase energy usage per second.
+Partial-cycle work, full holds, damage interruption, and energy exhaustion still
+use the normal extraction rules. Only the strongest fitted extraction tool runs.
+
+Weapon-family bonuses affect actual shots: energy means pulse/plasma/void,
+kinetic means cannon/railgun, and missile means the Missile Rack. Missile speed
+also feeds the targeting predictor; range is unchanged, and missiles are still
+unguided. Scan cooldown multipliers shorten the four-second base pulse cooldown;
+range remains governed by the strongest fitted array and the hull multiplier.
+
+## Mining, salvaging, and cargo sales
+
+For a first mining trip:
+
+1. Dock and open **Equipment bay [2] → Utility 2**. Use **Next page / N** to
+   find the **Mining Laser**, preview it, then **Buy and fit / 120 cr**. The
+   starting 160 credits cover it without selling your starting scrap.
+2. Undock, open **J → Resources**, and choose **Ferrite asteroid** to set a
+   waypoint. Known wrecks appear in this list too; Q reliably reveals resource
+   sites inside scanner range, including hidden dense asteroids.
+3. Approach within **240 m**, release movement controls, and slow below **70 m/s**.
+   Right-click the asteroid to select it, then press **F**. If no resource is
+   selected, F attempts the nearest known unfinished resource within 350 m.
+   **E** also starts/stops extraction at a nearby resource site.
+4. Keep position while the beam and progress bar run. Each completed mining cycle
+   transfers up to four ore directly into your hold. F stops extraction.
+5. Return to a station and open **Cargo exchange [6]**. Sell ore for credits or
+   store it in **Station hangar [7]**. **Sell 10** sells up to ten unreserved
+   units; **Sell all / Surplus** asks for confirmation and excludes mission
+   reserves. Select **Ship cargo** or **Local hangar** as the sale source.
+   Prices, stock, and reserved quantities are visible before sale.
+
+Extraction runs in flight, so enemies can attack. Firing weapons, incoming damage,
+moving too fast, leaving tool range, running out of energy, or filling the hold
+stops the operation. Menus and the tactical map pause it. Docking and sector
+travel stop it. Partial progress stays on that site, including in saved games;
+select the site and restart when ready. Energy is consumed continuously at the
+listed cycle rate, while normal ship recharge continues.
+
+All extraction tools occupy **utility slots** and consume fitting power/CPU.
+Only the best fitted tool for the current activity operates; tools do not stack
+their yields. You can fit a miner and a salvager together to handle either job.
+
+| Tool | Acquisition | Power / CPU | Yield / cycle | Energy / cycle | Range |
+|---|---|---:|---|---:|---:|
+| Mining Laser | 120 credits | 12 / 14 | 4 ore / 4 seconds | 6 | 240 m |
+| Strip Miner | 620 credits | 28 / 26 | 6 ore / 3 seconds | 12 | 280 m |
+| Salvage Cutter | 100 credits | 12 / 16 | 3 materials / 4 seconds | 5 | 220 m |
+| Salvage Drone | Existing research unlock, then 620 credits | 8 / 18 | 4 materials / 3 seconds | 6 | 300 m |
+| Prospector Recovery Array | Existing exploration fabrication | 9 / 25 | 5 materials / 2.5 seconds | 6 | 350 m |
+
+The drone and Prospector array retain their loose-loot attraction; the Prospector
+also retains its scan bonus. Salvaging recovers scrap first, then components.
+At a nearly full hold, a cycle transfers only what fits and leaves the rest at
+the site. Deposits and wrecks never refill merely because you save/load or travel.
+
+Every system has two finite ore deposits and an abandoned industrial hulk.
+Defeated enemies leave additional salvage wrecks alongside their normal loot.
+Boss wrecks hold more material. Activating an original **Asteroid Field**,
+**Abandoned Wreck**, or **Derelict Station** encounter adds a workable deposit or
+hulk alongside that encounter; those encounters can still spawn enemies.
+The new standalone deposits do not themselves spawn enemies when worked.
+
+| Material | Station pays per unit |
+|---|---:|
+| Ore | 8 credits |
+| Scrap | 5 credits |
+| Weapon parts | 18 credits |
+| Engine parts | 16 credits |
+| Shield parts | 16 credits |
+
+The exchange buys ordinary materials at fixed prices; there is no material
+buyback. Research data, alien fragments, discovery samples, and equipment are
+not sold there. Selling from the ship frees cargo immediately; hangar sales
+leave the ship unchanged. A successful sale creates an autosave when
+enabled. The tested starter loop mines 32 ore, sells it for 256 credits, and buys
+a Salvage Cutter while retaining the miner and starting scrap. Travel, combat,
+and repairs can change your actual earnings.
+
+## Station hangars and mission cargo protection
+
+Dock and press **7**, or select **Station hangar**. Each station has its own free
+material storage. Nothing is transported between stations automatically.
+
+| Control | Action |
+|---|---|
+| **1 / 10 / All** buttons | Choose the quantity for each row's transfer buttons. |
+| **Store** | Move that material from ship to the local hangar. |
+| **Take** | Retrieve it into the ship; the button shows only the quantity that fits. |
+| **Store all materials** | Deposit all seven supported material types in one action. |
+| **View next station** | Inspect another known station's storage. Remote transfers are disabled. |
+| **View local station** | Return to the hangar where you are docked. |
+| **Cargo exchange** | Sell from the ship or the local hangar. |
+
+The hangar accepts ore, scrap, weapon parts, engine parts, shield parts, research
+data, and alien fragments. Research data and alien fragments retain their
+zero-cargo weight, including when retrieved into a full hold. Dedicated discovery
+samples remain in their existing journal container. Stored materials survive
+travel, save/load, and ship loss. Starting a new game creates empty hangars for
+that new campaign; existing manual saves remain intact.
+
+Research automatically uses **unreserved ship materials first, then local
+hangar materials**. Its resource summary shows the combined spendable balance.
+Remote stock does not count. Silent Forge's material hand-ins use ship plus
+**home-station** stock, including the reserved quantities, and still require
+completion of the named mining/salvage objective. You must dock at home to submit.
+
+Mission protection is always enabled for the current material objective:
+
+- During **Feed the forge**, reserve up to **20 ore**.
+- During **The broken relay**, reserve up to **8 scrap and 4 engine parts**.
+- Reserve home-hangar stock first, then ship cargo, then stock at other stations.
+  The total reservation never exceeds the requirement; surplus stays available.
+- Transfers, new resources, sales, and objective changes immediately update the
+  reservations. Finishing a hand-in releases that objective's reservation.
+- Both ordinary sales and research exclude reserved units. No future objective's
+  materials are reserved before that objective becomes active.
+
+To deliberately sell protected materials, select **Sell reserved...** on the
+exchange and confirm the named quantity and price. Cancelling changes nothing.
+This override applies only to that sale; protection remains on for remaining or
+replacement stock. Sale prices are fixed, and sold materials cannot be bought back.
+Protection prevents accidental spending; ship cargo still follows normal ship-loss
+rules. Keep supplies in a hangar when you want them stored safely.
+
+## Target selection and aiming
+
+Right-click a visible object to select it. **T** selects the nearest hostile,
+**Y** cycles detected hostiles by distance, and **U** clears the selection. The
+selected target gets brackets, a distance readout, and an off-screen direction
+marker. Hostiles also show hull, shields, weapon range, and firing readiness.
+
+The green lead reticle predicts where to aim with your current weapon, accounting
+for projectile speed and inherited ship velocity. It appears only when a shot can
+reach the target before expiring. Predictions assume constant target velocity;
+turns and acceleration can still cause a miss.
+
+**L** toggles optional aim assist. It starts **off** and the preference persists.
+When enabled and a valid hostile lead exists, the ship aims at that lead point.
+You still choose when to fire and control movement. Boost follows your mouse
+direction. If the target is lost or there is no reachable lead, aiming follows
+the mouse again. Aim assist is not missile homing or autopilot.
+
+Hostiles and loose loot appear only within sensor range (twice your scanner pulse
+range: 1,280 m on the starter ship). A destroyed target or one that leaves sensor
+range is cleared. Known sites and your station/jump beacon remain available at
+any distance; undiscovered sites stay hidden until found through exploration or
+scanning. Target selection survives saving/loading and clears on sector travel.
+
+## Approach, orbit, and keep at range
+
+Select a known contact with **right-click** or the **J contact list**, then press
+**B**, **N**, or **I**. The flight panel also has clickable command buttons;
+**Z** opens their options. The tactical map's selected-contact panel includes a
+**Flight commands** button. Starting a command closes the menu/map into flight.
+
+| Command | Behavior |
+|---|---|
+| Approach (B) | Fly toward the target, brake within interaction distance, then release control. |
+| Orbit (N) | Circle the target, following its movement within your ship's speed limit. Defaults to 300 m clockwise. |
+| Keep at range (I) | Approach or back away to maintain distance, matching target movement. Defaults to 450 m. |
+| Stop (X) | Cancel the current command and brake with bounded acceleration until stopped. No target needed. |
+
+In **Z**, adjust orbit and keep-at-range distances from **100 to 1,200 m** in
+**50 m** steps, and choose clockwise or counterclockwise orbit. Changes also
+update a matching active command. Preferences are remembered between sessions.
+Distances are measured **between object centers**, and a moving target or turn
+can temporarily change the actual separation.
+
+Approach uses a suitable stopping distance for each type of contact: 120 m from
+stations/beacons, closer to loot, and inside site interaction/extraction range.
+Press **E** to dock or interact and **F** to start mining/salvage when ready.
+Commands do not automatically dock, fire, boost, mine, or travel between systems.
+Normal proximity loot collection still applies. Aim assist remains independent.
+
+Any manual movement or boost input immediately returns control to you. Changing,
+clearing, destroying, or losing the target cancels the maneuver and brakes;
+commands never silently switch to a newly selected contact. Starting extraction
+also cancels the maneuver. Pause, menus, and the map suspend movement; docking,
+sector travel, ship loss, and New Game clear active commands.
+
+Only known contacts can be used; a waypoint is still a navigation marker.
+Maneuvers respect ship speed and acceleration, so faster targets can outrun you.
+They do not plan routes around hazards or obstacles. A command that would steer
+outside the system boundary stops and brakes. Watch the flight panel for status.
+
+## Tactical map, waypoints, and missions
+
+**M** opens a map that pauses flight. Close it with M, Esc, or the Close map button.
+
+| Map input | Action |
+|---|---|
+| Mouse wheel / + / − | Zoom from 1× to 8×; wheel zoom follows the pointer |
+| Middle-button drag | Pan within the system |
+| Home / End | Center on your ship / fit the whole system |
+| Left-click | Set a waypoint; the map stays open |
+| Right-click | Select a contact |
+| 1 / 2 / 3 / 4 | Toggle labels / cleared sites / hostiles / loot |
+
+The same layer switches are clickable and remembered. Squares mark your station
+or jump beacon, triangles hostiles, and circles sites or loot. A white dot marks
+your ship; the large faint circle shows sensor range. Labels move or hide when
+crowded; zoom in or hover a contact to give its label priority. Right-click to
+read its full name and details in the target panel. The minimap also supports
+left-click waypoints and right-click selection.
+
+Press **J** for contacts sorted by distance, with All, Discoveries, Sites, Hostiles, and Loot
+tabs. Choose a site or loot item to select it, set a waypoint, and start Approach;
+choose a hostile to track it. **V** marks your selected target's current position. A waypoint to a
+moving contact is a fixed location, not a route that follows it.
+
+Waypoints show distance, a direction indicator, and estimated arrival time when
+you are moving toward them. ETA uses current closing speed and changes as you
+turn or accelerate. Arrival produces a notification. **C** clears the waypoint.
+Waypoints are saved and clear on sector travel. They do not steer your ship.
+
+**R** marks your home station or jump beacon. Systems without a station now have
+a jump beacon at their center. Within 240 m, **E** opens travel there; **G** opens
+the travel screen anywhere. Departure requires a station/beacon within 240 m
+or an already docked ship. Nearby stations and sites show the current interaction key.
+
+Click an active mission in the station mission board to track it. New accepted
+missions become tracked automatically. The flight HUD shows its title, destination
+and progress; after a tracked mission is claimed, another active mission can be
+shown. Sector travel asks you to confirm the destination and fuel charge.
+
+## Discoveries and exploration rewards
+
+Each of the 12 systems has four dedicated discovery sites: a **ship log**, an
+**abandoned research station**, an **unusual signal**, and a **rare material deposit**.
+They contain 16 authored records across four expedition stories. Stories can recur
+in different systems; locations, rewards, and completion are tracked separately
+for each system. These sites do not spawn a combat encounter when investigated,
+although normal system enemies and hazards still exist during flight.
+
+To begin:
+
+1. Open **J → Discoveries** and choose the known ship-log contact. You can also
+   use **K → Track discovery** to mark the nearest known unfinished discovery.
+2. Fly within scanner range and press **Q**. The pulse surveys the site; discovery
+   surveys always succeed within range once the scanner cooldown is ready.
+3. Approach within interaction range and press **E** to read the recovered telemetry.
+4. Click **Recover record and sample** to archive the entry and receive its reward.
+   Reading alone does not claim it. The next clue becomes a known local contact;
+   **Track the next clue** sets a waypoint to it.
+5. Follow the chain from log to station to signal to deposit. You can also find
+   sites independently with your scanner and recover them in another order.
+
+Each recovery awards **one rare sample**, **two research data**, **100 score**,
+and **80 + 20 × system difficulty credits**. A site pays out once per campaign;
+reloading or leaving and returning does not create another reward. Discovery and
+fabrication actions create rotating autosaves when autosaves are enabled.
+
+Open **K** to reread recovered records, see blueprint progress, and inspect samples.
+The journal is also available from the station and pause menu. Flight pauses
+while reading. Your configured scan and interaction keys appear in the journal.
+
+| Rare sample | Guaranteed source | Use |
+|---|---|---|
+| Archive cores | Ship logs; some deposits | Survey, drive, and salvage electronics |
+| Living alloy | Research stations; some deposits | Shield frames and recovery equipment |
+| Phase crystals | Unusual signals; some deposits | Shield and drive stabilization |
+
+Samples occupy a dedicated container outside normal cargo capacity. A full cargo
+hold cannot discard them. Their counts are saved and shown under **K → Samples**.
+
+## Equipment earned through exploration
+
+Discovery totals permanently unlock the following blueprints. Then dock at a
+station, open **K → Blueprints**, and fabricate using credits and rare samples.
+The menu shows your progress, material balances, and any missing requirement.
+
+| Equipment | Blueprint requirement | Fabrication cost | Benefit |
+|---|---|---|---|
+| Cartographer Survey Array — utility | 1 ship log | 120 credits, 1 archive core | +60% scan range and corresponding contact detection range |
+| Living-Lattice Shield — shield | 2 research stations | 350 credits, 2 living alloy, 1 phase crystal | +65 shield capacity; +6 shield recharge per second |
+| Echo-Stabilized Drive — engine | 3 unusual signals | 480 credits, 3 phase crystals, 1 archive core | +22% speed, boost capability, +3 energy recharge per second |
+| Prospector Recovery Array — utility | 2 material deposits | 300 credits, 2 living alloy, 1 archive core | Loot attraction; +25% scan range; salvage 5 units / 2.5 seconds at 350 m |
+
+Fabrication consumes the listed resources once and adds the module to your owned
+equipment. **Fit it in the station Equipment bay**; fabrication does not replace
+your current loadout. The utility arrays can share a ship with other utilities;
+their scanner bonuses use the strongest fitted scanner. These modules cannot be purchased from the ordinary
+research tree without earning their exploration blueprints.
+
+The deterministic progression test obtains all four modules using discoveries
+from the first four systems, normal travel charges, and the starting credit
+balance. Actual flight may require repairs or other purchases, so your spending
+can change when you can afford fabrication.
+
+## Troubleshooting
+
+- **Externally managed Python / missing Pygame:** use `bash setup_linux.sh`, then
+  `bash run_linux.sh`. Do not use `sudo pip` or `--break-system-packages`.
+- **Broken `.venv` after a Python upgrade or moving the game:** rename `.venv` to
+  an unused backup name and rerun setup. Saves are outside that environment.
+- **No matching wheel:** check `python3 --version` and `uname -m`. You can select
+  an already-installed alternative for a fresh environment with
+  `env STARFALL_PYTHON=python3.12 bash setup_linux.sh`.
+- **No window:** run from your local graphical desktop, not a text-only TTY or
+  SSH shell. Try one display backend at a time:
+
+  ```sh
+  env SDL_VIDEODRIVER=wayland bash run_linux.sh
+  env SDL_VIDEODRIVER=x11 bash run_linux.sh
+  ```
+
+  X11 needs X11 or XWayland available. Do not force the dummy backend for normal
+  play; it deliberately opens no visible window.
+- **Can't save:** check free disk space and permissions on the save directory.
+  The error appears in the game and terminal; a failed save-and-quit stays open.
+- **Unexpected settings:** rename `settings.json` while the game is closed to
+  return to defaults. This does not remove save slots.
+- **No sound:** check the desktop output and in-game master/mute settings, then
+  use Settings → Sound / atmosphere → Retry audio. `--no-audio` runs silently.
+
+## Checks and project structure
+
+Headless installation check, using a temporary data folder:
+
+```sh
+bash run_linux.sh --smoke-test
+```
+
+Regression tests:
+
+```sh
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+| File | Purpose |
+|---|---|
+| `main.py` | Game logic, snapshots, validated load staging, gameplay input |
+| `version.py` | Shared release identity for menu, window, launcher output, and saves |
+| `video.py` | Resolution presets/detection, display previews, Keep/Revert, timeout and startup recovery |
+| `interface.py` | Menus, confirmations, settings UI, help, click targets |
+| `fleet_data.py` | Ten hull roles, five new hulls, specialist rigs, and complete build recipes |
+| `reputation.py` | Faction standings, station prices, rank equipment, deliveries, history, and migration |
+| `fleet.py` | Shipyard/build previews, cost and unlock checks, atomic assembly |
+| `fitting.py` | Hull fitting limits, rig/utility tradeoffs, stat previews, saved loadouts |
+| `logistics.py` | Station hangars, transfers, mission reservations, shared research costs, save validation |
+| `expedition.py` | Silent Forge objectives, rewards, mission sites, boss definition, journal, save validation |
+| `industry.py` | Mining, salvage wrecks, resource validation, extraction HUD, cargo exchange |
+| `navigation.py` | Targeting, intercept prediction, maps, waypoints, jump beacons |
+| `maneuvers.py` | Target-relative steering, flight commands, manual override, saved command validation |
+| `exploration.py` | Discovery surveys/recovery, journal, fabrication, validated reward ledger |
+| `discovery_content.py` | Authored stories, rare samples, and exploration equipment definitions |
+| `persistence.py` | JSON encoding/validation, backups, slot inventory |
+| `preferences.py` | Validated settings, bindings, continuous flight input mapping |
+| `platform_support.py` | User-data directories and atomic file replacement |
+| `setup_linux.sh` / `run_linux.sh` | Isolated dependency setup and launcher |
+| `tests/` | Linux, saves, menus, targeting, maneuvers, discoveries, fitting, fleet builds, industry, and progression tests |
+| `VALIDATION.md` | Executed checks and remaining hardware verification |
+| `assets/` | Original v3 integrated art and source sheets |
+
+Do not run `generate_assets.py` unless you intend to replace the integrated art
+with placeholder shapes. Its optional dependency can be installed with
+`.venv/bin/python -m pip install -r requirements-art.txt`.
+`slice_generated_assets.py` remains an informational note, not a slicing tool.
+
+## Official dependency references
+
+- [Pygame CE 2.5.8](https://pypi.org/project/pygame-ce/2.5.8/)
+- [Pygame CE installation](https://github.com/pygame-community/pygame-ce)
+- [Display backends and Wayland](https://pyga.me/docs/ref/display.html)
+- [Arch python-pip](https://archlinux.org/packages/extra/any/python-pip/)
