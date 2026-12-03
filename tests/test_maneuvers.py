@@ -14,7 +14,6 @@ from unittest.mock import patch
 os.environ['SDL_VIDEODRIVER'] = 'dummy'
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = '1'
 import main
-from maneuvers import COMMAND_RECT
 from preferences import DEFAULT_BINDINGS, rebind, load_settings, save_settings
 
 

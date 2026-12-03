@@ -1,3 +1,29 @@
+# Unreleased — review fixes (on top of v3.26)
+
+- Mission board contracts are always completable. Accepting a contract now
+  places its target in the named system: a discovered site of the requested
+  type, or a patrol covering the remaining kills (enemies never respawn).
+  Systems generated later, and campaigns loaded from older saves, are repaired
+  the same way. Previously 4 of 7 site contracts, including Vesper-9's, could
+  never finish.
+- Every save is checked against the loader before it is written. A state the
+  loader would reject now shows "Save blocked" and keeps the previous file
+  instead of reporting success.
+- Fixed campaigns with fractional legacy cargo writing saves that could not be
+  loaded again (cargo_used is now stored as a number, not an integer).
+- Successful autosaves are silent, so they no longer hide the message that
+  caused them (for example ship-recovery losses or a depleted site). Failures
+  are still reported.
+- Unscanned deposits and survey sites are no longer named or offered by the
+  Interact hint; other unscanned sites show as "unidentified signal".
+- The welcome message and the extraction hint use your key bindings.
+- Launching with no reachable desktop display now exits with an explanation
+  instead of running invisibly.
+- Removed six dead methods that other mixins silently overrode, and moved jump
+  reach, reveal radius and jump pricing into shared route_planner constants.
+- Mining Focus / Salvage Processor rigs now say they only affect fitted tools.
+- Added .gitignore for the local .venv. Save format remains 14.
+
 # v3.26 — actionable travel shortcut
 
 - Replaced the vague "Travel: other systems" flight hint with the assigned key,

@@ -167,7 +167,8 @@ class IndustryMixin(ExtractionFeedbackMixin):
                 nearby = [p for p in self.pois if p.resource_id and p.discovered and not p.resolved and p.pos.distance_to(self.player.pos) <= 350]
                 poi = min(nearby, key=lambda p: p.pos.distance_to(self.player.pos)) if nearby else None
         if poi is None:
-            self.notify('Select an asteroid or wreck. J > Resources lists known deposits.', 4, YELLOW)
+            key = pygame.key.name(self.settings['bindings']['Navigation']).upper()
+            self.notify(f'Select an asteroid or wreck. [{key}] Contacts > Resources lists known deposits.', 4, YELLOW)
             return False
         problem = self.extraction_problem(poi)
         if problem:

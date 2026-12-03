@@ -4,10 +4,9 @@ import math
 
 import pygame
 from rendering import draw
-from interface import PANEL, CARD, WHITE, DIM, CYAN, YELLOW
+from interface import CARD, WHITE, DIM, CYAN, YELLOW
 
 ACCELERATION = 570.0
-COMMAND_RECT = pygame.Rect(18, 179, 450, 154)
 MANEUVER_ACTIONS = {'Approach', 'Orbit', 'Keep at range', 'Stop ship', 'Flight commands'}
 MODE_LABELS = {'approach': 'Approach', 'orbit': 'Orbit', 'keep_range': 'Keep at range', 'stop': 'Braking'}
 
@@ -189,21 +188,6 @@ class ManeuverMixin:
         if record['mode'] == 'stop': return 'Braking to a stop'
         suffix = (' CW' if record['clockwise'] else ' CCW') if record['mode'] == 'orbit' else ''
         return f'{MODE_LABELS[record["mode"]]} / {record["distance"]} m{suffix}'
-
-    def draw_maneuvers(self):
-        self.maneuver_buttons = []
-        draw.rect(self.screen, PANEL, COMMAND_RECT, border_radius=8)
-        self.text('FLIGHT COMMANDS', 32, 188, 420, CYAN, self.small)
-        self.text(self.maneuver_status(), 32, 214, 420, WHITE, self.small)
-        contact = self.selected_contact()
-        controls = [(pygame.Rect(30+i*143, 245, 132, 34), label, lambda m=mode: self.start_maneuver(m), bool(contact))
-                    for i, (label, mode) in enumerate((('Approach', 'approach'), ('Orbit', 'orbit'), ('Keep range', 'keep_range')))]
-        controls += [(pygame.Rect(30, 290, 204, 32), 'Stop ['+pygame.key.name(self.settings['bindings']['Stop ship']).upper()+']', lambda: self.start_maneuver('stop'), True),
-                     (pygame.Rect(248, 290, 206, 32), 'Options ['+pygame.key.name(self.settings['bindings']['Flight commands']).upper()+']', self.open_flight_commands, True)]
-        for rect, label, action, enabled in controls:
-            draw.rect(self.screen, CARD, rect, border_radius=6)
-            self.text(label, rect.x+8, rect.y+4, rect.w-16, WHITE if enabled else DIM, self.small)
-            if enabled: self.maneuver_buttons.append((rect, action))
 
     def menu_flight_commands(self):
         contact = self.selected_contact()

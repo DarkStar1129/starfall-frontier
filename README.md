@@ -929,8 +929,8 @@ Five specialist rigs can also be fitted manually on any compatible hull:
 
 | Rig | Credits | Power / CPU | Effect and tradeoff |
 |---|---:|---:|---|
-| Mining Focus Rig | 460 | 22 / 22 | +25% mining rate; +25% mining energy per cycle. Requires a mining tool. |
-| Salvage Processor Rig | 490 | 18 / 26 | +25% salvage rate; +20% salvage energy per cycle. Requires a salvage tool. |
+| Mining Focus Rig | 460 | 22 / 22 | +25% mining rate; +25% mining energy per cycle. Only affects fitted mining tools. |
+| Salvage Processor Rig | 490 | 18 / 26 | +25% salvage rate; +20% salvage energy per cycle. Only affects fitted salvage tools. |
 | Survey Telemetry Rig | 420 | 8 / 24 | Scan range x1.15 (strongest array wins); -25% scan cooldown; +10% weapon energy cost. |
 | Missile Fire-Control Rig | 540 | 30 / 22 | +15% missile damage; +25% energy cost for all weapons. |
 | Kinetic Stabilizer Rig | 540 | 32 / 18 | +15% kinetic weapon damage; -6% base speed. |

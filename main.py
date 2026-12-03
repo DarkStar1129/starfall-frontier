@@ -41,6 +41,7 @@ Install:
 from __future__ import annotations
 
 import argparse
+import json
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -81,7 +82,8 @@ from industry import (IndustryMixin, RESOURCE_FIELDS, install_industry_data, add
 from fitting import (FittingMixin, HULL_FITTING, install_fitting_data, calculate_stats,
                      fitted_items, cargo_usage, validate_fitting_shape, fitting_errors, validate_presets)
 from discovery_content import install_modules, TYPES
-from route_planner import RoutePlannerMixin, empty_route, validate_route, jump_cost
+from route_planner import RoutePlannerMixin, empty_route, validate_route, jump_cost, JUMP_REACH, REVEAL_RADIUS
+from contracts import ContractMixin
 from varied_sites import (VariedSitesMixin, SITE_FIELDS, SITES, add_varied_sites,
                           validate_site_fields, validate_site_systems, site_status)
 from exploration import (ExplorationMixin, DISCOVERY_FIELDS, empty_exploration,
@@ -681,7 +683,7 @@ class Player:
         self.unlocked_research: set[str] = set()
         self.credits = 160
         self.inventory: Dict[str, int] = {"scrap": 12, "ore": 0, "weapon_parts": 0, "engine_parts": 0, "shield_parts": 0, "research_data": 0, "alien_fragments": 0}
-        self.cargo_used = 0
+        self.cargo_used = 0.0
         self.score = 0
         self.hull = 1.0
         self.shield = 1.0
@@ -697,7 +699,7 @@ class Player:
 
     def recalculate_stats(self, reset: bool = False) -> None:
         self.stats = calculate_stats(self, SHIP_HULLS, MODULES)
-        self.cargo_used = cargo_usage(self.inventory)
+        self.cargo_used = float(cargo_usage(self.inventory))
         if reset:
             self.hull = self.stats["hull_max"]
             self.shield = self.stats["shield_max"]
@@ -1006,8 +1008,9 @@ from travel import TravelMixin, DEPARTURE_RANGE
 from combat import CombatMixin, DESTRUCTION_SECONDS, RECOVERY_SECONDS, enemy_fire_delay
 
 
-class Game(RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
+    enemy_factory = staticmethod(Enemy)
     def __init__(self, window_size=None, data_dir=None, start_menu=True, safe_video=False, audio_enabled=None) -> None:
         pygame.display.init()
         pygame.font.init()
@@ -1158,6 +1161,8 @@ class Game(RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, Tra
             pos = random_point_away_from(self.station_pos if system.has_station else Vec2(WORLD_W/2, WORLD_H/2), 800 if system.has_station else 350)
             if random.random() < 0.62:
                 self.spawn_enemy(self.enemy_for_system(system), pos, max(1, system.difficulty - 1))
+        # Accepted contracts always have a target in their system (see contracts.py).
+        self.supply_system_contracts(system, self.pois, self.enemies)
         self.store_current_system_state()
 
     def poi_pool_for_system(self, system: SectorSystem) -> List[str]:
@@ -1305,6 +1310,9 @@ class Game(RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, Tra
         nearest = None
         nearest_dist = 10**9
         for poi in self.pois:
+            # Unscanned deposits and survey sites cannot be used yet; do not reveal them.
+            if not poi.discovered and (poi.resource_id or poi.survey_site):
+                continue
             dist = self.player.pos.distance_to(poi.pos)
             if dist < poi.radius + 75 and dist < nearest_dist:
                 nearest, nearest_dist = poi, dist
@@ -1467,6 +1475,7 @@ class Game(RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, Tra
             # Reveal target system so user can travel there.
             for sys in self.systems:
                 if sys.system_id == m.system_id: sys.discovered = True
+            self.ensure_contract_targets(m)
             self.notify(f"Mission accepted: {m.title}", 3, CYAN)
         else:
             self.notify(m.status(), 2.5, DIM)
@@ -1490,7 +1499,7 @@ class Game(RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, Tra
         # Starter-friendly: permit discovered systems, and reveal nearby systems from any station.
         current = self.systems[self.current_system]
         current_distance = math.hypot(target.x - current.x, target.y - current.y)
-        if not target.discovered and current_distance > 310:
+        if not target.discovered and current_distance > JUMP_REACH:
             self.notify("System is too far or undiscovered. Accept missions or explore adjacent routes.", 3, RED)
             return
         fuel_cost = jump_cost(current, target)
@@ -1504,7 +1513,7 @@ class Game(RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, Tra
         target.discovered = True
         # Reveal adjacent systems to create a sector progression feel.
         for sys in self.systems:
-            if math.hypot(target.x - sys.x, target.y - sys.y) < 330:
+            if math.hypot(target.x - sys.x, target.y - sys.y) < REVEAL_RADIUS:
                 sys.discovered = True
         self.player.pos = Vec2(WORLD_W/2, WORLD_H/2 + 210)
         self.generate_system_contents(target)
@@ -1624,19 +1633,31 @@ class Game(RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, Tra
         finally:
             random.setstate(previous_rng)
 
-    def save_game(self, slot="quicksave", reason="Quicksave"):
+    def save_game(self, slot="quicksave", reason="Quicksave", quiet=False):
+        """Write a slot only if the snapshot passes the same checks a later load will apply.
+
+        quiet suppresses the success message (autosaves); failures are always reported.
+        """
         if not self.session_active:
             self.notify("Start or load a game before saving.", 3, DIM)
             return False
+        data = self.snapshot(reason)
         try:
-            write_slot(self.save_path(slot), self.snapshot(reason), validator=self.validate_save)
+            self.validate_save(json.loads(json.dumps(data, allow_nan=False)))
+        except (ValueError, TypeError, KeyError, IndexError, OverflowError, AttributeError) as exc:
+            print(f"Save blocked: the current game state failed its load check: {exc}", file=sys.stderr)
+            self.notify("Save blocked: the game state failed its load check. Your previous save is retained.", 6, RED)
+            return False
+        try:
+            write_slot(self.save_path(slot), data, validator=self.validate_save)
         except (OSError, ValueError, TypeError) as exc:
             print(f"Save failed: {exc}", file=sys.stderr)
             self.notify("Save failed. Your previous save is retained. Check free space and permissions.", 6, RED)
             return False
         self.refresh_saves()
         self.last_saved = datetime.now().strftime("%H:%M")
-        self.notify(f"{reason} saved at {self.last_saved}.", 3, GREEN)
+        if not quiet:
+            self.notify(f"{reason} saved at {self.last_saved}.", 3, GREEN)
         return True
 
     def autosave(self, reason):
@@ -1645,7 +1666,7 @@ class Game(RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, Tra
         keys = ["autosave_1", "autosave_2", "autosave_3"]
         try:
             slot = min(keys, key=lambda key: self.save_path(key).stat().st_mtime if self.save_path(key).exists() else 0)
-            success = self.save_game(slot, f"Autosave: {reason}")
+            success = self.save_game(slot, f"Autosave: {reason}", quiet=True)
         except OSError as exc:
             print(f"Autosave failed: {exc}", file=sys.stderr)
             self.notify("Autosave failed. Use Save / Load to try a manual save.", 5, RED)
@@ -1818,6 +1839,8 @@ class Game(RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, Tra
         self.reset_maneuvers()
         self.restore_target(target_ref)
         self.restore_maneuver(maneuver)
+        # Older campaigns can hold contracts whose target never existed; supply them now.
+        self.ensure_all_contract_targets()
         self.floaters = []
         self.notifications = []
         self.scan_ring = 0.0
@@ -1879,7 +1902,10 @@ class Game(RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, Tra
         self.reset_maneuvers()
         self.generate_system_contents(self.systems[0])
         self.generate_missions()
-        self.notify("Welcome, pilot. WASD / arrows fly. Use Travel for other systems, or Interact to dock here.", 6, CYAN)
+        keys = {action: pygame.key.name(self.settings["bindings"][action]).upper() for action in
+                ("Move up", "Move left", "Move down", "Move right", "Sector map", "Interact")}
+        self.notify(f"Welcome, pilot. {keys['Move up']}{keys['Move left']}{keys['Move down']}{keys['Move right']} / arrows fly. "
+                    f"[{keys['Sector map']}] Travel to other systems, or [{keys['Interact']}] to dock here.", 6, CYAN)
 
     # ------------------------------------------------------------------
     # Loop and event handling
@@ -2181,6 +2207,9 @@ class Game(RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, Tra
         self.draw_compact_hud()
 
 
+HEADLESS_DRIVERS = ("offscreen", "dummy")
+
+
 def parse_window_size(value):
     try:
         width, height = (int(part) for part in value.lower().split("x"))
@@ -2207,6 +2236,11 @@ def main():
         game = Game(args.window_size, data_dir=temporary.name if temporary else None, start_menu=not args.smoke_test, safe_video=args.safe_video, audio_enabled=False if args.no_audio or args.smoke_test else None)
         if args.smoke_test:
             game.settings["autosave"] = False
+        elif pygame.display.get_driver() in HEADLESS_DRIVERS and os.environ.get("SDL_VIDEODRIVER") not in HEADLESS_DRIVERS:
+            # SDL silently falls back to an invisible driver when no desktop session is reachable.
+            print(f"No desktop display found (SDL chose '{pygame.display.get_driver()}'). "
+                  "Start the game from your desktop session, where DISPLAY or WAYLAND_DISPLAY is set.", file=sys.stderr)
+            return 1
         print(APP_TITLE)
         print(f"Python {sys.version.split()[0]} | Pygame {pygame.version.ver} | SDL {pygame.get_sdl_version()}")
         print(f"Display: {pygame.display.get_driver()} | Save folder: {game.data_dir}")

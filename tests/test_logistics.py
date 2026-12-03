@@ -55,7 +55,7 @@ class LogisticsTests(unittest.TestCase):
 
     def test_take_all_limits_to_free_hold_space_without_discarding_stock(self):
         self.dock(); capacity = int(self.g.player.stats['cargo_max'])
-        free = capacity - self.g.player.cargo_used
+        free = capacity - int(self.g.player.cargo_used)
         self.stock()['ore'] = free + 27
         self.assertFalse(self.g.transfer_material('ore', free + 1, 'withdraw'))
         self.assertEqual(self.stock()['ore'], free + 27)

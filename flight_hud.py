@@ -86,8 +86,7 @@ class FlightHudMixin:
 
     def draw_target_panel(self,rect=None,in_map=False):
         if in_map:
-            from navigation import NavigationMixin
-            return NavigationMixin.draw_target_panel(self,rect,in_map=True)
+            return self.draw_map_target_panel(rect)
         contact=self.selected_contact()
         if not contact:return
         rect=COMPACT_TARGET
@@ -121,7 +120,7 @@ class FlightHudMixin:
             if station or self.near_beacon():
                 self.text(f'[{interact}] '+('Dock' if station else 'Jump beacon')+f' | [{travel}] Travel to another system',274,78,650,GREEN,self.small)
             elif poi:
-                self.text(f'[{interact}] Interact: {poi.name}',274,78,650,GREEN,self.small)
+                self.text(f'[{interact}] Interact: '+(poi.name if poi.discovered else 'unidentified signal'),274,78,650,GREEN,self.small)
             else:
                 self.text(f'[{travel}] Travel: select system; approach station/beacon to jump',274,78,650,DIM,self.small)
         if min(self.player.pos.x,self.player.pos.y,5600-self.player.pos.x,5600-self.player.pos.y)<80:

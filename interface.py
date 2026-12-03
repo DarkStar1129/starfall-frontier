@@ -646,43 +646,6 @@ class InterfaceMixin:
             self.text("No available entries. Return later as you progress.", 90, 220, 1050, DIM)
         self.page_footer(self.catalog_page, len(rows), 4)
 
-    def request_jump(self, index):
-        if not 0 <= index < len(self.systems):
-            return
-        target = self.systems[index]
-        current = self.systems[self.current_system]
-        distance = math.hypot(target.x-current.x,target.y-current.y)
-        cost = int(18+distance*.11+target.difficulty*10)
-        if index == self.current_system:
-            self.notify("You are already in this system.", 3, DIM)
-        elif not target.discovered and distance > 310:
-            self.notify("This route is undiscovered and out of range.", 3, DIM)
-        elif self.player.credits < cost:
-            self.notify(f"Travel needs {cost} credits.", 3, RED)
-        else:
-            self.ask("Confirm sector travel", f"Travel to {target.name} for {cost} credits? Difficulty {target.difficulty}. Your destination is autosaved when autosaves are enabled.", lambda: self.jump_to_system(index))
-
-    def menu_sector(self):
-        self.page_panel("Sector navigation", "Choose a destination. Travel cost is shown before departure. Routes use 1-9, 0, -, =.")
-        rect = pygame.Rect(80, 146, 440, 396)
-        draw.rect(self.screen, BG, rect, border_radius=12)
-        min_x, max_x = min(s.x for s in self.systems)-60, max(s.x for s in self.systems)+60
-        min_y, max_y = min(s.y for s in self.systems)-60, max(s.y for s in self.systems)+60
-        for index, system in enumerate(self.systems):
-            x = rect.x+(system.x-min_x)/(max_x-min_x)*rect.w
-            y = rect.y+(system.y-min_y)/(max_y-min_y)*rect.h
-            color = WHITE if index==self.current_system else CYAN if system.discovered else EDGE
-            draw.circle(self.screen,color,(int(x),int(y)),7)
-            self.text(str(index+1),int(x)-12,int(y)+12,42,color,self.small)
-            self.button((548, 135+index*37, 650, 32), f"{index+1}. {system.name if system.discovered or index==self.current_system else 'Unknown route'} / D{system.difficulty}" if system.discovered else f"{index+1}. Unknown route", lambda i=index:self.request_jump(i), accent=index==self.current_system)
-        self.text("Bright: current | Teal: known | Gray: unknown", 80, 558, 440, DIM, self.small, 2)
-        self.button((76,604,210,44),"Back",self.back)
-
-    def draw_help_launcher(self):
-        draw.rect(self.screen, CARD, HELP_LAUNCH_RECT, border_radius=6)
-        key = pygame.key.name(self.settings['bindings']['Help']).upper()
-        self.text(f'Help [{key}]', HELP_LAUNCH_RECT.x+10, HELP_LAUNCH_RECT.y+5, 128, CYAN, self.small)
-
     def menu_flight_help(self):
         draw.rect(self.screen, PANEL, (160,116,960,488), border_radius=12)
         self.text('Flight controls',188,137,904,CYAN,self.big)

@@ -1,0 +1,4 @@
+# Local Python environment created by setup_linux.sh
+.venv/
+__pycache__/
+*.pyc

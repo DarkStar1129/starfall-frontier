@@ -40,10 +40,10 @@ HULL_ROLES = {
 SPECIALIST_RIGS = {
     'mining_focus': dict(name='Mining Focus Rig', price=460, power=22, cpu=22,
                          mining_rate_mult=1.25, mining_energy_mult=1.25,
-                         desc='+25% mining rate; +25% mining energy per cycle. Requires a mining tool.'),
+                         desc='+25% mining rate; +25% mining energy per cycle. Only affects fitted mining tools.'),
     'salvage_processor': dict(name='Salvage Processor Rig', price=490, power=18, cpu=26,
                               salvage_rate_mult=1.25, salvage_energy_mult=1.20,
-                              desc='+25% salvage rate; +20% salvage energy per cycle. Requires a salvage tool.'),
+                              desc='+25% salvage rate; +20% salvage energy per cycle. Only affects fitted salvage tools.'),
     'survey_telemetry': dict(name='Survey Telemetry Rig', price=420, power=8, cpu=24,
                             scan_mult=1.15, scan_cooldown_mult=.75, energy_cost_bonus=.10,
                             desc='Scan range x1.15 (strongest array wins); -25% scan cooldown; +10% weapon energy cost.'),

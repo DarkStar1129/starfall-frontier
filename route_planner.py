@@ -16,8 +16,17 @@ def empty_route():
     return {'stops':[], 'mode':'fewest'}
 
 
+# Single source of truth for travel rules; Travel, jumps and the planner all use these.
+JUMP_REACH = 310      # an undiscovered system can be reached within this chart distance
+REVEAL_RADIUS = 330   # arriving reveals systems closer than this
+
+
+def jump_price(distance, difficulty):
+    return int(18+distance*.11+difficulty*10)
+
+
 def jump_cost(source, target):
-    return int(18+math.hypot(target.x-source.x,target.y-source.y)*.11+target.difficulty*10)
+    return jump_price(math.hypot(target.x-source.x,target.y-source.y), target.difficulty)
 
 
 def validate_route(raw, systems, current):
@@ -33,9 +42,9 @@ def validate_route(raw, systems, current):
 
 @lru_cache(maxsize=128)
 def find_leg(catalog, origin, goal, mode, known):
-    """Dijkstra on (position, known systems). Arrival reveals neighbors <330 m.
+    """Dijkstra on (position, known systems). Arrival reveals neighbors within REVEAL_RADIUS.
 
-    The first jump still honors the 310 m undiscovered range. Knowledge is part
+    The first jump still honors the JUMP_REACH undiscovered range. Knowledge is part
     of the state, so a revealing detour is neither lost nor treated as free.
     Cost tuples give deterministic preference/tie breaking. Planning spends
     nothing and can include legs the player must earn credits for later.
@@ -47,7 +56,7 @@ def find_leg(catalog, origin, goal, mode, known):
     for i,s in enumerate(catalog):
         ds=[math.hypot(t[1]-s[1],t[2]-s[2]) for t in catalog]
         distances.append(ds)
-        reveal.append(sum(1<<j for j,d in enumerate(ds) if d<330))
+        reveal.append(sum(1<<j for j,d in enumerate(ds) if d<REVEAL_RADIUS))
     heap=[((0,0,0),origin,known,(),0,0,0)]
     best={(origin,known):(0,0,0)};expanded=0
     while heap:
@@ -58,8 +67,8 @@ def find_leg(catalog, origin, goal, mode, known):
         if expanded>25000:return (),known,'Search limit reached. Add a nearer stop first.'
         for j,target in enumerate(catalog):
             distance=distances[node][j]
-            if j==node or (not mask&(1<<j) and distance>310):continue
-            price=int(18+distance*.11+target[3]*10)
+            if j==node or (not mask&(1<<j) and distance>JUMP_REACH):continue
+            price=jump_price(distance,target[3])
             next_mask=mask|reveal[j]
             next_risk=risk+target[3]**2+(3 if target[4]=='Radiation' else 0)
             next_rank=ranking(hops+1,cost+price,next_risk)

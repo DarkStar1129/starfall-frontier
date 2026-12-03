@@ -425,7 +425,7 @@ class NavigationMixin:
             self.draw_map_labels(visible,selected,player)
         self.screen.set_clip(old_clip)
         draw.rect(self.screen,EDGE,MAP_RECT,1)
-        self.draw_target_panel(pygame.Rect(902,177,294,450),in_map=True)
+        self.draw_map_target_panel(pygame.Rect(902,177,294,450))
         self.text(f'Zoom {self.map_view.zoom:.2f}x | Sensor range {int(self.sensor_range())} m | Hostiles / loot show within sensor range.',76,631,1120,DIM,self.small)
         if not self.notifications:
             self.text('Squares: station/beacon | Triangles: hostiles | Circles: sites/loot | White: your ship',76,657,1120,DIM,self.small)
@@ -461,7 +461,8 @@ class NavigationMixin:
             draw.line(self.screen,color,(x,y),(x+sx*12,y),2)
             draw.line(self.screen,color,(x,y),(x,y+sy*12),2)
 
-    def draw_target_panel(self,rect=TARGET_RECT,in_map=False):
+    def draw_map_target_panel(self,rect=TARGET_RECT,in_map=True):
+        """Target details beside the tactical map; the flight HUD draws its own compact panel."""
         draw.rect(self.screen,PANEL,rect,border_radius=8)
         contact=self.selected_contact()
         x,y,width=rect.x+14,rect.y+12,rect.w-28
@@ -502,56 +503,6 @@ class NavigationMixin:
             draw.rect(self.screen,CARD,command,border_radius=6)
             self.text('Flight commands',command.x+9,command.y+5,command.w-18,WHITE,self.small)
             self.map_buttons.append((command,self.open_flight_commands))
-
-    def draw_navigation(self):
-        origin=self.player.pos-self.camera
-        safe=pygame.Rect(34,170,860,475)
-        if self.waypoint and self.waypoint['system_id']==self.systems[self.current_system].system_id:
-            pos=pygame.Vector2(self.waypoint['x'],self.waypoint['y']);delta=pos-self.player.pos
-            marker,offscreen=edge_indicator(pos-self.camera,origin,safe)
-            draw.circle(self.screen,CYAN,marker,13,2)
-            if offscreen and delta.length_squared()>1:
-                direction=delta.normalize();side=direction.rotate(90)
-                draw.polygon(self.screen,CYAN,[marker+direction*20,marker-direction*4+side*6,marker-direction*4-side*6])
-            closing=self.player.vel.dot(delta.normalize()) if delta.length_squared()>1 else 0
-            eta=f'ETA {math.ceil(delta.length()/closing)}s' if closing>5 else 'Moving away' if closing < -5 else 'No closing speed'
-            arrival='ARRIVED' if delta.length()<=self.waypoint.get('arrival_radius',75) else eta
-            self.text(f"{self.waypoint['label']} | {int(delta.length())} m | {arrival}",360,24,680,CYAN,self.small)
-        poi,station=self.nearest_interactable()
-        key=pygame.key.name(self.settings['bindings']['Interact']).upper()
-        if station or poi or self.near_beacon():
-            label='Dock at station' if station else 'Use jump beacon' if self.near_beacon() else f'Read {poi.name}' if poi.discovery_id and poi.resolved else f'Investigate {poi.name}' if poi.discovery_id or poi.survey_site else 'Silent Forge briefing' if poi.story_id else f'Extract {poi.name}' if poi.resource_id and not poi.resolved else f'Explore {poi.name}' if not poi.resolved else 'Site cleared'
-            self.text(f'[{key}] {label}',360,54,660,GREEN,self.small)
-        assist_key=pygame.key.name(self.settings['bindings']['Aim assist']).upper()
-        self.text(f"[{assist_key}] Aim assist: {'ON' if self.settings['aim_assist'] else 'OFF'}",938,478,326,CYAN if self.settings['aim_assist'] else DIM,self.small)
-        contact=self.selected_contact()
-        if contact:
-            point=contact.pos-self.camera
-            marker,offscreen=edge_indicator(point,origin,safe)
-            self.draw_brackets(marker,16 if offscreen else min(60,contact.radius),contact.color)
-            if offscreen:
-                delta=contact.pos-self.player.pos
-                if delta.length_squared()>1:
-                    direction=delta.normalize();side=direction.rotate(90)
-                    draw.polygon(self.screen,contact.color,[marker+direction*26,marker+direction*12+side*6,marker+direction*12-side*6])
-                self.text(f'{int(contact.pos.distance_to(self.player.pos))} m',marker.x-30,marker.y+24,120,contact.color,self.small)
-            solution=self.target_solution()
-            if solution:
-                aim=solution[0]-self.camera
-                if pygame.Rect(0,165,925,480).collidepoint(aim):
-                    draw.circle(self.screen,GREEN,aim,8,1)
-                    draw.line(self.screen,GREEN,aim+(-12,0),aim+(12,0),1)
-                    draw.line(self.screen,GREEN,aim+(0,-12),aim+(0,12),1)
-        self.draw_target_panel()
-        tracked=next((m for m in self.missions if m.mission_id==self.tracked_mission and m.active and not m.claimed),None)
-        if not tracked:tracked=next((m for m in self.missions if m.active and not m.claimed),None)
-        story_shown = self.draw_expedition_tracker()
-        if tracked and not story_shown:
-            draw.rect(self.screen,PANEL,(18,348,450,113),border_radius=8)
-            self.text('TRACKED MISSION',32,359,420,CYAN,self.small)
-            self.text(tracked.title,32,386,420,WHITE,self.small)
-            system=next(s.name for s in self.systems if s.system_id==tracked.system_id)
-            self.text(f'{system} | {tracked.status()}',32,414,420,DIM,self.small,2)
 
     def draw_jump_beacon(self):
         if not self.systems[self.current_system].has_station:

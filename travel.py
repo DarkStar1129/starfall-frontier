@@ -2,7 +2,7 @@
 import math
 import pygame
 from rendering import draw
-from route_planner import jump_cost
+from route_planner import jump_cost, JUMP_REACH
 from interface import BG, WHITE, DIM, CYAN, EDGE, GREEN, YELLOW, RED
 
 DEPARTURE_RANGE = 240
@@ -15,7 +15,7 @@ class TravelMixin:
         target, current = self.systems[index], self.systems[self.current_system]
         distance = math.hypot(target.x-current.x, target.y-current.y)
         cost = jump_cost(current,target)
-        reachable = target.discovered or distance <= 310
+        reachable = target.discovered or distance <= JUMP_REACH
         reason = ('Current system' if index == self.current_system else
                   'Explore nearer systems first' if not reachable else
                   f'Need {cost-self.player.credits} more credits' if self.player.credits < cost else '')
