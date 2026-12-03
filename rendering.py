@@ -1,0 +1,165 @@
+"""Render a stable 1280x720 layout at display density, without scaling gameplay.
+
+Canvas is a real Surface (screenshots and SDL still work). Only drawing calls
+use logical coordinates. The draw adapter never modifies pygame globally.
+"""
+from collections import OrderedDict
+import pygame
+
+LOGICAL_SIZE = (1280, 720)
+QUALITY_LABELS = {'native': 'Native / up to 4K', 'balanced': 'Balanced / up to 1440p',
+                  'performance': 'Performance / 720p'}
+CACHE_BYTES = 48 * 1024 * 1024
+
+
+def render_size(viewport_size, quality='native'):
+    cap = {'native': 3, 'balanced': 2, 'performance': 1}.get(quality, 3)
+    scale = max(1, min(cap, viewport_size[0]/1280, viewport_size[1]/720))
+    return tuple(round(n*scale) for n in LOGICAL_SIZE)
+
+
+class Artwork(pygame.Surface):
+    """Logical sprite plus its original, unshrunk source pixels."""
+    def __init__(self, source, size):
+        super().__init__(size, pygame.SRCALPHA)
+        self.blit(pygame.transform.smoothscale(source, size), (0, 0))
+        self.original = source
+        self.base_size = tuple(size)
+        self.rotation = 0
+
+
+def rotate_artwork(source, angle):
+    # Keep the same logical bounds/heading as the original game.
+    rotated = pygame.transform.rotate(source, angle)
+    if not isinstance(source, Artwork):
+        return rotated
+    result = Artwork.__new__(Artwork)
+    pygame.Surface.__init__(result, rotated.get_size(), pygame.SRCALPHA)
+    result.blit(rotated, (0, 0))
+    result.original = source.original
+    result.base_size = source.base_size
+    result.rotation = source.rotation + angle
+    return result
+
+
+class Font:
+    """Stable layout metrics with glyphs rasterized at the current density."""
+    def __init__(self, names, size, bold=False, density=1):
+        self.logical = pygame.font.SysFont(names, size, bold=bold)
+        self.high = pygame.font.SysFont(names, max(1, round(size*density)), bold=bold)
+        self.density = density
+        self.cache = OrderedDict()
+
+    def size(self, text):
+        return self.logical.size(text)
+
+    def get_linesize(self):
+        return self.logical.get_linesize()
+
+    def render(self, text, antialias, color, background=None):
+        key = (text, antialias, tuple(pygame.Color(color)),
+               tuple(pygame.Color(background)) if background is not None else None)
+        if key in self.cache:
+            self.cache.move_to_end(key)
+            return self.cache[key]
+        low = self.logical.render(text, antialias, color, background)
+        result = (Artwork(self.high.render(text, antialias, color, background), low.get_size())
+                  if self.density > 1 and low.get_width() else low)
+        self.cache[key] = result
+        if len(self.cache) > 128:
+            self.cache.popitem(last=False)
+        return result
+
+
+class Canvas(pygame.Surface):
+    def __init__(self, size):
+        super().__init__(size)
+        self.density = size[0] / 1280
+        self.cache = OrderedDict()
+        self.cache_bytes = 0
+        self.logical_clip = pygame.Rect(0, 0, *LOGICAL_SIZE)
+
+    def point(self, point):
+        return tuple(round(n*self.density) for n in point)
+
+    def rect(self, rect):
+        rect = pygame.Rect(rect)
+        x, y = self.point(rect.topleft)
+        right, bottom = self.point(rect.bottomright)
+        return pygame.Rect(x, y, right-x, bottom-y)
+
+    def width(self, width):
+        return max(1, round(width*self.density)) if width else 0
+
+    def fill(self, color, rect=None, special_flags=0):
+        return super().fill(color, self.rect(rect) if rect is not None else None, special_flags)
+
+    def set_clip(self, rect=None):
+        self.logical_clip = pygame.Rect(rect) if rect is not None else pygame.Rect(0, 0, *LOGICAL_SIZE)
+        return super().set_clip(self.rect(self.logical_clip))
+
+    def get_clip(self):
+        return self.logical_clip.copy()
+
+    def blit(self, source, dest, area=None, special_flags=0):
+        position = dest.topleft if isinstance(dest, pygame.Rect) else dest[:2]
+        size = self.point(source.get_size())
+        size = (max(1, size[0]), max(1, size[1]))
+        if self.density == 1:
+            image = source
+        elif isinstance(source, Artwork):
+            # Quantizing to one degree bounds rotation churn; zero remains exact.
+            angle = round(source.rotation) % 360
+            key = (source.original, source.base_size, angle, size)
+            image = self.cache.get(key)
+            if image is None:
+                base = self.point(source.base_size)
+                image = pygame.transform.smoothscale(source.original, base)
+                if angle:
+                    image = (pygame.transform.rotate(image, angle) if angle % 90 == 0
+                             else pygame.transform.rotozoom(image, angle, 1))
+                if image.get_size() != size:
+                    image = pygame.transform.smoothscale(image, size)
+                cost = image.get_pitch()*image.get_height()
+                while self.cache and self.cache_bytes + cost > CACHE_BYTES:
+                    _, old = self.cache.popitem(last=False)
+                    self.cache_bytes -= old.get_pitch()*old.get_height()
+                if cost <= CACHE_BYTES:
+                    self.cache[key] = image
+                    self.cache_bytes += cost
+            else:
+                self.cache.move_to_end(key)
+        else:
+            image = pygame.transform.smoothscale(source, size)
+        return super().blit(image, self.point(position), self.rect(area) if area is not None else None, special_flags)
+
+
+class Draw:
+    """The four primitives used by the game, also compatible with plain Surfaces."""
+    @staticmethod
+    def rect(surface, color, rect, width=0, **corners):
+        if isinstance(surface, Canvas):
+            rect, width = surface.rect(rect), surface.width(width)
+            corners = {key: round(value*surface.density) if value > 0 else value for key, value in corners.items()}
+        return pygame.draw.rect(surface, color, rect, width, **corners)
+
+    @staticmethod
+    def circle(surface, color, center, radius, width=0):
+        if isinstance(surface, Canvas):
+            center, radius, width = surface.point(center), max(0, round(radius*surface.density)), surface.width(width)
+        return pygame.draw.circle(surface, color, center, radius, width)
+
+    @staticmethod
+    def line(surface, color, start, end, width=1):
+        if isinstance(surface, Canvas):
+            start, end, width = surface.point(start), surface.point(end), surface.width(width)
+        return pygame.draw.line(surface, color, start, end, width)
+
+    @staticmethod
+    def polygon(surface, color, points, width=0):
+        if isinstance(surface, Canvas):
+            points, width = [surface.point(p) for p in points], surface.width(width)
+        return pygame.draw.polygon(surface, color, points, width)
+
+
+draw = Draw()

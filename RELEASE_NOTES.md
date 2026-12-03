@@ -1,0 +1,491 @@
+# v3.26 — actionable travel shortcut
+
+- Replaced the vague "Travel: other systems" flight hint with the assigned key,
+  destination selection, and the station/beacon departure requirement.
+- Added the assigned Travel key to the system boundary hint and named its
+  Controls entry "Travel / sector map". Existing custom bindings are preserved.
+- Verified default G and a saved/reloaded F8 binding through real flight input,
+  the toolbar, and contextual HUD hints, including maximum text size.
+- Save format remains 14.
+
+# v3.25 — removed blue engine dots
+
+- Removed both procedural engine-glow circles from Player.draw. This removes
+  the bright blue/white dot on all ten player hulls, as shown in the report.
+- Retained the PNG artwork, correct ship heading, forward weapon fire, and
+  temporary shield-hit rings. Gameplay and save format 14 are unchanged.
+- Updated the existing orientation check to retain nose/tail/projectile checks
+  without requiring the removed glow. All 11 orientation/rendering tests pass;
+  headless gameplay/menu smoke passes. Visually inspected all ten hulls.
+
+# v3.24 — multi-system route planner
+
+- Added up to six ordered destination stops, automatic intermediate hops, return
+  trips, and Fewest Jumps / Cheapest / Safer preferences. Search models actual
+  per-jump discovery and destination-based credit costs; planning is free.
+- Added a paged itinerary with per-leg cost/threat/hazard/departure information,
+  total budget and shortfall, stop removal/clearing, and next-jump confirmation.
+- Highlighted the planned path on the sector chart and added a compact flight
+  route readout. Travel selects the next planned hop. Arrival advances stops;
+  detours and newly revealed systems recalculate the remaining itinerary.
+- Departure/affordability checks remain in place. No automatic jumps, credit
+  reservation, or mining interruptions merely from planning. Existing travel,
+  mining feedback, hull artwork, cargo sizes, and combat balance are retained.
+- Format 14 stores route stops/preferences. Imports formats 2–14; older saves
+  receive an empty route. Invalid route metadata is rejected before loading.
+- 307 tests passed; smoke covers 120 flight frames, 27 menu views, tactical map.
+  Inspected planner pages, sector chart, and flight at 130% text size.
+
+# v3.23 — better mining and salvage feedback
+
+- Added animated cyan mining / amber salvage beams with surface contact sparks
+  and brief local yield labels. Effects render before HUD panels and consume
+  no gameplay RNG; pause/map screens freeze their clock.
+- Added cycle bars/countdowns, next-yield previews, remaining deposits, cargo
+  space/percentage, range, last yield, run totals, and explicit stop reasons.
+  Preview and actual recovery share the same stock/cargo-limited yield plan.
+- Added clickable Start / Stop / Resume to the contextual extraction panel,
+  honoring rebound keys and suppressing weapon fire when clicking the panel.
+- Replaced routine cycle notification spam with local feedback. Added a 90%
+  cargo warning and amber bar; depletion and full-hold stops remain explicit.
+- Retained mining/salvage rates, costs, cargo sizes, sound assets, and format-13
+  saves. Existing partial cycles resume manually; transient feedback resets.
+- 299 tests passed; gameplay/menu smoke passed. Inspected mining, salvage, and
+  full-cargo views at 130% text size; effects also tested at 1440p density.
+
+# v3.22 — varied exploration sites
+
+- Added six authored optional sites: Fractured Comet, Silent Convoy Graveyard,
+  Ion Storm Observatory, Drifting Lifeboat Beacon, Ancient Survey Relay, and
+  Sealed Fabrication Vault. Two contacts per system, with all six types across
+  the first three systems, complement existing story discoveries.
+- Each site offers two one-time approaches with visible costs and rewards:
+  fitted mining/salvage opportunities, shield/energy tradeoffs, rescue dispatch,
+  research, faction reputation, or mapping the local system. No added hostiles
+  or direct hull damage. Safe scanner-only alternatives remain available.
+- Added survey pages, Journal → Sites, and navigation/scan integration. Menus
+  pause flight and support Escape, mouse, tab focus, and 130% text.
+- Bulk rewards remain in finite extractable deposits; full holds cannot discard
+  them. Choices, partial extraction, and depletion persist across saves/travel.
+- Save format 13 imports formats 2–13, appending sites without moving existing
+  objects. Validation rejects duplicate rewards and inconsistent site/deposit
+  state before applying a load. Older builds cannot read new format-13 saves.
+- 293 tests passed; smoke test rendered 120 flight frames, 26 menu views, and
+  tactical map. Existing hull art, cargo capacities, and combat balance retained.
+
+# v3.21 — distinct hull artwork
+
+- Added individual HD sprites for Prospector, Magpie, Kestrel, Bastion, and
+  Shrike; replaced the Mule sprite with a cargo-pod transport design. All ten
+  hulls now have unique PNGs and recognizable silhouettes.
+- Added thumbnails to Shipyard and Specialist builds lists; placed the selected
+  hull portrait clear of its tabs. Supports 130% text and native HD rendering.
+- Included HULL_GUIDE.png with enlarged and flight-size views of all ten hulls.
+- Preserved save format 12, ship orientation, gameplay stats, larger cargo holds,
+  existing environment artwork, and audio.
+- Full regression suite: 286 tests passed; headless gameplay/menu smoke passed.
+
+# v3.20 — four times the cargo capacity
+
+- Quadrupled base cargo capacity on all ten hulls. Rustwing: 45 → 180; Mule:
+  95 → 380; Prospector: 135 → 540. Cargo specialists retain their advantage.
+- Quadrupled cargo upgrade bonuses: Expanded Hold research +100, Advanced Frames
+  +180, Expanded Cargo Rig +180, Belt Reclaimer Controller +60. Updated item
+  descriptions and README tables to match actual fitting previews and HUD values.
+- Existing campaigns receive the new capacities on load. Resource quantities,
+  unit space, prices, research costs, fitting requirements, speed penalties,
+  mission reservations, and unlimited station hangars remain unchanged.
+- Capacity-boundary tests now exercise the larger holds; an old full starter-save
+  fixture loads with extra space, mines a 100-unit deposit without docking,
+  and saves/reloads all 145 carried units intact. Save format remains 12.
+- Full regression suite: 284 tests passed.
+
+# v3.19 — repaired asteroids and subtle nebula haze
+
+- Replaced the plain and ore asteroid PNGs with complete high-resolution sprites:
+  removed interior transparency holes, clipped ore-rock edges, and the stray
+  neighboring sprite strip. Transparent padding keeps silhouettes intact.
+- Replaced the large solid purple placeholder disc with faint procedural haze
+  behind the starfield; removed the fixed Ancient Signal placeholder outline.
+- Cached haze generation once; no new dependencies or per-frame pixel generation.
+- Existing saves, resources, mining, hazards, combat balance, and actual contact
+  rings are unchanged. The same repaired sprites serve all graphics modes.
+- 283 tests passed, with pixel/mask regressions for asteroid integrity, subtle
+  backdrop transitions, visible stars, and all three graphics modes.
+
+# v3.18 — native HD graphics
+
+- Added display-density rendering up to 3840×2160 for the world, menus, HUD,
+  map, and text. Higher display modes no longer simply stretch a 720p frame.
+- Preserved original source artwork when drawing ships, enemies, stations,
+  projectiles, environment objects, and icons; filtered rotations at HD sizes.
+- Added Native, Balanced (1440p cap), and Performance (720p) graphics modes in
+  Video settings. Native is the default; the choice saves immediately.
+- Kept logical layout, field of view, mouse aiming, and button hitboxes stable.
+  Ultrawide/other aspect ratios retain letterboxing. Resolution previews still
+  revert unless confirmed. Safe-video starts with Performance graphics.
+- Bounded transformed-image and text caches. No new dependencies or art pack.
+- Save format 12 and v3.17 combat tuning are retained. 280 tests passed.
+
+# v3.17 — lower hostile damage and slower fire
+
+- Halved incoming hostile damage relative to v3.16 at every system difficulty.
+- Doubled ordinary and boss weapon cooldowns, including charged beams and both
+  Forge Warden phases. Normal projectile sustained damage is about 75% lower.
+- Added 0.8–1.6 seconds before newly spawned enemies' first normal shot.
+- Doubled repeat reinforcement intervals to 10–15 seconds and mine drops to 8
+  seconds. Existing engagement-distance and reinforcement limits still apply.
+- Existing saves receive the tuning without a new campaign. Player weapons,
+  ship stats, destruction/recovery rules, and save schema remain unchanged.
+- 272 tests passed, including a starter-ship encounter against four gunships,
+  projectile counts over time, boss phases, and reinforcement/minelayer spacing.
+
+# v3.16 — weapons fire from the nose
+
+- Corrected the shared ship-sprite rotation offset by 180 degrees. Player and
+  enemy artwork now faces the same direction as weapon aim and muzzle placement.
+- Engine glow now aligns with the stern. Original art files are unchanged.
+- Added rendered-pixel checks for nose/exhaust alignment across eight directions,
+  mouse aiming across all ten hulls, and enemy orientation.
+- 268 tests passed; all five source hull sprites were visually checked firing
+  up, right, down, and left. Save format remains 12.
+
+# v3.15 — combat balance and reliable ship destruction
+
+- Fixed lethal damage going below zero and subsequent hits continually resetting
+  the recovery countdown. Destroyed ships cannot move, fire, regenerate, extract,
+  collect loot, or issue flight commands during the countdown.
+- Added a visible 2.5-second destruction/recovery screen. Recovery costs up to
+  10 unreserved scrap, protects mission cargo/station storage/equipment, returns
+  to the departure point, clears dangerous ordnance, and grants five seconds of
+  protection. Pause and save/load remain available.
+- Hostile damage is 50/60/70/80/85% of previous values in difficulties 1/2/3/4/5+.
+  Normal firing cooldowns are 20% longer. Boss attack timings remain unchanged.
+- Distant enemies disengage; offscreen summoners no longer build unlimited armies.
+  New reinforcements are limited to 24 simultaneous enemies.
+- Existing negative-hull saves recover safely. The optional saved recovery timer
+  retains schema-12 compatibility; older saves default to no recovery shield.
+
+# v3.14 — clearer flight and reachable travel
+
+- Replaced persistent empty target/command panels with compact, contextual HUD
+  cards; reduced labels/rings to selected or nearby sites, dimmed nebula backdrop,
+  and added a bottom action bar with clickable weapon selection.
+- Travel opens anywhere. Reachable routes show names, difficulty, and cost;
+  destination selection and purchase confirmation are separate actions.
+- Starting and jump-arrival positions are within the 240 m departure radius.
+  Distant ships can approach their station/beacon from the travel screen.
+- Nav contacts now offer automatic Approach to sites, with manual cancellation.
+  System-edge guidance explains inter-system travel.
+- Manual thrust reaches hull speed; idle drag scales with elapsed time.
+- Saves retain format 12. Audio and all existing assets remain bundled unchanged.
+- 248 automated tests passed, including real departure/return, distant approach,
+  stationless travel, HUD input handling, flight speed, and save restoration.
+
+# v3.13 — sound and atmosphere
+
+- Added 31 original offline audio assets: adaptive exploration/station/combat/boss
+  scores, environmental ambience, engine and extraction loops, and gameplay effects.
+- Combat effects attenuate and pan with distance. Nearby threats drive the score;
+  menus stop flight loops. Audio supplements existing visible feedback.
+- Added master/music/ambience/effects volume, mute, focus-loss mute, test sound,
+  and device retry in Settings → Sound / atmosphere.
+- Missing devices/assets fail safely to silent play; --no-audio skips initialization.
+- Saves remain format 12. Existing art and gameplay features are retained.
+
+# v3.12 — selectable video resolutions
+
+- Settings now has a Video / resolution page with windowed presets through 4K,
+  ultrawide and other aspect ratios, and display-reported fullscreen modes.
+  Desktop/native fullscreen and separately remembered window/fullscreen sizes
+  are supported. Manual resize and custom --window-size remain available.
+- Applying a change pauses gameplay for a 15-second real-time preview. Keep or
+  Enter confirms and saves; Esc, F11, Revert, or timeout restores the previous
+  display. F11 toggles use this same recovery flow.
+- Failed changes restore the previous mode, with a safe-window fallback. A saved
+  fullscreen size unavailable on the current display opens windowed instead.
+  --safe-video starts in a safe 960x540 window without changing campaign saves.
+- Original 1280x720 logical rendering and aspect-preserving scaling are retained.
+  Mouse coordinates track the viewport at every size; non-16:9 displays have bars.
+  These are output-resolution options, not higher-detail assets or increased FOV.
+- Save schema remains 12. Existing campaigns, settings, and custom controls remain
+  supported; legacy fullscreen settings migrate to Desktop/native.
+- 221 tests passed, including 16 video regressions. Normal and --safe-video Linux
+  smoke checks each render 23 menus and the tactical map. Ten output-resolution
+  views inspected at 130% text, including 800x450, 1080p, QHD, 4K, and ultrawide.
+- Native GPU/compositor fullscreen switching still needs a check on the user's
+  desktop; automated tests use the SDL dummy backend with injected mode lists.
+
+# v3.11 — faction reputation
+
+- Three civilian station factions: Frontier Union, Helix Research, Belt Cooperative.
+- Mission sponsors and +10 standing shown on mission cards. First discovery
+  recovery grants +4 to the relevant faction; final Silent Forge hand-in grants
+  +15 to all three. Claim/recovery state prevents repeat awards.
+- Six ranks from Disfavored to Allied, bounded -100 to +100. Matching stations
+  apply up to 15% discounts or 10% surcharges to repairs, new hulls, and purchased
+  fitting equipment, including complete-build invoices. Services always remain open.
+- Three free permanent utility modules claimable at Respected (50). Claims are
+  saved and checked against equipment ownership. Gear must be fitted normally.
+- Repeatable local supply deliveries consume unreserved ship/local-hangar stock
+  for +5 standing. Confirmation shows the exact cost and capped gain; no stock
+  is spent at maximum standing or when resources are insufficient.
+- Confirmed abandonment of a tracked unfinished mission costs 5 sponsor standing
+  and resets progress; completed and claimed contracts cannot be abandoned.
+- Optional paused reputation screen from Station [8] or Pause, with ranks,
+  rewards, station locations, recent changes, and visible action requirements.
+- Save format 12 imports formats 2–12. Old campaigns receive standing for claimed
+  missions, archived discoveries and completed Silent Forge, without duplicating
+  material/credit rewards. Keep a backup before upgrading for use with old builds.
+- 205 regression tests passed, including 14 new faction tests and an extended
+  full Silent Forge combat/reload test. Linux smoke renders 22 menus.
+- v3.10.1 version-label and dismissible-help fixes retained; no art replaced.
+
+# v3.10.1 — launch version and flight-help fixes
+
+- Fixes the main menu's hardcoded v3.7 label. Menu, window title, command-line
+  output, and save metadata share the release value in version.py. Added
+  `bash run_linux.sh --version` to identify the extracted copy being launched.
+- Removes the persistent in-flight wall of key mappings. New and loaded games
+  enter normal gameplay with help closed, including profiles with an old
+  `show_help: true` setting. Other preferences and key bindings are retained.
+- Optional two-page help opens from H, a small HUD Help button, Pause, or Settings.
+  It pauses gameplay and has a prominent Close button. Escape and the rebound
+  Help key both dismiss it and return to the previous screen.
+- Closing help cannot fire through the button, and gameplay resumes after closing.
+  Reading help freezes combat, movement, extraction, cooldowns, and maneuvers.
+- Save format remains 11; no campaign migration or new game is required for
+  v3.10 saves. The ten hulls and specialist builds remain available.
+- Eight targeted regression tests plus the existing suite: 191 tests passed.
+  Linux smoke renders 21 menus; seven startup/help/menu views checked at 130% text.
+
+# v3.10 — specialized builds and ten ship hulls
+
+- Five new hulls: Kestrel Pathfinder, Prospector Mining Barge, Magpie Recovery
+  Tug, Bastion Siege Cruiser, and Shrike Missile Corvette. Each has distinct
+  durability, speed, cargo, fitting capacity, and role bonuses/tradeoffs.
+- Original hull base stats and fitting slots remain. Viper gains energy-weapon
+  damage, Mule salvage rate, Bulwark kinetic damage, and Horizon a shorter scan
+  cooldown while retaining its scan-range bonus. Rustwing stays a generalist.
+- Five specialist rigs tune mining, salvage, scanning, missiles, and kinetic
+  weapons. Their bonuses affect real extraction cycles, energy use, scanner
+  timing, projectile damage, and target prediction.
+- Ten complete build recipes with role/stat previews and itemized equipment,
+  costs, ownership, and unlock requirements. Assemble at any station; only
+  missing purchasable gear and the hull are charged. Research and discovery
+  fabrication remain progression requirements, with no reward bypass.
+- Shipyard cards now preview before purchase. Keyboard and mouse pagination
+  reach all hulls/builds, and Saved loadouts also opens Specialist builds.
+- Assembly validates the complete fit, current cargo, unlocks, credits, and
+  station access before committing. Owned equipment, previous hulls, mission
+  cargo, hangars, and custom saved loadouts are preserved. Successful changes
+  trigger enabled autosaves; failed transactions spend nothing.
+- Hull switching no longer refills health or energy for free. Existing current
+  values and cooldowns carry over, capped at the new maximums. Use station repair.
+- Save format 11 imports formats 2–10, retaining v3.9 flight commands. New hull
+  ownership and fits save/load with existing validation; unknown or unowned
+  active hulls reject before changing the campaign.
+- 19 new regression tests; all 183 tests pass. Linux smoke renders 20 menu
+  screens. Twelve fleet/fitting views inspected at 130% text.
+
+New hulls reuse existing ship sprites; all 104 original PNG assets are unchanged.
+This remains a Python source release. Physical CachyOS/NVIDIA testing and extended
+combat/economy balance testing are still outstanding. Read README.md for the full
+roster, recipe workflow, rig details, and save upgrade instructions.
+
+# v3.9 — approach, orbit, and keep at range
+
+- B approaches the selected contact and brakes within interaction range; N orbits
+  it; I approaches or backs away to hold a chosen range. All keys are rebindable.
+- X brakes to a stop. Manual movement and boost immediately take over; a changed,
+  cleared, destroyed, or lost target cancels the command and brakes.
+- Z opens flight command options: orbit/keep distances from 100–1,200 m in 50 m
+  steps and clockwise/counterclockwise orbit. Defaults are 300 m and 450 m.
+- Clickable flight controls show the current mode, range, and orbit direction.
+  The tactical map also opens command options for its selected contact. Expanded
+  two-column help and five Controls pages support the new actions at 130% text.
+- Guidance follows target velocity with bounded ship acceleration and speed.
+  Approach stops inside station/site/resource interaction range; docking, mining,
+  firing, boost, and sector travel remain explicit player actions.
+- Pause, map, and menus suspend commands. Docking, successful travel, death, and
+  New Game clear them. Starting extraction cancels movement assistance.
+- Save format 10 retains valid active commands with the existing selected target
+  and ship velocity. Formats 2–9 import with manual flight and all prior campaign
+  features retained. Malformed command records are rejected before mutation.
+- Preferred ranges and direction persist in settings; older custom keybindings
+  survive collisions with new defaults. Check H or Controls after upgrading.
+- 19 new regression tests cover real flight physics, 20/60/120 Hz stability,
+  moving targets, braking/manual override, interactions, command UI, preference
+  migration, save continuation, and invalid-save rejection. All 164 tests pass.
+
+Read README.md for controls, limitations, and upgrade instructions. Back up saves
+before upgrading: older versions cannot read new format-10 saves. Commands do not
+avoid hazards or perform travel autopilot, and faster targets may escape.
+
+# v3.8 — station hangars and mission cargo protection
+
+- New station hangars [7] hold ordinary materials separately at each station.
+  Store/take 1, 10, or all of a material; Store all materials deposits everything
+  supported. Retrieval is limited by available cargo capacity without losing stock.
+- Inspect known remote hangars with View next station. Transfers require docking
+  at the station that owns the stock. Stored resources persist through travel,
+  saves, and ship loss; a new campaign starts with empty hangars.
+- The cargo exchange [6] now selects ship or local hangar stock. Ordinary sales
+  exclude mission reserves. Sell reserved opens an explicit confirmation for
+  that transaction, without disabling protection afterward.
+- The active Silent Forge hand-in reserves 20 ore or 8 scrap + 4 engine parts.
+  Quantities are allocated once across home storage, ship, and other hangars;
+  transfers and objective changes automatically update the allocation.
+- Research uses unreserved ship plus local-hangar supplies. Mission hand-ins can
+  consume reserved ship/home-hangar stock and still enforce their mining/salvage
+  proof. Completed research and hangar transfers trigger enabled autosaves.
+- Mission progress and objective routing account for materials stored at home.
+  Updated station, hangar, exchange, confirmation, research, and mission screens
+  remain readable at 130% text.
+- Save format 9 validates station identifiers, known materials, and integer stock
+  before loading. Formats 2–8 import with empty hangars and retain existing player
+  and mission progress. Backup recovery and New Game are covered by tests.
+- 18 new regression tests cover conservation, full and overloaded holds,
+  zero-weight resources, station access, remote views, protected sales/research,
+  confirmed overrides, mixed-source hand-ins, migrations, and corrupt-save rejection.
+
+# v3.7 — Operation: Silent Forge
+
+- One complete authored mission links ship-log recovery, a marked mining deposit,
+  a salvage hulk, earned fittings, travel, a boss encounter, and a return reward.
+- Accept at the Vesper-9 station mission board or through O. Starting support
+  supplies 100 credits and owned mining/salvage tools; equipment remains an
+  explicit fitting choice.
+- Mine 20 ore at SF-01, deliver it, then recover and deliver 8 scrap and 4 engine
+  parts from SF-02. Material hand-ins consume cargo and advance only once.
+- Earn the Forge Relay Shield and Breach Coupler, fit both, then claim full ship
+  service and a travel allowance before heading to Kharon Belt.
+- Scan and approach the relay, then explicitly deploy the code to spawn the
+  Forge Warden. Its charged plasma attacks accelerate at half hull, when it
+  deploys a single two-drone escort wave.
+- Return the secured archive for 900 credits, 12 research data, and an owned
+  Railgun. The two breach modules remain available for later loadouts.
+- O opens the mission journal, with briefings, exact progress, reward previews,
+  requirements, and objective waypoints. Tracking from a station correctly
+  undocks into flight. A flight tracker shows the current step and boss phase.
+- Save format 8 persists objectives, hand-ins, equipment, relay survey, boss
+  damage/attack timers, and the escort wave. Milestones, relay surveying, and
+  victory trigger enabled autosaves. Loading or revisiting cannot duplicate
+  the boss or mission rewards.
+- Formats 2–7 remain importable. Existing campaigns gain the story sites and
+  unaccepted contract without resetting encounters or stock. A previously
+  archived home-system log satisfies the first objective without another payout.
+- Existing custom flight keys are retained when the new O action conflicts.
+  The expanded help and mission screens support 130% text.
+- Tests cover the complete route with real extraction, fitting, travel charges,
+  projectiles and boss AI; mid-battle save/resume; reward gates; migrations;
+  malformed-save rejection; and station tracking followed by saving in flight.
+
+# v3.6 — mining and salvaging
+
+- Two finite mining deposits and an industrial salvage hulk in every system,
+  with Resources contact filtering and reliable scanner discovery.
+- Mining Laser, Strip Miner, and Salvage Cutter utility modules. Existing Salvage
+  Drone and Prospector Recovery Array now actively salvage while retaining their
+  other benefits. The starting credits cover either basic extraction tool.
+- Visible extraction beams, cycle progress, remaining stock, and cargo usage.
+  Range, speed, energy, combat interruption, and hold capacity affect operations.
+- Enemy deaths leave persistent salvage wrecks in addition to normal loot;
+  boss wrecks contain more material. Original asteroid/wreck/station encounters
+  also expose workable resources when activated.
+- Station Cargo exchange buys ore, scrap, and components. Sell a small batch or
+  confirm a whole-material sale; retain materials needed for research.
+- Partial work and remaining stocks persist; depleted sites stay depleted.
+  Loading requires manually restarting extraction. No excess yield is discarded
+  when a cycle reaches the cargo limit.
+- F starts/stops extraction, E works at nearby resources, station 6 opens sales.
+  Flight binding migration preserves existing custom keys.
+- Save format 7 imports formats 2–6 and adds deposits to existing visited systems
+  without resetting encounters. Older game builds cannot read new saves.
+- Fixed save rejection after flight advanced a fractional damage timer, mission
+  reward cargo accounting, and zero-cargo loot collection with overloaded old holds.
+- 110 regression tests, 16-menu Linux smoke test, and 130% text visual checks.
+
+Read README.md for a first mining trip, tool statistics, and upgrade instructions.
+
+# v3.5 — deeper ship fitting
+
+- Two utility slots on most hulls and three on the Horizon; one or two rig slots
+  depending on hull. Engines, shields, and three weapon hardpoints remain.
+- Hull-specific power and CPU budgets, including all three fitted weapons.
+  Existing saves retain their loadouts and gain empty additional slots.
+- Two support utilities and six rigs introduce damage, armor, cargo, capacitor,
+  speed, recharge, and fitting-capacity tradeoffs. Distinct utility traits combine;
+  scanner bonuses use the strongest array and damage bonuses add together.
+- Slot-based fitting screen with equipment previews, credit costs, actual ship
+  statistics, and clear rejection reasons. Applying is an explicit action.
+- Three player-defined loadouts per owned hull: Combat, Exploration, and Salvage.
+  Replacing a preset requires confirmation; applying uses already-owned equipment.
+- Invalid fits and incompatible hull changes preserve credits and equipment.
+  Cargo-reducing changes cannot discard materials, and refitting does not heal.
+- Cargo usage follows physical inventory; spending materials frees space.
+- Autosaves after fitting changes, hull changes, and loadout storage/application.
+- Save format 6 includes additional slots and per-hull loadouts, validates them
+  before loading, and imports formats 2–5. New saves require v3.5.
+- 84 automated tests; fitting, weapon, loadout, and shipyard screens inspected at
+  130% text. Original integrated artwork is unchanged.
+
+Read README.md for fitting controls, hull limits, item costs, and upgrade steps.
+
+# v3.4 — meaningful discoveries
+
+- Four discovery sites in every system: ship log, abandoned research station,
+  unusual signal, and rare material deposit; 48 sites across the standard sector.
+- Sixteen authored records across four expedition stories, with clues that reveal
+  the next local site and offer a waypoint. Story variants recur across systems.
+- Scan, investigate, and explicitly recover each record/sample. Recoveries pay
+  out once and persist through saving, loading, and return visits.
+- Persistent exploration journal with Records, Blueprints, and Samples pages.
+- Three rare materials in dedicated storage, protected from full cargo holds.
+- Four equipment projects unlocked by exploration and fabricated at stations:
+  Cartographer Survey Array, Living-Lattice Shield, Echo-Stabilized Drive,
+  and Prospector Recovery Array. Fabricated equipment is fitted in the equipment bay.
+- Discoveries filter in the contact list; K opens the journal; scan/interaction
+  prompts follow rebound controls. Existing key bindings migrate safely.
+- Autosaves after recovery and fabrication when autosaves are enabled.
+- Older saves gain discovery sites without resetting existing encounters.
+- Save format 5 validates journal/site references, sample balances, and fabricated
+  equipment before loading. Earlier game versions cannot read format-5 saves.
+- 65 automated tests, including an exploration-only path to all four new modules.
+
+Read README.md for the discovery loop, recipe costs, and upgrade instructions.
+
+# v3.3 — navigation and targeting
+
+- Right-click selection, nearest-hostile and next-hostile shortcuts, and clear target.
+- Target brackets, off-screen direction markers, distance, hull/shields, and weapon readiness.
+- Predictive lead marker for the selected hostile, plus optional persistent aim assist.
+- Tactical map with 1–8× zoom, middle-button panning, ship centering, and fit-to-system.
+- Remembered label/site/hostile/loot layers; map labels avoid overlapping each other.
+- Map and minimap selection/waypoints; map clicks keep the tactical map open.
+- Contacts menu with distance sorting and site/hostile/loot filters.
+- Waypoint arrival feedback, closing-speed ETA, clear and return-home shortcuts.
+- Jump beacons provide a reachable departure point in systems without a station.
+- Selected targets save with encounters; existing v3.2 saves and custom bindings load.
+- In-game help and three control-binding pages include the new actions.
+- 51 automated tests, including targeting math, save compatibility, and beacon travel.
+
+Aim assist starts off. It helps aiming only; the player still flies and fires.
+Read README.md for map controls and upgrade instructions.
+
+# v3.2 — usability and saves
+
+- Start menu with Continue, New Game, Resume session, Load, Settings, and Quit.
+- Pause on Esc or loss of window focus; confirmations protect unsaved progress.
+- Three manual slots, Quicksave, three rotating autosaves, metadata, and backups.
+- Atomic save writes and fully staged validation before loading a session.
+- Save enemy/loot/projectile/mine state and restore visited-system encounters.
+- Import older v2/v3 saves without overwriting them.
+- Clickable, paginated station menus; no inaccessible entries beyond old list limits.
+- Persistent 100/115/130% text sizes, fullscreen/windowed mode, window size,
+  flight bindings, help preference, and autosave interval.
+- Local waypoint list, click-to-mark system map, distance/direction indicators,
+  mission progress tracker, and sector-travel confirmation.
+- Original integrated artwork and Linux launcher retained.
+
+Read README.md before upgrading. Format-4 saves cannot be read by the original v2/v3 application.

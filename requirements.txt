@@ -1,0 +1,2 @@
+# Community Edition uses the same `import pygame` API; Linux wheels available.
+pygame-ce==2.5.8

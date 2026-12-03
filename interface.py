@@ -1,0 +1,716 @@
+"""Readable menus, input routing, preferences, and navigation overlays."""
+import math
+from datetime import datetime
+
+import pygame
+from rendering import draw, Font
+from preferences import DEFAULT_BINDINGS, DEFAULT_SETTINGS, rebind, save_settings
+from version import VERSION
+
+BG = (8, 14, 24)
+PANEL = (16, 26, 41)
+CARD = (24, 38, 57)
+EDGE = (56, 79, 104)
+WHITE = (231, 239, 248)
+DIM = (163, 182, 201)
+CYAN = (85, 220, 218)
+GREEN = (127, 227, 155)
+YELLOW = (255, 211, 121)
+RED = (255, 127, 119)
+HELP_LAUNCH_RECT = pygame.Rect(1140, 666, 124, 38)
+HELP_PAGE_SIZE = 16
+MENU_STATES = {"main_menu", "pause", "settings", "controls", "saves", "confirm", "navigation", "flight_help",
+               "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "reputation", "video", "video_confirm", "audio"}
+CATALOGS = {"research", "equipment", "weapon_select", "missions", "shipyard", "builds"}
+
+
+class InterfaceMixin:
+    def setup_interface(self):
+        self.ui_buttons = []
+        self.ui_focus = -1
+        self.ui_state = None
+        self.hover_help = ""
+        self.pending_confirmation = None
+        self.rebinding = None
+        self.catalog_page = 0
+        self.save_page = 0
+        self.controls_page = 0
+        self.help_page = 0
+        self.help_return = 'flight'
+        self.navigation_page = 0
+        self.save_mode = "load"
+        self.modal_return = "main_menu"
+        self.pause_return = "flight"
+        self.settings_return = "main_menu"
+        self.suppress_fire = True
+        self.quit_requested = False
+        self.preference_delay = 0.0
+        self.last_saved = ""
+        self.refresh_fonts()
+        self.refresh_saves()
+
+    def refresh_fonts(self):
+        scale = self.settings["text_scale"]
+        fonts = "dejavusans,liberationsans,arial"
+        density = getattr(self.screen, "density", 1)
+        self.font = Font(fonts, round(18 * scale), density=density)
+        self.small = Font(fonts, round(15 * scale), density=density)
+        self.big = Font(fonts, round(28 * scale), bold=True, density=density)
+        self.title_font = Font(fonts, 52, bold=True, density=density)
+
+    def text(self, value, x, y, width, color=WHITE, font=None, lines=1):
+        """Wrap without crossing the reserved rectangle; ellipsize the final line."""
+        font = font or self.font
+        words = str(value).split()
+        rendered = []
+        while words and len(rendered) < lines:
+            line = words.pop(0)
+            while words and font.size(line + " " + words[0])[0] <= width:
+                line += " " + words.pop(0)
+            if len(rendered) == lines - 1 and words:
+                line += " ..."
+            while font.size(line)[0] > width and line:
+                line = line[:-4].rstrip() + "..." if len(line) > 4 else line[:-1]
+            rendered.append(line)
+        for i, line in enumerate(rendered):
+            self.screen.blit(font.render(line, True, color), (x, y + i * (font.get_linesize() + 2)))
+        return len(rendered) * (font.get_linesize() + 2)
+
+    def button(self, rect, label, action, help_text="", enabled=True, accent=False):
+        rect = pygame.Rect(rect)
+        index = len(self.ui_buttons)
+        hover = rect.collidepoint(self.mouse_position())
+        focused = index == self.ui_focus
+        draw.rect(self.screen, (29, 64, 76) if accent else CARD, rect, border_radius=8)
+        draw.rect(self.screen, CYAN if enabled and (hover or focused) else EDGE, rect, 2 if focused else 1, border_radius=8)
+        self.text(label, rect.x + 14, rect.y + (rect.h - self.font.get_linesize()) // 2, rect.w - 28,
+                  WHITE if enabled else EDGE)
+        self.ui_buttons.append({"rect": rect, "action": action, "enabled": enabled, "label": label})
+        if hover and help_text:
+            self.hover_help = help_text
+
+    def page_panel(self, title, subtitle=""):
+        rect = pygame.Rect(48, 28, 1184, 658)
+        draw.rect(self.screen, PANEL, rect, border_radius=16)
+        draw.rect(self.screen, EDGE, rect, 1, border_radius=16)
+        self.text(title, 76, 49, 1100, font=self.big)
+        self.text(subtitle, 76, 94, 1090, DIM, self.small)
+        return rect
+
+    def open_menu(self, state):
+        self.play_sound("dock" if state == "station" else "ui")
+        self.state = state
+        if state in ("equipment", "weapon_select"):
+            self.fitting_choice = None
+            self.fitting_page = 0
+        self.ui_focus = -1
+        self.ui_state = None
+        self.catalog_page = 0
+        if state in ("shipyard", "builds"):
+            self.catalog_page = self.fleet_selection[state] // 4
+        self.research_page = 0
+        self.suppress_fire = True
+
+    def open_pause(self):
+        if self.state not in ("pause", "main_menu", "confirm"):
+            self.pause_return = self.state
+        self.open_menu("pause")
+
+    def open_settings(self):
+        self.settings_return = self.state
+        self.open_menu("settings")
+
+    def open_saves(self, mode):
+        self.modal_return = self.state
+        self.save_mode = mode
+        self.save_page = 0
+        self.refresh_saves()
+        self.open_menu("saves")
+
+    def ask(self, title, body, action, exit_choices=False):
+        self.pending_confirmation = {"title": title, "body": body, "action": action,
+                                     "return": self.state, "exit": exit_choices}
+        self.open_menu("confirm")
+
+    def cancel_confirmation(self):
+        previous = self.pending_confirmation["return"] if self.pending_confirmation else "pause"
+        self.pending_confirmation = None
+        self.open_menu(previous)
+
+    def confirm_action(self):
+        pending = self.pending_confirmation
+        if pending:
+            self.pending_confirmation = None
+            self.open_menu(pending["return"])
+            pending["action"]()
+
+    def request_quit(self):
+        if self.state == "confirm" and self.pending_confirmation and self.pending_confirmation["exit"]:
+            return
+        if self.state == "confirm" and self.pending_confirmation:
+            self.state = self.pending_confirmation["return"]
+            self.pending_confirmation = None
+        if not self.session_active:
+            self.quit_requested = True
+        else:
+            self.ask("Leave the frontier?", "Save to Quicksave and quit, or quit without saving. Manual slots stay untouched.",
+                     lambda: setattr(self, "quit_requested", True), exit_choices=True)
+
+    def save_and_quit(self):
+        if self.save_game("quicksave", "Save and quit"):
+            self.quit_requested = True
+
+    def request_new_game(self):
+        if self.session_active:
+            self.ask("Start a new game?", "Unsaved progress in the current session will be lost. Existing manual saves remain available.", self.new_game)
+        else:
+            self.new_game()
+
+    def request_continue(self):
+        if self.session_active:
+            self.ask("Continue from a save?", "The newest usable save will replace your current session. Unsaved progress will be lost.", self.continue_game)
+        else:
+            self.continue_game()
+
+    def request_save(self, slot="quicksave"):
+        def perform():
+            label = next(title for key, title in self.save_labels if key == slot)
+            self.save_game(slot, label)
+        if self.save_path(slot).exists():
+            self.ask("Replace this save?", f"{slot.replace('_', ' ').title()} will be replaced. Its previous readable version is kept as a backup.", perform)
+        else:
+            perform()
+
+    def request_load(self, path):
+        if self.session_active:
+            self.ask("Load this save?", "Loading replaces the current session. Unsaved progress will be lost.", lambda: self.load_game(path))
+        else:
+            self.load_game(path)
+
+    def persist_preferences(self):
+        try:
+            settings = dict(self.settings)
+            if self.video_pending:
+                settings.update(self.video_pending["previous"])
+            save_settings(self.data_dir / "settings.json", settings)
+            return True
+        except (OSError, ValueError) as exc:
+            self.notify("Settings could not be saved. Changes apply to this session only.", 5, RED)
+            print(f"Settings save failed: {exc}")
+            return False
+
+    def setting(self, key, values):
+        self.settings[key] = values[(values.index(self.settings[key]) + 1) % len(values)]
+        if key == "text_scale":
+            self.refresh_fonts()
+        self.persist_preferences()
+        self.ui_state = None
+
+    def tick_interface(self, dt):
+        self.tick_video()
+        if self.preference_delay > 0 and not self.video_pending:
+            self.preference_delay -= dt
+            if self.preference_delay <= 0:
+                self.persist_preferences()
+
+    def back(self):
+        if self.rebinding:
+            self.rebinding = None
+        elif self.state == "confirm":
+            self.cancel_confirmation()
+        elif self.state == "main_menu":
+            self.request_quit()
+        elif self.state == "flight":
+            if self.show_map:
+                self.show_map = False
+            else:
+                self.open_pause()
+        elif self.state == "pause":
+            self.open_menu(self.pause_return)
+        elif self.state == "audio":
+            self.open_menu("settings")
+        elif self.state == "settings":
+            self.open_menu(self.settings_return)
+        elif self.state == "controls":
+            self.open_menu("settings")
+        elif self.state == "video":
+            self.open_menu(self.video_return)
+        elif self.state == "video_confirm":
+            self.revert_video()
+        elif self.state == "flight_help":
+            self.close_help()
+        elif self.state == "saves":
+            self.open_menu(self.modal_return)
+        elif self.state == "expedition":
+            self.open_menu(self.expedition_return)
+        elif self.state == "reputation":
+            self.open_menu(self.reputation_return)
+        elif self.state == "builds":
+            self.open_menu(self.fleet_return)
+        elif self.state == "loadouts":
+            self.open_menu(self.fitting_return)
+        elif self.state == "journal":
+            self.open_menu(self.journal_return)
+        elif self.state == "route_planner":
+            self.open_menu("sector")
+        elif self.state == "survey_site":
+            self.open_menu(self.survey_return)
+        elif self.state == "discovery":
+            self.open_menu(self.discovery_return)
+        elif self.state == "flight_commands":
+            self.open_menu("flight")
+        elif self.state == "navigation":
+            self.open_menu("flight")
+        elif self.state == "station":
+            self.docked = False
+            self.open_menu("flight")
+        else:
+            self.open_menu("station" if self.docked else "flight")
+
+    def route_interface_event(self, event):
+        if event.type in (pygame.WINDOWFOCUSLOST, pygame.WINDOWFOCUSGAINED):
+            self.audio.focused = event.type == pygame.WINDOWFOCUSGAINED
+            if not self.audio.focused and self.settings["mute_unfocused"]:
+                self.audio.reset()
+        if self.route_video_preview_event(event):
+            return True
+        if event.type == pygame.QUIT:
+            self.request_quit()
+            return True
+        if event.type == pygame.WINDOWFOCUSLOST and self.session_active and self.state == "flight":
+            self.open_pause()
+            return True
+        if event.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED):
+            if not self.settings["fullscreen"]:
+                self.settings["window_size"] = list(self.window.get_size())
+                self.preference_delay = 0.6
+            return True
+        if self.rebinding:
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    self.rebinding = None
+                else:
+                    try:
+                        rebind(self.settings, self.rebinding, event.key)
+                        self.rebinding = None
+                        self.persist_preferences()
+                    except ValueError as exc:
+                        self.notify(str(exc), 4, RED)
+                self.ui_state = None
+            return True
+        if event.type == pygame.KEYDOWN:
+            if self.state == 'flight_help' and event.key == self.settings['bindings']['Help']:
+                self.close_help()
+                return True
+            if event.key == pygame.K_ESCAPE:
+                self.back()
+                return True
+            if event.key == pygame.K_F11 and self.state != "confirm":
+                self.toggle_fullscreen()
+                return True
+            if self.state != "confirm" and self.session_active:
+                if event.key == pygame.K_F5:
+                    self.request_save()
+                    return True
+                if event.key == pygame.K_F9:
+                    self.request_load(self.save_path())
+                    return True
+        if self.state == 'flight' and not self.show_map and event.type == pygame.MOUSEBUTTONDOWN:
+            if HELP_LAUNCH_RECT.collidepoint(self.window_to_game(event.pos)):
+                if event.button == 1: self.toggle_help()
+                self.suppress_fire = True
+                return True
+        if self.state not in MENU_STATES:
+            return False
+        # Rebuild click targets after transitions so an old page cannot activate.
+        if self.ui_state != self.state:
+            self.draw_interface()
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            pos = self.window_to_game(event.pos)
+            for item in self.ui_buttons:
+                if item["enabled"] and item["rect"].collidepoint(pos):
+                    item["action"]()
+                    self.ui_state = None
+                    break
+            self.suppress_fire = True
+        elif event.type == pygame.MOUSEWHEEL:
+            self.change_page(-1 if event.y > 0 else 1)
+        elif event.type == pygame.KEYDOWN:
+            if event.key in (pygame.K_TAB, pygame.K_DOWN, pygame.K_UP):
+                step = -1 if event.key == pygame.K_UP or (event.key == pygame.K_TAB and getattr(event, "mod", 0) & pygame.KMOD_SHIFT) else 1
+                enabled = [i for i, b in enumerate(self.ui_buttons) if b["enabled"]]
+                if enabled:
+                    self.ui_focus = enabled[(enabled.index(self.ui_focus) + step) % len(enabled)] if self.ui_focus in enabled else enabled[0 if step > 0 else -1]
+            elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER) and 0 <= self.ui_focus < len(self.ui_buttons):
+                button = self.ui_buttons[self.ui_focus]
+                if button["enabled"]:
+                    button["action"]()
+                    self.ui_state = None
+            elif event.key in (pygame.K_PAGEDOWN, pygame.K_n):
+                self.change_page(1)
+            elif event.key in (pygame.K_PAGEUP, pygame.K_b):
+                self.change_page(-1)
+            elif self.state == "station":
+                actions = {pygame.K_r: self.repair_at_station, pygame.K_1: lambda: self.open_menu("research"),
+                           pygame.K_2: lambda: self.open_menu("equipment"), pygame.K_3: lambda: self.open_menu("missions"),
+                           pygame.K_4: lambda: self.open_menu("shipyard"), pygame.K_5: lambda: self.open_menu("sector"),
+                           pygame.K_s: lambda: self.open_saves("save"), pygame.K_l: lambda: self.open_saves("load"),
+                           pygame.K_k: self.open_journal, pygame.K_o: self.open_expedition, pygame.K_6: lambda: self.open_menu("cargo"), pygame.K_7: self.open_hangar, pygame.K_8: self.open_reputation}
+                if event.key in actions:
+                    actions[event.key]()
+            elif self.state in ("equipment", "weapon_select") and pygame.K_1 <= event.key <= pygame.K_4:
+                self.select_fitting_choice(self.fitting_page*4 + event.key-pygame.K_1)
+            elif self.state in CATALOGS and pygame.K_1 <= event.key <= pygame.K_4:
+                items = self.catalog_items()
+                index = self.catalog_page * 4 + event.key - pygame.K_1
+                if index < len(items):
+                    items[index][2]()
+            elif self.state == "equipment" and event.key == pygame.K_w:
+                self.open_menu("weapon_select")
+            elif self.state == "weapon_select" and event.key == pygame.K_e:
+                self.open_menu("equipment")
+            elif self.state == "pause" and event.key == self.settings["bindings"]["Pause"]:
+                self.back()
+            elif self.state in ("sector", "route_planner"):
+                keys = [pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4, pygame.K_5, pygame.K_6, pygame.K_7, pygame.K_8, pygame.K_9, pygame.K_0, pygame.K_MINUS, pygame.K_EQUALS]
+                if event.key in keys:
+                    index = keys.index(event.key)
+                    if index < len(self.systems):
+                        if self.state == "route_planner": self.route_selection = index
+                        else: self.sector_selection = index
+        return True
+
+    def change_page(self, step):
+        if self.state == 'video':
+            self.change_video_page(step)
+        elif self.state == 'flight_help':
+            self.help_page = max(0, min((len(DEFAULT_BINDINGS)-1)//HELP_PAGE_SIZE, self.help_page+step))
+        elif self.state in ("equipment", "weapon_select"):
+            self.fitting_page = max(0, min((len(self.fitting_choices())-1)//4, self.fitting_page+step))
+        elif self.state in CATALOGS:
+            self.catalog_page = max(0, min((len(self.catalog_items()) - 1)//4, self.catalog_page + step))
+            self.research_page = self.catalog_page
+        elif self.state == "saves":
+            rows = self.visible_save_rows()
+            self.save_page = max(0, min((len(rows)-1)//4, self.save_page + step))
+        elif self.state == "controls":
+            self.controls_page = max(0, min((len(DEFAULT_BINDINGS)-1)//7, self.controls_page + step))
+        elif self.state == "journal" and self.journal_tab == "Records":
+            self.journal_page = max(0, min((len(self.exploration["journal"])-1)//4, self.journal_page+step))
+        elif self.state == "navigation":
+            self.navigation_page = max(0, min((len(self.navigation_items())-1)//5, self.navigation_page + step))
+        self.ui_focus = -1
+        self.ui_state = None
+
+    def draw_interface(self):
+        self.ui_buttons = []
+        self.hover_help = ""
+        self.ui_state = self.state
+        if self.state not in MENU_STATES:
+            return
+        shade = pygame.Surface((1280, 720), pygame.SRCALPHA)
+        shade.fill((3, 8, 16, 210))
+        self.screen.blit(shade, (0, 0))
+        if self.state in ("equipment", "weapon_select"):
+            self.draw_fitting()
+        elif self.state in ("shipyard", "builds"):
+            self.draw_fleet()
+        elif self.state in CATALOGS:
+            self.draw_catalog()
+        else:
+            getattr(self, "menu_" + self.state)()
+        if self.hover_help:
+            self.text(self.hover_help, 78, 657, 1110, CYAN, self.small)
+
+    def menu_main_menu(self):
+        self.screen.fill(BG)
+        draw.circle(self.screen, (15, 42, 61), (290, 353), 210)
+        draw.circle(self.screen, EDGE, (290, 353), 210, 1)
+        self.screen.blit(self.assets.ships["horizon"], (254, 302))
+        self.text("STARFALL", 84, 105, 600, font=self.title_font)
+        self.text("FRONTIER", 84, 170, 600, CYAN, self.title_font)
+        self.text("Your next expedition starts here.", 86, 480, 540, WHITE, self.big, 2)
+        self.text("Explore. Upgrade. Find your way home.", 86, 590, 540, DIM)
+        self.text(f"v{VERSION}  /  Linux edition", 86, 657, 530, DIM, self.small)
+        actions = []
+        if self.session_active:
+            actions.append(("Resume current session", lambda: self.open_menu("station" if self.docked else "flight"), True))
+        actions.extend([("Continue latest save", self.request_continue, any(r["exists"] or r["backup"] for r in self.save_rows)),
+                        ("New game", self.request_new_game, True),
+                        ("Load game", lambda: self.open_saves("load"), True),
+                        ("Settings", self.open_settings, True), ("Quit", self.request_quit, True)])
+        for index, (label, action, enabled) in enumerate(actions):
+            self.button((735, 145 + index * 72, 450, 58), label, action, enabled=enabled, accent=index == 0)
+
+    def menu_pause(self):
+        self.page_panel("Flight paused", "Your session is frozen. Esc resumes. F5 quicksaves; F9 loads Quicksave.")
+        actions = [("Resume", self.back), ("Save game", lambda: self.open_saves("save")),
+                   ("Load game", lambda: self.open_saves("load")), ("Settings", self.open_settings),
+                   ("Exploration journal", self.open_journal),
+                   ("Flight help", self.toggle_help), ("Faction reputation", self.open_reputation),
+                   ("Main menu", lambda: self.open_menu("main_menu")), ("Quit game", self.request_quit)]
+        for i, (label, action) in enumerate(actions):
+            self.button((345, 139+i*56, 590, 46), label, action, accent=i == 0)
+
+    def menu_confirm(self):
+        pending = self.pending_confirmation
+        if not pending:
+            return
+        self.page_panel(pending["title"], "Choose an option below. Esc cancels.")
+        self.text(pending["body"], 170, 185, 940, WHITE, self.big, 4)
+        if pending["exit"]:
+            self.button((320, 415, 640, 58), "Save to Quicksave and quit", self.save_and_quit, accent=True)
+            self.button((320, 485, 640, 58), "Quit without saving", self.confirm_action)
+            self.button((320, 555, 640, 58), "Cancel", self.cancel_confirmation)
+        else:
+            self.button((320, 455, 640, 60), "Confirm", self.confirm_action, accent=True)
+            self.button((320, 535, 640, 60), "Cancel", self.cancel_confirmation)
+
+    def menu_settings(self):
+        self.page_panel("Settings", "Video changes require Keep. Other preferences save automatically.")
+        actions = [("Video / resolution settings", self.open_video),
+                   ("Sound / atmosphere", lambda: self.open_menu("audio")),
+                   (f"Text size: {round(self.settings['text_scale']*100)}%", lambda: self.setting("text_scale", [1.0, 1.15, 1.3])),
+                   ("Autosaves: " + ("On" if self.settings["autosave"] else "Off"), lambda: self.setting("autosave", [True, False])),
+                   (f"Timed autosave: every {self.settings['autosave_minutes']} minutes", lambda: self.setting("autosave_minutes", [2, 5, 10])),
+                   ("Flight controls / key bindings", lambda: self.open_menu("controls")),
+                   ("Open flight help", self.toggle_help)]
+        for i, (label, action) in enumerate(actions):
+            self.button((225, 139+i*60, 830, 48), label, action)
+        self.button((76, 604, 210, 44), "Back", self.back)
+        self.text("Mouse aiming uses your desktop pointer speed. Menus support Tab, arrows, Enter, and clicks.", 310, 606, 870, DIM, self.small, 2)
+
+    def toggle_help(self):
+        if self.state == 'flight_help':
+            self.close_help()
+        else:
+            self.help_return = self.state
+            self.help_page = 0
+            self.open_menu('flight_help')
+
+    def close_help(self):
+        self.open_menu(self.help_return)
+
+    def menu_controls(self):
+        self.page_panel("Flight controls", "Select an action, then press a key. Conflicting bindings swap; Esc cancels. Arrow keys also move.")
+        names = list(DEFAULT_BINDINGS)
+        for i, action in enumerate(names[self.controls_page*7:self.controls_page*7+7]):
+            key = pygame.key.name(self.settings["bindings"][action]).upper()
+            name = "Travel / sector map" if action == "Sector map" else action
+            label = f"{name}:  {key}" if self.rebinding != action else f"{name}:  PRESS A KEY..."
+            self.button((165, 133+i*63, 950, 51), label, lambda a=action: setattr(self, "rebinding", a), accent=self.rebinding == action)
+        self.button((76, 604, 170, 44), "Back", self.back)
+        self.button((267, 604, 220, 44), "Reset controls", self.reset_bindings)
+        self.button((770, 604, 195, 44), "Previous", lambda: self.change_page(-1), enabled=self.controls_page > 0)
+        self.button((982, 604, 215, 44), "Next page", lambda: self.change_page(1), enabled=self.controls_page < (len(DEFAULT_BINDINGS)-1)//7)
+
+    def reset_bindings(self):
+        self.settings["bindings"] = dict(DEFAULT_BINDINGS)
+        self.persist_preferences()
+
+    def visible_save_rows(self):
+        return [r for r in self.save_rows if r["key"] in ("slot_1", "slot_2", "slot_3", "quicksave")] if self.save_mode == "save" else self.save_rows
+
+    def save_description(self, row):
+        data = row["data"]
+        if row["error"]:
+            return "Unreadable save. " + ("A backup is available; Load will attempt recovery." if row["backup"] else "No backup available.")
+        if not data:
+            return "Empty slot" if not row["backup"] else "Primary missing. Backup available for recovery."
+        try:
+            system = data["systems"][data["current_system"]]["name"]
+            ship = self.catalog["ships"][data["player"]["ship_id"]]["name"]
+            date = datetime.fromisoformat(data["saved_at"]).astimezone().strftime("%b %d, %H:%M") if data.get("saved_at") else "Legacy save"
+            minutes = int(data.get("play_seconds", 0)//60)
+            return f"{date} | {system} | {ship} | {minutes} min | {data.get('reason', 'Manual save')}"
+        except (KeyError, IndexError, TypeError, ValueError, OverflowError):
+            return "Unrecognized metadata; Load will validate the complete save."
+
+    def menu_saves(self):
+        self.page_panel("Save / Load", "Three manual slots, Quicksave, and three rotating autosaves. Previous versions are kept as backups.")
+        self.button((76, 126, 240, 42), "Save slots", lambda: self.switch_save_mode("save"), enabled=self.session_active, accent=self.save_mode == "save")
+        self.button((332, 126, 240, 42), "Load saves", lambda: self.switch_save_mode("load"), accent=self.save_mode == "load")
+        rows = self.visible_save_rows()
+        for i, row in enumerate(rows[self.save_page*4:self.save_page*4+4]):
+            rect = pygame.Rect(76, 184+i*99, 1122, 87)
+            draw.rect(self.screen, CARD, rect, border_radius=8)
+            self.text(row["title"], rect.x+14, rect.y+9, 835, WHITE)
+            self.text(self.save_description(row), rect.x+14, rect.y+40, 835, DIM, self.small, 2)
+            action = (lambda key=row["key"]: self.request_save(key)) if self.save_mode == "save" else (lambda path=row["path"]: self.request_load(path))
+            self.button((rect.right-235, rect.y+20, 216, 48), "Save here" if self.save_mode == "save" else "Load / recover", action,
+                        enabled=self.save_mode == "save" or row["exists"] or row["backup"])
+        self.page_footer(self.save_page, len(rows), 4)
+
+    def switch_save_mode(self, mode):
+        self.save_mode = mode
+        self.save_page = 0
+        self.refresh_saves()
+
+    def page_footer(self, page, total, page_size):
+        count = max(1, math.ceil(total/page_size))
+        self.button((76, 604, 170, 44), "Back", self.back)
+        self.text(f"Page {page+1} / {count}", 550, 615, 180, DIM, self.small)
+        self.button((770, 604, 195, 44), "Previous", lambda: self.change_page(-1), enabled=page > 0)
+        self.button((982, 604, 215, 44), "Next page", lambda: self.change_page(1), enabled=page < count-1)
+
+    def menu_station(self):
+        self.page_panel("Frontier station", f"Credits {self.player.credits} | {self.station_terms()}")
+        self.button((882, 45, 316, 40), "Faction reputation [8]", self.open_reputation)
+        cost = self.station_repair_cost()
+        entries = [(f"Repair ship  [R]  /  {cost} credits", self.repair_at_station, "Restore hull and shields at this station."),
+                   ("Research lab  [1]", lambda: self.open_menu("research"), "Spend materials to unlock equipment and improvements."),
+                   ("Equipment bay  [2]", lambda: self.open_menu("equipment"), "Fit engines, shields, utilities, rigs, and weapons."),
+                   ("Mission board  [3]", lambda: self.open_menu("missions"), "Accept missions, track an objective, and claim rewards."),
+                   ("Shipyard  [4]", lambda: self.open_menu("shipyard"), "Compare and purchase ship hulls."),
+                   ("Sector travel  [5]", lambda: self.open_menu("sector"), "Choose a destination and review the fuel cost."),
+                   ("Save game  [S]", lambda: self.open_saves("save"), "Choose a manual save slot."),
+                   ("Load game  [L]", lambda: self.open_saves("load"), "Open a save or recover its backup."),
+                   ("Cargo exchange [6]", lambda: self.open_menu("cargo"), "Sell surplus from ship or local storage. Mission materials are reserved."),
+                   ("Station hangar [7]", self.open_hangar, "Store materials locally, retrieve cargo, and inspect other station stocks.")]
+        for i, (label, action, help_text) in enumerate(entries):
+            self.button((76+(i%2)*572, 149+(i//2)*79, 550, 65), label, action, help_text)
+        self.button((76, 566, 360, 62), "Undock  [Esc]", self.back, accent=True)
+        self.button((454, 566, 360, 62), "Journal / fabrication [K]", self.open_journal)
+        self.button((832, 566, 366, 62), "Silent Forge [O]", self.open_expedition)
+
+    def catalog_items(self):
+        if self.state in ("shipyard", "builds"):
+            return self.fleet_rows()
+        cat = self.catalog
+        rows = []
+        if self.state == "research":
+            for idx, (key, item) in enumerate(cat["research"].items()):
+                done = key in self.player.unlocked_research
+                cost = ", ".join(f"{n} {k.replace('_', ' ')}" for k, n in item["cost"].items())
+                def unlock(index=idx):
+                    self.research_page = index//4
+                    self.try_research(index%4)
+                rows.append((item["name"] + (" / UNLOCKED" if done else ""), item["desc"]+" | Cost: "+cost, unlock, item["desc"]))
+        elif self.state == "equipment":
+            for idx, (category, key, item) in enumerate(self.available_module_items()):
+                status = "EQUIPPED" if key in list(self.player.modules.values())+self.player.extra_utilities+self.player.rigs else "OWNED" if key in self.player.owned_modules else f"{item.get('price', 0)} credits"
+                rows.append((f"{item['name']} / {status}", f"{category.title()} | {item.get('desc', '')}", lambda i=idx: self.try_buy_or_equip_module(i), item.get("desc", "")))
+        elif self.state == "weapon_select":
+            for idx, key in enumerate(self.available_weapons()):
+                item = cat["weapons"][key]
+                status = "OWNED" if key in self.player.owned_weapons else str({"plasma_launcher":680,"railgun":1050}.get(key,0))+" credits"
+                detail = f"Damage {item['damage']} | Cooldown {item['cooldown']}s | Energy {item['energy']} | Range {item['range']} | {status}"
+                rows.append((item["name"], detail, lambda i=idx: self.try_equip_weapon(i), "Equip into the highlighted weapon slot above."))
+        elif self.state == "missions":
+            available = [m for m in self.missions if (m.system_id == self.systems[self.current_system].system_id or self.systems[self.current_system].has_station) and not m.claimed]
+            for idx, mission in enumerate(available):
+                system = next(s.name for s in self.systems if s.system_id == mission.system_id)
+                from reputation import FACTIONS, mission_faction
+                sponsor = FACTIONS[mission_faction(mission)]["short"]
+                reward = ", ".join(f"{v} {k.replace('_',' ')}" for k,v in mission.reward.items())
+                reward = f"+10 {sponsor} reputation, " + reward
+                def mission_action(index=idx, mid=mission.mission_id):
+                    self.accept_or_claim_mission(index)
+                    self.tracked_mission = mid
+                rows.append((mission.title+" / "+mission.status(), f"{system} | Reward: {reward}", mission_action, mission.text + " Click to accept, track, or claim."))
+        elif self.state == "shipyard":
+            for idx, (key, item) in enumerate(cat["ships"].items()):
+                status = "CURRENT" if self.player.ship_id == key else "OWNED" if key in self.player.owned_ships else f"{item['price']} credits"
+                from fitting import HULL_FITTING
+                fit = HULL_FITTING[key]
+                detail = f"Hull {item['hull']} | Shield {item['shield']} | Speed {item['speed']} | Cargo {item['cargo']} | Power {fit['power']} / CPU {fit['cpu']} | {fit['utilities']} utilities / {fit['rigs']} rigs"
+                rows.append((item["name"]+" / "+status, detail, lambda i=idx: self.try_buy_ship(i), item["description"]))
+        return rows
+
+    def draw_catalog(self):
+        titles = {"research":"Research lab", "equipment":"Equipment bay", "weapon_select":"Weapon fitting", "missions":"Mission board", "shipyard":"Shipyard"}
+        self.page_panel(titles[self.state], f"Credits {self.player.credits} | Click a card or use 1-4. N / B or mouse wheel changes pages. Esc returns.")
+        if self.state == "equipment":
+            self.button((76, 124, 550, 42), "Manage weapons  [W]", lambda: self.open_menu("weapon_select"))
+            self.button((648, 124, 550, 42), "Exploration fabrication", lambda: (self.open_journal(), setattr(self,"journal_tab","Blueprints")))
+        elif self.state == "weapon_select":
+            for slot in range(3):
+                self.button((76+slot*378, 124, 364, 42), f"Fit into weapon slot {slot+1}", lambda i=slot: setattr(self.player, "selected_weapon", i), accent=self.player.selected_weapon==slot)
+        elif self.state == "missions":
+            self.button((76, 124, 720, 42), "Story contract: Operation Silent Forge", self.open_expedition)
+            active = next((m for m in self.missions if m.mission_id == self.tracked_mission), None)
+            self.button((814, 124, 384, 42), "Abandon tracked (-5 rep)", self.request_abandon_mission,
+                        "Track an unfinished active mission, then abandon it with confirmation.",
+                        enabled=bool(active and active.active and not active.completed and not active.claimed))
+        else:
+            resources = " | ".join(f"{k.replace('_',' ')}: {self.material_balance(k):g}" for k in self.player.inventory if self.material_balance(k))
+            self.text("Spendable (ship + local hangar; reserves excluded): " + (resources or "none"), 76, 124, 1120, CYAN, self.small, 2)
+        rows = self.catalog_items()
+        self.catalog_page = max(0, min(self.catalog_page, max(0,(len(rows)-1)//4)))
+        for index, (title, detail, action, help_text) in enumerate(rows[self.catalog_page*4:self.catalog_page*4+4]):
+            rect = pygame.Rect(76, 182+index*100, 1122, 90)
+            self.button(rect, "", action, help_text)
+            self.text(f"{index+1}. {title}", rect.x+16, rect.y+8, rect.w-32)
+            self.text(detail, rect.x+16, rect.y+39, rect.w-32, DIM, self.small, 2)
+        if not rows:
+            self.text("No available entries. Return later as you progress.", 90, 220, 1050, DIM)
+        self.page_footer(self.catalog_page, len(rows), 4)
+
+    def request_jump(self, index):
+        if not 0 <= index < len(self.systems):
+            return
+        target = self.systems[index]
+        current = self.systems[self.current_system]
+        distance = math.hypot(target.x-current.x,target.y-current.y)
+        cost = int(18+distance*.11+target.difficulty*10)
+        if index == self.current_system:
+            self.notify("You are already in this system.", 3, DIM)
+        elif not target.discovered and distance > 310:
+            self.notify("This route is undiscovered and out of range.", 3, DIM)
+        elif self.player.credits < cost:
+            self.notify(f"Travel needs {cost} credits.", 3, RED)
+        else:
+            self.ask("Confirm sector travel", f"Travel to {target.name} for {cost} credits? Difficulty {target.difficulty}. Your destination is autosaved when autosaves are enabled.", lambda: self.jump_to_system(index))
+
+    def menu_sector(self):
+        self.page_panel("Sector navigation", "Choose a destination. Travel cost is shown before departure. Routes use 1-9, 0, -, =.")
+        rect = pygame.Rect(80, 146, 440, 396)
+        draw.rect(self.screen, BG, rect, border_radius=12)
+        min_x, max_x = min(s.x for s in self.systems)-60, max(s.x for s in self.systems)+60
+        min_y, max_y = min(s.y for s in self.systems)-60, max(s.y for s in self.systems)+60
+        for index, system in enumerate(self.systems):
+            x = rect.x+(system.x-min_x)/(max_x-min_x)*rect.w
+            y = rect.y+(system.y-min_y)/(max_y-min_y)*rect.h
+            color = WHITE if index==self.current_system else CYAN if system.discovered else EDGE
+            draw.circle(self.screen,color,(int(x),int(y)),7)
+            self.text(str(index+1),int(x)-12,int(y)+12,42,color,self.small)
+            self.button((548, 135+index*37, 650, 32), f"{index+1}. {system.name if system.discovered or index==self.current_system else 'Unknown route'} / D{system.difficulty}" if system.discovered else f"{index+1}. Unknown route", lambda i=index:self.request_jump(i), accent=index==self.current_system)
+        self.text("Bright: current | Teal: known | Gray: unknown", 80, 558, 440, DIM, self.small, 2)
+        self.button((76,604,210,44),"Back",self.back)
+
+    def draw_help_launcher(self):
+        draw.rect(self.screen, CARD, HELP_LAUNCH_RECT, border_radius=6)
+        key = pygame.key.name(self.settings['bindings']['Help']).upper()
+        self.text(f'Help [{key}]', HELP_LAUNCH_RECT.x+10, HELP_LAUNCH_RECT.y+5, 128, CYAN, self.small)
+
+    def menu_flight_help(self):
+        draw.rect(self.screen, PANEL, (160,116,960,488), border_radius=12)
+        self.text('Flight controls',188,137,904,CYAN,self.big)
+        key = pygame.key.name(self.settings['bindings']['Help']).upper()
+        self.text(f'Paused. Close with Esc, {key}, or the Close button.',188,184,904,WHITE,self.small)
+        names = list(DEFAULT_BINDINGS)
+        for index, action in enumerate(names[self.help_page*HELP_PAGE_SIZE:self.help_page*HELP_PAGE_SIZE+HELP_PAGE_SIZE]):
+            column,row = divmod(index,8)
+            binding = pygame.key.name(self.settings['bindings'][action]).upper()
+            self.text(f'{binding}: {action}',188+column*452,229+row*28,428,DIM,self.small)
+        self.text('Mouse: aim / left-click fires / right-click selects targets. Arrow keys also move.',188,465,904,DIM,self.small,2)
+        self.text('1-3: weapons | F5: save | F9: load | F11: fullscreen',188,511,904,DIM,self.small)
+        self.button((188,548,210,38),'Previous',lambda:self.change_page(-1),enabled=self.help_page>0)
+        self.text(f'{self.help_page+1} / {(len(names)+HELP_PAGE_SIZE-1)//HELP_PAGE_SIZE}',420,556,100,DIM,self.small)
+        self.button((528,548,210,38),'Next page',lambda:self.change_page(1),enabled=(self.help_page+1)*HELP_PAGE_SIZE<len(names))
+        self.button((814,548,278,38),'Close [Esc]',self.close_help,accent=True)
+
+    def draw_notifications(self):
+        if self.state in MENU_STATES or self.show_map:
+            if self.notifications:
+                draw.rect(self.screen, PANEL, (64, 651, 1150, 32), border_radius=6)
+                notice = self.notifications[0]
+                self.text(notice.text, 78, 657, 1110, notice.color, self.small)
+            return
+        y=162
+        for notice in self.notifications[:1]:
+            font=self.small
+            height=2*(font.get_linesize()+2)+14
+            draw.rect(self.screen,PANEL,(274,y,640,height),border_radius=8)
+            self.text(notice.text,288,y+7,612,notice.color,font,2)
+            y+=height+7
