@@ -1,4 +1,20 @@
-# Starfall Frontier v3.26 — validation
+# Starfall Frontier v3.27 — validation
+
+## v3.27 (2026-12-09 UTC)
+
+- Full suite: 362 tests passed; `--smoke-test` passed (120 flight frames,
+  27 menu views, tactical map). Headless SDL only, as below.
+- Scan intel: 9 new tests cover range, exact hostile counts versus the actual
+  encounter (60 sites incl. lures, rescues, traps and unguarded caches), boss
+  order, contract tagging, save/load, saves without the flag, rejected bad
+  flags, and that plans never touch the shared random stream. The flight label,
+  target panel and map target panel were inspected in rendered screenshots.
+- Recoverable wreck: ore pod and salvage wreck moved apart after a screenshot
+  showed their labels overlapping.
+- Player's guide: rebuilt with `docs/guide/build_guide.py` (43 pages); every
+  page was rendered and visually reviewed; bookmarks and contents links checked.
+
+## Earlier release
 
 Date: 2026-10-07 (UTC)
 

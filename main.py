@@ -85,6 +85,7 @@ from discovery_content import install_modules, TYPES
 from route_planner import RoutePlannerMixin, empty_route, validate_route, jump_cost, JUMP_REACH, REVEAL_RADIUS
 from contracts import ContractMixin
 from market import MarketMixin
+from scan_intel import ScanIntelMixin, INTEL_FIELD, describe_plan, is_encounter_site, validate_intel_field
 from contract_board import MAX_OPEN_OFFERS, ContractBoardMixin, empty_board, is_offer, validate_board, validate_mission_records
 from varied_sites import (VariedSitesMixin, SITE_FIELDS, SITES, add_varied_sites,
                           validate_site_fields, validate_site_systems, site_status)
@@ -599,6 +600,7 @@ class POI:
         self.resource_progress = 0.0
         self.story_id = ""
         self.survey_site = {}
+        self.intel = False
 
     def make_name(self) -> str:
         object_word = {
@@ -633,7 +635,7 @@ class POI:
         poi.resolved = data.get("resolved", False)
         return poi
 
-    def draw(self, surf: pygame.Surface, camera: Vec2, assets: Assets, font: pygame.font.Font, show_details=True) -> None:
+    def draw(self, surf: pygame.Surface, camera: Vec2, assets: Assets, font: pygame.font.Font, show_details=True, status=None) -> None:
         screen = self.pos - camera
         if not self.discovered:
             draw.circle(surf, (38, 64, 88), (int(screen.x), int(screen.y)), 13, 2)
@@ -679,11 +681,14 @@ class POI:
         draw.circle(surf, color, (int(screen.x), int(screen.y)), self.radius, 1)
         label = font.render(self.name, True, WHITE)
         surf.blit(label, (int(screen.x - label.get_width() / 2), int(screen.y + self.radius * 0.58)))
+        encounter_status = status
         status = ("Recovered" if self.resolved else "Surveyed: interact to investigate" if self.surveyed else "Scan to decode") if self.discovery_id else f"Threat {self.threat} | {self.reward_hint}"
         if self.survey_site:
             status = site_status(self)
         if self.resource_id:
             status = resource_summary(self)
+        if encounter_status:
+            status = encounter_status
         sub = font.render(status, True, DIM)
         surf.blit(sub, (int(screen.x - sub.get_width() / 2), int(screen.y + self.radius * 0.58 + font.get_linesize()+2)))
 
@@ -1049,7 +1054,7 @@ from travel import TravelMixin, DEPARTURE_RANGE
 from combat import CombatMixin, DESTRUCTION_SECONDS, RECOVERY_SECONDS, enemy_fire_delay
 
 
-class Game(MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)
     mission_factory = staticmethod(Mission)
@@ -1307,48 +1312,35 @@ class Game(MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, Va
         poi.resolved = True
         sys = self.systems[self.current_system]
         threat = max(1, poi.threat)
+        plan = self.encounter_plan(poi)
         self.notify(f"Entering {poi.name}: {poi.type} Threat {threat}", 3.0, ORANGE)
-        if poi.boss_kind:
-            self.spawn_enemy(poi.boss_kind, poi.pos + Vec2(0, -100), threat)
-            for _ in range(threat):
-                self.spawn_enemy(self.enemy_for_system(sys), poi.pos + Vec2(random.randint(-320, 320), random.randint(-320, 320)), threat)
-            self.spawn_loot_bundle(poi.pos, ENEMY_STATS[poi.boss_kind]["loot"], threat, bonus=3)
-        elif poi.type == "Smuggler Cache":
-            self.spawn_loot_bundle(poi.pos, "cache", threat, 2)
-            if random.random() < 0.5:
-                self.notify("Trap sprung! Raiders warped in.", 2.8, RED)
-                for _ in range(1 + threat): self.spawn_enemy(random.choice(["raider_scout", "raider_gunship"]), poi.pos + Vec2(random.randint(-280, 280), random.randint(-280, 280)), threat)
-        elif poi.type == "Asteroid Field":
-            self.spawn_loot_bundle(poi.pos, "drone", threat, 1)
-            for _ in range(3 + threat): self.spawn_enemy(random.choice(["mining_drone", "cutter_drone"]), poi.pos + Vec2(random.randint(-350, 350), random.randint(-350, 350)), threat)
-        elif poi.type == "Drone Mining Complex":
-            for kind in ["mining_drone"] * (2 + threat) + ["cutter_drone"] * max(1, threat // 2) + ["drone_controller"]:
-                self.spawn_enemy(kind, poi.pos + Vec2(random.randint(-360, 360), random.randint(-360, 360)), threat)
-            self.spawn_loot_bundle(poi.pos, "drone", threat, 3)
-        elif poi.type in ("Cult Signal Shrine", "Nebula Anomaly"):
-            for kind in ["cult_interceptor"] * (1 + threat) + ["cult_beamship"] * max(1, threat // 2):
-                self.spawn_enemy(kind, poi.pos + Vec2(random.randint(-320, 320), random.randint(-320, 320)), threat)
-            if threat >= 3: self.spawn_enemy("cult_minelayer", poi.pos + Vec2(180, -120), threat)
-            self.spawn_loot_bundle(poi.pos, "cult", threat, 2)
-        elif poi.type in ("Ancient Ruin", "Ancient Defense Grid"):
-            for kind in ["sentinel_probe"] * (1 + threat) + (["sentinel_guardian"] if threat >= 3 else []):
-                self.spawn_enemy(kind, poi.pos + Vec2(random.randint(-330, 330), random.randint(-330, 330)), threat)
-            self.spawn_loot_bundle(poi.pos, "sentinel", threat, 2)
-        elif poi.type == "Pirate Ambush Zone" or (poi.type == "Distress Signal" and random.random() < 0.58):
-            if poi.type == "Distress Signal": self.notify("The distress call was a pirate lure.", 2.8, RED)
-            waves = ["raider_scout"] * (2 + threat) + ["raider_gunship"] * max(1, threat // 2)
-            if threat >= 3: waves.append("missile_boat")
-            for kind in waves:
-                self.spawn_enemy(kind, poi.pos + Vec2(random.randint(-360, 360), random.randint(-360, 360)), threat)
-            self.spawn_loot_bundle(poi.pos, "raider", threat, 2)
-        elif poi.type == "Distress Signal":
+        spread = 340
+        for i, kind in enumerate(plan["hostiles"]):
+            if i == 0 and poi.boss_kind:
+                offset = Vec2(0, -100)
+            else:
+                offset = Vec2(random.randint(-spread, spread), random.randint(-spread, spread))
+            self.spawn_enemy(kind, poi.pos + offset, threat)
+        event = plan["event"]
+        if event == "trap":
+            self.notify("Trap sprung! Raiders warped in.", 2.8, RED)
+        elif event == "lure":
+            self.notify("The distress call was a pirate lure.", 2.8, RED)
+        elif event == "rescue":
             self.notify("You rescued survivors. They shared credits and research logs.", 3.5, GREEN)
             self.player.credits += 75 * threat
             self.player.inventory["research_data"] += 2 + threat
-            self.spawn_loot_bundle(poi.pos, "cache", threat, 1)
+        if poi.boss_kind:
+            self.spawn_loot_bundle(poi.pos, ENEMY_STATS[poi.boss_kind]["loot"], threat, bonus=3)
         else:
-            for _ in range(1 + threat): self.spawn_enemy(self.enemy_for_system(sys), poi.pos + Vec2(random.randint(-300, 300), random.randint(-300, 300)), threat)
-            self.spawn_loot_bundle(poi.pos, random.choice(["raider", "drone", "cache"]), threat, 1)
+            bundle = {"Smuggler Cache": ("cache", 2), "Asteroid Field": ("drone", 1), "Drone Mining Complex": ("drone", 3),
+                      "Cult Signal Shrine": ("cult", 2), "Nebula Anomaly": ("cult", 2), "Ancient Ruin": ("sentinel", 2),
+                      "Ancient Defense Grid": ("sentinel", 2), "Pirate Ambush Zone": ("raider", 2)}.get(poi.type)
+            if poi.type == "Distress Signal":
+                bundle = ("raider", 2) if event == "lure" else ("cache", 1)
+            if bundle is None:
+                bundle = (random.choice(["raider", "drone", "cache"]), 1)
+            self.spawn_loot_bundle(poi.pos, bundle[0], threat, bundle[1])
         self.add_encounter_resource(poi)
         self.progress_missions("site", poi.type, 1, sys.system_id)
         self.store_current_system_state()
@@ -1395,6 +1387,7 @@ class Game(MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, Va
                 if not poi.hidden or hidden_allowed or random.random() < 0.35:
                     poi.discovered = True
                     found += 1
+        intel = self.gather_intel(self.player.stats["scan_range"])
         for loot in self.loot:
             if loot.pos.distance_to(self.player.pos) <= self.player.stats["scan_range"] * 0.8:
                 to_player = self.player.pos - loot.pos
@@ -1403,8 +1396,12 @@ class Game(MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, Va
             self.notify(f"Surveyed {surveyed} discovery site(s). Approach and interact to investigate.", 4, CYAN)
         elif found:
             self.notify(f"Scanner found {found} new signature(s).", 2.8, CYAN)
-        else:
+        elif not intel:
             self.notify("Scanner pulse complete. No new signatures in range.", 2.2, DIM)
+        if len(intel) == 1:
+            self.notify(f"Intel: {intel[0].name}: {describe_plan(self.encounter_plan(intel[0]), self.enemy_name)}", 5, YELLOW)
+        elif intel:
+            self.notify(f"Intel gathered on {len(intel)} sites. Check Contacts or the map before engaging.", 4, YELLOW)
         self.scan_expedition_relay()
         self.store_current_system_state()
 
@@ -1611,11 +1608,12 @@ class Game(MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, Va
                 raise ValueError("Invalid point of interest.")
             poi = POI.from_dict(record)
             if complete:
-                poi = restore_object(poi, record, exclude=DISCOVERY_FIELDS + RESOURCE_FIELDS + STORY_FIELDS + SITE_FIELDS)
+                poi = restore_object(poi, record, exclude=DISCOVERY_FIELDS + RESOURCE_FIELDS + STORY_FIELDS + SITE_FIELDS + (INTEL_FIELD,))
             validate_discovery_fields(poi, record)
             validate_resource_fields(poi, record, required=resources_required)
             validate_story_fields(poi, record, required=stories_required)
             validate_site_fields(poi, record, required=sites_required)
+            validate_intel_field(poi, record)
             if not 1 <= poi.threat <= 10 or poi.radius <= 0 or (poi.boss_kind and poi.boss_kind not in ENEMY_STATS):
                 raise ValueError("Invalid site data.")
             result["pois"].append(poi)
@@ -2257,7 +2255,8 @@ class Game(MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, Va
         nearest, _ = self.nearest_interactable()
         for poi in self.pois:
             details = (selected is not None and selected.obj is poi) or poi is nearest
-            poi.draw(self.screen, self.camera, self.assets, self.small, show_details=details)
+            status = self.encounter_status(poi, brief=True) if details and is_encounter_site(poi) else None
+            poi.draw(self.screen, self.camera, self.assets, self.small, show_details=details, status=status)
         for mine in self.mines:
             mine.draw(self.screen, self.camera)
         for loot in self.loot:

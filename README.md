@@ -1,10 +1,10 @@
-# Starfall Frontier v3.26 — Clear travel shortcut
+# Starfall Frontier v3.27 — Scan intel, contracts, station prices and recoverable wrecks
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.26 player’s guide](docs/Starfall_Frontier_v3.26_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.27 player’s guide](docs/Starfall_Frontier_v3.27_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
 
 ## How to travel
 
@@ -413,12 +413,13 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.25 writes save format 14 and imports formats 2–14.** Existing campaigns
+**v3.27 writes save format 15 and imports formats 2–15** (v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
 v3.23 and earlier cannot read format-14 saves; back up your save folder before
-upgrading if you want to return to an older build.
+upgrading if you want to return to an older build. Builds v3.26 and earlier
+cannot read format-15 saves.
 
 ## Other Linux distributions
 
@@ -1064,7 +1065,7 @@ Boss wrecks hold more material. Activating an original **Asteroid Field**,
 hulk alongside that encounter; those encounters can still spawn enemies.
 The new standalone deposits do not themselves spawn enemies when worked.
 
-| Material | Station pays per unit |
+| Material | Base price per unit (see station prices above) |
 |---|---:|
 | Ore | 8 credits |
 | Scrap | 5 credits |
@@ -1072,7 +1073,7 @@ The new standalone deposits do not themselves spawn enemies when worked.
 | Engine parts | 16 credits |
 | Shield parts | 16 credits |
 
-The exchange buys ordinary materials at fixed prices; there is no material
+The exchange buys ordinary materials at each station's fixed price; there is no material
 buyback. Research data, alien fragments, discovery samples, and equipment are
 not sold there. Selling from the ship frees cargo immediately; hangar sales
 leave the ship unchanged. A successful sale creates an autosave when
@@ -1227,6 +1228,29 @@ missions become tracked automatically. The flight HUD shows its title, destinati
 and progress; after a tracked mission is claimed, another active mission can be
 shown. Sector travel asks you to confirm the destination and fuel charge.
 
+## Scan intel before you engage
+
+Wrecks, caches, distress signals, ambush beacons, drone complexes, shrines,
+anomalies, ruins, defense grids and strongholds each hold a fixed encounter.
+Pulse the scanner (**Q**) with such a site in range to read it. The target
+panel, the map's target panel and Nav (**J**) then show, for example:
+
+`Threat 3 | Intel: pirate lure | 7 hostiles (5 Raider Scout, 1 Raider Gunship, 1 Raider Missile Boat) | scrap and research`
+
+- A **distress signal** is reported as a *pirate lure* or a *genuine distress
+  call, survivors aboard* (credits and research, no fight).
+- A **smuggler cache** is reported as *rigged: raiders warp in* or *unguarded*.
+- Every other site lists the hostiles that will appear, boss first.
+- Sites named by an active mission contract are tagged *contract target*.
+- Unscanned sites read *Scan for intel*; the label under a site in flight shows
+  the short form (*Threat 3 | Intel: pirate lure, 7 hostiles*).
+
+Intel is never wrong: the encounter is fixed per site whether or not you scan
+it, so reloading a save does not change it. Discovery sites, survey sites,
+resource sites and the Silent Forge relay keep their own scanning rules. The
+"intel gathered" mark is saved with each site; older saves load with no intel
+gathered (save format unchanged, 15).
+
 ## Discoveries and exploration rewards
 
 Each of the 12 systems has four dedicated discovery sites: a **ship log**, an
@@ -1351,6 +1375,7 @@ Regression tests:
 | `persistence.py` | JSON encoding/validation, backups, slot inventory |
 | `contracts.py` / `contract_board.py` | Keeping accepted contracts completable; per-station contract offers, haulage hand-in, board validation |
 | `market.py` | Per-station material prices, best-price hints, route-planner trade notes |
+| `scan_intel.py` | Fixed encounter plans per site, scan intel text, save validation of the intel flag |
 | `visual_fx.py` | Per-system painted skies, additive glow, engine plumes and particle effects (cosmetic, never saved) |
 | `preferences.py` | Validated settings, bindings, continuous flight input mapping |
 | `platform_support.py` | User-data directories and atomic file replacement |
@@ -1363,6 +1388,16 @@ Do not run `generate_assets.py` unless you intend to replace the integrated art
 with placeholder shapes. Its optional dependency can be installed with
 `.venv/bin/python -m pip install -r requirements-art.txt`.
 `slice_generated_assets.py` remains an informational note, not a slicing tool.
+
+The player guide PDF is generated from the game: `docs/guide/build_guide.py`
+renders fresh screenshots headlessly (with a throwaway save folder) and reads
+the weapon, hull, equipment, research and station-price tables from the game
+data; the prose is in `docs/guide/guide_content.py`. Rebuild it with:
+
+```sh
+.venv/bin/python -m pip install -r requirements-docs.txt
+.venv/bin/python docs/guide/build_guide.py
+```
 
 ## Official dependency references
 

@@ -1,0 +1,839 @@
+"""Text of the player's guide. Catalog tables are filled from game data.
+
+Blocks: ('p', html) paragraph; ('steps', [(lead, text), ...]) numbered steps;
+('table', header, rows, column_weights); ('note', html) callout; ('image',
+shot, caption); ('code', text); ('small', html); ('hulls',) hull gallery.
+"""
+from version import VERSION, SAVE_VERSION
+
+STARTER_MODULES = {'ion_thruster', 'civilian_shield', 'basic_scanner'}
+
+
+def chapter(kicker, title, *blocks):
+    return {'kicker': kicker, 'title': title, 'blocks': list(blocks)}
+
+
+def purchasable(modules, category):
+    return [(k, m) for k, m in modules[category].items() if m.get('price', 0) > 0 or k in STARTER_MODULES]
+
+
+def acquisition(m):
+    price = f"{m['price']} cr" if m['price'] else '0 cr'
+    return price + ('; research first' if m.get('requires') else '')
+
+
+def content(d):
+    v = VERSION
+    hulls, mods = d['hulls'], d['modules']
+    names = d['enemy_names']
+
+    weapon_rows = [(w['name'], w['damage'], f"{w['cooldown']} s", w['energy'], f"{w['range']} m",
+                    f"{w['power']} / {w['cpu']}") for w in d['weapons']]
+    hull_rows = [(h['name'], h['price'], f"{h['hull']} / {h['shield']} / {h['energy']}", h['speed'], h['cargo'])
+                 for h in hulls.values()]
+    role_rows = [(h['name'], h['role_text'], f"{h['power']} / {h['cpu']}", f"{h['utilities']} / {h['rigs']}")
+                 for h in hulls.values()]
+    research_rows = [(r['name'], r['cost'], r['desc']) for r in d['research']]
+    half = (len(research_rows) + 1) // 2
+    module_rows = lambda cat: [(m['name'], acquisition(m), f"{m['power']} / {m['cpu']}", m['desc'])
+                               for _, m in purchasable(mods, cat)]
+    rig_rows = [(m['name'], f"{m['price']} cr", f"{m['power']} / {m['cpu']}", m['desc'])
+                for _, m in purchasable(mods, 'rig')]
+    base = d['sell_prices']
+    price_rows = []
+    for s in d['stations']:
+        cells = []
+        for key in ('ore', 'scrap', 'weapon_parts', 'engine_parts', 'shield_parts'):
+            label = s['labels'][key]
+            mark = ' <b>+</b>' if label == 'high demand' else ' <font color="#8a4b2a">-</font>' if label == 'low demand' else ''
+            cells.append(f"{s['prices'][key]}{mark}")
+        price_rows.append((f"<b>{s['name']}</b><br/>{s['faction']}, D{s['difficulty']}", *cells))
+    raider = lambda k: names[k]
+
+    cover = {
+        'caption': f'Actual v{v} flight screen near the Vesper-9 home station, at 130% text size.',
+        'headline': 'Explore with confidence.',
+        'intro': 'From your first docking maneuver to deep-space expeditions: controls, navigation, scan intel, '
+                 'discoveries, mining, salvage, trade, contracts, ship builds, combat, factions, settings, and '
+                 'dependable saves.',
+        'how_to': '<b>How to use this guide</b><br/>Start with Quick start. Keep the control pages nearby while '
+                  'playing. Use the contents or PDF bookmarks for reference. Silent Forge has a clearly marked, '
+                  'separate spoiler walkthrough.',
+    }
+
+    chapters = [
+        chapter('Quick start', 'Your first successful flight',
+            ('p', 'Start with a short trip in Vesper-9. Learn how to return, recover one discovery, and save before '
+                  'buying a larger hull. You begin in a Rustwing Scout with 160 credits, three weapons, and 12 scrap '
+                  'in a 180-unit hold.'),
+            ('steps', [
+                ('Launch and check the version.', 'Extract the current ZIP into a new folder. Python 3.10 or newer, '
+                 'pip, and venv support are required; initial setup needs internet. Open a terminal beside main.py, '
+                 f'then run the two commands below. The launch screen should say v{v}.')]),
+            ('code', 'bash setup_linux.sh\nbash run_linux.sh'),
+            ('p', '<b>2. Make the screen comfortable.</b> Open Settings, choose 115% or 130% text if useful, and select '
+                  'a comfortable resolution. Keep the tested display mode within 15 seconds. Start New game; help '
+                  'begins closed.'),
+            ('p', '<b>3. Save a baseline.</b> Press Esc and use Save game to write a manual slot. Reserve separate '
+                  'slots for your main campaign and experiments. New games do not erase manual slots.'),
+            ('p', '<b>4. Learn movement near home.</b> Use WASD or arrows to move and the mouse to aim. Press X to '
+                  'brake. Press E while near the station to dock; Esc undocks. H opens paused help and Esc closes it.'),
+            ('p', '<b>5. Recover your first log.</b> Open J, choose Discoveries, and select the ship log. Approach '
+                  'begins. Press Q when in range, then E near the site. Choose Recover record and sample; reading '
+                  'alone is not enough.'),
+            ('p', '<b>6. Return and plan the next trip.</b> Use J to select the station and approach it, or use R for '
+                  'a home waypoint and fly manually. Dock with E. Repair if needed, save, and review your journal '
+                  'with K.'),
+            ('note', '<b>Good first objective:</b> accept Silent Forge at the Vesper-9 station before buying '
+                     'extraction tools. It supplies a Mining Laser, Salvage Cutter, and 100 credits. You still need to '
+                     'fit the tools. The full walkthrough is clearly marked later in this guide.')),
+
+        chapter('HUD and game rhythm', 'Read the flight screen',
+            ('image', 'cover', f'Actual v{v} flight screen at 130% text size. The Travel hint uses your current key binding.'),
+            ('table', ['Area', 'What it tells you'], [
+                ('Top left', 'Hull is your survival buffer; shields absorb damage first; energy powers weapons and equipment.'),
+                ('Upper center', 'System, difficulty, hazard, credits, cargo, speed, and contextual travel or interaction guidance.'),
+                ('Upper right', 'Minimap: local orientation, contacts, and your position. Click for a waypoint; right-click to select.'),
+                ('Selected contact', 'Target details, scan intel for encounter sites, and Approach / Orbit / Range controls. Extraction adds its own panel.'),
+                ('Bottom bar', 'Three weapon slots with cooldown strips, plus Travel, Nav, Map, Orders, and Help. Buttons show mapped shortcuts.'),
+            ], [1, 3.6]),
+            ('p', 'The basic loop: choose an objective, travel to it, scan before you engage, fight or extract, recover '
+                  'useful resources, sell where prices are best, return for servicing and upgrades, then save. '
+                  'Different activities fund the same persistent campaign.'),
+            ('p', 'Menus, help, the system map, and loss of window focus pause flight. In ordinary flight, enemies and '
+                  'hazards remain active while you mine or salvage.')),
+
+        chapter('Default key reference', 'Flight controls',
+            ('p', 'These are defaults. H and Settings &gt; Flight controls show your actual bindings. Station and menu '
+                  'shortcuts use their own fixed mappings.'),
+            ('table', ['Input', 'Action'], [
+                ('W / A / S / D or arrows', 'Move / strafe; manual input overrides a maneuver.'),
+                ('Mouse', 'Aim the ship.'),
+                ('Left mouse or Space', 'Fire the selected weapon.'),
+                ('1 / 2 / 3; Tab', 'Choose weapon slot; cycle weapons.'),
+                ('Shift', 'Boost with a compatible fitted engine.'),
+                ('X', 'Cancel orders and brake to a stop.'),
+                ('Right mouse', 'Select a contact.'),
+                ('T / Y / U', 'Nearest hostile / cycle detected hostiles / clear target.'),
+                ('L', 'Toggle aim assist; off by default.'),
+                ('B / N / I', 'Approach / orbit / keep at range.'),
+                ('Z', 'Flight commands and preferred distances.'),
+                ('Q / E', 'Scanner pulse (reveals sites and scan intel) / interact or dock.'),
+                ('F', 'Start or stop mining / salvage.'),
+                ('M / J', 'Paused system map / contacts and navigation.'),
+                ('G', 'Open Travel / sector map from anywhere.'),
+                ('R / V / C', 'Waypoint home / waypoint to target / clear waypoint.'),
+                ('K / O', 'Exploration journal / Silent Forge journal.'),
+                ('H', 'Open or close paused flight help.'),
+                ('P or Esc', 'Pause flight; Esc backs out of menus.'),
+                ('F5 / F9', 'Quicksave / load Quicksave.'),
+                ('F11', 'Preview fullscreen toggle; revert during preview.'),
+            ], [1.4, 3]),
+            ('small', 'Boost, approach, aiming, and extraction are separate actions. Selecting a target does not fire a '
+                      'weapon, and Approach does not automatically dock or mine.')),
+
+        chapter('Station services', 'Docking and menu controls',
+            ('p', 'Approach the station within 240 m and press E. Station menus pause flight. Systems without stations '
+                  'provide a central jump beacon for travel, but no station services.'),
+            ('table', ['Station key', 'Service'], [
+                ('R', 'Repair hull and shields; review the displayed cost.'),
+                ('1', 'Research lab: spend materials on permanent upgrades or unlocks.'),
+                ('2', 'Equipment bay: engines, shields, utilities, rigs, and weapons.'),
+                ('3', 'Mission board: station contracts, standing missions, and Silent Forge.'),
+                ('4', 'Shipyard: buy or board hulls; open Specialist builds.'),
+                ('5', 'Sector travel.'),
+                ('6 / 7', "Cargo exchange (this station's prices) / local station hangar."),
+                ('8', 'Faction reputation and supply deliveries.'),
+                ('S / L', 'Save browser / load browser.'),
+                ('K / O', 'Journal and fabrication / Silent Forge.'),
+                ('Esc', 'Undock or go back.'),
+            ], [1, 3.6]),
+            ('p', 'Menus can be used with the mouse, Tab / Shift+Tab, Up / Down, and Enter. Esc cancels or returns. '
+                  'Paginated lists also support page buttons, mouse wheel, and N/B; many catalog lists accept Page '
+                  'Down / Page Up.'),
+            ('p', 'In research, missions, and shipyard lists, 1-4 act on the visible cards. Equipment and build cards '
+                  'are previews: commit with Apply fitting, Buy / board hull, or Assemble build. In equipment, W opens '
+                  'weapon fitting; E returns from weapon fitting.'),
+            ('p', 'Repair is not a hull purchase. Changing a hull or applying a build preserves current hull, shield, '
+                  'and energy amounts, clamped to the new limits. It does not refill the ship. Ordinary station repair '
+                  'restores hull and shields; Silent Forge service explicitly restores energy too.')),
+
+        chapter('Move with purpose', 'Navigation and flight commands',
+            ('p', 'J opens known contacts sorted by distance. Use its filters to find discoveries, resources, ordinary '
+                  'sites, hostiles, or loot. Selecting a site or loot contact sets a waypoint and starts Approach. '
+                  'Choosing a hostile tracks it. Scanned encounter sites list their intel in this view.'),
+            ('table', ['Command', 'Use and limits'], [
+                ('Approach - B', 'Closes distance and brakes near the contact. Press E or F yourself when ready.'),
+                ('Orbit - N', 'Circles the selected target. Default: 300 m, clockwise.'),
+                ('Keep at range - I', 'Approaches or backs away to maintain separation. Default: 450 m.'),
+                ('Stop - X', 'Cancels the command and brakes with normal acceleration.'),
+                ('Orders - Z', 'Adjust orbit and range from 100 to 1,200 m in 50 m steps; choose orbit direction.'),
+            ], [1.3, 3.6]),
+            ('p', 'Distances are measured between object centers. A fast target can outrun your ship; changing '
+                  'direction can temporarily upset the requested range. Commands do not avoid obstacles or hazards. '
+                  'Watch your surroundings, especially near mines.'),
+            ('p', 'Movement or boost immediately gives control back to you. Changing, clearing, losing, or destroying '
+                  'the target cancels the maneuver. Extraction also cancels it. Docking, travel, ship loss, and New '
+                  'game clear orders.'),
+            ('p', "Waypoints mark positions. R marks the station or beacon; V marks the selected target's current "
+                  'location; C clears the marker. Waypoints show direction, distance, and an ETA when your closing '
+                  'speed is positive. A waypoint to a moving ship does not follow it.'),
+            ('note', '<b>Return-home example:</b> open J, select the station, let Approach brake, then press E. R alone '
+                     'only places a marker; it does not steer. Active commands pause with menus and can resume after '
+                     'loading a saved flight. Press X if you want to take over.')),
+
+        chapter('Find contacts', 'The system map and scanner',
+            ('table', ['System map - M', 'Input'], [
+                ('Zoom', 'Mouse wheel or + / -; 1x to 8x.'), ('Pan', 'Middle-button drag.'),
+                ('Center / whole system', 'Home / End.'), ('Set waypoint', 'Left-click; map stays open.'),
+                ('Select contact', 'Right-click; the target panel shows its full details and intel.'),
+                ('Toggle layers', '1 labels; 2 cleared sites; 3 hostiles; 4 loot.'), ('Close', 'M, Esc, or Close map.'),
+            ], [1.4, 3]),
+            ('p', 'Squares identify the station or beacon, triangles show hostiles, and circles identify sites or loot. '
+                  'The white dot is your ship. A faint large circle shows sensor range. Zoom or hover to resolve '
+                  'crowded labels. The layer choices are remembered.'),
+            ('p', '<b>Q sends a scanner pulse.</b> The starter pulse reaches 640 m and has a four-second cooldown. Your '
+                  'strongest fitted scanner determines its equipment range bonus; the hull role multiplies that '
+                  'result. Dedicated discoveries, survey sites, and resource nodes are reliably revealed or surveyed '
+                  'inside pulse range, and every known encounter site in range gives up its <b>scan intel</b> '
+                  '(see Read a site with scan intel).'),
+            ('p', 'Original hidden encounter sites can require more searching. Hidden Site Detection research removes '
+                  "their random discovery restriction. Merely seeing a story site's location is different from "
+                  'scanning its contents: approach and pulse again before investigating.'),
+            ('p', 'Hostiles and loose loot are detected within twice your pulse range: 1,280 m on a basic Rustwing. '
+                  'Known sites and home contacts remain navigable at any distance. A hostile that leaves sensor range '
+                  'is no longer a valid selected target.'),
+            ('note', '<b>Local map versus Travel:</b> M explores the current system. G selects another system. Flying '
+                     'to the edge of the local map never changes systems.')),
+
+        chapter('Leaving the starting area', 'Travel between systems',
+            ('image', 'travel', 'Actual sector travel screen. Destination, price, departure status, and route planning share one menu.'),
+            ('steps', [
+                ('Open G / Travel.', 'Choose a destination. The menu opens anywhere, but departure requires docking or '
+                 'being within 240 m of a station or beacon.'),
+                ('Approach if necessary.', 'Use Approach departure point if you are away from home. Let the ship '
+                 'arrive, then reopen G. This action does not jump automatically.'),
+                ('Review and confirm.', 'Click Travel, read the destination and credit cost, then Confirm. Leave a '
+                 'budget for the return trip and repairs.')]),
+            ('p', 'Known systems can be reached directly. An undiscovered destination must be within 310 chart-distance '
+                  'units; arrival reveals nearby systems within 330. Accepting a mission can reveal its destination. '
+                  'Number keys 1-9, 0, -, = select the twelve system entries.'),
+            ('p', 'Jump fees depend on chart distance and destination difficulty, so a return trip can cost a '
+                  'different amount. Travel clears the local target, waypoint, and flight command. Visited systems '
+                  'retain their encounters, resource stocks, scan intel, and any wreck you left; inactive systems are frozen.')),
+
+        chapter('Route planner', 'Plan a multi-system expedition',
+            ('steps', [
+                ('Open G &gt; Route planner.', 'Select a destination and Add stop. Queue up to six different stops in '
+                 'the order you want to visit them.'),
+                ('Choose a route preference.', 'Compare the per-leg costs and threats before leaving. Intermediate '
+                 'hops appear as Via; requested destinations appear as Stop.')]),
+            ('table', ['Preference', 'What it prioritizes'], [
+                ('Fewest jumps', 'Fewest legs, then credit cost, then threat.'),
+                ('Cheapest', 'Lowest credits, then number of jumps, then threat.'),
+                ('Safer', 'Lower accumulated destination threat, then credits, then jumps. Radiation receives an extra penalty.'),
+            ], [1, 3]),
+            ('p', '<b>3. Include your return.</b> Add your current system after at least one other stop to make a '
+                  'return itinerary. Remove last undoes the latest stop; Clear route cancels the itinerary.'),
+            ('p', '<b>4. Execute one leg at a time.</b> Use Next jump near departure, then confirm. Approach departure '
+                  'helps you get ready but never performs the jump. Open Travel again for the following leg.'),
+            ('p', 'Every station stop also shows what your unreserved cargo would sell for there and how that compares '
+                  'with selling here once the fuel for the trip is paid (see Station prices). The planner can insert '
+                  'intermediate hops to an uncharted system; planning alone does not discover systems.'),
+            ('p', 'Review total cost, available credits, budget shortfall, per-leg difficulty, hazard, and '
+                  'station/beacon status. You only need enough credits for the next jump; the planner does not '
+                  'reserve money. Reached stops disappear after arrival; detours trigger recalculation. Your '
+                  'itinerary and preference are saved.'),
+            ('note', '<b>Suggested first route:</b> Vesper-9 to Kharon Belt and back to Vesper-9. Inspect the '
+                     'displayed costs, finish a local income activity if needed, and repair before leaving. Safer is a '
+                     'route comparison, not a promise of a safe encounter.')),
+
+        chapter('Exploration progression', 'Discoveries and the journal',
+            ('p', 'Each of the twelve systems contains a four-part discovery chain: ship log, abandoned research '
+                  'station, unusual signal, and rare material deposit. Four authored stories recur across the sector, '
+                  'with separate locations, rewards, and completion records.'),
+            ('steps', [
+                ('Find the log.', 'Use J &gt; Discoveries or K &gt; Track discovery to locate an unfinished known contact.'),
+                ('Scan, approach, investigate.', 'Pulse Q within scan range, approach, and press E. The investigation '
+                 'page pauses flight.'),
+                ('Claim the recovery.', 'Choose Recover record and sample. This archives the entry and pays its reward. '
+                 'Track the next clue reveals your next destination.')]),
+            ('p', 'Every first recovery gives one rare sample, two research data, 100 score, and 80 + 20 x system '
+                  'difficulty credits. Re-reading, reloading, and revisiting do not pay again. You can discover and '
+                  'recover sites out of chain order.'),
+            ('table', ['Rare sample', 'Guaranteed source / purpose'], [
+                ('Archive core', 'Ship log. Used in survey, drive, and recovery electronics.'),
+                ('Living alloy', 'Research station. Used in shield and recovery projects.'),
+                ('Phase crystal', 'Unusual signal. Used in shield and drive projects.'),
+                ('Rare deposit sample', 'Varies with its story; inspect the recovered record.'),
+            ], [1.2, 3]),
+            ('p', 'K opens records, blueprint progress, samples, and optional site records. Samples live outside the '
+                  'normal hold: full cargo cannot discard them. Research data also uses no ordinary cargo space.'),
+            ('note', 'Dedicated discovery investigations do not spawn a combat encounter themselves. Flight around '
+                     'them can still contain normal enemies and system hazards. A location revealed by a clue or relay '
+                     'still needs an on-site scan.')),
+
+        chapter('Blueprint rewards', 'Fabricate exploration equipment',
+            ('p', 'Recover enough sites to permanently unlock a blueprint. Dock, open K &gt; Blueprints, and fabricate it '
+                  'with credits and rare samples. Then fit it manually in the Equipment bay. Ownership, fabrication, '
+                  'and installation are separate steps.'),
+            ('table', ['Equipment / requirement', 'Fabrication cost', 'Effect'], [
+                ('<b>Cartographer Survey Array</b><br/>1 ship log', '120 cr<br/>1 archive core', 'Utility: +60% scan range.'),
+                ('<b>Living-Lattice Shield</b><br/>2 research stations', '350 cr<br/>2 living alloy<br/>1 phase crystal', 'Shield: +65 capacity and +6 shield/s.'),
+                ('<b>Echo-Stabilized Drive</b><br/>3 unusual signals', '480 cr<br/>3 phase crystals<br/>1 archive core', 'Engine: +22% speed, boost, +3 energy/s.'),
+                ('<b>Prospector Recovery Array</b><br/>2 rare deposits', '300 cr<br/>2 living alloy<br/>1 archive core', 'Utility: loot attraction, +25% scan range; salvage 5 units / 2.5 s at 350 m.'),
+            ], [1.6, 1.2, 2]),
+            ('p', 'Fabrication pays once and adds permanent owned equipment. These items are earned through discovery, '
+                  'not the ordinary research menu. The fitting preview still enforces slot, power, CPU, and cargo limits.'),
+            ('p', '<b>Suggested exploration progression:</b> recover a log, fabricate the Survey Array when you can '
+                  'afford it, then visit more systems for the shield and drive requirements. Keep enough credits to '
+                  'travel home. You can fit a scanner with a salvage tool to recover materials while exploring.'),
+            ('note', 'Scanner modules do not add all their range percentages together. The strongest fitted scanner '
+                     'multiplier wins, then the hull role applies. Example: Kestrel with a Survey Array has 640 x 1.6 x '
+                     '1.4 = 1,433.6 m pulse range before any other applicable changes.')),
+
+        chapter('Six types, two approaches each', 'Optional survey sites',
+            ('p', 'Two optional survey sites appear in every system. One starts known; the other can be found by '
+                  'scanning. The first three systems cover all six types. Approach, scan with Q, slow below 70 m/s, '
+                  'then investigate with E.'),
+            ('table', ['Site', 'Industrial / active choice', 'Alternative'], [
+                ('Fractured Comet', 'Fitted miner: expose 160 ore.', 'Preserve the ice record for research.'),
+                ('Silent Convoy Graveyard', 'Fitted salvager: expose 48 scrap, 12 engine parts, 8 shield parts.', 'Reconstruct the route for Union standing and research.'),
+                ('Ion Storm Observatory', 'Spend 30 shield charge for its complete archive.', 'Take safe passive readings for a smaller reward.'),
+                ('Drifting Lifeboat Beacon', 'Spend 35 energy to restart the rescue tender.', 'Dispatch a Union rescue team.'),
+                ('Ancient Survey Relay', 'Spend 25 energy to reveal local site positions.', 'Preserve raw telemetry for more research.'),
+                ('Sealed Fabrication Vault', 'Salvager + 15 energy: expose 24 scrap, 16 weapon parts, 12 shield parts.', 'Copy the fabrication records.'),
+            ], [1.3, 2, 1.7]),
+            ('p', 'Both choices grant credits, research data, reputation, and 100 score. Read the displayed reward and '
+                  'requirement before committing. A site pays only once; selecting one approach permanently closes its '
+                  'alternative. You may back out without choosing.'),
+            ('p', 'Bulk materials become finite contacts in space. Extract them with F and the correct tool; they are '
+                  'not instantly loaded into your hold. Remaining stock persists through saving and travel. The '
+                  'completed site can point you toward that stock.'),
+            ('note', 'These choices do not damage hull or spawn enemies. Shield and energy costs are checked before '
+                     'payment. Rescue pods and research data use no normal cargo. Relay mapping reveals locations, not '
+                     'decoded contents. K &gt; Sites records completed choices.')),
+
+        chapter('Know what you are activating', 'Encounters, enemies, and hazards',
+            ('p', 'Original encounter sites are different from the quiet discovery chains and optional surveys. '
+                  'Pressing E to activate one starts its encounter at once. Scan it first (next chapter), review the '
+                  'threat, repair, and choose an escape direction.'),
+            ('table', ['Site type', 'What to expect'], [
+                ('Smuggler Cache', 'Loot; half of caches are rigged and raiders warp in.'),
+                ('Distress Signal', 'Either a rescue reward (no fight) or a pirate lure (58%).'),
+                ('Asteroid Field / Drone Mining Complex', 'Mining drones; complexes include a controller and cutters.'),
+                ('Cult Signal Shrine / Nebula Anomaly', 'Cult ships; higher-threat sites can include a mine layer.'),
+                ('Ancient Ruin / Ancient Defense Grid', 'Sentinel probes; higher threats can add a guardian.'),
+                ('Pirate Ambush Zone', 'Raiders, with heavier support at higher threat.'),
+                ('Abandoned Wreck / Derelict Station', 'An encounter with loot; can also create a finite salvage contact.'),
+                ('Boss Site', 'A boss with escorts. Prepare for a longer fight.'),
+            ], [1.8, 2.6]),
+            ('p', 'An Asteroid Field can produce a mineable deposit alongside its encounter. This is different from a '
+                  'standalone Ferrite asteroid, which does not spawn enemies simply because you mine it. Encounter '
+                  'activation can mark a site cleared even while its spawned ships remain alive.'),
+            ('p', '<b>Enemy habits:</b> scouts flank; gunships kite; missile boats favor distance; cutters ram; '
+                  'controllers summon reinforcements; cult beamships telegraph charged attacks; mine layers leave '
+                  'hazards; Sentinels can reposition abruptly.'),
+            ('p', '<b>System labels:</b> difficulty affects threat and hostile damage. Radiation can chip hull when '
+                  'shields are nearly empty. Nebula adds atmospheric haze; do not assume every hazard label applies a '
+                  'sensor penalty.'),
+            ('note', 'Do not activate several nearby encounters at once. Fight or disengage before opening another. '
+                     'Higher difficulty and tougher hulls still matter despite the reduced hostile damage in recent builds.')),
+
+        chapter('Scan before you engage', 'Read a site with scan intel',
+            ('image', 'intel', 'A scanned distress signal: the notification, the target panel and the label under the '
+                               'site all show the intel. This one is a pirate lure.'),
+            ('p', 'Every encounter site (wrecks, caches, signals, ambush beacons, drone complexes, shrines, anomalies, '
+                  'ruins, defense grids and strongholds) holds a fixed encounter. Pulse <b>Q</b> with the site in range '
+                  'and the scanner reads it. The target panel, the map target panel and Nav (J) then show a line like:'),
+            ('code', d['intel_example']),
+            ('table', ['Site', 'What scan intel tells you'], [
+                ('Distress Signal', '<i>pirate lure</i> with the raiders waiting, or <i>genuine distress call, survivors '
+                 'aboard</i>: credits and research, no fight.'),
+                ('Smuggler Cache', '<i>rigged: raiders warp in</i> with their number, or <i>unguarded</i>.'),
+                ('Every other site', 'The hostiles that will appear; at a stronghold the boss is listed first, then its escorts.'),
+                ('Contract sites', 'Tagged <i>contract target</i> when an active mission names that site type here.'),
+                ('Not yet scanned', '<i>Scan for intel</i>. In flight the label under a site shows a short form: '
+                 '<i>Threat 3 | Intel: pirate lure, 7 hostiles</i>.'),
+            ], [1.2, 3.4]),
+            ('p', 'Intel is never wrong. The encounter is fixed per site whether or not you scan it, and reloading a '
+                  'save does not reroll a lure or a trap. The odds across the sector are unchanged. Use it to decide: '
+                  'skip a lure in a fragile explorer, bring the gunship back for a drone complex, or go straight in for '
+                  'a genuine rescue.'),
+            ('note', 'Scan intel is saved with each site and stays when you travel. Discovery sites, survey sites, '
+                     'resource sites and the Silent Forge relay keep their own scanning rules and show their own status.')),
+
+        chapter('Resource extraction', 'Mining and salvage operations',
+            ('steps', [
+                ('Fit a tool at a station.', 'A Mining Laser mines ore. A Salvage Cutter, Salvage Drone, or Prospector '
+                 'Recovery Array processes wrecks. Both activities use utility slots.'),
+                ('Select a resource.', 'Use J &gt; Resources or right-click an asteroid/wreck. Approach and slow below '
+                 '70 m/s. Q reveals known-in-range resource nodes reliably.'),
+                ('Start with F.', 'If nothing suitable is selected, F attempts a nearby known unfinished resource within '
+                 "350 m. The tool's own shorter range still applies. E can also toggle a nearby resource.")]),
+            ('table', ['Tool', 'Base cycle', 'Energy', 'Range'], [
+                ('Mining Laser', '4 ore / 4 s', 6, '240 m'), ('Strip Miner', '6 ore / 3 s', 12, '280 m'),
+                ('Salvage Cutter', '3 units / 4 s', 5, '220 m'), ('Salvage Drone', '4 units / 3 s', 6, '300 m'),
+                ('Prospector Recovery Array', '5 units / 2.5 s', 6, '350 m'),
+            ], [2, 1.5, 0.8, 0.8]),
+            ('p', 'Cyan beams indicate mining; amber beams indicate salvage. The panel shows state, time remaining, '
+                  'next yield, stock left, range, free space, last recovery, and run total. Near 90% cargo a warning '
+                  'appears; a full hold stops extraction.'),
+            ('p', 'Firing, damage, excessive speed, range loss, low energy, docking, or travel can stop extraction. '
+                  'Menus and the map pause it. Partial progress remains on the site, but you must restart after '
+                  'loading. The panel explains a blocked operation.'),
+            ('note', 'Only the best fitted tool for the activity runs. Hull and rig bonuses shorten cycles; they do not '
+                     'multiply deposit stock. Energy is consumed continuously during tool operation while normal '
+                     'recharge continues. A partial final yield leaves anything that does not fit in space.')),
+
+        chapter('Make longer trips', 'Cargo, station prices, and hangars',
+            ('p', 'Materials stack by type. Ore, scrap, and equipment parts each use one cargo unit. Research data, '
+                  'alien fragments, blueprints, and discovery samples do not consume ordinary hold space.'),
+            ('p', "Each station pays its own price. The sponsoring faction sets what is in demand, and remote "
+                  '(higher-difficulty) stations pay a little more. Prices are fixed per station, so you can plan '
+                  'trade runs. <b>+</b> marks high demand, <font color="#8a4b2a">-</font> low demand:'),
+            ('table', ['Station', 'Ore', 'Scrap', 'Weapon parts', 'Engine parts', 'Shield parts'], price_rows,
+             [1.9, .7, .7, 1, 1, 1]),
+            ('small', f"Base prices: ore {base['ore']}, scrap {base['scrap']}, weapon parts {base['weapon_parts']}, "
+                      f"engine parts {base['engine_parts']}, shield parts {base['shield_parts']} credits. Stations you "
+                      'have not charted still appear here; their prices apply once you dock.'),
+            ('image', 'cargo', 'Cargo exchange at Vesper-9: the local price, its demand, and the best price you have charted.', 290),
+            ('p', '<b>Cargo exchange [6]</b>: Sell 10 or Sell all (confirmed; mission reserves protected); no buyback. '
+                  '<b>Hangar [7]</b>: Store / Take 1, 10, or All; storage is free and local to each station. '
+                  '<b>Trade run:</b> the route planner shows what your cargo would fetch at each station stop after '
+                  'fuel; haulage contracts pay by the destination price. More hold: a cargo hull, Expanded Cargo Hold '
+                  '(+100), Advanced Cargo Frames (+180), or an Expanded Cargo Rig (+180, slower).')),
+
+        chapter('Keep objective materials safe', 'Mission cargo protection',
+            ('p', 'Protection follows the active Silent Forge material objective. It prevents ordinary sales, research, '
+                  'supply deliveries, haulage hand-ins, the recovery scrap penalty and your wreck from consuming '
+                  'reserved quantities. It does not replace the required mining or salvage proof.'),
+            ('table', ['Active objective', 'Reserved amount'], [
+                ('Feed the forge', 'Up to 20 ore.'), ('The broken relay', 'Up to 8 scrap and 4 engine parts.'),
+            ], [2, 3]),
+            ('p', 'The game reserves home-station hangar stock first, then ship cargo, then stock at other stations. It '
+                  'never reserves more than the current objective requires. Future objective materials are not '
+                  'protected early; keep any extras you expect to need.'),
+            ('p', 'Transferring, gathering, selling, and advancing the objective recalculate the reserve immediately. A '
+                  "successful hand-in releases that objective's protection. Materials stored remotely may be protected "
+                  'but still need to be brought home for delivery.'),
+            ('p', '<b>Handing in:</b> dock at the Vesper-9 home station and open O. The hand-in combines ship stock '
+                  'with home-hangar stock, including its reserved quantities. Mining at SF-01 and fully stripping '
+                  'SF-02 remain required even if you already own equivalent materials.'),
+            ('p', '<b>Intentional override:</b> Cargo exchange &gt; Sell reserved lets you explicitly sell protected '
+                  'stock after reviewing the quantity and price. Cancelling makes no change. This does not switch '
+                  'protection off for future stock.'),
+            ('note', 'If you sold mission materials, the extraction proof remains recorded. Gather replacement ore, '
+                     'scrap, or engine parts from other sources, bring them home, and submit the hand-in. The journal '
+                     'shows what is missing. The recovered final archive occupies mission storage and survives ship loss.')),
+
+        chapter('Equipment and saved loadouts', 'Fit your ship deliberately',
+            ('image', 'equipment', 'Actual Equipment bay. Select a slot, preview an item, inspect the result, then commit.'),
+            ('p', 'Every hull has one engine, one shield, and three weapon hardpoints. Utility and rig counts vary by '
+                  'hull. All installed weapons use power and CPU even though only the selected weapon fires. Duplicate '
+                  'utilities or rigs are blocked.'),
+            ('p', '<b>Buy and fit</b> pays for an unowned item and installs it. <b>Apply fitting</b> installs owned '
+                  'gear without repurchasing it. Replaced gear remains owned. Empty slot removes a utility or rig. The '
+                  'preview shows budget usage, changed stats, and blockers.'),
+            ('p', 'A fit is blocked if it exceeds power/CPU, uses unavailable slots, lacks an unlock, or reduces '
+                  'capacity below your cargo load. Offload cargo, remove extra slots, or choose support rigs before '
+                  'changing hulls. Reactor and processor rigs solve different limits.'),
+            ('p', '<b>Saved loadouts</b> stores three custom arrangements per owned hull: Combat, Exploration, and '
+                  'Salvage. Store your current fit, then apply it free while docked. Overwrites ask for confirmation. '
+                  'Presets recheck ownership, budget, and cargo.'),
+            ('note', 'These custom presets are separate from Specialist builds. Save a customized fitting before '
+                     'assembling a recipe; a build does not automatically preserve the arrangement it replaces. Neither '
+                     'refitting nor changing hulls repairs the ship.')),
+
+        chapter('Base hull statistics', f'Compare all {len(hulls)} hulls',
+            ('p', 'These are bare-hull values before equipment, research, or faction price adjustments. Speed is in '
+                  'm/s; cargo is in material units. The shipyard compares your current fitted ship with the proposed ship.'),
+            ('table', ['Hull', 'Credits', 'Hull / shield / energy', 'Speed', 'Cargo'], hull_rows, [2, 0.8, 1.6, 0.7, 0.7]),
+            ('p', 'Select a hull to preview it, then use Buy / board hull to commit. Owned hulls can be boarded free. '
+                  'Your currently fitted equipment transfers only when the resulting fit is legal. Remove unavailable '
+                  'utility or rig slots and offload excess cargo first.'),
+            ('table', ['Role choice', 'Practical recommendation'], [
+                ('Starting out', 'Rustwing is flexible and can complete Silent Forge.'),
+                ('Exploration', 'Horizon offers a balanced expedition platform; Kestrel emphasizes scan range and speed.'),
+                ('Industry', 'Prospector specializes in mining; Magpie specializes in salvage; Mule is a cheaper large-hold option.'),
+                ('Combat', 'Viper favors energy skirmishing; Bulwark and Bastion favor kinetic guns; Shrike favors missiles.'),
+            ], [1, 3.5]),
+            ('small', 'A more expensive hull is not automatically better for every job. Industrial specialists trade '
+                      'weapon damage for throughput, while heavily armored ships give up pursuit speed.')),
+
+        chapter('Specialization reference', 'Hull roles and fitting budgets',
+            ('table', ['Hull', 'Role bonus / tradeoff', 'Power / CPU', 'Utility / rig'], role_rows, [1.7, 2.6, 0.9, 0.8]),
+            ('p', 'Utilities and rigs are additional to the engine, shield, and three weapon slots. An Auxiliary Reactor '
+                  'adds power; a Co-Processor adds CPU. Their own fitting costs and penalties still apply.'),
+            ('p', 'Energy weapons are pulse laser, plasma, and void; kinetic weapons are cannon and railgun. Missile '
+                  'bonuses apply to the Missile Rack. Missile speed affects the lead predictor, but missiles remain unguided.'),
+            ('note', 'Mining and salvage rate bonuses reduce time per cycle. A Prospector (+50%) with Mining Focus '
+                     '(+25%) has a 1.5 x 1.25 = 1.875 rate multiplier. A 3-second Strip Miner cycle becomes 1.6 '
+                     'seconds, before interruptions.')),
+
+        chapter('Hull artwork', 'Recognize your ship at a glance',
+            ('p', 'Each player hull has unique artwork. Use shape as well as color: the mining barge has broad '
+                  'industrial booms, the recovery tug has grapple arms, scouts are slim, and heavy combat hulls are '
+                  'wider and armored.'),
+            ('hulls',),
+            ('small', 'Artwork is shown from the source sprites. Flight orientation follows your aim; shots leave the '
+                      'nose. In flight your engines also show a glowing plume and a short exhaust trail.')),
+
+        chapter('Complete fits to preview', 'Specialist builds',
+            ('p', 'Open Shipyard &gt; Specialist builds, or reach it from Saved loadouts. Role and stats compares the '
+                  'result; Equipment and cost lists every included item, ownership, missing unlocks, and the total invoice.'),
+            ('table', ['Build', 'Hull', 'Purpose'], [
+                ('Frontier Starter', 'Rustwing Scout', 'Affordable first mining fit. Keep the scanner and all three starter weapons.'),
+                ('Laser Skirmisher', 'Viper Interceptor', 'Mobile energy-weapon fighter with a larger capacitor. Use orbit and manual thrust.'),
+                ('Wreck Runner', 'Mule Salvager', 'Accessible salvage fit with extra cargo. Slow down and start extraction near a wreck.'),
+                ('Armor Brawler', 'Bulwark Gunship', 'Close combat with reinforced armor and kinetic damage. Heavy fitting reduces speed.'),
+                ('Deep Survey', 'Horizon Explorer', 'Long expeditions using earned discovery equipment, a salvage tool, and extra cargo.'),
+                ('Signal Runner', 'Kestrel Pathfinder', 'Fast scanning and light salvage. Fragile armor makes range control important.'),
+                ('Belt Harvester', 'Prospector Mining Barge', 'Strip mining with a large hold and rapid cycles. Higher throughput consumes more energy.'),
+                ('Wreck Reclaimer', 'Magpie Recovery Tug', 'Fast salvage cycles, loot attraction, and a large hold. Tools still need manual activation.'),
+                ('Rail Siege', 'Bastion Siege Cruiser', 'Heavy railgun platform with capacitor support. Slow pursuit; use keep-at-range.'),
+                ('Missile Kiter', 'Shrike Missile Corvette', 'Missile damage and speed bonuses with capacitor support. Hold distance from heavy guns.'),
+            ], [1.2, 1.5, 2.8]),
+            ('p', 'Assemble build buys missing purchasable gear and changes the complete fit in one transaction. Any '
+                  'blocker cancels the whole operation. Owned gear is reused; it is not repurchased. The invoice '
+                  'reflects local reputation prices.'),
+            ('note', 'On a fresh campaign Frontier Starter costs 120 credits. Deep Survey requires its earned discovery '
+                     'equipment; Rail Siege requires the Railgun. Builds do not grant research, fabricate discovery '
+                     'gear, repair, or start extraction. Refit Silent Forge mission equipment if a recipe replaced it.')),
+
+        chapter('Equipment catalog', 'Engines and shield equipment',
+            ('p', 'Listed prices are base purchase prices. Research unlocks do not automatically buy modules. Owned '
+                  'equipment is free to refit. Boost requires a compatible engine; the starting Ion Thruster does not provide it.'),
+            ('table', ['Engine', 'Acquisition', 'Power / CPU', 'Effect'], module_rows('engine'), [1.6, 1.4, 0.8, 2]),
+            ('p', 'Researching Efficient Thrusters also adds a permanent 5% base-speed bonus. The fitted Efficient '
+                  'Thruster adds its own 12% engine bonus. Engine speed changes combine with hull speed and rig penalties.'),
+            ('table', ['Shield', 'Acquisition', 'Power / CPU', 'Effect'], module_rows('shield'), [1.6, 1.4, 0.8, 2]),
+            ('p', '<b>Special rewards:</b> Echo-Stabilized Drive and Living-Lattice Shield come from discovery '
+                  'fabrication. Forge Relay Shield comes from Silent Forge. Their requirements and costs are covered in '
+                  'those chapters.'),
+            ('note', 'A shield capacity upgrade increases the maximum; it does not refill the new space just because '
+                     'you fit it. Compare capacity and recharge together, then service the ship before a difficult fight.')),
+
+        chapter('Equipment catalog', 'Utility equipment',
+            ('table', ['Utility', 'Acquisition', 'Power / CPU', 'Effect'], module_rows('utility'), [1.6, 1.3, 0.8, 2.2]),
+            ('p', '<b>Discovery utilities:</b> Cartographer Survey Array and Prospector Recovery Array. <b>Faction '
+                  'utilities:</b> Union Guard Matrix, Helix Survey Analyzer, and Belt Reclaimer Controller. Earn, '
+                  'claim/fabricate, then fit them; they are not ordinary research purchases.'),
+            ('note', 'Capacitor Support trades shield recharge for energy recovery. Shield Support makes the opposite '
+                     'trade. Faster extraction and energy-hungry weapons benefit from sustained recharge, not just a '
+                     'larger energy maximum. A salvage tool is also how you recover your own wreck after ship loss.')),
+
+        chapter('Equipment catalog', 'Rigs and their tradeoffs',
+            ('table', ['Rig', 'Credits', 'Power / CPU', 'Effect'], rig_rows, [1.6, 0.7, 0.8, 2.6]),
+            ('p', f'Rig prices are base prices; these {len(rig_rows)} are ordinary purchasable rigs. The Breach Coupler '
+                  'is a separate Silent Forge reward. Identical rigs cannot be doubled.'),
+            ('small', 'Speed penalties add before reducing engine/research-adjusted speed. General equipment damage '
+                      'bonuses add; hull and weapon-family modifiers then multiply. Recharge cannot fall below zero. '
+                      'Use the preview for the final ship rather than adding catalog percentages by eye.')),
+
+        chapter('Permanent progression', 'Research reference 1',
+            ('p', 'Dock and open Research [1]. Spend the displayed materials once for a permanent campaign unlock. The '
+                  'lab uses unreserved ship stock first, then local hangar stock. Remote storage and Silent Forge '
+                  'reserves are excluded.'),
+            ('table', ['Research', 'Material cost', 'Result'], research_rows[:half], [1.6, 1.7, 1.7]),
+            ('note', 'Weapon research for Plasma, Railgun, and Void Lance adds the weapon to owned inventory. Fit it in a '
+                     'weapon slot afterward. Engine, shield, and utility research generally unlocks a separate credit purchase.')),
+
+        chapter('Permanent progression', 'Research reference 2',
+            ('table', ['Research', 'Material cost', 'Result'], research_rows[half:], [1.6, 1.7, 1.7]),
+            ('note', 'Missile Guidance improves missile damage and speed; it does not make missiles home onto targets. '
+                     'Expanded Cargo and Advanced Cargo apply across hulls. Choose upgrades for your current activity '
+                     'instead of spending mission materials or travel money indiscriminately.')),
+
+        chapter('Combat basics', 'Weapons and aiming',
+            ('table', ['Weapon', 'Damage', 'Delay', 'Energy', 'Range', 'Power / CPU'], weapon_rows, [1.7, .7, .7, .7, .8, .9]),
+            ('p', 'These are unmodified player-weapon values. Research, hull roles, and fittings change actual shots. '
+                  'The starter owns Pulse Laser, Kinetic Cannon, and Missile Rack. Advanced weapons come from research '
+                  'or boss/story rewards.'),
+            ('p', '<b>Aim manually:</b> point the mouse ahead of a moving hostile. T selects the nearest detected '
+                  'enemy; Y cycles by distance; U clears it. The target panel displays health, range, and firing readiness.'),
+            ('p', '<b>Use the green lead marker:</b> it accounts for projectile speed and inherited ship velocity, but '
+                  'assumes the target keeps its current velocity. Acceleration and turns can still make you miss. No '
+                  'marker appears when a valid intercept cannot be reached before the shot expires.'),
+            ('p', '<b>Aim assist - L:</b> when a valid hostile lead exists, the ship aims at it. You still move and '
+                  'fire. Otherwise aiming returns to the mouse. It is off by default and remembered separately from '
+                  'campaign saves.'),
+            ('note', 'Missiles are unguided projectiles. Do not confuse a selected contact with a valid firing solution. '
+                     'Approach, Orbit, and Keep at range handle movement; they do not shoot, boost, or guarantee that '
+                     'enemy fire will miss.')),
+
+        chapter('Tactics and recovery', 'Survive combat and ship loss',
+            ('p', '<b>Before a fight:</b> scan the site, repair, check energy recovery, select a weapon, and keep a '
+                  'return route in mind. Save before activating a boss. Avoid opening several encounters at once, '
+                  'particularly in a slow industrial hull.'),
+            ('p', '<b>During a fight:</b> strafe across incoming fire, watch charged attacks, and focus dangerous '
+                  'reinforcements or summoners. Normal hostiles disengage outside 1,100 m; bosses use 1,400 m. '
+                  'Reinforcement calls have delays and a live-encounter cap.'),
+            ('table', ['State', 'What happens'], [
+                ('Hull reaches zero', 'Hull stays at zero. Flight, weapons, and extraction stop; a 2.5-second emergency-recovery countdown begins.'),
+                ('Emergency recovery', 'The ship returns to the current system station/beacon entry point, restored. Up to 10 surplus scrap pays the towing cost.'),
+                ('Your wreck', 'Half of your remaining unreserved trade cargo (ore, scrap, ship parts) stays where you were destroyed, marked by a waypoint.'),
+                ('What is retained', 'The other half of that cargo, mission reserves, research data, fragments, samples, credits, equipment, unlocks, and station stock.'),
+                ('Recovery shield', 'Five seconds of protection; incoming projectiles and nearby mines are cleared. Use the time to dock or move.'),
+                ('Saving and pausing', 'Esc pauses the countdown. Recovery state and wrecks are saved and loaded.'),
+            ], [1.2, 3.6]),
+            ('image', 'wreck', 'Your wreck and ore pod glow cyan near where the ship was lost. Selecting one shows what '
+                               'it holds and whether a fitted tool can recover it.', 360),
+            ('note', 'Fly back with a <b>salvage tool</b> for the wreck and a <b>mining tool</b> for the ore pod, then '
+                     'extract with F as usual. Materials with fewer than 2 units to leave behind stay aboard; each '
+                     'material is capped at 1,000 units. Wrecks stay in that system until you strip them.')),
+
+        chapter('Goals beyond the first flight', 'Contracts and major bosses',
+            ('image', 'contracts', 'The mission board: three station contracts (bounty, survey, haulage) above the '
+                                   'standing missions.', 380),
+            ('p', 'Open <b>Mission board [3]</b>. Each station posts three <b>contracts</b> above its standing missions, '
+                  'built from what the sector really holds: a <b>bounty</b> on hostiles flying in a nearby system, a '
+                  '<b>survey</b> of a site that exists there (or one an uncharted system can contain), and a '
+                  '<b>haulage</b> run of ore, scrap or parts to another station.'),
+            ('p', 'Rewards include the round-trip fuel. Offers refresh after three jumps; accepted contracts stay at the '
+                  'top of every board until claimed. You can hold four open contracts at once. Haulage is handed in at '
+                  'the destination from your hold plus its hangar and never takes Silent Forge reserves; bounties and '
+                  'surveys can be claimed at any station. Abandoning costs 5 sponsor standing.'),
+            ('table', ['Boss', 'Guaranteed progression reward'], [
+                ('Grim Voss, Clan Reaver', 'Owned Railgun prototype.'),
+                ('Excavator Prime', 'Salvage Drone research unlock; purchase and fit the module.'),
+                ('The Hollow Prophet', 'Phase Shield research unlock; purchase and fit the module.'),
+                ('Warden of Axiom', 'Void Lance research and owned weapon.'),
+                ('Forge Warden', 'Silent Forge story progress; return home for the final contract reward.'),
+            ], [1.5, 3]),
+            ('small', 'Harder systems can contain hidden boss sites. Scan them: intel lists the boss and its escorts. '
+                      'Campaign goals: finish Silent Forge, recover discovery chains, earn the exploration modules, try '
+                      'specialist builds, reach faction ranks, and defeat major bosses, in any order. The story '
+                      'walkthrough begins on the next page.')),
+
+        chapter('Walkthrough - gameplay spoilers', 'Silent Forge: the industrial stages',
+            ('p', 'This walkthrough reveals objectives and encounter mechanics. It avoids retelling the recovered story. '
+                  'Begin at the Vesper-9 home station: Mission board &gt; Story contract: Operation Silent Forge, or O.'),
+            ('steps', [
+                ('Accept and fit the supplied tools.', 'Receive 100 credits, a Mining Laser, and a Salvage Cutter. In '
+                 "Equipment bay put the miner and salvager in the Rustwing's two utility slots. You can replace the "
+                 'Basic Scanner; baseline scanning still works.'),
+                ('The lost survey.', 'Open O and Track objective. Find the home-system ship log, pulse Q, approach, '
+                 'interact with E, and choose Recover. A log you already archived counts without paying its discovery '
+                 'reward again.'),
+                ('Feed the forge.', 'Track SF-01 ferrite deposit. Mine at least 20 ore from that named site, not a '
+                 'random asteroid. Return home and deliver 20 ore through O. This consumes the ore and pays 120 credits.'),
+                ('The broken relay.', 'Track SF-02 relay hulk and fully strip it. Return with 8 scrap and 4 engine '
+                 'parts, combining ship and home-hangar stock if needed. Submit through O.'),
+                ('Fit the breach kit.', 'Receive Forge Relay Shield, Breach Coupler, and 4 research data. Fit the shield '
+                 'in its shield slot and the coupler in a rig slot. Open O at home and choose Service ship / continue.')]),
+            ('p', 'Service restores hull, shields, and energy, pays 200 credits, and reveals the destination route. The '
+                  'starter Rustwing can carry both extraction tools and the breach kit alongside the three starter weapons.'),
+            ('table', ['Breach item', 'Effect', 'Power / CPU'], [
+                ('Forge Relay Shield', '+55 shield capacity; +5 shield/s.', '18 / 12'),
+                ('Breach Coupler', '+15% weapon damage; +15% shot energy.', '22 / 18'),
+            ], [1.5, 2.5, 1]),
+            ('note', 'The current material objective is protected, but future requirements are not reserved early. O '
+                     'shows missing materials and proof. All acceptance, hand-ins, service, and final payment must occur '
+                     'at the home station.')),
+
+        chapter('Walkthrough - gameplay spoilers', 'Silent Forge: relay and Warden',
+            ('steps', [
+                ('Travel to Kharon Belt.', 'Use G near departure and confirm the route. Keep the Forge Relay Shield and '
+                 'Breach Coupler fitted. Open O to track the Silent Forge relay.'),
+                ('Scan and prepare.', 'Pulse Q near the relay and approach it. Scanning alone does not start the '
+                 'encounter. Read the journal and make final repairs before choosing Deploy code / fight Warden.'),
+                ('Fight the Warden.', 'Watch the purple charge and strafe during the telegraph. Below half hull it '
+                 'attacks faster and deploys two mining drones once. Control distance, monitor energy, and keep '
+                 'pressure on its regenerating shield when safe.'),
+                ('Retreat if needed.', 'You may leave to repair and return. The encounter persists; leaving the system '
+                 'freezes it. Saves retain boss damage, attack timers, and whether the one-time escort wave has spawned.'),
+                ('Return the archive.', 'Victory awards 600 score, wreck and ordinary loot, and secures the archive in '
+                 'mission storage. Travel back to Vesper-9, dock, open O, and submit it.')]),
+            ('table', ['Final reward', 'What to do with it'], [
+                ('900 credits', 'Fund travel, repairs, or a specialist hull/fit.'),
+                ('12 research data', 'Spend in the lab, with other required materials.'),
+                ('Owned Railgun', 'Fit it in a weapon slot at a station.'),
+                ('+15 with all civilian factions', 'Check faction ranks and any newly available module claims.'),
+                ('Retained breach kit', 'Keep or reuse the shield and coupler in future fittings.'),
+            ], [1.6, 3]),
+            ('note', 'The archive occupies no cargo space and survives ship loss. Final payment is awarded once. If a '
+                     'specialist build removed your mission fittings before the relay stage, reinstall them from owned '
+                     'gear rather than buying replacements.')),
+
+        chapter('Civilian reputation', 'Faction standing and rewards',
+            ('p', 'Open station Faction reputation [8] or Pause &gt; Faction reputation. The three civilian groups run '
+                  'station services. Hostile Raiders, Drones, Cult, and Sentinels are separate from these standings.'),
+            ('table', ['Faction', 'Earn standing / station locations'], [
+                ('Frontier Union', 'Kill and Pirate Ambush Zone contracts: +10 on claim. Stations: Vesper-9, Riftward.'),
+                ('Helix Research', 'Logs, research stations, signals: +4; other research/site contracts: +10. Stations: Kharon Belt, Helix Grave.'),
+                ('Belt Cooperative', 'Rare deposits: +4; haulage, Drone Mining Complex, Abandoned Wreck or Asteroid Field contracts: +10. Stations: Delta Crown, Ardent Spur.'),
+            ], [1.2, 3.6]),
+            ('table', ['Standing', 'Rank', 'Station price effect'], [
+                ('-100 to -20', 'Disfavored', '10% surcharge'), ('-19 to -1', 'Wary', '5% surcharge'),
+                ('0 to 19', 'Neutral', 'Standard prices'), ('20 to 49', 'Trusted', '5% discount'),
+                ('50 to 79', 'Respected', '10% discount; claim faction utility'), ('80 to 100', 'Allied', '15% discount'),
+            ], [1.2, 1.2, 2.6]),
+            ('p', "Discounts affect purchased hulls, purchased equipment, and repairs at that faction's stations, rounded "
+                  'up to whole credits. Travel, cargo sales, research, fabrication, and mission credit rewards keep '
+                  'their normal prices. All stations remain open at every rank.'),
+            ('note', 'Helping one civilian faction does not lower another. Optional survey choices also grant the '
+                     'standing shown on their cards. Abandoning an unfinished contract costs 5 with its sponsor. '
+                     'Completing Silent Forge pays +15 to all three.')),
+
+        chapter('Reputation reference', 'Supply deliveries and faction gear',
+            ('table', ['Recipient', 'Supply cost', 'Standing'], [
+                ('Frontier Union', '12 scrap + 2 shield parts', '+5'), ('Helix Research', '6 research data', '+5'),
+                ('Belt Cooperative', '40 ore', '+5'),
+            ], [1.5, 2.5, 0.8]),
+            ('p', "Dock at the recipient's station, select the faction, then Deliver supplies. The confirmation shows "
+                  'the exact payment and gain. It uses unreserved ship materials first, then local storage. Remote '
+                  'stock and mission reserves cannot be spent.'),
+            ('p', 'Insufficient materials cause no partial payment. Near +100, the standing gain is capped but the full '
+                  'cost still applies. At +100, delivery is disabled.'),
+            ('table', ['Module / faction', 'Effect', 'Power / CPU'], [
+                ('<b>Union Guard Matrix</b><br/>Frontier Union', '+35 shields, +3 shield/s; -2 energy/s.', '14 / 18'),
+                ('<b>Helix Survey Analyzer</b><br/>Helix Research', '1.55x scanner range; 20% shorter scan cooldown.', '9 / 24'),
+                ('<b>Belt Reclaimer Controller</b><br/>Belt Cooperative', '+20% mining/salvage rate; +60 cargo. Extraction tools still required.', '12 / 20'),
+            ], [1.8, 2.6, 0.8]),
+            ('p', 'At Respected (50 standing), dock at a matching station and claim its utility module for free. It '
+                  'enters owned equipment; install it in Equipment bay. Each module can be claimed once and stays owned '
+                  'if your standing later drops.'),
+            ('note', 'The Reclaimer is a support controller, not a mining or salvage tool. The Analyzer follows the '
+                     'strongest-scanner rule. The Guard Matrix trades some energy recharge for defense.')),
+
+        chapter('Preferences that fit your play', 'Settings and accessibility',
+            ('table', ['Setting', 'Choices / behavior'], [
+                ('Text size', '100%, 115%, or 130%. Choose a size that is comfortable at your actual resolution.'),
+                ('Autosaves', 'On/off; timed interval 2, 5, or 10 minutes of active flight. Default: on, 5 minutes.'),
+                ('Controls', 'Select an action, press a key. Conflicts swap bindings; Esc cancels.'),
+                ('Flight help', 'Optional paused control pages. Close with Esc, the mapped Help key, or the mouse button.'),
+                ('Aim assist', 'L in flight; off by default; remembered in preferences.'),
+                ('Map layers', 'Labels, cleared sites, hostiles, loot; remembered.'),
+                ('Maneuver preferences', 'Z: orbit/range distance and orbit direction; remembered.'),
+            ], [1.3, 3.5]),
+            ('p', 'Esc, F5, F9, F11, weapon keys 1-3, and arrow keys remain reserved. Arrow keys always provide movement '
+                  'aliases. Flight bindings do not change fixed station and menu shortcuts. The Travel / sector map '
+                  'action controls G by default.'),
+            ('p', 'Most settings save immediately. Video modes save only after Keep. Preferences are separate from '
+                  'campaign slots, so loading an older campaign does not require redoing your display and controls.'),
+            ('note', '<b>Comfortable starting setup:</b> use a 1280x720 or larger window, try 115% or 130% text, and '
+                     'keep frequently used actions on easy keys. There is no font-family selector or separate mouse '
+                     'sensitivity slider; aiming uses desktop pointer speed.')),
+
+        chapter('Display setup and recovery', 'Video resolution and graphics',
+            ('image', 'combat', f'v{v} graphics: painted system sky, engine plumes, glowing shots and an explosion with '
+                                'flash, shockwave and debris.', 380),
+            ('p', '<b>1.</b> Open Settings &gt; Video / resolution settings. Choose Windowed or Fullscreen, then a '
+                  'resolution. <b>2.</b> Confirm Keep / Enter within 15 seconds. Revert / Esc or F11 restores the '
+                  'previous mode; an unanswered preview reverts automatically.'),
+            ('table', ['Graphics mode', 'Render limit'], [
+                ('Native / up to 4K', 'Matches the 16:9 viewport up to 3840x2160.'),
+                ('Balanced', 'Matches the viewport up to 2560x1440.'),
+                ('Performance', 'Renders at 1280x720, then scales to the display. Halves particle effects.'),
+            ], [1.3, 3.5]),
+            ('p', 'Every system has its own painted sky (gas clouds tinted by its hazard, dense starfields, often a '
+                  'distant planet) drawn at your rendering resolution. Engines, shots, loot, mines and anomalies glow; '
+                  'hits spark and ships explode with debris and smoke. All of this is cosmetic and never saved. '
+                  'Ultrawide or other aspect ratios use black bars rather than stretching the game.'),
+            ('p', 'If a saved mode is unusable, close the game and launch with a 960x540 safe window and Performance '
+                  'graphics, then choose a working mode and Keep it. You can also pick a launch window size:'),
+            ('code', 'bash run_linux.sh --safe-video\nbash run_linux.sh --window-size 1600x900')),
+
+        chapter('Audio preferences', 'Sound and atmosphere',
+            ('p', 'The game includes 31 bundled stereo sounds: exploration, station, combat, and boss music; '
+                  'space/hazard ambience; engines, mining and salvage; weapons, impacts, scanner pulses, travel, '
+                  'pickups, and rewards. Normal play works offline after setup.'),
+            ('table', ['Control', 'Default / use'], [
+                ('Master volume', '70%; overall output.'), ('Music', '35%; exploration, station, combat, and boss score.'),
+                ('Ambience', '45%; environmental atmosphere.'), ('Effects', '75%; action and feedback sounds.'),
+                ('Mute', 'Off by default; silence all audio without changing balances.'),
+                ('Mute when unfocused', 'On by default.'),
+                ('Test playback / Retry audio', 'Check output or retry device initialization after fixing the desktop device.'),
+            ], [1.5, 3.3]),
+            ('p', 'Nearby combat changes the score. Distant effects fade and pan relative to the ship. Menus pause flight '
+                  'sounds and soften exploration music. Extraction also has visual feedback, so mining and salvage '
+                  'remain usable silently.'),
+            ('p', 'Settings &gt; Sound / atmosphere contains these controls. Audio uses your default desktop output. For '
+                  'optical/TOSLINK, select the optical device in Linux sound settings first.'),
+            ('p', 'If audio initialization fails, gameplay continues silently. Fix the output, then Retry audio. To skip '
+                  'audio initialization deliberately:'),
+            ('code', 'bash run_linux.sh --no-audio')),
+
+        chapter('Save system', 'Save, load, and protect progress',
+            ('table', ['Save type', 'Purpose'], [
+                ('Manual slots 1-3', 'Named positions in the save browser for deliberate checkpoints.'),
+                ('Quicksave', 'F5 writes; F9 loads. Existing saves/session replacement can require confirmation.'),
+                ('Autosaves 1-3', 'Rotating checkpoints, separate from manual slots and Quicksave.'),
+                ('Previous-valid backup', 'A .bak beside each replaced slot; one earlier valid revision.'),
+                ('Continue latest save', 'Loads the most recently modified usable save, with backup recovery where possible.'),
+            ], [1.4, 3.4]),
+            ('p', 'Autosaves occur at important events such as docking, travel, discoveries, fitting, research, resource '
+                  'depletion, sales, hangar transfers, reputation transactions, contract claims, ship recovery, and '
+                  'Silent Forge milestones. A timed checkpoint runs every five minutes of active flight by default.'),
+            ('p', 'Saves retain visited-system encounters, scan intel, resources and partial extraction, your wrecks, '
+                  'mission progress and contract boards, fittings, owned hulls, loadouts, station stock, discoveries, '
+                  'reputation, route stops, targets, and active flight commands. Inactive systems remain frozen.'),
+            ('p', '<b>After loading:</b> restart mining/salvage yourself with F. A valid saved flight command can resume '
+                  'when flight resumes; press X to stop it. Scanner rings, particles and floating text are not saved.'),
+            ('note', 'Quit during a session offers Save to Quicksave and quit, Quit without saving, or Cancel. '
+                     'Save-and-quit replaces Quicksave explicitly, retaining its prior valid backup. If saving fails, the '
+                     'game stays open. Manual saving still works with autosaves disabled.')),
+
+        chapter('Local data reference', 'Save files, upgrades, and profiles',
+            ('p', 'By default, campaign files and settings live outside the extracted game folder:'),
+            ('code', '~/.local/share/starfall-frontier/'),
+            ('table', ['File', 'Contains'], [
+                ('slot_1.json ... slot_3.json', 'Manual campaigns.'),
+                ('quicksave.json', 'Quicksave and save-and-quit checkpoint.'),
+                ('autosave_1.json ... autosave_3.json', 'Rotating checkpoints.'),
+                ('*.json.bak', 'Previous valid copy of the corresponding slot.'),
+                ('settings.json', 'Video, audio, controls, accessibility and other preferences.'),
+            ], [2, 2.8]),
+            ('p', 'Close the game before copying this entire directory for backup. When upgrading, extract into a fresh '
+                  'folder and run setup there; do not copy an old .venv. Saves/settings are detected automatically. '
+                  f'The current release writes format {SAVE_VERSION} and imports formats 2-{SAVE_VERSION}. Builds '
+                  f'v3.26 and older cannot read format {SAVE_VERSION}.'),
+            ('p', 'For an original legacy campaign, use Load game &gt; Legacy v2/v3 save, then save to a manual slot. '
+                  'The original save_data_v2.json is left unchanged. For a separate campaign profile, launch with:'),
+            ('code', 'env STARFALL_SAVE_DIR="$HOME/Games/StarfallSaves" \\\nbash run_linux.sh'),
+            ('note', 'If a slot is damaged, the loader tries its .bak and reports recovery. Save the recovered session '
+                     'into a manual slot. If both copies fail validation, the current session is retained. A .bak is not '
+                     'a full history of every save.')),
+
+        chapter('Get back into the game', 'Troubleshooting and common blockers',
+            ('table', ['Problem', 'Check or fix'], [
+                ('Cannot leave the system', 'G opens Travel; approach station/beacon within 240 m, then reopen G and confirm. The local edge is not an exit.'),
+                ('Help covers the screen', f'Esc, mapped Help, or Close dismisses it. Check that the launch menu shows v{v}.'),
+                ('F will not extract', 'Correct fitted tool? Selected resource? Within tool range? Below 70 m/s? Cargo/energy available? No recent hit? Read the panel.'),
+                ('Cannot recover my wreck', 'The wreck needs a salvage tool and the ore pod a mining tool. It stays in the system where you were destroyed.'),
+                ('Site shows "Scan for intel"', 'Pulse Q with the site inside scan range; a scanner upgrade or explorer hull reaches farther.'),
+                ('Discovery will not recover', 'Scan Q in range first, then approach and E. Choose Recover; reading alone does not pay.'),
+                ('Cannot fit or board a hull', 'Check power, CPU, available slots, ownership/unlocks, and cargo capacity. Store surplus or remove extra slots.'),
+                ('Mission hand-in blocked', 'Correct station (haulage: the destination)? Extraction proof complete? Materials in ship or that hangar?'),
+                ('Cannot save', 'Check free space and write permission in the save folder; inspect the in-game and terminal error.'),
+                ('No window / bad display', 'Launch from a graphical Linux desktop. Try --safe-video. Do not use SDL dummy for normal play.'),
+                ('Missing Pygame / broken environment', 'Run bash setup_linux.sh, then bash run_linux.sh. After a Python upgrade, rename .venv and rerun setup.'),
+                ('No sound', 'Check desktop output, Master, Mute and focus; use Retry audio or --no-audio.'),
+            ], [1.6, 3.4]),
+            ('small', 'Use bash run_linux.sh --version to confirm which extracted folder you are launching. Settings can '
+                      'be reset by renaming settings.json while closed; leave campaign slot files intact.')),
+
+        chapter('Quick reference and sources', 'A practical progression plan',
+            ('table', ['Phase', 'Suggested next goals'], [
+                ('First session', 'Learn E / J / Q / G / X. Recover a ship log. Save a manual slot. Accept Silent Forge for tools.'),
+                ('Establish income', 'Fit miner and salvager. Work finite local resources. Store parts; sell surplus where the price is best. Keep a travel reserve.'),
+                ('Build capability', 'Choose cargo, shield, energy, or scanner improvements for your activity. Preview a specialist hull before buying.'),
+                ('Explore farther', 'Scan sites before engaging, take station contracts, fabricate discovery gear, and compare a return route.'),
+                ('Complete challenges', 'Finish Silent Forge, claim faction gear, and prepare for higher-threat bosses.'),
+            ], [1.3, 3.5]),
+            ('p', '<b>Before undocking:</b> correct hull and fitted tools; usable power/CPU; enough free cargo; mission '
+                  'materials protected; ship serviced; destination and return funds checked; recent save.'),
+            ('p', '<b>After returning:</b> repair; claim completed contracts; store or sell surplus; research/fabricate; '
+                  'fit earned equipment; update loadouts; save.'),
+            ('p', '<b>Guide scope and verification</b>'),
+            ('small', f"Prepared {d['date']} for Starfall Frontier v{v}, Linux edition, save format {SAVE_VERSION}. "
+                      'This guide describes the included build, not planned features. Exact screens and available '
+                      'actions take priority if you use a later release.'),
+            ('small', 'Built by docs/guide/build_guide.py: screenshots were rendered from this build with headless SDL, '
+                      'and the weapon, hull, equipment, research and station-price tables were read from the game data. '
+                      'Other text was checked against README.md and the source. This guide does not claim physical '
+                      'testing on your desktop, display, or audio hardware. Suggested tactics are recommendations, not '
+                      'additional game rules.')),
+    ]
+    return {'cover': cover, 'chapters': chapters}

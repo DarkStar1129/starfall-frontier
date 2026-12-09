@@ -135,8 +135,9 @@ class NavigationMixin:
     def contacts(self):
         from industry import resource_summary
         from varied_sites import site_status
+        from scan_intel import is_encounter_site
         contacts=[self.home_contact()]
-        contacts += [Contact('poi',p,p.pos,p.name,resource_summary(p) if p.resource_id else site_status(p) if p.survey_site else (('Archived' if p.resolved else 'Surveyed' if p.surveyed else 'Scan to decode') if p.discovery_id else ('Cleared' if p.resolved else f'Threat {p.threat}'))+' | '+p.reward_hint,GREEN if p.resolved else YELLOW,38) for p in self.pois if p.discovered]
+        contacts += [Contact('poi',p,p.pos,p.name,resource_summary(p) if p.resource_id else site_status(p) if p.survey_site else self.encounter_status(p) if is_encounter_site(p) else (('Archived' if p.resolved else 'Surveyed' if p.surveyed else 'Scan to decode') if p.discovery_id else ('Cleared' if p.resolved else f'Threat {p.threat}'))+' | '+p.reward_hint,GREEN if p.resolved else YELLOW,38) for p in self.pois if p.discovered]
         contacts += [Contact('enemy',e,e.pos,e.name,'Hostile / '+e.behavior.replace('_',' '),RED,e.radius+10) for e in self.enemies if e.alive and e.pos.distance_to(self.player.pos)<=self.sensor_range()]
         contacts += [Contact('loot',item,item.pos,item.kind.replace('_',' ').title(),f'{item.amount} units | {item.rarity}',GREEN,18) for item in self.loot if not item.picked and item.pos.distance_to(self.player.pos)<=self.sensor_range()]
         return contacts
@@ -491,7 +492,7 @@ class NavigationMixin:
             self.text(('Lead OK | '+ready) if solution else 'No lead in weapon range',x,y,width,
                       GREEN if solution and self.player.can_fire() else YELLOW,self.small)
         else:
-            self.text(contact.detail,x,y,width,DIM,self.small,3)
+            self.text(contact.detail,x,y,width,DIM,self.small,6 if in_map else 3)
         if in_map:
             status='ON' if self.settings['aim_assist'] else 'OFF'
             self.text(f'Aim assist: {status}',x,rect.bottom-119,width,CYAN,self.small)
