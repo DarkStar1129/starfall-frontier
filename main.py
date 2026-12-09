@@ -655,6 +655,9 @@ class POI:
             surf.blit(assets.beacon, assets.beacon.get_rect(center=screen))
         elif self.type == "Abandoned Research Station":
             surf.blit(assets.station, assets.station.get_rect(center=screen))
+        elif self.resource_id and ":lost:" in self.resource_id:
+            add_glow(surf, screen, 46, CYAN, 0.22 + 0.12 * math.sin(pygame.time.get_ticks() / 300))
+            surf.blit(assets.wreck, assets.wreck.get_rect(center=screen))
         elif self.type in ("Rare Material Deposit", "Mineable Asteroid"):
             surf.blit(assets.ore, assets.ore.get_rect(center=screen))
         elif self.type == "Asteroid Field":
