@@ -51,7 +51,7 @@ class ReputationTests(unittest.TestCase):
         self.g.handle_events()
 
     def claim_mission(self, mission):
-        index = [m for m in self.g.missions if not m.claimed].index(mission)
+        index = self.g.board_missions().index(mission)
         self.g.accept_or_claim_mission(index)
         self.g.progress_missions(mission.mission_type, mission.target, mission.required, mission.system_id)
         self.g.accept_or_claim_mission(index)
@@ -76,7 +76,7 @@ class ReputationTests(unittest.TestCase):
     def test_mission_sponsor_award_requires_station_claim_and_is_not_repeatable(self):
         for faction in FACTIONS:
             mission = next(m for m in self.g.missions if mission_faction(m) == faction)
-            index = [m for m in self.g.missions if not m.claimed].index(mission)
+            index = self.g.board_missions().index(mission)
             self.g.accept_or_claim_mission(index)
             self.assertEqual(self.g.reputation['standings'][faction], 0)
             self.g.progress_missions(mission.mission_type, mission.target, mission.required, mission.system_id)

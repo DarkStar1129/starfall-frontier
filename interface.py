@@ -100,6 +100,8 @@ class InterfaceMixin:
     def open_menu(self, state):
         self.play_sound("dock" if state == "station" else "ui")
         self.state = state
+        if state == "missions":
+            self.refresh_contract_board()
         if state in ("equipment", "weapon_select"):
             self.fitting_choice = None
             self.fitting_page = 0
@@ -597,8 +599,8 @@ class InterfaceMixin:
                 detail = f"Damage {item['damage']} | Cooldown {item['cooldown']}s | Energy {item['energy']} | Range {item['range']} | {status}"
                 rows.append((item["name"], detail, lambda i=idx: self.try_equip_weapon(i), "Equip into the highlighted weapon slot above."))
         elif self.state == "missions":
-            available = [m for m in self.missions if (m.system_id == self.systems[self.current_system].system_id or self.systems[self.current_system].has_station) and not m.claimed]
-            for idx, mission in enumerate(available):
+            from contract_board import is_offer
+            for idx, mission in enumerate(self.board_missions()):
                 system = next(s.name for s in self.systems if s.system_id == mission.system_id)
                 from reputation import FACTIONS, mission_faction
                 sponsor = FACTIONS[mission_faction(mission)]["short"]
@@ -607,7 +609,10 @@ class InterfaceMixin:
                 def mission_action(index=idx, mid=mission.mission_id):
                     self.accept_or_claim_mission(index)
                     self.tracked_mission = mid
-                rows.append((mission.title+" / "+mission.status(), f"{system} | Reward: {reward}", mission_action, mission.text + " Click to accept, track, or claim."))
+                tag = "Contract" if is_offer(mission) else "Standing"
+                hint = " Click to hand in the cargo here." if mission.mission_type == "delivery" and mission.active else " Click to accept, track, or claim."
+                where = f"Deliver to {system}" if mission.mission_type == "delivery" else system
+                rows.append((f"{tag}: {mission.title} / {self.contract_status(mission)}", f"{where} | Reward: {reward}", mission_action, mission.text + hint))
         elif self.state == "shipyard":
             for idx, (key, item) in enumerate(cat["ships"].items()):
                 status = "CURRENT" if self.player.ship_id == key else "OWNED" if key in self.player.owned_ships else f"{item['price']} credits"
