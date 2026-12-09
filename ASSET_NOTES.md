@@ -23,8 +23,10 @@ Use case: background-extraction / precise-object-edit. Asset type: single transp
 
 ## Nebula backdrop
 
-The backdrop is a code-generated effect in `atmosphere.py`, not an AI-generated
-image: a low-contrast smooth gas band cached once and drawn behind the stars.
+Superseded: `atmosphere.py` was replaced by `visual_fx.py`, which paints a
+per-system sky in code (no image files): fractal gas clouds tinted by hazard,
+baked far stars, an optional lit planet and a soft vignette. Each system's sky
+is generated once from its seed when you arrive and cached.
 
 
 # v3.21 player hull sprites

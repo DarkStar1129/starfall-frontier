@@ -161,7 +161,9 @@ class RoutePlannerMixin:
             draw.rect(self.screen,CARD,(538,y,660,55),border_radius=5)
             number=self.route_page*4+row+1
             self.text(f'{number}. {self.route_name(leg["target"])}'+(' / Stop' if leg['stop'] else ' / Via'),550,y+4,635,WHITE,self.small)
-            self.text(f'{leg["cost"]} cr | Difficulty {target.difficulty} | '+('Station' if target.has_station else 'Beacon')+f' | {target.hazard}',550,y+29,635,DIM,self.small)
+            trade=self.route_trade_line(legs,self.route_page*4+row) if leg['stop'] else ''
+            detail=f'{leg["cost"]} cr | Difficulty {target.difficulty} | '+('Station' if target.has_station else 'Beacon')+(f' | {trade}' if trade else f' | {target.hazard}')
+            self.text(detail,550,y+29,635,GREEN if trade.startswith('Cargo') and '+' in trade else DIM,self.small)
         if not legs:
             self.text('Select a system on the left, then Add stop. Intermediate hops are calculated automatically.',550,270,620,WHITE,self.font,4)
         self.button((540,510,125,32),'Prev',lambda:setattr(self,'route_page',self.route_page-1),enabled=self.route_page>0)

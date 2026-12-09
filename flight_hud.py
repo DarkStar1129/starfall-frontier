@@ -2,7 +2,8 @@
 import math
 import pygame
 from rendering import draw
-from interface import PANEL, CARD, WHITE, DIM, CYAN, GREEN, YELLOW, RED, HELP_LAUNCH_RECT
+from interface import PANEL, CARD, EDGE, WHITE, DIM, CYAN, GREEN, YELLOW, RED, HELP_LAUNCH_RECT
+from visual_fx import add_glow
 from navigation import edge_indicator
 
 COMPACT_TARGET = pygame.Rect(948,170,318,144)
@@ -51,11 +52,12 @@ class FlightHudMixin:
 
     def draw_compact_hud(self):
         draw.rect(self.screen,PANEL,(16,14,238,97),border_radius=8)
+        draw.rect(self.screen,EDGE,(16,14,238,97),1,border_radius=8)
+        draw.rect(self.screen,CYAN,(28,14,70,2))
         for i,(label,value,maximum,color) in enumerate((('Hull',self.player.hull,self.player.stats['hull_max'],RED),('Shield',self.player.shield,self.player.stats['shield_max'],CYAN),('Energy',self.player.energy,self.player.stats['energy_max'],(95,140,255)))):
-            y=21+i*29
+            y=19+i*29
             self.text(f'{label} {max(0,int(value))}/{int(maximum)}',26,y,212,WHITE,self.small)
-            draw.rect(self.screen,CARD,(26,y+23,212,3))
-            draw.rect(self.screen,color,(26,y+23,int(212*max(0,min(1,value/max(1,maximum)))),3))
+            self.draw_meter((26,y+21,212,5),value/max(1,maximum),color)
         system=self.systems[self.current_system]
         self.text(f'{system.name} / Difficulty {system.difficulty} / {system.hazard}',274,20,760,CYAN,self.small)
         self.text(f'{self.player.credits} credits | Cargo {int(self.player.cargo_used)}/{int(self.player.stats["cargo_max"])} | Speed {int(self.player.vel.length())} m/s',274,48,760,DIM,self.small)
@@ -63,10 +65,24 @@ class FlightHudMixin:
         for i,wid in enumerate(self.player.weapons):
             rect=pygame.Rect(16+i*198,666,190,38)
             draw.rect(self.screen,CARD if i==self.player.selected_weapon else PANEL,rect,border_radius=6)
-            if i==self.player.selected_weapon:draw.rect(self.screen,CYAN,rect,1,border_radius=6)
+            draw.rect(self.screen,CYAN if i==self.player.selected_weapon else EDGE,rect,1,border_radius=6)
+            cooldown=self.player.weapon_cooldowns.get(wid,0)/max(.01,self.catalog['weapons'][wid]['cooldown']) if wid in self.catalog['weapons'] else 0
+            ready=1-max(0,min(1,cooldown))
+            draw.rect(self.screen,(95,140,255) if ready<1 else (CYAN if i==self.player.selected_weapon else (52,96,112)),(rect.x+6,rect.bottom-5,int((rect.w-12)*ready),2))
             name={'pulse_laser':'Pulse laser','kinetic_cannon':'Cannon','missile_rack':'Missiles','plasma_launcher':'Plasma','railgun':'Railgun','void_lance':'Void lance'}.get(wid,wid)
             cd=self.player.weapon_cooldowns.get(wid,0)
             self.text(f'{i+1} {name}'+(f' {cd:.1f}s' if cd>.05 else ''),rect.x+8,rect.y+8,174,WHITE,self.small)
+
+    def draw_meter(self,rect,fraction,color):
+        x,y,w,h=rect
+        fraction=max(0,min(1,fraction))
+        draw.rect(self.screen,(10,16,26),(x-1,y-1,w+2,h+2),border_radius=3)
+        draw.rect(self.screen,CARD,(x,y,w,h),border_radius=3)
+        if fraction>0:
+            fill=max(h,int(w*fraction))
+            draw.rect(self.screen,color,(x,y,fill,h),border_radius=3)
+            draw.rect(self.screen,tuple(min(255,c+70) for c in color),(x+2,y,max(0,fill-4),1))
+            add_glow(self.screen,(x+fill,y+h/2),9,color,.55)
 
     def draw_help_launcher(self):
         for rect,label,action in self.flight_buttons():
