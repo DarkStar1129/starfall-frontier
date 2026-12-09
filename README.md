@@ -473,7 +473,7 @@ adds civilian reputation, not faction warfare, alliances, or NPC diplomacy.
 |---|---|---|
 | Frontier Union | Vesper-9, Riftward | Claim kill contracts or Pirate Ambush Zone contracts: +10 |
 | Helix Research | Kharon Belt, Helix Grave | Archive logs, abandoned research stations, or unusual signals: +4; claim other research/site contracts: +10 |
-| Belt Cooperative | Delta Crown, Ardent Spur | Recover rare deposits: +4; claim Drone Mining Complex or Abandoned Wreck contracts: +10 |
+| Belt Cooperative | Delta Crown, Ardent Spur | Recover rare deposits: +4; claim haulage contracts or Drone Mining Complex, Abandoned Wreck or Asteroid Field contracts: +10 |
 
 Mission cards identify the sponsor and reputation reward **before acceptance**.
 All mission sponsors accept completed hand-ins at any station. Reputation arrives
@@ -486,6 +486,27 @@ To abandon a mission, click its card to track it, then select **Abandon tracked
 5 standing and resets that unfinished contract's progress; it can be accepted
 again. Completed or claimed contracts cannot be abandoned. Cancelling the
 confirmation changes nothing. Helping one faction does not reduce another's standing.
+
+### Station contract boards
+
+Besides the standing missions, each station posts three **contracts** at the top
+of its mission board, labelled `Contract:` (standing missions are labelled
+`Standing:`). They come from what the sector really holds:
+
+- **Bounty**: a hostile type that is flying in a nearby system. For systems you
+  have visited, the card counts the ships the station has seen there; uncharted
+  systems name that system's usual patrols.
+- **Survey**: an unresolved site that exists in a nearby visited system, or a
+  site type an uncharted system can contain.
+- **Haulage**: ore, scrap or ship parts to deliver to another station. Hand it
+  in at that station from your hold plus its hangar; Silent Forge reserves are
+  never taken. Kill and survey contracts can still be claimed at any station.
+
+Rewards include the round-trip fuel. Offers stay posted until you have made
+three jumps; the next visit after that replaces any you did not accept.
+Accepted contracts stay at the top of every board until claimed. You can hold
+four open contracts at once. Abandoning one costs 5 standing like any mission,
+and the contract is withdrawn rather than returned to the board.
 
 | Standing | Rank | Repair, hull and purchased equipment prices at that faction's stations |
 |---|---|---|
@@ -577,7 +598,7 @@ unchanged. A backup protects one prior revision, not every historical save.
 New saves retain player progression and cooldowns, missions, visited systems,
 POI status, living enemies and their health/timers, loose loot, mines, in-flight
 projectiles, docking state, waypoints, selected target, tracked mission, and
-random-generator state. Discovery survey/completion state, journal entries,
+random-generator state, and each station's posted contracts. Discovery survey/completion state, journal entries,
 rare samples, fabricated equipment, all fitted slots, saved loadouts, resource
 stocks, partial extraction progress, stripped wrecks, and each station hangar
 also persist. Mission reservations are recomputed from the saved objective and

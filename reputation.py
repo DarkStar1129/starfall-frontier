@@ -54,7 +54,7 @@ def tier(score):
 def mission_faction(mission):
     if mission.mission_type == 'kill' or mission.target == 'Pirate Ambush Zone':
         return 'union'
-    if mission.target in ('Drone Mining Complex', 'Abandoned Wreck'):
+    if mission.mission_type == 'delivery' or mission.target in ('Drone Mining Complex', 'Abandoned Wreck', 'Asteroid Field'):
         return 'belt'
     return 'helix'
 
@@ -211,7 +211,7 @@ class ReputationMixin:
             self.notify('Track an unfinished active mission to abandon it at a station.', 4, YELLOW)
             return
         faction = mission_faction(mission)
-        self.ask('Abandon tracked mission?', f'{mission.title}: lose 5 {FACTIONS[faction]["name"]} reputation and reset this mission\'s progress. You may accept it again later.',
+        self.ask('Abandon tracked mission?', f'{mission.title}: lose 5 {FACTIONS[faction]["name"]} reputation and reset this mission\'s progress. Standing missions can be accepted again; board contracts are withdrawn.',
                  lambda: self.abandon_faction_mission(mission.mission_id))
 
     def abandon_faction_mission(self, mission_id):
@@ -222,6 +222,7 @@ class ReputationMixin:
         mission.progress = 0
         if self.tracked_mission == mission_id:
             self.tracked_mission = None
+        self.retire_offer(mission)
         self.change_reputation(mission_faction(mission), -5, 'Abandoned: ' + mission.title)
         self.autosave('mission abandoned')
         return True

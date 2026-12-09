@@ -147,7 +147,7 @@ class FlightHudMixin:
             if not tracked:tracked=next((m for m in self.missions if m.active and not m.claimed),None)
             if tracked:
                 system=next(s.name for s in self.systems if s.system_id==tracked.system_id)
-                self.draw_objective(tracked.title,f'{system} / {tracked.status()}')
+                self.draw_objective(tracked.title,f'{system} / {self.contract_status(tracked)}')
 
     def draw_objective(self,title,status):
         draw.rect(self.screen,PANEL,(16,564,500,78),border_radius=8)

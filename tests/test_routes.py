@@ -86,7 +86,7 @@ class RouteGameTests(unittest.TestCase):
         data=g.snapshot();data['version']=13;data.pop('travel_route')
         g.save_path().write_text(json.dumps(data));self.assertTrue(g.load_game())
         self.assertEqual(g.travel_route,empty_route());self.assertTrue(g.save_game())
-        self.assertEqual(json.loads(g.save_path().read_text())['version'],14)
+        self.assertEqual(json.loads(g.save_path().read_text())['version'],main.SAVE_VERSION)
 
     def test_invalid_route_rejected_and_edit_limits(self):
         g=self.g;self.assertFalse(g.add_route_stop(0))

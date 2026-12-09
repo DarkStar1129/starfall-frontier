@@ -1,3 +1,19 @@
+# Unreleased — station contract boards (save format 15)
+
+- Each station now posts three contracts above the standing missions: a bounty
+  on hostiles that are really flying in a nearby system, a survey of a site that
+  really exists there (or that an uncharted system can contain), and a haulage
+  run delivering ore, scrap or parts to another station.
+- Haulage is handed in at the destination from your hold plus that station's
+  hangar, and never takes Silent Forge reserves. Rewards include round-trip fuel.
+- Offers refresh after three jumps; accepted contracts stay at the top of every
+  board until claimed. Up to four contracts can be open at once. An abandoned
+  contract is withdrawn (-5 standing as before).
+- The flight objective panel shows how much haulage cargo is aboard.
+- Save format 15 stores each station's posted offers. Format 14 and older saves
+  load with empty boards that fill the next time you dock. Saves now also reject
+  unknown mission types, unknown bounty targets and invalid rewards.
+
 # Unreleased — review fixes (on top of v3.26)
 
 - Mission board contracts are always completable. Accepting a contract now

@@ -84,6 +84,7 @@ from fitting import (FittingMixin, HULL_FITTING, install_fitting_data, calculate
 from discovery_content import install_modules, TYPES
 from route_planner import RoutePlannerMixin, empty_route, validate_route, jump_cost, JUMP_REACH, REVEAL_RADIUS
 from contracts import ContractMixin
+from contract_board import MAX_OPEN_OFFERS, ContractBoardMixin, empty_board, is_offer, validate_board, validate_mission_records
 from varied_sites import (VariedSitesMixin, SITE_FIELDS, SITES, add_varied_sites,
                           validate_site_fields, validate_site_systems, site_status)
 from exploration import (ExplorationMixin, DISCOVERY_FIELDS, empty_exploration,
@@ -1008,9 +1009,10 @@ from travel import TravelMixin, DEPARTURE_RANGE
 from combat import CombatMixin, DESTRUCTION_SECONDS, RECOVERY_SECONDS, enemy_fire_delay
 
 
-class Game(ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)
+    mission_factory = staticmethod(Mission)
     def __init__(self, window_size=None, data_dir=None, start_menu=True, safe_video=False, audio_enabled=None) -> None:
         pygame.display.init()
         pygame.font.init()
@@ -1027,6 +1029,7 @@ class Game(ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, Flig
         self.autosave_elapsed = 0.0
         self.waypoint = None
         self.tracked_mission = None
+        self.contract_board = empty_board()
         self.docked = False
         self.session_active = not start_menu
         self.assets = Assets()
@@ -1175,12 +1178,16 @@ class Game(ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, Flig
             base += ["Ancient Ruin", "Ancient Defense Grid"]
         return base
 
-    def enemy_for_system(self, system: SectorSystem) -> str:
-        if system.faction == "Drones": return random.choice(["mining_drone", "cutter_drone", "drone_controller"])
-        if system.faction == "Cult": return random.choice(["cult_interceptor", "cult_beamship", "cult_minelayer"])
-        if system.faction == "Sentinels": return random.choice(["sentinel_probe", "sentinel_guardian"])
-        if system.faction == "Mixed": return random.choice(["raider_scout", "raider_gunship", "mining_drone", "cult_interceptor", "sentinel_probe"])
-        return random.choice(["raider_scout", "raider_gunship", "missile_boat"])
+    def enemy_for_system(self, system: SectorSystem, rng=None) -> str:
+        choice = (rng or random).choice
+        if system.faction == "Drones": return choice(["mining_drone", "cutter_drone", "drone_controller"])
+        if system.faction == "Cult": return choice(["cult_interceptor", "cult_beamship", "cult_minelayer"])
+        if system.faction == "Sentinels": return choice(["sentinel_probe", "sentinel_guardian"])
+        if system.faction == "Mixed": return choice(["raider_scout", "raider_gunship", "mining_drone", "cult_interceptor", "sentinel_probe"])
+        return choice(["raider_scout", "raider_gunship", "missile_boat"])
+
+    def enemy_name(self, kind: str) -> str:
+        return ENEMY_STATS[kind]["name"]
 
     def boss_for_system(self, system: SectorSystem) -> Optional[str]:
         if system.difficulty >= 5 and system.faction in ("Sentinels", "Mixed"):
@@ -1456,10 +1463,12 @@ class Game(ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, Flig
         if not self.at_fitting_station():
             self.notify("Dock at a station to use the mission board.", 3, YELLOW)
             return
-        current_station = self.systems[self.current_system]
-        available = [m for m in self.missions if (m.system_id == current_station.system_id or current_station.has_station) and not m.claimed]
+        available = self.board_missions()
         if not (0 <= index < len(available)): return
         m = available[index]
+        if m.mission_type == "delivery" and m.active and not m.completed:
+            if not self.deliver_contract(m):
+                return
         if m.completed:
             for kind, amount in m.reward.items():
                 if kind == "credits": self.player.credits += amount
@@ -1471,14 +1480,20 @@ class Game(ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, Flig
             self.autosave("mission reward claimed")
             self.notify(f"Mission reward claimed: {m.title}", 3, GREEN)
         elif not m.active:
+            if is_offer(m) and self.open_offer_count() >= MAX_OPEN_OFFERS:
+                self.notify(f"Contract limit reached: finish or abandon one of your {MAX_OPEN_OFFERS} open board contracts.", 4, YELLOW)
+                return
             m.active = True
+            for entry in self.contract_board["stations"].values():
+                if m.mission_id in entry["offers"]:
+                    entry["offers"].remove(m.mission_id)
             # Reveal target system so user can travel there.
             for sys in self.systems:
                 if sys.system_id == m.system_id: sys.discovered = True
             self.ensure_contract_targets(m)
             self.notify(f"Mission accepted: {m.title}", 3, CYAN)
         else:
-            self.notify(m.status(), 2.5, DIM)
+            self.notify(self.contract_status(m), 2.5, DIM)
 
     def progress_missions(self, mtype: str, target: str, amount: int, system_id: str) -> None:
         for m in self.missions:
@@ -1510,6 +1525,7 @@ class Game(ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, Flig
         self.cancel_maneuver()
         self.player.credits -= fuel_cost
         self.current_system = index
+        self.note_contract_jump()
         target.discovered = True
         # Reveal adjacent systems to create a sector progression feel.
         for sys in self.systems:
@@ -1624,6 +1640,7 @@ class Game(ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, Flig
             "hangars": self.hangars,
             "maneuver": self.maneuver_record(),
             "travel_route": self.travel_route,
+            "contract_board": self.contract_board,
         }
 
     def validate_save(self, data):
@@ -1722,6 +1739,7 @@ class Game(ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, Flig
         missions = [restore_object(Mission("", "", "", "kill", "", 1, {}, ""), m, required=complete) for m in raw_missions]
         if len({m.mission_id for m in missions}) != len(missions):
             raise ValueError("Duplicate mission identifiers.")
+        validate_mission_records(missions, systems, ENEMY_STATS)
         for mission in missions:
             if mission.system_id not in ids or mission.required < 1 or not 0 <= mission.progress <= mission.required or any(type(v) is not int or v < 0 for v in mission.reward.values()):
                 raise ValueError("Invalid mission data.")
@@ -1788,13 +1806,14 @@ class Game(ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, Flig
         if player.hull <= 0: docked = False
         maneuver = validate_maneuver(None if player.hull <= 0 else data.get("maneuver"), target_ref, decoded[systems[current].system_id], player, docked)
         travel_route = validate_route(data.get("travel_route", empty_route() if version < 14 else None), systems, current)
+        contract_board = validate_board(data.get("contract_board", empty_board() if version < 15 else None), missions, systems)
         session = data.get("session_id", str(uuid.uuid4()))
         if not isinstance(session, str):
             raise ValueError("Invalid session identifier.")
         return dict(systems=systems, current_system=current, player=player, missions=missions,
                     system_states=states, entities=decoded[systems[current].system_id],
                     rng_state=rng_state, waypoint=waypoint, play_seconds=play_seconds,
-                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route)
+                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board)
 
     def load_game(self, path=None):
         if path is None:
@@ -1885,6 +1904,7 @@ class Game(ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, Flig
         self.autosave_elapsed = 0.0
         self.waypoint = None
         self.tracked_mission = None
+        self.contract_board = empty_board()
         self.docked = False
         self.show_map = False
         self.scan_ring = 0.0
@@ -1977,6 +1997,7 @@ class Game(ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, Flig
                 self.cancel_maneuver()
                 self.docked = True
                 self.player.vel = Vec2()
+                self.refresh_contract_board()
                 self.autosave("docked at station")
                 self.notify("Docked at station. Repair, research, fit modules, accept missions, or jump systems.", 3.5, CYAN)
             elif poi:
