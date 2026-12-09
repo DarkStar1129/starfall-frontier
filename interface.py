@@ -81,8 +81,14 @@ class InterfaceMixin:
         index = len(self.ui_buttons)
         hover = rect.collidepoint(self.mouse_position())
         focused = index == self.ui_focus
-        draw.rect(self.screen, (29, 64, 76) if accent else CARD, rect, border_radius=8)
-        draw.rect(self.screen, CYAN if enabled and (hover or focused) else EDGE, rect, 2 if focused else 1, border_radius=8)
+        lit = enabled and (hover or focused)
+        draw.rect(self.screen, (29, 64, 76) if accent else (30, 48, 70) if lit else CARD, rect, border_radius=8)
+        # A faint top sheen and, when active, a cyan accent bar give cards depth.
+        draw.rect(self.screen, ((40, 76, 90) if accent else (36, 56, 80) if lit else (29, 45, 66)),
+                  (rect.x + 8, rect.y + 1, rect.w - 16, 1))
+        if lit or accent:
+            draw.rect(self.screen, CYAN if lit else (62, 150, 160), (rect.x + 3, rect.y + 8, 3, rect.h - 16), border_radius=2)
+        draw.rect(self.screen, CYAN if lit else EDGE, rect, 2 if focused else 1, border_radius=8)
         self.text(label, rect.x + 14, rect.y + (rect.h - self.font.get_linesize()) // 2, rect.w - 28,
                   WHITE if enabled else EDGE)
         self.ui_buttons.append({"rect": rect, "action": action, "enabled": enabled, "label": label})
@@ -93,6 +99,8 @@ class InterfaceMixin:
         rect = pygame.Rect(48, 28, 1184, 658)
         draw.rect(self.screen, PANEL, rect, border_radius=16)
         draw.rect(self.screen, EDGE, rect, 1, border_radius=16)
+        draw.rect(self.screen, CYAN, (76, rect.y, 180, 2))
+        draw.rect(self.screen, (38, 96, 110), (256, rect.y, 260, 1))
         self.text(title, 76, 49, 1100, font=self.big)
         self.text(subtitle, 76, 94, 1090, DIM, self.small)
         return rect
@@ -425,9 +433,10 @@ class InterfaceMixin:
             self.text(self.hover_help, 78, 657, 1110, CYAN, self.small)
 
     def menu_main_menu(self):
-        self.screen.fill(BG)
-        draw.circle(self.screen, (15, 42, 61), (290, 353), 210)
-        draw.circle(self.screen, EDGE, (290, 353), 210, 1)
+        from visual_fx import title_backdrop, engine_glow
+        pygame.Surface.blit(self.screen, title_backdrop(self.screen.get_size(), getattr(self.screen, "density", 1)), (0, 0))
+        pulse = 0.8 + 0.2 * math.sin(pygame.time.get_ticks() / 90)
+        engine_glow(self.screen, (292, 340), -90, 34, 10, (110, 185, 255), 0.9, pulse)
         self.screen.blit(self.assets.ships["horizon"], (254, 302))
         self.text("STARFALL", 84, 105, 600, font=self.title_font)
         self.text("FRONTIER", 84, 170, 600, CYAN, self.title_font)

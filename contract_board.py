@@ -241,7 +241,8 @@ class ContractBoardMixin:
         bulk = good in ('ore', 'scrap')
         required = (rng.randint(6, 12) + 2 * destination.difficulty) if bulk else (rng.randint(3, 5) + destination.difficulty)
         label = good.replace('_', ' ')
-        reward = {'credits': round(required * SELL_PRICES[good] * 1.6) + 2 * jump_cost(station, destination)}
+        price = self.station_sell_price(good, destination.system_id)
+        reward = {'credits': round(required * price * 1.6) + 2 * jump_cost(station, destination)}
         return self.mission_factory(mission_id, f'Haul {label} to {destination.name}',
                                     f'{destination.name} station needs {required} {label}. Bring it from your hold '
                                     f'or that station\'s hangar and hand it in there.',

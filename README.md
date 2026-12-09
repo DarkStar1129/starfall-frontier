@@ -221,6 +221,23 @@ the two asteroid textures. This is not a complete 4K asset pack. Source texture 
 still limit fine detail. The field of view, object sizes, aiming, menus, save
 format, and v3.17 combat balance remain the same.
 
+### Space backdrops and effects
+
+Every system has its own painted sky, generated from the system when you
+arrive: colored gas clouds that match its hazard (purple nebulae, green
+radiation, teal Ancient Signal, dusty belts), thousands of faint tinted stars,
+often a distant lit planet, and a soft vignette. The sky drifts slightly as
+you fly, while foreground stars move faster for depth. Clouds are kept dark so
+ships, sites and text stay readable.
+
+Ships show engine plumes (yours leaves a short trail when moving). Projectiles,
+loot crystals, mines, mining beams and anomaly sites glow. Hits throw sparks,
+destroyed ships explode with a flash, shockwave, debris and smoke, and station
+running lights blink. HUD bars, weapon slots (with a cooldown strip) and menu
+cards have a cleaner look. All of this is drawn at your rendering resolution and
+is purely cosmetic: it is not saved and never changes gameplay. Performance
+graphics halve the particle count.
+
 Below 720p, the game downsamples the 720p layout. Different aspect ratios retain
 black bars. Graphics caches have bounded memory use; choose Balanced or
 Performance if those modes run better on your desktop. **--safe-video** starts
@@ -990,6 +1007,25 @@ For a first mining trip:
    reserves. Select **Ship cargo** or **Local hangar** as the sale source.
    Prices, stock, and reserved quantities are visible before sale.
 
+### Station prices and trade runs
+
+Each station pays its own price for each trade material. The sponsoring faction
+sets what is in demand, and remote (higher-difficulty) stations pay a little
+more. Prices are fixed per station, so you can plan around them:
+
+| Sponsor | Pays more for | Pays less for |
+|---|---|---|
+| Frontier Union | weapon parts, shield parts | engine parts |
+| Helix Research | engine parts, scrap, ore | weapon parts |
+| Belt Cooperative | engine parts, weapon parts | ore, shield parts |
+
+Vesper-9 keeps the base price for ore (8) and scrap (5). **Cargo exchange** shows
+each price, whether it is high or low demand, and the best price at any station
+you have charted. In the **route planner**, every station stop shows what your
+unreserved ship cargo would sell for there and how that compares with selling
+here once the fuel for the trip is paid. Haulage contracts pay according to the
+destination's price.
+
 Extraction runs in flight, so enemies can attack. Firing weapons, incoming damage,
 moving too fast, leaving tool range, running out of energy, or filling the hold
 stops the operation. Menus and the tactical map pause it. Docking and sector
@@ -1306,6 +1342,9 @@ Regression tests:
 | `exploration.py` | Discovery surveys/recovery, journal, fabrication, validated reward ledger |
 | `discovery_content.py` | Authored stories, rare samples, and exploration equipment definitions |
 | `persistence.py` | JSON encoding/validation, backups, slot inventory |
+| `contracts.py` / `contract_board.py` | Keeping accepted contracts completable; per-station contract offers, haulage hand-in, board validation |
+| `market.py` | Per-station material prices, best-price hints, route-planner trade notes |
+| `visual_fx.py` | Per-system painted skies, additive glow, engine plumes and particle effects (cosmetic, never saved) |
 | `preferences.py` | Validated settings, bindings, continuous flight input mapping |
 | `platform_support.py` | User-data directories and atomic file replacement |
 | `setup_linux.sh` / `run_linux.sh` | Isolated dependency setup and launcher |

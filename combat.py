@@ -40,6 +40,8 @@ class CombatMixin:
         self.docked=False
         self.suppress_fire=True
         self.audio.reset()
+        if hasattr(self,'fx'):
+            self.fx.explosion(self.player.pos,48,(255,170,90))
         self.play_sound('explosion')
 
     def update_destruction(self, dt):

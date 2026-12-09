@@ -1,3 +1,24 @@
+# Unreleased — HD visual pass and station markets
+
+- New per-system skies: colored gas clouds by hazard, dense tinted starfields,
+  distant lit planets and a soft vignette, painted in code at your rendering
+  resolution (up to 4K) and cached per system. Foreground stars drift for depth.
+- Additive glow and particles: engine plumes and a player exhaust trail, glowing
+  projectiles, impact sparks, muzzle flashes, explosions with flash, shockwave,
+  debris and smoke, glowing loot crystals, mines, mining beams, anomaly sites
+  and blinking station lights. Effects are cosmetic, never saved, and use their
+  own random generator. Performance graphics halve particles.
+- Cleaner HUD and menus: thicker meters with glow, weapon cooldown strips,
+  bordered panels, slimmer enemy health bars and accent bars on active cards.
+- Stations now pay different prices by sponsor faction and remoteness. Cargo
+  exchange shows the local price, demand and the best charted price; the route
+  planner shows cargo value and gain after fuel at each station stop. Haulage
+  rewards follow the destination price. Vesper-9 keeps base ore/scrap prices.
+- Frame time measured on this build's test machine: 1080p and 1440p are slightly
+  faster than before (the backdrop replaces per-frame star drawing); 4K is
+  about 10% slower.
+- No save format change (still 15).
+
 # Unreleased — station contract boards (save format 15)
 
 - Each station now posts three contracts above the standing missions: a bounty

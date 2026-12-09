@@ -2,6 +2,7 @@
 import math
 import pygame
 from rendering import draw
+from visual_fx import add_glow
 from interface import CYAN, YELLOW, GREEN
 
 RESOURCE_ORDER = ('scrap', 'engine_parts', 'shield_parts', 'weapon_parts', 'ore')
@@ -100,6 +101,10 @@ class ExtractionFeedbackMixin:
                 shadow = (24,72,92) if mining else (90,65,25)
                 draw.line(self.screen,shadow,start,end,6)
                 draw.line(self.screen,color,start,end,2)
+                for t in (.25,.5,.75):
+                    add_glow(self.screen,start.lerp(end,t),10,color,.35)
+                add_glow(self.screen,end,24,color,.65+.2*math.sin(self.industry_time*20))
+                add_glow(self.screen,start,12,color,.5)
                 # Moving packets and small contact sparks: no gameplay RNG or particles to save.
                 for i in range(3):
                     t = (self.industry_time*(.8 if mining else -.6)+i/3)%1

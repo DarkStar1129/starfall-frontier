@@ -64,7 +64,7 @@ except ImportError:
 from rendering import draw, Artwork, Canvas, rotate_artwork, render_size
 from version import VERSION, APP_TITLE, SAVE_VERSION
 from video import VideoMixin
-from atmosphere import nebula_haze
+from visual_fx import Backdrop, ParticleField, STAR_TINTS, PLAYER_ENGINE, add_glow, effects_level, engine_color, engine_glow, scaled
 from persistence import SLOTS, encode, object_data, restore_object, read_json, write_slot, list_slots
 from preferences import FlightKeys, load_settings
 from interface import InterfaceMixin
@@ -84,6 +84,7 @@ from fitting import (FittingMixin, HULL_FITTING, install_fitting_data, calculate
 from discovery_content import install_modules, TYPES
 from route_planner import RoutePlannerMixin, empty_route, validate_route, jump_cost, JUMP_REACH, REVEAL_RADIUS
 from contracts import ContractMixin
+from market import MarketMixin
 from contract_board import MAX_OPEN_OFFERS, ContractBoardMixin, empty_board, is_offer, validate_board, validate_mission_records
 from varied_sites import (VariedSitesMixin, SITE_FIELDS, SITES, add_varied_sites,
                           validate_site_fields, validate_site_systems, site_status)
@@ -418,6 +419,7 @@ class Projectile:
                 angle = math.degrees(math.atan2(self.vel.y, self.vel.x))
                 sprite = rotate_artwork(sprite, -angle)
             surf.blit(sprite, sprite.get_rect(center=(int(screen.x), int(screen.y))))
+            self.draw_glow(surf, screen)
             return
         if self.weapon_id in ("missile_rack",):
             draw.circle(surf, self.color, (int(screen.x), int(screen.y)), self.radius + 2)
@@ -432,6 +434,11 @@ class Projectile:
                 tail = screen - self.vel.normalize() * 22
                 draw.line(surf, self.color, screen, tail, self.radius * 2)
             draw.circle(surf, self.color, (int(screen.x), int(screen.y)), self.radius)
+        self.draw_glow(surf, screen)
+
+    def draw_glow(self, surf: pygame.Surface, screen: Vec2) -> None:
+        heavy = self.weapon_id in ("railgun", "void_lance", "missile_rack", "plasma_launcher")
+        add_glow(surf, screen, self.radius * (6 if heavy else 4.5), self.color, .85 if heavy else .7)
 
 
 @dataclass
@@ -449,6 +456,8 @@ class Mine:
     def draw(self, surf: pygame.Surface, camera: Vec2) -> None:
         screen = self.pos - camera
         color = PURPLE if self.armed <= 0 else DIM
+        if self.armed <= 0:
+            add_glow(surf, screen, 26, PURPLE, .45 + .25 * math.sin(self.life * 9))
         draw.circle(surf, color, (int(screen.x), int(screen.y)), 10)
         draw.circle(surf, color, (int(screen.x), int(screen.y)), int(self.radius), 1)
 
@@ -486,8 +495,15 @@ class Loot:
 
     def draw(self, surf: pygame.Surface, camera: Vec2, font: pygame.font.Font) -> None:
         screen = self.pos - camera
-        draw.circle(surf, self.color(), (int(screen.x), int(screen.y)), 8)
-        draw.circle(surf, WHITE, (int(screen.x), int(screen.y)), 8, 1)
+        color = self.color()
+        spin = pygame.time.get_ticks() / 700 + (self.pos.x + self.pos.y) * 0.01
+        add_glow(surf, screen, 26 if self.rarity in ("rare", "epic", "legendary") else 20, color, .75)
+        # A small spinning crystal instead of a flat disc.
+        points = [(screen.x + math.cos(spin + k * math.pi / 2) * (9 if k % 2 == 0 else 6),
+                   screen.y + math.sin(spin + k * math.pi / 2) * (9 if k % 2 == 0 else 6)) for k in range(4)]
+        draw.polygon(surf, color, points)
+        draw.polygon(surf, tuple(min(255, c + 90) for c in color), [points[0], points[1], (screen.x, screen.y)])
+        draw.polygon(surf, WHITE, points, 1)
         if self.rarity in ("rare", "epic", "legendary"):
             draw.circle(surf, self.color(), (int(screen.x), int(screen.y)), 17, 1)
         if self.kind in ("research_data", "alien_fragments") or self.kind.endswith("blueprint"):
@@ -496,23 +512,25 @@ class Loot:
 
 
 class Starfield:
+    """Per-system painted sky (visual_fx.Backdrop) plus drifting foreground stars for depth."""
     def __init__(self) -> None:
-        self.nebula_background = nebula_haze()
+        self.backdrop = Backdrop()
         rng = random.Random(4461)
         self.stars = []
-        for _ in range(700):
-            self.stars.append((rng.randint(0, WORLD_W), rng.randint(0, WORLD_H), rng.choice([1, 1, 1, 2]), rng.choice([0.25, 0.4, 0.7, 1.0])))
+        for _ in range(320):
+            self.stars.append((rng.randint(0, WORLD_W), rng.randint(0, WORLD_H), rng.choice([1, 1, 1, 2]), rng.choice([0.35, 0.5, 0.7, 1.0])))
 
-    def draw(self, surf: pygame.Surface, camera: Vec2, hazard="Clear") -> None:
-        surf.fill(BLACK)
-        if hazard == "Nebula":
-            surf.blit(self.nebula_background, (0, 0))
+    def draw(self, surf: pygame.Surface, camera: Vec2, hazard="Clear", seed=None) -> None:
+        if seed is None:
+            surf.fill(BLACK)
+        else:
+            self.backdrop.draw(surf, camera, (WORLD_W, WORLD_H), hazard, seed)
         for x, y, r, parallax in self.stars:
-            sx = int((x - camera.x * parallax) % WORLD_W)
-            sy = int((y - camera.y * parallax) % WORLD_H)
+            sx = (x - camera.x * parallax) % WORLD_W
+            sy = (y - camera.y * parallax) % WORLD_H
             if -5 <= sx <= WIDTH + 5 and -5 <= sy <= HEIGHT + 5:
-                bright = int(100 + 130 * parallax)
-                draw.circle(surf, (bright, bright, bright + 10), (sx, sy), r)
+                tint = STAR_TINTS[(x + y) % len(STAR_TINTS)]
+                add_glow(surf, (sx, sy), 1.1 + r * 0.9, scaled(tint, 0.45 + 0.55 * parallax), 1.0, 0.8)
 
 # -----------------------------------------------------------------------------
 # World data
@@ -621,6 +639,10 @@ class POI:
             draw.circle(surf, (38, 64, 88), (int(screen.x), int(screen.y)), 13, 2)
             return
         color = GREEN if self.resolved else CYAN if self.discovery_id else (RED if self.boss_kind else ORANGE)
+        if not self.resolved and self.type in ("Nebula Anomaly", "Cult Signal Shrine", "Unusual Signal", "Ancient Ruin", "Ancient Defense Grid", "Forge Relay"):
+            pulse = 0.5 + 0.5 * math.sin(pygame.time.get_ticks() / 520 + self.pos.x)
+            glow = PURPLE if self.type in ("Nebula Anomaly", "Cult Signal Shrine") else TEAL
+            add_glow(surf, screen, 70, glow, 0.18 + 0.14 * pulse)
         if self.survey_site:
             site = SITES[self.survey_site['key']]
             art = getattr(assets, site['asset'])
@@ -829,12 +851,17 @@ class Player:
         self.recalculate_stats()
         return lost
 
-    def draw(self, surf: pygame.Surface, camera: Vec2, assets: Assets) -> None:
+    def draw(self, surf: pygame.Surface, camera: Vec2, assets: Assets, flicker: float = 1.0) -> None:
         img = assets.ships.get(self.ship_id)
         rotated = rotate_sprite(img, self.angle)
-        surf.blit(rotated, rotated.get_rect(center=(self.pos.x - camera.x, self.pos.y - camera.y)))
+        centre = (self.pos.x - camera.x, self.pos.y - camera.y)
+        thrust = min(1.0, self.vel.length() / max(1.0, self.stats["speed"]))
+        engine_glow(surf, centre, self.angle, 30, 9, PLAYER_ENGINE, 0.35 + 0.65 * thrust, flicker)
+        surf.blit(rotated, rotated.get_rect(center=centre))
         if self.shield > 0 and self.time_since_hit < 0.25:
-            draw.circle(surf, CYAN, (int(self.pos.x - camera.x), int(self.pos.y - camera.y)), 44, 2)
+            fade = 1 - self.time_since_hit / 0.25
+            add_glow(surf, centre, 58, (60, 170, 255), 0.35 * fade, 0.8)
+            draw.circle(surf, CYAN, (int(centre[0]), int(centre[1])), 44, 2)
 
 
 class Enemy:
@@ -981,19 +1008,29 @@ class Enemy:
     def draw(self, surf: pygame.Surface, camera: Vec2, assets: Assets, font: pygame.font.Font) -> None:
         img = assets.enemies.get(self.kind)
         rotated = rotate_sprite(img, self.angle)
-        surf.blit(rotated, rotated.get_rect(center=(self.pos.x - camera.x, self.pos.y - camera.y)))
         screen = self.pos - camera
+        engine_glow(surf, screen, self.angle, self.radius * 0.78, 6 + self.radius * 0.1, engine_color(self.kind), 0.8)
+        surf.blit(rotated, rotated.get_rect(center=(self.pos.x - camera.x, self.pos.y - camera.y)))
         if self.hit_flash > 0:
+            add_glow(surf, screen, self.radius + 14, (255, 235, 210), 0.35)
             draw.circle(surf, WHITE, (int(screen.x), int(screen.y)), self.radius + 8, 2)
         if self.charge_time > 0:
+            add_glow(surf, screen, self.radius + 30 * self.charge_time, PURPLE, 0.5)
             draw.circle(surf, PURPLE, (int(screen.x), int(screen.y)), self.radius + int(16 * self.charge_time), 2)
         w = 90 if self.boss else 62
         sx, sy = int(screen.x - w / 2), int(screen.y - self.radius - 20)
-        draw.rect(surf, (42, 25, 28), (sx, sy, w, 6))
-        draw.rect(surf, RED, (sx, sy, int(w * clamp(self.hull / self.hull_max, 0, 1)), 6))
+        rows = 2 if self.shield_max > 0 else 1
+        draw.rect(surf, (6, 10, 18), (sx - 2, sy - (7 if rows == 2 else 0) - 2, w + 4, 6 + (7 if rows == 2 else 0) + 4), border_radius=3)
+        draw.rect(surf, (52, 24, 30), (sx, sy, w, 5), border_radius=2)
+        hull = int(w * clamp(self.hull / self.hull_max, 0, 1))
+        if hull:
+            draw.rect(surf, (232, 72, 72), (sx, sy, hull, 5), border_radius=2)
+            draw.rect(surf, (255, 150, 140), (sx + 1, sy, max(0, hull - 2), 1))
         if self.shield_max > 0:
-            draw.rect(surf, (20, 38, 55), (sx, sy - 7, w, 4))
-            draw.rect(surf, CYAN, (sx, sy - 7, int(w * clamp(self.shield / self.shield_max, 0, 1)), 4))
+            draw.rect(surf, (18, 36, 52), (sx, sy - 7, w, 4), border_radius=2)
+            shield = int(w * clamp(self.shield / self.shield_max, 0, 1))
+            if shield:
+                draw.rect(surf, CYAN, (sx, sy - 7, shield, 4), border_radius=2)
         if self.boss:
             label = font.render(self.name, True, YELLOW)
             surf.blit(label, (int(screen.x - label.get_width()/2), sy - 25))
@@ -1009,7 +1046,7 @@ from travel import TravelMixin, DEPARTURE_RANGE
 from combat import CombatMixin, DESTRUCTION_SECONDS, RECOVERY_SECONDS, enemy_fire_delay
 
 
-class Game(ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)
     mission_factory = staticmethod(Mission)
@@ -1034,6 +1071,7 @@ class Game(ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixi
         self.session_active = not start_menu
         self.assets = Assets()
         self.starfield = Starfield()
+        self.fx = ParticleField()
         self.player = Player()
         self.camera = Vec2(0, 0)
         self.systems = self.generate_sector()
@@ -1532,6 +1570,7 @@ class Game(ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixi
             if math.hypot(target.x - sys.x, target.y - sys.y) < REVEAL_RADIUS:
                 sys.discovered = True
         self.player.pos = Vec2(WORLD_W/2, WORLD_H/2 + 210)
+        self.fx.clear()
         self.generate_system_contents(target)
         self.player.vel = Vec2()
         self.state = "flight"
@@ -1846,6 +1885,7 @@ class Game(ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixi
             setattr(self, key, value)
         for key in ("pois", "enemies", "loot", "mines", "projectiles"):
             setattr(self, key, entities[key])
+        self.fx.clear()
         self.station_pos = Vec2(WORLD_W/2, WORLD_H/2) if self.systems[self.current_system].has_station else Vec2(-99999, -99999)
         random.setstate(rng_state)
         self.setup_navigation()
@@ -1898,6 +1938,7 @@ class Game(ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixi
         self.hangars = empty_hangars(self.systems)
         self.loadout_presets = {}
         self.enemies, self.loot, self.mines, self.projectiles, self.floaters, self.pois = [], [], [], [], [], []
+        self.fx.clear()
         self.notifications = []
         self.session_id = str(uuid.uuid4())
         self.play_seconds = 0.0
@@ -2017,6 +2058,8 @@ class Game(ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixi
         if self.state != "flight" or self.show_map:
             return
         self.tick_extraction_feedback(dt)
+        self.fx.level = effects_level(self.settings["graphics_quality"])
+        self.fx.update(dt)
         if self.player.hull <= 0:
             self.update_destruction(dt)
             return
@@ -2030,6 +2073,7 @@ class Game(ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixi
         old_boost = self.player.dash_cooldown
         old_health = (self.player.shield, self.player.hull)
         self.player.update(dt, keys, mouse_world, in_combat=bool(self.enemies), desired_velocity=desired_velocity)
+        self.emit_engine_trail(dt)
         if self.player.dash_cooldown > old_boost:
             self.play_sound("boost")
         self.apply_aim_assist()
@@ -2040,6 +2084,7 @@ class Game(ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixi
             shot = self.player.fire()
             if shot:
                 self.projectiles.append(shot)
+                self.fx.muzzle(shot.pos, self.player.angle, shot.color)
                 self.play_sound(WEAPON_SOUNDS.get(shot.weapon_id, "laser"), shot.pos)
         if self.scan_ring > 0:
             self.scan_ring -= self.player.stats["scan_range"] * dt * 1.4
@@ -2079,6 +2124,7 @@ class Game(ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixi
                 for enemy in self.enemies:
                     if enemy.alive and proj.pos.distance_to(enemy.pos) < enemy.radius + proj.radius:
                         enemy.take_damage(proj.damage)
+                        self.fx.impact(proj.pos, proj.color, 1.4 if proj.weapon_id in ("railgun", "void_lance", "missile_rack") else 1.0)
                         self.play_sound("impact", enemy.pos)
                         self.floaters.append(FloatingText(str(int(proj.damage)), Vec2(enemy.pos), YELLOW if proj.weapon_id in ("railgun", "void_lance") else WHITE, 0.75))
                         if proj.pierce > 0:
@@ -2089,12 +2135,14 @@ class Game(ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixi
             else:
                 if proj.pos.distance_to(self.player.pos) < 34 + proj.radius:
                     actual = self.take_hostile_damage(proj.damage)
+                    self.fx.impact(proj.pos, (90, 190, 255) if self.player.shield > 0 else proj.color)
                     if actual: self.floaters.append(FloatingText(f"-{int(actual)}", Vec2(self.player.pos), RED, 0.8))
                     proj.life = 0
         self.projectiles = [p for p in self.projectiles if p.life > 0 and -100 <= p.pos.x <= WORLD_W + 100 and -100 <= p.pos.y <= WORLD_H + 100]
         # Enemy death.
         dead = [e for e in self.enemies if not e.alive]
         for e in dead:
+            self.fx.explosion(e.pos, e.radius * (1.4 if e.boss else 1.0), engine_color(e.kind))
             self.play_sound("explosion", e.pos)
             self.spawn_salvage_wreck(e)
             self.spawn_loot_bundle(e.pos, e.loot_table, self.systems[self.current_system].difficulty, 2 if e.boss else 0)
@@ -2162,6 +2210,22 @@ class Game(ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixi
     # Drawing
     # ------------------------------------------------------------------
 
+    def emit_engine_trail(self, dt: float) -> None:
+        speed = self.player.vel.length()
+        if speed < 40:
+            return
+        self._trail_debt = getattr(self, "_trail_debt", 0.0) + dt * (70 if self.fx.level >= 2 else 35) * min(1.0, speed / 300)
+        while self._trail_debt >= 1:
+            self._trail_debt -= 1
+            self.fx.exhaust(self.player.pos, self.player.angle, 32, PLAYER_ENGINE)
+
+    def draw_station_lights(self, centre: Vec2) -> None:
+        t = self.fx.time
+        for i, (dx, dy) in enumerate(((-70, -58), (70, -58), (-70, 58), (70, 58))):
+            pulse = max(0.0, math.sin(t * 2.4 + i * 1.6))
+            add_glow(self.screen, (centre.x + dx, centre.y + dy), 12, (255, 90, 70) if i < 2 else (90, 220, 255), 0.25 + 0.6 * pulse)
+        add_glow(self.screen, centre, 120, (60, 140, 220), 0.12)
+
     def prepare_renderer(self):
         size = render_size(self.viewport().size, self.settings['graphics_quality'])
         if self.screen.get_size() != size:
@@ -2174,11 +2238,12 @@ class Game(ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixi
         self.camera.x = clamp(self.camera.x, 0, WORLD_W - WIDTH)
         self.camera.y = clamp(self.camera.y, 0, WORLD_H - HEIGHT)
         sys = self.systems[self.current_system]
-        self.starfield.draw(self.screen, self.camera, sys.hazard)
+        self.starfield.draw(self.screen, self.camera, sys.hazard, sys.seed)
         # station
         if sys.has_station:
             screen = self.station_pos - self.camera
             self.screen.blit(self.assets.station, self.assets.station.get_rect(center=screen))
+            self.draw_station_lights(screen)
             draw.circle(self.screen, CYAN, (int(screen.x), int(screen.y)), 126, 1)
             interact_key = pygame.key.name(self.settings["bindings"]["Interact"]).upper()
             label = self.font.render(f"Frontier Station [{interact_key}]", True, CYAN)
@@ -2194,12 +2259,15 @@ class Game(ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixi
             mine.draw(self.screen, self.camera)
         for loot in self.loot:
             loot.draw(self.screen, self.camera, self.small)
+        self.fx.draw(self.screen, self.camera, 0)
         for proj in self.projectiles:
             proj.draw(self.screen, self.camera, self.assets)
         for enemy in self.enemies:
             enemy.draw(self.screen, self.camera, self.assets, self.small)
         self.draw_extraction_effects()
-        self.player.draw(self.screen, self.camera, self.assets)
+        if self.player.hull > 0:
+            self.player.draw(self.screen, self.camera, self.assets, 0.75 + 0.25 * math.sin(self.fx.time * 37))
+        self.fx.draw(self.screen, self.camera, 1)
         if self.scan_ring > 0:
             draw.circle(self.screen, CYAN, (int(self.player.pos.x - self.camera.x), int(self.player.pos.y - self.camera.y)), int(self.player.stats["scan_range"] - self.scan_ring), 2)
         for ft in self.floaters:

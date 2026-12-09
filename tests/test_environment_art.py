@@ -30,18 +30,31 @@ class EnvironmentArtTests(unittest.TestCase):
             outside = mask.connected_component((0,0))
             self.assertLess(mask.count()-outside.count(), width*height*.0001, name)
 
-    def test_nebula_background_is_subtle_and_does_not_cover_stars(self):
+    def test_backdrops_stay_dark_behind_gameplay_and_keep_stars_visible(self):
         pygame.display.init();pygame.display.set_mode((1280,720));self.addCleanup(pygame.quit)
         stars = main.Starfield();stars.stars=[(600,350,2,1)]
         image = pygame.Surface((1280,720))
         stars.draw(image,pygame.Vector2(), 'Nebula')
         self.assertGreater(image.get_at((600,350)).r,200)
-        # Background stays dark and never replaces space with a flat disc.
-        colors = [image.get_at((x,150)) for x in range(740,1000)]
-        self.assertLess(max(c.b for c in colors),35)
-        self.assertLessEqual(max(abs(a.b-b.b) for a,b in zip(colors,colors[1:])),1)
-        stars.draw(image,pygame.Vector2(),'Clear')
-        self.assertEqual(image.get_at((980,150))[:3],main.BLACK)
+        for hazard in ('Clear','Nebula','Asteroid Belt','Radiation','Ancient Signal'):
+            stars.stars=[]
+            stars.draw(image,pygame.Vector2(),hazard,12345)
+            # Painted clouds are a backdrop: on average far darker than ships, sites and text.
+            average = pygame.transform.average_color(image)
+            self.assertLess(max(average[:3]),60,hazard)
+            # Deterministic per system, and different systems look different.
+            again = pygame.Surface((1280,720)); stars.draw(again,pygame.Vector2(),hazard,12345)
+            self.assertEqual(pygame.image.tobytes(image,'RGB'),pygame.image.tobytes(again,'RGB'))
+        other = pygame.Surface((1280,720)); stars.draw(other,pygame.Vector2(),'Clear',54321)
+        stars.draw(image,pygame.Vector2(),'Clear',12345)
+        self.assertNotEqual(pygame.image.tobytes(image,'RGB'),pygame.image.tobytes(other,'RGB'))
+
+    def test_backdrop_generation_leaves_the_shared_random_stream_alone(self):
+        import random
+        state = random.getstate()
+        stars = main.Starfield(); image = pygame.Surface((640,360))
+        stars.draw(image,pygame.Vector2(),'Nebula',777)
+        self.assertEqual(random.getstate(),state)
 
     def test_flight_has_no_old_nebula_disc_at_any_graphics_quality(self):
         with tempfile.TemporaryDirectory() as directory:
