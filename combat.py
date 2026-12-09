@@ -95,10 +95,10 @@ class CombatMixin:
         sid=self.systems[self.current_system].system_id
         sites=[]
         if 'ore' in dropped:
-            sites.append(self.create_resource('mining',pos+pygame.Vector2(-60,0),'Your wreck: ore pod',{'ore':dropped['ore']},f'{sid}{WRECK_MARKER}{uuid.uuid4().hex}'))
+            sites.append(self.create_resource('mining',pos+pygame.Vector2(-100,45),'Your wreck: ore pod',{'ore':dropped['ore']},f'{sid}{WRECK_MARKER}{uuid.uuid4().hex}'))
         salvage={k:n for k,n in dropped.items() if k!='ore'}
         if salvage:
-            sites.append(self.create_resource('salvage',pos+pygame.Vector2(60,0),'Your wreck',salvage,f'{sid}{WRECK_MARKER}{uuid.uuid4().hex}'))
+            sites.append(self.create_resource('salvage',pos+pygame.Vector2(100,-45),'Your wreck',salvage,f'{sid}{WRECK_MARKER}{uuid.uuid4().hex}'))
         for site in sites:
             site.discovered=True
             site.reward_hint='your lost cargo'

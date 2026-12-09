@@ -48,7 +48,7 @@ class PlayerWreckTests(unittest.TestCase):
         self.assertEqual((wreck.resource_kind, wreck.resource_stock), ('salvage', {'scrap': 10, 'weapon_parts': 3}))
         for site in (pod, wreck):
             self.assertTrue(site.discovered)
-            self.assertLess(site.pos.distance_to(Vec2(1200, 1300)), 100)
+            self.assertLess(site.pos.distance_to(Vec2(1200, 1300)), 150)
         self.assertEqual(self.g.waypoint['label'], 'Your wreck')
         self.assertIn('Your wreck holds 20 ore, 10 scrap, 3 weapon parts', ' '.join(n.text for n in self.g.notifications))
         self.assertEqual(self.g.player.cargo_used, 21 + 10 + 4 + 1)

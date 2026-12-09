@@ -1,0 +1,147 @@
+"""Render guide screenshots and collect catalog data from the running game.
+
+Runs the real game headlessly (SDL dummy driver) against a throwaway save
+directory. Returns ({name: png_path}, data) for build_guide.py.
+"""
+import random
+from collections import Counter
+
+import pygame
+
+import main
+from fleet_data import HULL_ROLES
+from industry import SELL_PRICES
+from market import demand_label
+from reputation import FACTIONS
+
+SIZE = (1280, 720)
+
+
+def new_game(save_dir, text_scale=1.0):
+    g = main.Game(SIZE, data_dir=str(save_dir), start_menu=False, audio_enabled=False)
+    g.settings['autosave'] = False
+    g.settings['text_scale'] = text_scale
+    g.refresh_fonts()
+    g.window = pygame.display.set_mode(SIZE)
+    return g
+
+
+def settle(g, frames=30):
+    for _ in range(frames):
+        g.update(1 / 60)
+    g.notifications = []
+
+
+def save(g, folder, name, shots, crop=None):
+    """Draw a frame and save it; crop=(x, y, w, h) keeps only that part of the 1280x720 screen."""
+    g.draw()
+    path = folder / f'{name}.png'
+    image = g.window.subsurface(pygame.Rect(crop)).copy() if crop else g.window
+    pygame.image.save(image, str(path))
+    shots[name] = path
+
+
+def dock(g):
+    g.stop_extraction(); g.cancel_maneuver()
+    g.player.pos = g.station_pos.copy(); g.player.vel = main.Vec2()
+    g.docked = True; g.state = 'station'
+
+
+def capture(folder, save_dir):
+    random.seed(2026)
+    save_dir.mkdir(parents=True, exist_ok=True)
+    shots = {}
+
+    # Flight HUD near the home station at 130% text (cover and HUD chapter).
+    g = new_game(save_dir, 1.3)
+    g.player.pos = g.station_pos + main.Vec2(-260, 330); g.player.angle = -60
+    g.player.vel = main.Vec2(40, -70)
+    settle(g, 40)
+    save(g, folder, 'cover', shots)
+
+    # Sector travel and the equipment bay.
+    g = new_game(save_dir)
+    dock(g); g.open_menu('sector'); save(g, folder, 'travel', shots)
+    dock(g); g.open_menu('equipment'); save(g, folder, 'equipment', shots)
+
+    # Contract board and cargo exchange at the home station.
+    g.player.inventory.update(ore=46, scrap=30, weapon_parts=6, engine_parts=4)
+    g.player.recalculate_stats()
+    dock(g); g.open_menu('missions'); save(g, folder, 'contracts', shots)
+    dock(g); g.open_menu('cargo'); save(g, folder, 'cargo', shots)
+
+    # Scan intel on a distress signal.
+    g = new_game(save_dir)
+    g.enemies = []
+    g.player.pos = main.Vec2(1400, 1400); g.player.angle = 0
+    site = main.POI('Distress Signal', g.player.pos + main.Vec2(270, -60), 3, 'Raiders', name='Ashen Signal K-7')
+    site.discovered = True; g.pois.append(site)
+    settle(g, 5)
+    g.player.scan_cooldown = 0; g.scan()
+    g.select_contact(next(c for c in g.contacts() if c.obj is site))
+    for _ in range(4):
+        g.update(1 / 60)
+    g.notifications = [n for n in g.notifications if n.text.startswith('Intel')]
+    save(g, folder, 'intel', shots, crop=(266, 150, 1014, 330))
+    intel_example = g.encounter_status(site)
+    g.show_map = True; save(g, folder, 'intel_map', shots); g.show_map = False
+
+    # A recoverable wreck after ship loss.
+    g = new_game(save_dir)
+    g.enemies = []
+    g.player.inventory.update(ore=60, scrap=24, weapon_parts=6)
+    g.player.recalculate_stats()
+    g.player.pos = g.station_pos + main.Vec2(900, -500)
+    g.player.hull = 0
+    g.update(0.1); g.update(main.DESTRUCTION_SECONDS + 0.1)
+    wreck = next(p for p in g.pois if ':lost:' in p.resource_id and p.resource_kind == 'salvage')
+    g.player.pos = wreck.pos + main.Vec2(-150, 230); g.player.vel = main.Vec2(); g.player.angle = -25
+    g.select_contact(next(c for c in g.contacts() if c.obj is wreck))
+    settle(g, 20)
+    save(g, folder, 'wreck', shots)
+
+    # Combat effects for the graphics chapter.
+    g = new_game(save_dir)
+    g.player.pos = g.station_pos + main.Vec2(700, 300); g.player.angle = -20
+    g.enemies = []
+    for kind, offset in (('raider_scout', (260, -120)), ('raider_gunship', (-240, -200)), ('missile_boat', (140, 230))):
+        g.spawn_enemy(kind, g.player.pos + main.Vec2(*offset), 2)
+    target = g.enemies[0]
+    for i in range(70):
+        g.player.angle = (target.pos - g.player.pos).as_polar()[1]
+        if i % 5 == 0:
+            shot = g.player.fire()
+            if shot:
+                g.projectiles.append(shot); g.fx.muzzle(shot.pos, g.player.angle, shot.color)
+        if i == 58:
+            g.enemies[1].take_damage(10 ** 6)
+        g.update(1 / 60)
+    g.notifications = []
+    save(g, folder, 'combat', shots)
+    return shots, collect_data(g, intel_example)
+
+
+def collect_data(g, intel_example):
+    cat = g.catalog
+    hulls = {}
+    for key, ship in cat['ships'].items():
+        fit = main.HULL_FITTING[key]
+        hulls[key] = dict(name=ship['name'], price=ship['price'], hull=ship['hull'], shield=ship['shield'],
+                          energy=ship['energy'], speed=ship['speed'], cargo=ship['cargo'], sprite=ship['sprite'],
+                          role=HULL_ROLES[key]['role'], role_text=HULL_ROLES[key]['text'],
+                          power=fit['power'], cpu=fit['cpu'], utilities=fit['utilities'], rigs=fit['rigs'])
+    material = lambda key: key.replace('_', ' ')
+    research = [dict(name=r['name'], cost=', '.join(f'{n} {material(k)}' for k, n in r['cost'].items()), desc=r['desc'])
+                for r in cat['research'].values()]
+    stations = []
+    for system in g.systems:
+        if not system.has_station:
+            continue
+        faction = g.station_faction(system.system_id)
+        prices = {k: g.station_sell_price(k, system.system_id) for k in SELL_PRICES}
+        stations.append(dict(name=system.name, faction=FACTIONS[faction]['name'],
+                             difficulty=system.difficulty, prices=prices,
+                             labels={k: demand_label(p, SELL_PRICES[k]) for k, p in prices.items()}))
+    return dict(hulls=hulls, weapons=list(cat['weapons'].values()), research=research, modules=cat['modules'],
+                stations=stations, sell_prices=dict(SELL_PRICES), intel_example=intel_example,
+                enemy_names={k: v['name'] for k, v in main.ENEMY_STATS.items()})

@@ -1,0 +1,3 @@
+# Optional: only for docs/guide/build_guide.py, which rebuilds the player guide PDF.
+reportlab>=4.0
+Pillow>=10.0.0
