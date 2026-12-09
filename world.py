@@ -1,0 +1,171 @@
+"""Sector systems, missions and points of interest (sites)."""
+from __future__ import annotations
+
+import math
+import random
+from dataclasses import dataclass
+from typing import Any, Dict, Optional
+
+import pygame
+
+from game_data import CODES, CYAN, DIM, GREEN, ORANGE, PREFIXES, PURPLE, RED, TEAL, Vec2, WHITE
+from industry import resource_summary
+from objects import Assets
+from rendering import draw
+from varied_sites import SITES, site_status
+from visual_fx import add_glow
+
+
+@dataclass
+class SectorSystem:
+    system_id: str
+    name: str
+    difficulty: int
+    faction: str
+    hazard: str
+    has_station: bool
+    x: int
+    y: int
+    discovered: bool = False
+    seed: int = 0
+
+
+@dataclass
+class Mission:
+    mission_id: str
+    title: str
+    text: str
+    mission_type: str
+    target: str
+    required: int
+    reward: Dict[str, int]
+    system_id: str
+    progress: int = 0
+    active: bool = False
+    completed: bool = False
+    claimed: bool = False
+
+    def status(self) -> str:
+        if self.claimed:
+            return "Claimed"
+        if self.completed:
+            return "Complete - return to station"
+        if self.active:
+            return f"Active {self.progress}/{self.required}"
+        return f"Available {self.progress}/{self.required}"
+
+
+class POI:
+    def __init__(self, poi_type: str, pos: Vec2, threat: int, faction: str, hidden: bool = False, boss_kind: Optional[str] = None, name: Optional[str] = None) -> None:
+        self.type = poi_type
+        self.pos = Vec2(pos)
+        self.threat = threat
+        self.faction = faction
+        self.hidden = hidden
+        self.boss_kind = boss_kind
+        self.discovered = not hidden
+        self.resolved = False
+        self.radius = 92 if poi_type != "Asteroid Field" else 145
+        self.name = name or self.make_name()
+        self.reward_hint = self.choose_reward_hint()
+        self.discovery_id = ""
+        self.discovery_key = ""
+        self.surveyed = False
+        self.resource_id = ""
+        self.resource_kind = ""
+        self.resource_stock = {}
+        self.resource_initial = {}
+        self.resource_progress = 0.0
+        self.story_id = ""
+        self.survey_site = {}
+        self.intel = False
+
+    def make_name(self) -> str:
+        object_word = {
+            "Abandoned Wreck": "Wreck", "Asteroid Field": "Belt", "Distress Signal": "Signal", "Smuggler Cache": "Cache",
+            "Pirate Ambush Zone": "Beacon", "Derelict Station": "Station", "Nebula Anomaly": "Anomaly", "Ancient Ruin": "Ruin",
+            "Drone Mining Complex": "Complex", "Cult Signal Shrine": "Shrine", "Ancient Defense Grid": "Grid", "Boss Site": "Stronghold",
+        }.get(self.type, "Site")
+        return f"{random.choice(PREFIXES)} {object_word} {random.choice(CODES)}"
+
+    def choose_reward_hint(self) -> str:
+        if self.boss_kind:
+            return "boss blueprint and rare loot"
+        if self.type == "Asteroid Field":
+            return "ore and engine parts"
+        if self.type in ("Ancient Ruin", "Ancient Defense Grid"):
+            return "alien fragments"
+        if self.type in ("Nebula Anomaly", "Cult Signal Shrine"):
+            return "research and shield parts"
+        if self.type == "Smuggler Cache":
+            return "credits and parts"
+        if self.type == "Pirate Ambush Zone":
+            return "weapon parts"
+        return "scrap and research"
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {"type": self.type, "pos": [self.pos.x, self.pos.y], "threat": self.threat, "faction": self.faction, "hidden": self.hidden, "boss_kind": self.boss_kind, "name": self.name, "discovered": self.discovered, "resolved": self.resolved}
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "POI":
+        poi = cls(data["type"], Vec2(data["pos"]), data["threat"], data.get("faction", "Raiders"), data.get("hidden", False), data.get("boss_kind"), data.get("name"))
+        poi.discovered = data.get("discovered", not poi.hidden)
+        poi.resolved = data.get("resolved", False)
+        return poi
+
+    def draw(self, surf: pygame.Surface, camera: Vec2, assets: Assets, font: pygame.font.Font, show_details=True, status=None) -> None:
+        screen = self.pos - camera
+        if not self.discovered:
+            draw.circle(surf, (38, 64, 88), (int(screen.x), int(screen.y)), 13, 2)
+            return
+        color = GREEN if self.resolved else CYAN if self.discovery_id else (RED if self.boss_kind else ORANGE)
+        if not self.resolved and self.type in ("Nebula Anomaly", "Cult Signal Shrine", "Unusual Signal", "Ancient Ruin", "Ancient Defense Grid", "Forge Relay"):
+            pulse = 0.5 + 0.5 * math.sin(pygame.time.get_ticks() / 520 + self.pos.x)
+            glow = PURPLE if self.type in ("Nebula Anomaly", "Cult Signal Shrine") else TEAL
+            add_glow(surf, screen, 70, glow, 0.18 + 0.14 * pulse)
+        if self.survey_site:
+            site = SITES[self.survey_site['key']]
+            art = getattr(assets, site['asset'])
+            surf.blit(art, art.get_rect(center=screen))
+            color = GREEN if self.resolved else site['color']
+            # Small corner markers distinguish optional surveys without a large aura.
+            for dx,dy in ((-45,-45),(45,-45),(-45,45),(45,45)):
+                draw.line(surf,color,(screen.x+dx,screen.y+dy),(screen.x+dx*0.75,screen.y+dy),2)
+        elif self.type == "Forge Relay":
+            surf.blit(assets.beacon, assets.beacon.get_rect(center=screen))
+        elif self.type == "Abandoned Research Station":
+            surf.blit(assets.station, assets.station.get_rect(center=screen))
+        elif self.resource_id and ":lost:" in self.resource_id:
+            add_glow(surf, screen, 46, CYAN, 0.22 + 0.12 * math.sin(pygame.time.get_ticks() / 300))
+            surf.blit(assets.wreck, assets.wreck.get_rect(center=screen))
+        elif self.type in ("Rare Material Deposit", "Mineable Asteroid"):
+            surf.blit(assets.ore, assets.ore.get_rect(center=screen))
+        elif self.type == "Asteroid Field":
+            for i in range(6):
+                off = Vec2(math.cos(i * 1.08), math.sin(i * 1.08)) * (38 + (i % 2) * 27)
+                img = assets.ore if i == 1 else assets.asteroid
+                surf.blit(img, img.get_rect(center=(screen.x + off.x, screen.y + off.y)))
+        elif self.type in ("Abandoned Wreck", "Derelict Station", "Distress Signal", "Pirate Ambush Zone", "Ship Log", "Salvage Wreck"):
+            surf.blit(assets.wreck, assets.wreck.get_rect(center=screen))
+        elif self.type in ("Ancient Ruin", "Ancient Defense Grid"):
+            surf.blit(assets.ruin, assets.ruin.get_rect(center=screen))
+        elif self.type in ("Nebula Anomaly", "Cult Signal Shrine", "Unusual Signal"):
+            surf.blit(assets.nebula, assets.nebula.get_rect(center=screen))
+            surf.blit(assets.beacon, assets.beacon.get_rect(center=screen))
+        else:
+            surf.blit(assets.cache, assets.cache.get_rect(center=screen))
+        if not show_details:
+            return
+        draw.circle(surf, color, (int(screen.x), int(screen.y)), self.radius, 1)
+        label = font.render(self.name, True, WHITE)
+        surf.blit(label, (int(screen.x - label.get_width() / 2), int(screen.y + self.radius * 0.58)))
+        encounter_status = status
+        status = ("Recovered" if self.resolved else "Surveyed: interact to investigate" if self.surveyed else "Scan to decode") if self.discovery_id else f"Threat {self.threat} | {self.reward_hint}"
+        if self.survey_site:
+            status = site_status(self)
+        if self.resource_id:
+            status = resource_summary(self)
+        if encounter_status:
+            status = encounter_status
+        sub = font.render(status, True, DIM)
+        surf.blit(sub, (int(screen.x - sub.get_width() / 2), int(screen.y + self.radius * 0.58 + font.get_linesize()+2)))

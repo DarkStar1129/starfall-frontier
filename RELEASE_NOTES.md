@@ -1,3 +1,12 @@
+# Unreleased — code organization
+
+- `main.py` (2,371 lines) is split into focused modules: `game_data.py`,
+  `utils.py`, `objects.py`, `world.py`, `ships.py`, `sector.py`, `station.py`
+  and `savegame.py`. `main.py` keeps the `Game` class core (about 600 lines).
+- No gameplay or save change. Code moved without edits; every moved method was
+  checked against the previous build, and the full test suite passes.
+  `main.<name>` still works for the names other code and tests use.
+
 # v3.27 — scan intel, contracts, station prices and recoverable wrecks
 
 Save format 15 (new with the contract boards below). v3.26 and older cannot read

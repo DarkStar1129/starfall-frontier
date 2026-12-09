@@ -20,7 +20,7 @@ class CombatBalanceTests(unittest.TestCase):
             for e in g.enemies:e.cooldown=.8
             if previous:g.hostile_damage_scale=lambda:.5
             delay=(lambda base,boss=False:base*(1 if boss else 1.2)) if previous else main.enemy_fire_delay
-            with patch('main.enemy_fire_delay',side_effect=delay),patch('pygame.key.get_pressed',return_value=defaultdict(bool)),patch('pygame.mouse.get_pressed',return_value=(False,False,False)):
+            with patch('ships.enemy_fire_delay',side_effect=delay),patch('pygame.key.get_pressed',return_value=defaultdict(bool)),patch('pygame.mouse.get_pressed',return_value=(False,False,False)):
                 for frame in range(900):
                     g.update(1/60)
                     if g.player.hull<=0:return frame/60,0

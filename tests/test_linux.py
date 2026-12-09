@@ -12,6 +12,7 @@ from unittest.mock import patch
 os.environ["SDL_VIDEODRIVER"] = "dummy"
 os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 import main
+import savegame
 import platform_support as storage
 
 
@@ -158,7 +159,7 @@ class GameTests(unittest.TestCase):
         self.assertIn("Could not load", self.game.notifications[0].text)
 
     def test_save_error_is_reported_without_crashing(self):
-        with patch.object(main, "write_slot", side_effect=PermissionError("read only")), contextlib.redirect_stderr(io.StringIO()):
+        with patch.object(savegame, "write_slot", side_effect=PermissionError("read only")), contextlib.redirect_stderr(io.StringIO()):
             self.game.save_game()
         self.assertIn("Save failed", self.game.notifications[0].text)
         self.game.draw()

@@ -1357,7 +1357,15 @@ Regression tests:
 
 | File | Purpose |
 |---|---|
-| `main.py` | Game logic, snapshots, validated load staging, gameplay input |
+| `main.py` | `Game` class: startup, main loop, input, per-frame update and drawing; command-line options |
+| `game_data.py` | Window/world size, colors, and the weapon, module, hull, enemy, research and loot tables |
+| `utils.py` | Small math, drawing and formatting helpers |
+| `objects.py` | Art loading, notifications, projectiles, mines, loot, starfield |
+| `world.py` | Sector systems, missions, and sites (points of interest) |
+| `ships.py` | Player ship and hostile ships (movement, weapons, AI) |
+| `sector.py` | System generation, spawning, site encounters, scanner pulse |
+| `station.py` | Research, equipment, shipyard, repairs, mission board actions, sector jumps |
+| `savegame.py` | Snapshots, validated save/load staging, autosaves, new game |
 | `version.py` | Shared release identity for menu, window, launcher output, and saves |
 | `video.py` | Resolution presets/detection, display previews, Keep/Revert, timeout and startup recovery |
 | `interface.py` | Menus, confirmations, settings UI, help, click targets |
