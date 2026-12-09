@@ -278,8 +278,15 @@ At zero hull, your ship is destroyed: hull stays at zero, movement/weapons and
 extraction stop, and a visible 2.5-second emergency-recovery countdown starts.
 Further hits cannot restart this timer. Recovery restores the ship at the current
 system's station/beacon entry point and costs **up to 10 surplus scrap**.
-Mission-reserved scrap, other cargo, equipment, unlocks, and station stock remain.
 No debt is created if you have fewer than 10 surplus scrap.
+
+**Your wreck.** Half of the remaining unreserved trade cargo (ore, scrap and
+ship parts) stays behind where you were destroyed, and a waypoint marks it.
+Ore is left in an ore pod you recover with a mining tool; everything else is in
+one salvage wreck you recover with a salvage tool. Both glow cyan, are listed
+in Nav as "Your wreck", and stay in that system (also in saves) until you
+strip them. Materials with fewer than 2 units to leave behind stay aboard. Silent Forge reserves, research data, alien fragments, credits,
+equipment, unlocks and station stock are never dropped.
 
 Recovery clears incoming projectiles and nearby mines, then provides a visible
 **five-second recovery shield**. Use that time to move or dock. Esc pauses the

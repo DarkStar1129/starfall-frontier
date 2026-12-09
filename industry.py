@@ -241,6 +241,7 @@ class IndustryMixin(ExtractionFeedbackMixin):
             return
         poi = self.resource_factory(RESOURCE_TYPES[kind], pos, system.difficulty, system.faction, name=name)
         self.pois.append(initialize_resource(poi, identity, kind, stock))
+        return poi
 
     def add_encounter_resource(self, poi):
         kind = 'mining' if poi.type == 'Asteroid Field' else 'salvage' if poi.type in ('Abandoned Wreck', 'Derelict Station') else None

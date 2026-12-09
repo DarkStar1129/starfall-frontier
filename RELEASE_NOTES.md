@@ -1,3 +1,12 @@
+# Unreleased — recoverable wreck
+
+- When your ship is destroyed, half of your unreserved trade cargo (ore, scrap,
+  ship parts) stays at the destruction site: an ore pod (mining tool) and a
+  salvage wreck (salvage tool), marked "Your wreck" with a glowing beacon and a
+  waypoint. Mission reserves, research data, fragments, credits, equipment and
+  hangars are never dropped. The 10-scrap towing cost is unchanged.
+- No save format change: wrecks are ordinary resource sites.
+
 # Unreleased — HD visual pass and station markets
 
 - New per-system skies: colored gas clouds by hazard, dense tinted starfields,
