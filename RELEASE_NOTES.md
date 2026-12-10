@@ -1,3 +1,25 @@
+# v3.30 — escorts, rush deliveries and strikes
+
+Save format 18 (adds the terms of special contracts to the contract board).
+v3.29 and older cannot read format-18 saves; older format 2–17 saves load
+normally.
+
+- Each station board posts a fourth contract, one of three new kinds:
+  - **Escort**: a freighter waits beside the station. Fly close to set off, stay
+    within 900 m, and keep it alive through two ambushes on its run to the
+    outer lane. Hostiles attack it when it is closer to them than you are.
+  - **Rush delivery**: haulage with a deadline in jumps, paying about 2.2 times
+    the destination price.
+  - **Strike**: destroy a number of named hostiles in a nearby system within a
+    time limit that starts on arrival and only runs while you are there.
+- A failed special contract is withdrawn and costs 5 sponsor standing, like
+  abandoning one. The tracked-objective panel and the board show the jumps or
+  time left and the freighter's progress and hull.
+- Player's guide: now `docs/Starfall_Frontier_v3.30_Players_Guide.pdf` with a
+  new chapter on special contracts.
+- Tests: three save-corruption tests (living sector, station stock) now copy
+  the snapshot before corrupting it, so each case is checked on its own.
+
 # v3.29 — buy goods at stations
 
 Save format 17 (adds station stock). v3.28 and older cannot read format-17

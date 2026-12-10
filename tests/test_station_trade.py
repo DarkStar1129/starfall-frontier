@@ -178,7 +178,7 @@ class StationTradeTests(unittest.TestCase):
             lambda m: m[sid].pop('jump'),
         ]
         for corrupt in cases:
-            data = self.g.snapshot()
+            data = copy.deepcopy(self.g.snapshot())
             corrupt(data['market_stock'])
             with self.assertRaises(ValueError):
                 self.g.validate_save(json.loads(json.dumps(data)))

@@ -52,7 +52,7 @@ def tier(score):
 
 
 def mission_faction(mission):
-    if mission.mission_type == 'kill' or mission.target == 'Pirate Ambush Zone':
+    if mission.mission_type in ('kill', 'escort') or mission.target == 'Pirate Ambush Zone':
         return 'union'
     if mission.mission_type == 'delivery' or mission.target in ('Drone Mining Complex', 'Abandoned Wreck', 'Asteroid Field'):
         return 'belt'

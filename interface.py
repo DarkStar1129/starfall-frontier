@@ -619,7 +619,8 @@ class InterfaceMixin:
                     self.accept_or_claim_mission(index)
                     self.tracked_mission = mid
                 tag = "Contract" if is_offer(mission) else "Standing"
-                hint = " Click to hand in the cargo here." if mission.mission_type == "delivery" and mission.active else " Click to accept, track, or claim."
+                hint = (" Click to hand in the cargo here." if mission.mission_type == "delivery" and mission.active and not mission.completed
+                        else " Click to accept, track, or claim.")
                 where = f"Deliver to {system}" if mission.mission_type == "delivery" else system
                 rows.append((f"{tag}: {mission.title} / {self.contract_status(mission)}", f"{where} | Reward: {reward}", mission_action, mission.text + hint))
         elif self.state == "shipyard":

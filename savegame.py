@@ -304,7 +304,10 @@ class SaveGameMixin:
         if player.hull <= 0: docked = False
         maneuver = validate_maneuver(None if player.hull <= 0 else data.get("maneuver"), target_ref, decoded[systems[current].system_id], player, docked)
         travel_route = validate_route(data.get("travel_route", empty_route() if version < 14 else None), systems, current)
-        contract_board = validate_board(data.get("contract_board", empty_board() if version < 15 else None), missions, systems)
+        raw_board = data.get("contract_board", empty_board() if version < 15 else None)
+        if version < 18 and isinstance(raw_board, dict) and "terms" not in raw_board:
+            raw_board = {**raw_board, "terms": {}}
+        contract_board = validate_board(raw_board, missions, systems)
         sector_activity = validate_activity(data.get("sector_activity", empty_activity() if version < 16 else None), systems)
         market_stock = validate_market_stock(data.get("market_stock", empty_market_stock() if version < 17 else None), systems, sector_activity["jumps"])
         session = data.get("session_id", str(uuid.uuid4()))
