@@ -64,6 +64,16 @@ def capture(folder, save_dir):
     dock(g); g.open_menu('sector'); save(g, folder, 'travel', shots)
     dock(g); g.open_menu('equipment'); save(g, folder, 'equipment', shots)
 
+    # Unrest on the sector map: one system left alone until Contested, another Overrun.
+    u = new_game(save_dir)
+    u.player.credits = 100000
+    for system in u.systems:
+        system.discovered = True
+    for index in (2, 4, 1, 3, 1, 3, 1, 3, 1, 3, 1, 4, 1, 3, 1, 0):
+        u.docked = False; u.jump_to_system(index)
+    dock(u); u.open_menu('sector'); u.sector_selection = 2
+    save(u, folder, 'unrest', shots, crop=(70, 128, 1140, 436))
+
     # Contract board and cargo exchange at the home station.
     g.player.inventory.update(ore=46, scrap=30, weapon_parts=6, engine_parts=4)
     g.player.recalculate_stats()

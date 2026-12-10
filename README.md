@@ -1,10 +1,34 @@
-# Starfall Frontier v3.27 — Scan intel, contracts, station prices and recoverable wrecks
+# Starfall Frontier v3.28 — A living sector
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.27 player’s guide](docs/Starfall_Frontier_v3.27_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.28 player’s guide](docs/Starfall_Frontier_v3.28_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## A living sector
+
+Systems you have visited keep moving while you are elsewhere. Time is counted in
+jumps: a quick out-and-back trip leaves a system as it was, but after a longer
+absence its patrols regroup and new sites can appear (fresh wrecks, smuggler
+caches, distress calls, and faction staging points).
+
+Each visited system has an **unrest** level, shown in **Travel / sector map**
+next to its name and as a colored ring on the chart:
+
+| Unrest | On your return |
+|---|---|
+| Calm | Patrols regroup to their usual strength (2 + system difficulty) |
+| Restless | One extra patrol ship |
+| Contested | Two extra ships, one threat level higher; staging points appear |
+| Overrun | Three extra ships at the higher threat |
+
+Unrest is 0–9 points, three per level. A system gains a point for each jump you
+are away after the first two (every second jump for systems with a station).
+Each hostile you destroy there removes a point; each encounter site you clear
+removes two. A notification warns you when a system you left becomes Contested
+or Overrun. What happens on arrival is fixed for that point in the campaign, so
+reloading does not reroll it.
 
 ## How to travel
 
@@ -413,13 +437,13 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.27 writes save format 15 and imports formats 2–15** (v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.28 writes save format 16 and imports formats 2–16** (v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
 v3.23 and earlier cannot read format-14 saves; back up your save folder before
 upgrading if you want to return to an older build. Builds v3.26 and earlier
-cannot read format-15 saves.
+cannot read format-15 saves, and v3.27 cannot read format-16 saves.
 
 ## Other Linux distributions
 
@@ -1364,6 +1388,7 @@ Regression tests:
 | `world.py` | Sector systems, missions, and sites (points of interest) |
 | `ships.py` | Player ship and hostile ships (movement, weapons, AI) |
 | `sector.py` | System generation, spawning, site encounters, scanner pulse |
+| `living_sector.py` | Unrest, regrouping patrols and new sites in systems left alone |
 | `station.py` | Research, equipment, shipyard, repairs, mission board actions, sector jumps |
 | `savegame.py` | Snapshots, validated save/load staging, autosaves, new game |
 | `version.py` | Shared release identity for menu, window, launcher output, and saves |

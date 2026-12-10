@@ -220,7 +220,8 @@ def content(d):
                   'Number keys 1-9, 0, -, = select the twelve system entries.'),
             ('p', 'Jump fees depend on chart distance and destination difficulty, so a return trip can cost a '
                   'different amount. Travel clears the local target, waypoint, and flight command. Visited systems '
-                  'retain their encounters, resource stocks, scan intel, and any wreck you left; inactive systems are frozen.')),
+                  'retain their encounters, resource stocks, scan intel, and any wreck you left. They do not stay '
+                  'quiet for long: see A living sector.')),
 
         chapter('Route planner', 'Plan a multi-system expedition',
             ('steps', [
@@ -247,6 +248,32 @@ def content(d):
             ('note', '<b>Suggested first route:</b> Vesper-9 to Kharon Belt and back to Vesper-9. Inspect the '
                      'displayed costs, finish a local income activity if needed, and repair before leaving. Safer is a '
                      'route comparison, not a promise of a safe encounter.')),
+
+        chapter('A living sector', 'Patrols, unrest, and new sites',
+            ('image', 'unrest', 'Sector travel after a long trip. Systems left alone show their unrest in the list and '
+                                'with a colored ring on the chart.'),
+            ('p', 'Systems you have visited keep moving while you are elsewhere. Time is counted in jumps. A quick '
+                  'out-and-back trip leaves a system as it was; after a longer absence its patrols regroup, and '
+                  'after longer still a new site can appear.'),
+            ('table', ['Unrest', 'What it means on your return'], [
+                ('Calm', 'Patrols regroup up to their usual strength: 2 + the system difficulty.'),
+                ('Restless', 'One more patrol ship than usual.'),
+                ('Contested', 'Two more ships, which fly one threat level higher. Staging points start to appear.'),
+                ('Overrun', 'Three more ships at the higher threat, and staging points are more likely.'),
+            ], [1, 3.4]),
+            ('p', 'Unrest is counted in points, from 0 to 9, three points to a level. A system gains a point for '
+                  'each jump you are away after the first two; a system with a station gains one every second jump. '
+                  'Each hostile you destroy there removes a point, and each encounter site you clear removes two. The '
+                  'sector map shows the level of every system you have visited, and a notification warns you when a '
+                  'system becomes Contested or Overrun.'),
+            ('table', ['New site', 'What to expect'], [
+                ('Abandoned Wreck, Smuggler Cache', 'Fresh salvage or a cache. Scan it first: a cache can still be rigged.'),
+                ('Distress Signal', 'A new call. It may be a real rescue or a lure; scan intel tells you which.'),
+                ('Staging point', 'A faction site (ambush beacon, mining complex, shrine or defense grid) one threat '
+                 'level above the system. Clearing it is the fastest way to calm a system.'),
+            ], [1.4, 3.2]),
+            ('note', 'A system holds at most two new sites at a time, marked on your map as they appear. Regrouped '
+                     'patrols count toward kill contracts. Reloading a save does not change what happens on arrival.')),
 
         chapter('Exploration progression', 'Discoveries and the journal',
             ('p', 'Each of the twelve systems contains a four-part discovery chain: ship log, abandoned research '

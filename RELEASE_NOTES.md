@@ -1,4 +1,31 @@
-# Unreleased — code organization
+# v3.28 — a living sector
+
+Save format 16 (adds the sector's activity record). v3.27 and older cannot read
+format-16 saves; older format 2–15 saves load normally and start with every
+system Calm.
+
+## A living sector
+
+- Visited systems keep moving while you are away. Time is counted in jumps.
+  After a longer absence a system's patrols regroup, and after longer still a
+  new site can appear: a fresh wreck, a smuggler cache, a distress call, or, in
+  contested systems, a faction staging point one threat level above the system.
+- Each visited system has an unrest level (Calm, Restless, Contested, Overrun)
+  that rises while you are away (half as fast in station systems) and falls as
+  you destroy hostiles and clear sites there. Higher unrest means more patrol
+  ships, flying at a higher threat once Contested.
+- Travel / sector map shows each system's unrest in the list and as a colored
+  ring on the chart. Notifications warn when a system you left becomes
+  Contested or Overrun, and report regrouped patrols and new sites on arrival.
+- Arrivals are deterministic for a given campaign: reloading a save does not
+  reroll them. At most two new sites wait in a system at once.
+
+## Player's guide
+
+- Now `docs/Starfall_Frontier_v3.28_Players_Guide.pdf` (44 pages) with a new
+  chapter, "A living sector".
+
+## Code organization
 
 - `main.py` (2,371 lines) is split into focused modules: `game_data.py`,
   `utils.py`, `objects.py`, `world.py`, `ships.py`, `sector.py`, `station.py`

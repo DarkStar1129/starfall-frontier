@@ -1,4 +1,21 @@
-# Starfall Frontier v3.27 — validation
+# Starfall Frontier v3.28 — validation
+
+## v3.28 (2026-12-10 UTC)
+
+- Full suite: 371 tests passed; `--smoke-test` passed. Headless SDL only.
+- Code organization: `main.py` split into eight modules; every moved function
+  and class was compared with the previous build, and the suite passed
+  unchanged apart from three patch targets.
+- Living sector: 9 new tests cover the growth rules (grace jumps, half rate in
+  station systems), a quick return changing nothing, unrest rising to Overrun
+  with the warning notification and the sector map drawn, patrols regrouping to
+  exactly the cap at a higher threat and away from the player, kills and
+  cleared sites easing unrest, new sites appearing with unique names and never
+  more than two, deterministic arrivals after a reload, save round trip, format
+  15 saves loading as Calm, and eight kinds of corrupt activity records being
+  rejected.
+- Player's guide: rebuilt (44 pages); the new chapter was rendered and checked
+  for fit on one page.
 
 ## v3.27 (2026-12-09 UTC)
 

@@ -214,6 +214,7 @@ class SectorMixin:
             self.spawn_loot_bundle(poi.pos, bundle[0], threat, bundle[1])
         self.add_encounter_resource(poi)
         self.progress_missions("site", poi.type, 1, sys.system_id)
+        self.ease_unrest(2)
         self.store_current_system_state()
 
     def nearest_interactable(self) -> Tuple[Optional[POI], bool]:

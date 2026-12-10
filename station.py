@@ -168,6 +168,8 @@ class StationMixin:
         self.stop_extraction()
         self.cancel_maneuver()
         self.player.credits -= fuel_cost
+        self.note_sector_departure()
+        revisit = target.system_id in self.system_states
         self.current_system = index
         self.note_contract_jump()
         target.discovered = True
@@ -178,6 +180,11 @@ class StationMixin:
         self.player.pos = Vec2(WORLD_W/2, WORLD_H/2 + 210)
         self.fx.clear()
         self.generate_system_contents(target)
+        if revisit:
+            self.revive_system(index)
+            self.store_current_system_state()
+        else:
+            self.activity_record(target.system_id)
         self.player.vel = Vec2()
         self.state = "flight"
         self.docked = False
