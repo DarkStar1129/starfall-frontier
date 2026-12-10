@@ -24,6 +24,7 @@ from game_data import (
     CYAN, DIM, ENEMY_STATS, GREEN, MODULES, RARITY_COLORS, RED, RESEARCH_NODES, SHIP_HULLS, Vec2,
     WEAPONS, WHITE, WORLD_H, WORLD_W)
 from industry import RESOURCE_FIELDS, add_resource_sites, validate_resource_fields, validate_resource_systems
+from living_sector import empty_activity, validate_activity
 from logistics import empty_hangars, validate_hangars
 from maneuvers import validate_maneuver
 from objects import Loot, Mine, Projectile
@@ -135,6 +136,7 @@ class SaveGameMixin:
             "maneuver": self.maneuver_record(),
             "travel_route": self.travel_route,
             "contract_board": self.contract_board,
+            "sector_activity": self.sector_activity,
         }
 
     def validate_save(self, data):
@@ -301,13 +303,14 @@ class SaveGameMixin:
         maneuver = validate_maneuver(None if player.hull <= 0 else data.get("maneuver"), target_ref, decoded[systems[current].system_id], player, docked)
         travel_route = validate_route(data.get("travel_route", empty_route() if version < 14 else None), systems, current)
         contract_board = validate_board(data.get("contract_board", empty_board() if version < 15 else None), missions, systems)
+        sector_activity = validate_activity(data.get("sector_activity", empty_activity() if version < 16 else None), systems)
         session = data.get("session_id", str(uuid.uuid4()))
         if not isinstance(session, str):
             raise ValueError("Invalid session identifier.")
         return dict(systems=systems, current_system=current, player=player, missions=missions,
                     system_states=states, entities=decoded[systems[current].system_id],
                     rng_state=rng_state, waypoint=waypoint, play_seconds=play_seconds,
-                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board)
+                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity)
 
     def load_game(self, path=None):
         if path is None:
@@ -401,6 +404,7 @@ class SaveGameMixin:
         self.waypoint = None
         self.tracked_mission = None
         self.contract_board = empty_board()
+        self.sector_activity = empty_activity()
         self.docked = False
         self.show_map = False
         self.scan_ring = 0.0

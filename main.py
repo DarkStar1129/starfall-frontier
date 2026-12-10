@@ -73,6 +73,7 @@ from game_data import (
     Vec2, WEAPONS, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW)
 from industry import IndustryMixin
 from interface import InterfaceMixin
+from living_sector import LivingSectorMixin, empty_activity
 from logistics import LogisticsMixin, empty_hangars
 from maneuvers import ManeuverMixin
 from market import MarketMixin
@@ -111,7 +112,7 @@ from utils import rotate_sprite  # noqa: F401
 
 
 
-class Game(SectorMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(SectorMixin, LivingSectorMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)
     mission_factory = staticmethod(Mission)
@@ -132,6 +133,7 @@ class Game(SectorMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin
         self.waypoint = None
         self.tracked_mission = None
         self.contract_board = empty_board()
+        self.sector_activity = empty_activity()
         self.docked = False
         self.session_active = not start_menu
         self.assets = Assets()
@@ -387,6 +389,7 @@ class Game(SectorMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin
             self.player.score += e.score
             self.floaters.append(FloatingText(f"+{e.score}", Vec2(e.pos), GREEN, 1.2))
             self.progress_missions("kill", e.kind, 1, self.systems[self.current_system].system_id)
+            self.ease_unrest(1)
             self.unlock_blueprint_from_boss(e.kind)
             self.expedition_enemy_defeated(e)
         self.enemies = [e for e in self.enemies if e.alive]
