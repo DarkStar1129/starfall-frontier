@@ -187,6 +187,8 @@ class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin,
         self.reset_maneuvers()
         self.defeat_active = False
         self.setup_gamepad()
+        from palette import apply_palette
+        apply_palette(self.settings["color_palette"])
         self.audio = AudioEngine(self.settings, pygame.display.get_driver() != "dummy" if audio_enabled is None else audio_enabled)
         if preference_warning:
             self.notify(preference_warning, 6, YELLOW)

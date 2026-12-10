@@ -1,4 +1,26 @@
-# Starfall Frontier v3.33 — validation
+# Starfall Frontier v3.34 — validation
+
+## v3.34 (2026-12-10 UTC)
+
+- Full suite: 433 tests passed; `--smoke-test` passed. Headless SDL only.
+- Palettes: 7 new tests cover the Standard palette matching the original
+  colors exactly; applying a palette recoloring every shared reference in place
+  (rarities, weapon colors, menu notices) and unknown names falling back to
+  Standard; each color-blind palette keeping every meaningful color pair at
+  least 25 CIE76 delta E apart under a full-severity Machado (2009)
+  simulation of its target deficiencies (protanopia and deuteranopia;
+  tritanopia) and at least 35 apart for typical vision, where the Standard
+  palette falls below 25; every palette color keeping a contrast ratio of at
+  least 4.5:1 on menu panels; the Settings button cycling, saving and applying
+  the palette, a new session restoring it, and invalid values being rejected;
+  flight, the tactical map and every menu rendering in all three palettes; and
+  saves storing palette colors (on projectiles in flight) as the same plain RGB
+  triples as before, found when two existing save tests failed mid-change.
+- Not verified: review by players with color vision deficiencies; the
+  simulation is a model, not a substitute.
+- The settings page with preview chips and the tactical map were inspected in
+  all three palettes; the guide (50 pages) was rebuilt and the new Color
+  palettes chapter checked for fit.
 
 ## v3.33 (2026-12-10 UTC)
 

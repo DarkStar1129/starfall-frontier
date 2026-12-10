@@ -1,3 +1,20 @@
+# v3.34 — color-blind friendly palettes
+
+Save format unchanged (20). A new `color_palette` setting is added to
+settings.json with the default `standard`; older settings files load normally.
+
+- Settings > Colors: Standard, Red-green safe (protanopia, deuteranopia) and
+  Blue-yellow safe (tritanopia). The change applies immediately to notices,
+  map contacts, site states, rarities, resources and the hull bar, with preview
+  chips beside the button.
+- The minimap uses the tactical map's shapes (triangles for hostiles, squares
+  for stations and beacons, circles for sites and loot), so contacts never rely
+  on color alone.
+- Tests simulate each color vision type and require every meaningful pair of
+  colors to stay clearly distinct in the palette made for it.
+- Player's guide: now `docs/Starfall_Frontier_v3.34_Players_Guide.pdf`, with a
+  Color palettes chapter.
+
 # v3.33 — gamepad support
 
 Save format unchanged (20). Two new settings, `gamepad` and `stick_deadzone`,

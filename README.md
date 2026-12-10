@@ -1,10 +1,27 @@
-# Starfall Frontier v3.33 — Gamepad support
+# Starfall Frontier v3.34 — Color-blind friendly palettes
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.33 player’s guide](docs/Starfall_Frontier_v3.33_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.34 player’s guide](docs/Starfall_Frontier_v3.34_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Color-blind friendly palettes
+
+**Settings > Colors** cycles three palettes, applied at once and remembered:
+
+| Palette | For | Good | Warning | Danger |
+|---|---|---|---|---|
+| Standard | typical color vision | green | yellow | red |
+| Red-green safe | protanopia, deuteranopia | blue | pale yellow | vermillion |
+| Blue-yellow safe | tritanopia | yellow-green | sand | pink-red |
+
+The palette recolors notices, map contacts, cleared and unresolved sites,
+rarities, resources, and the hull bar. Chips beside the button preview good,
+warning, danger and info. Meaning never depends on color alone: the minimap
+now uses the tactical map's shapes (triangles for hostiles, squares for
+stations and beacons, circles for sites and loot). The palettes are checked in
+the test suite by simulating each color vision type. Saves are unchanged.
 
 ## Gamepad support
 
@@ -522,7 +539,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.33 writes save format 20 and imports formats 2–20** (v3.32 also wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.34 writes save format 20 and imports formats 2–20** (v3.32 and v3.33 also wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -846,6 +863,7 @@ is ignored for either startup override.
 - Esc, F5, F9, F11, 1–3, and arrow keys remain reserved. Arrow keys always move.
 - Station and list keyboard shortcuts are fixed independently of flight bindings.
 - Help is optional and pauses play while open. Autosave behavior remains configurable.
+- Colors: **Standard**, **Red-green safe** or **Blue-yellow safe** (see Color-blind friendly palettes).
 - Mouse aiming follows the absolute pointer position and uses your desktop's
   pointer speed; the game does not add an artificial sensitivity multiplier.
 
@@ -1500,6 +1518,7 @@ Regression tests:
 | `ships.py` | Player ship and hostile ships (movement, weapons, AI) |
 | `sector.py` | System generation, spawning, site encounters, scanner pulse |
 | `boss_gear.py` | Boss trophy equipment, defeat counts and their save checks |
+| `palette.py` | Standard and color-blind friendly palettes, applied in place to the shared colors |
 | `gamepad.py` | Controller events translated to key presses, analog sticks and triggers, the controller settings page |
 | `campaign_mode.py` | Difficulty levels, ironman rules, the new campaign and campaign over screens |
 | `special_contracts.py` | Escort, rush delivery and strike contracts: offers, terms, timers, the freighter |

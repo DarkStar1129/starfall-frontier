@@ -6,6 +6,7 @@ import pygame
 from rendering import draw, Font
 from preferences import DEFAULT_BINDINGS, DEFAULT_SETTINGS, rebind, save_settings
 from version import VERSION
+from palette import PALETTE_NAMES, PALETTE_ORDER
 
 BG = (8, 14, 24)
 PANEL = (16, 26, 41)
@@ -13,10 +14,11 @@ CARD = (24, 38, 57)
 EDGE = (56, 79, 104)
 WHITE = (231, 239, 248)
 DIM = (163, 182, 201)
-CYAN = (85, 220, 218)
-GREEN = (127, 227, 155)
-YELLOW = (255, 211, 121)
-RED = (255, 127, 119)
+# Semantic colors are mutable pygame.Color objects: palette.apply_palette recolors them in place.
+CYAN = pygame.Color(85, 220, 218)
+GREEN = pygame.Color(127, 227, 155)
+YELLOW = pygame.Color(255, 211, 121)
+RED = pygame.Color(255, 127, 119)
 HELP_LAUNCH_RECT = pygame.Rect(1140, 666, 124, 38)
 HELP_PAGE_SIZE = 16
 MENU_STATES = {"main_menu", "pause", "settings", "controls", "saves", "confirm", "navigation", "flight_help",
@@ -235,6 +237,9 @@ class InterfaceMixin:
         self.settings[key] = values[(values.index(self.settings[key]) + 1) % len(values)]
         if key == "text_scale":
             self.refresh_fonts()
+        if key == "color_palette":
+            from palette import apply_palette
+            apply_palette(self.settings[key])
         self.persist_preferences()
         self.ui_state = None
 
@@ -514,11 +519,21 @@ class InterfaceMixin:
                    (f"Timed autosave: every {self.settings['autosave_minutes']} minutes", lambda: self.setting("autosave_minutes", [2, 5, 10])),
                    ("Flight controls / key bindings", lambda: self.open_menu("controls")),
                    ("Controller / gamepad", lambda: self.open_menu("gamepad")),
+                   ("Colors: " + PALETTE_NAMES[self.settings["color_palette"]],
+                    lambda: self.setting("color_palette", list(PALETTE_ORDER))),
                    ("Open flight help", self.toggle_help)]
         for i, (label, action) in enumerate(actions):
-            self.button((225, 135+i*58, 830, 46), label, action)
+            self.button((225, 132+i*52, 830, 44), label, action)
+        self.draw_palette_swatches(1065, 132+7*52)
         self.button((76, 604, 210, 44), "Back", self.back)
         self.text("Mouse aiming uses your desktop pointer speed. Menus support Tab, arrows, Enter, clicks, and a controller.", 310, 606, 870, DIM, self.small, 2)
+
+    def draw_palette_swatches(self, x, y):
+        """Good / warning / danger / info chips beside the Colors button, in the active palette."""
+        for i, (color, label) in enumerate(((GREEN, "OK"), (YELLOW, "!"), (RED, "X"), (CYAN, "i"))):
+            rect = pygame.Rect(x + i * 38, y + 6, 32, 32)
+            draw.rect(self.screen, color, rect, border_radius=6)
+            self.text(label, rect.x + 4, rect.y + 6, 26, PANEL, self.small)
 
     def toggle_help(self):
         if self.state == 'flight_help':
