@@ -619,12 +619,13 @@ def content(d):
                      'material is capped at 1,000 units. Wrecks stay in that system until you strip them.')),
 
         chapter('Goals beyond the first flight', 'Contracts and major bosses',
-            ('image', 'contracts', 'The mission board: three station contracts (bounty, survey, haulage) above the '
-                                   'standing missions.', 380),
-            ('p', 'Open <b>Mission board [3]</b>. Each station posts three <b>contracts</b> above its standing missions, '
+            ('image', 'contracts', 'The mission board: four station contracts (bounty, survey, haulage and a special '
+                                   'contract) above the standing missions.', 380),
+            ('p', 'Open <b>Mission board [3]</b>. Each station posts four <b>contracts</b> above its standing missions, '
                   'built from what the sector really holds: a <b>bounty</b> on hostiles flying in a nearby system, a '
-                  '<b>survey</b> of a site that exists there (or one an uncharted system can contain), and a '
-                  '<b>haulage</b> run of ore, scrap or parts to another station.'),
+                  '<b>survey</b> of a site that exists there (or one an uncharted system can contain), a '
+                  '<b>haulage</b> run of ore, scrap or parts to another station, and one <b>special contract</b> '
+                  '(next chapter).'),
             ('p', 'Rewards include the round-trip fuel. Offers refresh after three jumps; accepted contracts stay at the '
                   'top of every board until claimed. You can hold four open contracts at once. Haulage is handed in at '
                   'the destination from your hold plus its hangar and never takes Silent Forge reserves; bounties and '
@@ -640,6 +641,28 @@ def content(d):
                       'Campaign goals: finish Silent Forge, recover discovery chains, earn the exploration modules, try '
                       'specialist builds, reach faction ranks, and defeat major bosses, in any order. The story '
                       'walkthrough begins on the next page.')),
+
+        chapter('Higher stakes', 'Escorts, rush deliveries, and strikes',
+            ('image', 'escort', 'An escort under way: the freighter, the first ambush, and the tracked objective with '
+                                'its progress and hull.', 300),
+            ('table', ['Contract', 'What it asks', 'How it fails'], [
+                ('Escort', 'A freighter waits beside the station. Undock and fly within 350 m to set off, then stay '
+                 'within 900 m while it flies about 2,600 m to the outer lane. Two ambushes strike on the way; '
+                 'hostiles go after the freighter when it is closer to them than you are.',
+                 'The freighter is destroyed, or you jump away or lose your ship while it is under way.'),
+                ('Rush delivery', 'Haulage with a deadline: hand in the goods at the destination within the stated '
+                 'number of jumps after accepting. Pays about 2.2 times the destination price.',
+                 'One jump past the deadline.'),
+                ('Strike', 'Destroy a number of a named hostile in a nearby system within 2:30 plus 25 seconds per '
+                 'ship. The clock starts on arrival and only runs while you are in that system.',
+                 'The clock runs out.'),
+            ], [1, 2.6, 1.6]),
+            ('p', 'Special contracts pay more than ordinary ones. The board and the tracked-objective panel show the '
+                  'jumps or time left, and the freighter\'s progress and hull. A failed contract is withdrawn and costs '
+                  '5 standing with its sponsor, the same as abandoning it.'),
+            ('note', '<b>Escort tips:</b> a freighter that has not set off waits for you, so dock, repair and refit '
+                     'first. Fly slightly ahead of it to meet each ambush before the hostiles reach it. Buying goods '
+                     'for a rush delivery at a station that has them spare is often quicker than mining them.')),
 
         chapter('Walkthrough - gameplay spoilers', 'Silent Forge: the industrial stages',
             ('p', 'This walkthrough reveals objectives and encounter mechanics. It avoids retelling the recovered story. '

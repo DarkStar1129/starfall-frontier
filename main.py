@@ -86,6 +86,7 @@ from reputation import ReputationMixin, empty_reputation
 from route_planner import RoutePlannerMixin, empty_route
 from savegame import SaveGameMixin
 from scan_intel import ScanIntelMixin, is_encounter_site
+from special_contracts import SpecialContractsMixin
 from sector import SectorMixin
 from ships import Enemy, Player
 from station import StationMixin
@@ -112,7 +113,7 @@ from utils import rotate_sprite  # noqa: F401
 
 
 
-class Game(SectorMixin, LivingSectorMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)
     mission_factory = staticmethod(Mission)
@@ -340,7 +341,7 @@ class Game(SectorMixin, LivingSectorMixin, StationMixin, SaveGameMixin, ScanInte
         new_mines: List[Mine] = []
         for enemy in self.enemies:
             old_charge = enemy.charge_time
-            shot, summons, mines = enemy.update(dt, self.player, self.hostile_damage_scale())
+            shot, summons, mines = enemy.update(dt, self.enemy_target(enemy), self.hostile_damage_scale())
             if enemy.boss and enemy.charge_time > old_charge:
                 self.play_sound("boss_charge", enemy.pos)
             if shot:
@@ -397,6 +398,7 @@ class Game(SectorMixin, LivingSectorMixin, StationMixin, SaveGameMixin, ScanInte
         if self.player.hull <= 0:
             self.begin_destruction()
             return
+        self.update_special_contracts(dt)
         self.update_industry(dt, firing=firing and not self.suppress_fire)
         # Loot pickup.
         magnet = self.player.has_module_trait("magnet")
@@ -507,6 +509,7 @@ class Game(SectorMixin, LivingSectorMixin, StationMixin, SaveGameMixin, ScanInte
             proj.draw(self.screen, self.camera, self.assets)
         for enemy in self.enemies:
             enemy.draw(self.screen, self.camera, self.assets, self.small)
+        self.draw_freighter()
         self.draw_extraction_effects()
         if self.player.hull > 0:
             self.player.draw(self.screen, self.camera, self.assets, 0.75 + 0.25 * math.sin(self.fx.time * 37))

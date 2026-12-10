@@ -6,7 +6,9 @@ Each station posts a small set of offers that refresh after a few jumps:
   (read from its stored state; unvisited systems use their faction roster);
 * site contracts name an unresolved site that really exists there when the
   system has been visited, otherwise a site type that system can generate;
-* haulage contracts ask for materials to be delivered to another station.
+* haulage contracts ask for materials to be delivered to another station;
+* one special contract: a convoy escort, a rush delivery or a timed strike
+  (see special_contracts.py, whose extra terms live in ``terms``).
 
 Offers are ordinary ``Mission`` records with ``offer_<n>`` identifiers, so the
 mission list, tracking, reputation and abandon flows keep working unchanged.
@@ -22,14 +24,15 @@ from industry import SELL_PRICES
 from interface import YELLOW
 from logistics import MATERIALS
 from route_planner import JUMP_REACH, jump_cost
+from special_contracts import validate_terms
 
 OFFER_PREFIX = 'offer_'
-OFFERS_PER_STATION = 3
+OFFERS_PER_STATION = 4
 REFRESH_JUMPS = 3
 MAX_OPEN_OFFERS = 4
 OFFER_RANGE = JUMP_REACH * 2
 DELIVERY_GOODS = tuple(SELL_PRICES)
-MISSION_TYPES = ('kill', 'site', 'delivery')
+MISSION_TYPES = ('kill', 'site', 'delivery', 'escort')
 REWARD_KEYS = ('credits',) + MATERIALS
 # Plain encounter sites that activate_poi resolves and progress_missions counts.
 CONTRACT_SITE_TYPES = ('Abandoned Wreck', 'Asteroid Field', 'Distress Signal', 'Smuggler Cache',
@@ -39,7 +42,7 @@ MAX_COUNTER = 10**9
 
 
 def empty_board():
-    return {'serial': 0, 'jumps': 0, 'stations': {}}
+    return {'serial': 0, 'jumps': 0, 'stations': {}, 'terms': {}}
 
 
 def is_offer(mission):
@@ -73,6 +76,9 @@ def validate_mission_records(missions, systems, enemy_kinds):
         if mission.mission_type == 'delivery' and (not is_offer(mission) or mission.target not in DELIVERY_GOODS
                                                    or mission.system_id not in stations):
             raise ValueError('Invalid delivery contract.')
+        if mission.mission_type == 'escort' and (not is_offer(mission) or mission.target != 'convoy'
+                                                 or mission.system_id not in stations or mission.required != 1):
+            raise ValueError('Invalid escort contract.')
         if not isinstance(mission.reward, dict) or any(key not in REWARD_KEYS for key in mission.reward):
             raise ValueError('Invalid mission reward.')
         if is_offer(mission) and offer_number(mission.mission_id) is None:
@@ -80,7 +86,7 @@ def validate_mission_records(missions, systems, enemy_kinds):
 
 
 def validate_board(raw, missions, systems):
-    if not isinstance(raw, dict) or set(raw) != {'serial', 'jumps', 'stations'}:
+    if not isinstance(raw, dict) or set(raw) != {'serial', 'jumps', 'stations', 'terms'}:
         raise ValueError('Missing or invalid contract board.')
     serial, jumps, stations = raw['serial'], raw['jumps'], raw['stations']
     if any(type(n) is not int or not 0 <= n <= MAX_COUNTER for n in (serial, jumps)):
@@ -110,6 +116,7 @@ def validate_board(raw, missions, systems):
             raise ValueError('Contract identifier out of sequence.')
         if not mission.active and mission.mission_id not in listed:
             raise ValueError('Unlisted contract offer.')
+    validate_terms(raw['terms'], missions, jumps)
     return copy.deepcopy(raw)
 
 
@@ -132,6 +139,9 @@ class ContractBoardMixin:
         return next(s.name for s in self.systems if s.system_id == system_id)
 
     def contract_status(self, mission):
+        special = self.special_status(mission)
+        if special:
+            return special
         if mission.mission_type != 'delivery' or not mission.active or mission.completed:
             return mission.status()
         aboard = math.floor(self.player.inventory.get(mission.target, 0))
@@ -155,6 +165,7 @@ class ContractBoardMixin:
     # ------------------------------------------------------------------
     def note_contract_jump(self):
         self.contract_board['jumps'] = min(MAX_COUNTER, self.contract_board['jumps'] + 1)
+        self.special_jump_checks()
 
     def refresh_contract_board(self, force=False):
         """Repost this station's offers when it has none yet or enough jumps have passed."""
@@ -168,10 +179,12 @@ class ContractBoardMixin:
         stale = set(entry['offers']) if entry else set()
         stale |= {m.mission_id for m in self.missions if is_offer(m) and m.claimed}
         self.missions = [m for m in self.missions if m.mission_id not in stale]
+        for mid in stale:
+            board['terms'].pop(mid, None)
         if self.tracked_mission in stale:
             self.tracked_mission = None
         offers = []
-        for maker in (self.make_bounty_offer, self.make_site_offer, self.make_delivery_offer):
+        for maker in (self.make_bounty_offer, self.make_site_offer, self.make_delivery_offer, self.make_special_offer):
             rng = random.Random(f'{self.session_id}:{station.system_id}:{board["serial"]}')
             mission = maker(rng, station, f'{OFFER_PREFIX}{board["serial"]}')
             board['serial'] += 1
@@ -269,6 +282,7 @@ class ContractBoardMixin:
 
     def retire_offer(self, mission):
         """An abandoned offer leaves the board instead of returning to it."""
+        self.contract_board['terms'].pop(mission.mission_id, None)
         if is_offer(mission) and mission in self.missions:
             self.missions.remove(mission)
             if self.tracked_mission == mission.mission_id:

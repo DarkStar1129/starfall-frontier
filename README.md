@@ -1,10 +1,17 @@
-# Starfall Frontier v3.29 — Buy goods at stations
+# Starfall Frontier v3.30 — Escorts, rush deliveries and strikes
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.29 player’s guide](docs/Starfall_Frontier_v3.29_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.30 player’s guide](docs/Starfall_Frontier_v3.30_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Escorts, rush deliveries and strikes
+
+Every station's mission board now posts a fourth contract: a convoy **escort**,
+a **rush** delivery with a jump deadline, or a timed **strike** on a group of
+hostiles. They pay more than ordinary contracts, and failing one costs 5
+standing with its sponsor. See [Special contracts](#special-contracts).
 
 ## Buy goods at stations
 
@@ -444,13 +451,13 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.29 writes save format 17 and imports formats 2–17** (v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.30 writes save format 18 and imports formats 2–18** (v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
 v3.23 and earlier cannot read format-14 saves; back up your save folder before
 upgrading if you want to return to an older build. Builds v3.26 and earlier
-cannot read format-15 saves, v3.27 cannot read format-16 saves, and v3.28 cannot read format-17 saves.
+cannot read format-15 saves, v3.27 cannot read format-16 saves, v3.28 cannot read format-17 saves, and v3.29 cannot read format-18 saves.
 
 ## Other Linux distributions
 
@@ -545,7 +552,7 @@ confirmation changes nothing. Helping one faction does not reduce another's stan
 
 ### Station contract boards
 
-Besides the standing missions, each station posts three **contracts** at the top
+Besides the standing missions, each station posts four **contracts** at the top
 of its mission board, labelled `Contract:` (standing missions are labelled
 `Standing:`). They come from what the sector really holds:
 
@@ -557,12 +564,26 @@ of its mission board, labelled `Contract:` (standing missions are labelled
 - **Haulage**: ore, scrap or ship parts to deliver to another station. Hand it
   in at that station from your hold plus its hangar; Silent Forge reserves are
   never taken. Kill and survey contracts can still be claimed at any station.
+- **Special**: one escort, rush delivery or strike (below).
 
 Rewards include the round-trip fuel. Offers stay posted until you have made
 three jumps; the next visit after that replaces any you did not accept.
 Accepted contracts stay at the top of every board until claimed. You can hold
 four open contracts at once. Abandoning one costs 5 standing like any mission,
 and the contract is withdrawn rather than returned to the board.
+
+### Special contracts
+
+| Contract | What it asks | How it fails |
+|---|---|---|
+| **Escort** | A freighter waits beside the station. Undock and fly within 350 m of it to set off, then stay within 900 m (it holds position otherwise) while it flies about 2,600 m to the outer lane. Two ambushes strike on the way, and hostiles go after the freighter when it is closer to them than you are. | The freighter is destroyed, you jump out of the system, or your ship is destroyed while it is underway. A freighter that has not set off waits for you. |
+| **Rush delivery** | Haulage with a deadline: hand in the goods at the destination within the stated number of jumps after accepting. Pays about 2.2 times the destination's price. | One jump past the deadline. |
+| **Strike** | Destroy a number of a named hostile in a nearby system within a time limit (2:30 plus 25 seconds per ship). The clock starts when you arrive in that system and only runs while you are there. | The clock runs out. |
+
+The board and the tracked-objective panel show the time or jumps left and
+the freighter's progress and hull. A failed contract is withdrawn and costs 5
+standing with its sponsor, the same as abandoning it. Escorts and strikes are
+sponsored by the Frontier Union; rush deliveries by the Belt Cooperative.
 
 | Standing | Rank | Repair, hull and purchased equipment prices at that faction's stations |
 |---|---|---|
@@ -1407,6 +1428,7 @@ Regression tests:
 | `world.py` | Sector systems, missions, and sites (points of interest) |
 | `ships.py` | Player ship and hostile ships (movement, weapons, AI) |
 | `sector.py` | System generation, spawning, site encounters, scanner pulse |
+| `special_contracts.py` | Escort, rush delivery and strike contracts: offers, terms, timers, the freighter |
 | `living_sector.py` | Unrest, regrouping patrols and new sites in systems left alone |
 | `station.py` | Research, equipment, shipyard, repairs, mission board actions, sector jumps |
 | `savegame.py` | Snapshots, validated save/load staging, autosaves, new game |

@@ -1,4 +1,22 @@
-# Starfall Frontier v3.29 — validation
+# Starfall Frontier v3.30 — validation
+
+## v3.30 (2026-12-10 UTC)
+
+- Full suite: 394 tests passed; `--smoke-test` passed. Headless SDL only.
+- Special contracts: 12 new tests cover boards posting all three kinds without
+  touching the shared random stream and dropping stale terms; a full escort run
+  (waiting while docked, setting off, both ambushes, arrival, claiming the
+  reward and standing); hostiles choosing the freighter only when it is closer;
+  the freighter holding when you stray; freighter loss, jumping away and ship
+  loss failing an escort while a waiting freighter keeps; on-time and late rush
+  deliveries; the strike clock running only in its system, completing, and
+  timing out; save round trip of a freighter mid-run; format 17 saves loading;
+  and eleven kinds of corrupt terms being rejected.
+- The board's first-offers test now expects a fourth, special offer.
+- Three earlier save-corruption tests now copy the snapshot before corrupting
+  it (the snapshot shares live dictionaries), so each case is checked alone.
+- The escort was inspected in rendered screenshots (freighter, ambush, tracked
+  objective); the guide (45 pages) was rebuilt and its new chapter checked.
 
 ## v3.29 (2026-12-10 UTC)
 

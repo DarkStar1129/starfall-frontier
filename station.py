@@ -135,6 +135,7 @@ class StationMixin:
             for sys in self.systems:
                 if sys.system_id == m.system_id: sys.discovered = True
             self.ensure_contract_targets(m)
+            self.special_accepted(m)
             self.notify(f"Mission accepted: {m.title}", 3, CYAN)
         else:
             self.notify(self.contract_status(m), 2.5, DIM)

@@ -119,7 +119,7 @@ class LivingSectorTests(unittest.TestCase):
 
     def test_arrival_is_deterministic(self):
         self.jump(WILD); self.jump(OTHER); self.wander(5, avoid=WILD)
-        data = self.g.snapshot()
+        data = copy.deepcopy(self.g.snapshot())
         self.jump(WILD)
         first = [(e.kind, round(e.pos.x), round(e.pos.y)) for e in self.g.enemies]
         sites = [p.type for p in self.g.pois]
@@ -157,7 +157,7 @@ class LivingSectorTests(unittest.TestCase):
             lambda a: a['systems'][sid].pop('events'),
         ]
         for corrupt in cases:
-            data = self.g.snapshot()
+            data = copy.deepcopy(self.g.snapshot())
             corrupt(data['sector_activity'])
             with self.assertRaises(ValueError):
                 self.g.validate_save(json.loads(json.dumps(data)))

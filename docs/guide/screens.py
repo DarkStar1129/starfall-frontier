@@ -13,6 +13,7 @@ from fleet_data import HULL_ROLES
 from industry import SELL_PRICES
 from market import demand_label
 from reputation import FACTIONS
+from special_contracts import escort_ratio
 
 SIZE = (1280, 720)
 
@@ -77,7 +78,6 @@ def capture(folder, save_dir):
     # Contract board and cargo exchange at the home station.
     g.player.inventory.update(ore=46, scrap=30, weapon_parts=6, engine_parts=4)
     g.player.recalculate_stats()
-    dock(g); g.open_menu('missions'); save(g, folder, 'contracts', shots)
     dock(g); g.open_menu('cargo'); g.select_cargo_tab('buy'); save(g, folder, 'cargo', shots, crop=(60, 120, 1160, 430))
     g.select_cargo_tab('ship')
 
@@ -96,6 +96,32 @@ def capture(folder, save_dir):
     save(g, folder, 'intel', shots, crop=(266, 150, 1014, 330))
     intel_example = g.encounter_status(site)
     g.show_map = True; save(g, folder, 'intel_map', shots); g.show_map = False
+
+    # An escort under way with the first ambush.
+    g = new_game(save_dir)
+    g.enemies = []
+    dock(g); g.open_menu('missions')
+    board, station = g.contract_board, g.systems[0]
+    entry = board['stations'][station.system_id]
+    for old in entry['offers'][3:]:
+        g.retire_offer(next(m for m in g.missions if m.mission_id == old))
+    mid = f'offer_{board["serial"]}'; board['serial'] += 1
+    escort = g.make_escort_offer(random.Random(3), station, mid)
+    g.missions.append(escort); entry['offers'] = entry['offers'][:3] + [mid]
+    save(g, folder, 'contracts', shots)
+    g.accept_or_claim_mission(g.board_missions().index(escort)); g.tracked_mission = mid
+    terms = board['terms'][mid]
+    g.docked = False; g.state = 'flight'
+    g.player.pos = main.Vec2(terms['pos']) + main.Vec2(100, 0)
+    g.update_special_contracts(0.1)
+    while escort_ratio(terms) < 0.31:
+        g.player.pos = main.Vec2(terms['pos']) + main.Vec2(-160, 140)
+        g.update_special_contracts(0.1)
+    for _ in range(80):
+        g.player.pos = main.Vec2(terms['pos']) + main.Vec2(-160, 140)
+        g.update(1 / 60)
+    g.notifications = []
+    save(g, folder, 'escort', shots)
 
     # A recoverable wreck after ship loss.
     g = new_game(save_dir)
