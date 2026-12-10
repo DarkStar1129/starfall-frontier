@@ -13,6 +13,7 @@ from pathlib import Path
 import pygame
 
 from boss_gear import empty_trophies, validate_trophies
+from campaign_mode import IRONMAN_SLOT, campaign_label, default_campaign, validate_campaign
 from combat import DESTRUCTION_SECONDS, RECOVERY_SECONDS
 from contract_board import empty_board, validate_board, validate_mission_records
 from expedition import (
@@ -23,7 +24,7 @@ from exploration import (
 from fitting import fitting_errors, validate_fitting_shape, validate_presets
 from game_data import (
     CYAN, DIM, ENEMY_STATS, GREEN, MODULES, RARITY_COLORS, RED, RESEARCH_NODES, SHIP_HULLS, Vec2,
-    WEAPONS, WHITE, WORLD_H, WORLD_W)
+    WEAPONS, WHITE, WORLD_H, WORLD_W, YELLOW)
 from industry import RESOURCE_FIELDS, add_resource_sites, validate_resource_fields, validate_resource_systems
 from living_sector import empty_activity, validate_activity
 from logistics import empty_hangars, validate_hangars
@@ -141,6 +142,7 @@ class SaveGameMixin:
             "sector_activity": self.sector_activity,
             "market_stock": self.market_stock_state,
             "trophies": self.trophies,
+            "campaign": self.campaign,
         }
 
     def validate_save(self, data):
@@ -157,6 +159,11 @@ class SaveGameMixin:
         """
         if not self.session_active:
             self.notify("Start or load a game before saving.", 3, DIM)
+            return False
+        if self.ironman() and slot != IRONMAN_SLOT:
+            self.notify("Ironman campaigns save only to their own slot, automatically.", 4, YELLOW)
+            return False
+        if not self.ironman() and slot == IRONMAN_SLOT:
             return False
         data = self.snapshot(reason)
         try:
@@ -178,6 +185,9 @@ class SaveGameMixin:
         return True
 
     def autosave(self, reason):
+        if self.session_active and self.ironman():
+            self.autosave_elapsed = 0.0
+            return self.save_game(IRONMAN_SLOT, f"Ironman: {reason}", quiet=True)
         if not self.settings["autosave"] or not self.session_active:
             return False
         keys = ["autosave_1", "autosave_2", "autosave_3"]
@@ -311,6 +321,7 @@ class SaveGameMixin:
             raw_board = {**raw_board, "terms": {}}
         contract_board = validate_board(raw_board, missions, systems)
         sector_activity = validate_activity(data.get("sector_activity", empty_activity() if version < 16 else None), systems)
+        campaign = validate_campaign(data.get("campaign", default_campaign() if version < 20 else None))
         trophies = validate_trophies(data.get("trophies", empty_trophies() if version < 19 else None), player)
         market_stock = validate_market_stock(data.get("market_stock", empty_market_stock() if version < 17 else None), systems, sector_activity["jumps"])
         session = data.get("session_id", str(uuid.uuid4()))
@@ -319,7 +330,7 @@ class SaveGameMixin:
         return dict(systems=systems, current_system=current, player=player, missions=missions,
                     system_states=states, entities=decoded[systems[current].system_id],
                     rng_state=rng_state, waypoint=waypoint, play_seconds=play_seconds,
-                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, trophies=trophies)
+                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, trophies=trophies, campaign=campaign)
 
     def load_game(self, path=None):
         if path is None:
@@ -389,7 +400,8 @@ class SaveGameMixin:
         self.notify("No usable save found. Choose New Game to begin.", 5, DIM)
         return False
 
-    def new_game(self):
+    def new_game(self, campaign=None):
+        self.campaign = validate_campaign(campaign or default_campaign())
         self.defeat_active = False
         self.audio.reset()
         self.player = Player()
@@ -435,5 +447,7 @@ class SaveGameMixin:
         self.generate_missions()
         keys = {action: pygame.key.name(self.settings["bindings"][action]).upper() for action in
                 ("Move up", "Move left", "Move down", "Move right", "Sector map", "Interact")}
-        self.notify(f"Welcome, pilot. {keys['Move up']}{keys['Move left']}{keys['Move down']}{keys['Move right']} / arrows fly. "
+        if self.ironman():
+            self.autosave("campaign start")
+        self.notify(f"Welcome, pilot ({campaign_label(self.campaign)}). {keys['Move up']}{keys['Move left']}{keys['Move down']}{keys['Move right']} / arrows fly. "
                     f"[{keys['Sector map']}] Travel to other systems, or [{keys['Interact']}] to dock here.", 6, CYAN)

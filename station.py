@@ -119,6 +119,10 @@ class StationMixin:
             for kind, amount in m.reward.items():
                 if kind == "credits": self.player.credits += amount
                 else: self.player.inventory[kind] = self.player.inventory.get(kind, 0) + amount
+            bonus = self.mission_bonus_credits(m.reward.get("credits", 0))
+            if bonus:
+                self.player.credits += bonus
+                self.notify(f"Hard difficulty bonus: +{bonus} credits.", 3, GREEN)
             self.player.recalculate_stats()
             m.claimed = True
             self.change_reputation(mission_faction(m), 10, "Claimed: " + m.title)

@@ -1,4 +1,26 @@
-# Starfall Frontier v3.31 — validation
+# Starfall Frontier v3.32 — validation
+
+## v3.32 (2026-12-10 UTC)
+
+- Full suite: 413 tests passed; `--smoke-test` passed (it now renders the new
+  campaign screen). Headless SDL only.
+- Difficulty and ironman: 12 new tests cover starting each campaign from the
+  new game screen and backing out of it; damage, wreck share and the Hard
+  mission bonus at each difficulty, including a real claim; Pause > Difficulty
+  cycling and being locked (with Save and Load disabled) in ironman; ironman
+  refusing F5, F9, manual slots and the load browser while writing every
+  autosave to its own slot with autosaves off; normal campaigns never writing
+  the ironman slot; leaving and resuming an ironman run from the main menu and
+  saving on quit; losing the ship ending the run, deleting the save and its
+  backup and leaving other slots alone; quitting mid-explosion still ending the
+  run; normal campaigns still recovering the ship; save round trip, format 19
+  saves loading as Standard, and five kinds of corrupt campaign data rejected;
+  and the save browser naming the campaign.
+- Existing new-game tests now pass through the campaign screen, including the
+  keyboard-only path (Tab, Enter twice).
+- The new campaign, pause (ironman) and campaign over screens were inspected
+  in rendered screenshots; the guide (47 pages) was rebuilt and the new
+  Difficulty and ironman chapter and the Save system chapter checked for fit.
 
 ## v3.31 (2026-12-10 UTC)
 
