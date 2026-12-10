@@ -1,4 +1,19 @@
-# Starfall Frontier v3.28 — validation
+# Starfall Frontier v3.29 — validation
+
+## v3.29 (2026-12-10 UTC)
+
+- Full suite: 382 tests passed; `--smoke-test` passed. Headless SDL only.
+- Buying goods: 11 new tests cover buy prices above sell prices at every
+  station for every reputation tier, high-demand goods not being sold, every
+  good being sold somewhere, profitable hauls existing, credits/stock/cargo
+  after a purchase, stock, credit and cargo-space limits, docking required,
+  Buy max confirmation and stale confirmations at another station, restocking
+  over jumps, a full haul from Delta Crown to Vesper-9, both cargo tabs
+  rendering, save round trip, format 16 saves loading fully stocked, and eight
+  kinds of corrupt stock being rejected.
+- One existing test now clicks the renamed "Sell from hangar" tab.
+- The Buy goods tab was inspected in a rendered 1280x720 screenshot; the
+  guide (44 pages) was rebuilt and the cargo chapter checked for fit.
 
 ## v3.28 (2026-12-10 UTC)
 

@@ -46,7 +46,8 @@ def content(d):
         for key in ('ore', 'scrap', 'weapon_parts', 'engine_parts', 'shield_parts'):
             label = s['labels'][key]
             mark = ' <b>+</b>' if label == 'high demand' else ' <font color="#8a4b2a">-</font>' if label == 'low demand' else ''
-            cells.append(f"{s['prices'][key]}{mark}")
+            buy = s['buy'][key]
+            cells.append(f"{s['prices'][key]}{mark}" + (f" / {buy}" if buy is not None else ''))
         price_rows.append((f"<b>{s['name']}</b><br/>{s['faction']}, D{s['difficulty']}", *cells))
     raider = lambda k: names[k]
 
@@ -418,14 +419,21 @@ def content(d):
                   'alien fragments, blueprints, and discovery samples do not consume ordinary hold space.'),
             ('p', "Each station pays its own price. The sponsoring faction sets what is in demand, and remote "
                   '(higher-difficulty) stations pay a little more. Prices are fixed per station, so you can plan '
-                  'trade runs. <b>+</b> marks high demand, <font color="#8a4b2a">-</font> low demand:'),
+                  'trade runs. Each cell shows what the station pays, then what it charges when it sells that good '
+                  '(it does not sell goods it is short of). <b>+</b> marks high demand, '
+                  '<font color="#8a4b2a">-</font> low demand:'),
             ('table', ['Station', 'Ore', 'Scrap', 'Weapon parts', 'Engine parts', 'Shield parts'], price_rows,
              [1.9, .7, .7, 1, 1, 1]),
             ('small', f"Base prices: ore {base['ore']}, scrap {base['scrap']}, weapon parts {base['weapon_parts']}, "
                       f"engine parts {base['engine_parts']}, shield parts {base['shield_parts']} credits. Stations you "
                       'have not charted still appear here; their prices apply once you dock.'),
-            ('image', 'cargo', 'Cargo exchange at Vesper-9: the local price, its demand, and the best price you have charted.', 290),
-            ('p', '<b>Cargo exchange [6]</b>: Sell 10 or Sell all (confirmed; mission reserves protected); no buyback. '
+            ('image', 'cargo', 'Buy goods at Vesper-9: price, stock, and the best price a station you have charted pays.', 250),
+            ('p', '<b>Buy goods</b> (Cargo exchange tab): Buy 10 or Buy max (confirmed). Purchases go into your hold. '
+                  'A station charges about 20% more than it pays, so buying and selling at one station always loses; '
+                  'the profit is in hauling to a station that needs the goods, or in a haulage contract. Each station '
+                  'stocks up to 60 ore, 50 scrap and 12 of each part (half again for goods it has spare), and an '
+                  'emptied shelf refills over four jumps. Reputation discounts apply.'),
+            ('p', '<b>Cargo exchange [6]</b>: Sell 10 or Sell all (confirmed; mission reserves protected). '
                   '<b>Hangar [7]</b>: Store / Take 1, 10, or All; storage is free and local to each station. '
                   '<b>Trade run:</b> the route planner shows what your cargo would fetch at each station stop after '
                   'fuel; haulage contracts pay by the destination price. More hold: a cargo hull, Expanded Cargo Hold '

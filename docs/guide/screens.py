@@ -78,7 +78,8 @@ def capture(folder, save_dir):
     g.player.inventory.update(ore=46, scrap=30, weapon_parts=6, engine_parts=4)
     g.player.recalculate_stats()
     dock(g); g.open_menu('missions'); save(g, folder, 'contracts', shots)
-    dock(g); g.open_menu('cargo'); save(g, folder, 'cargo', shots)
+    dock(g); g.open_menu('cargo'); g.select_cargo_tab('buy'); save(g, folder, 'cargo', shots, crop=(60, 120, 1160, 430))
+    g.select_cargo_tab('ship')
 
     # Scan intel on a distress signal.
     g = new_game(save_dir)
@@ -149,8 +150,9 @@ def collect_data(g, intel_example):
             continue
         faction = g.station_faction(system.system_id)
         prices = {k: g.station_sell_price(k, system.system_id) for k in SELL_PRICES}
+        buy = {k: g.station_buy_price(k, system.system_id) for k in SELL_PRICES}
         stations.append(dict(name=system.name, faction=FACTIONS[faction]['name'],
-                             difficulty=system.difficulty, prices=prices,
+                             difficulty=system.difficulty, prices=prices, buy=buy,
                              labels={k: demand_label(p, SELL_PRICES[k]) for k, p in prices.items()}))
     return dict(hulls=hulls, weapons=list(cat['weapons'].values()), research=research, modules=cat['modules'],
                 stations=stations, sell_prices=dict(SELL_PRICES), intel_example=intel_example,

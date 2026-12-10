@@ -31,6 +31,7 @@ class LogisticsMixin:
     def reset_logistics_ui(self):
         self.transfer_quantity = 10
         self.cargo_source = 'ship'
+        self.cargo_mode = 'sell'
         self.hangar_view = self.systems[self.current_system].system_id
 
     def local_hangar(self):

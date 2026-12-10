@@ -287,11 +287,27 @@ class IndustryMixin(ExtractionFeedbackMixin):
         self.ask(title, detail, lambda: self.sell_cargo(key, count, source, allow_reserved=reserved, station_id=sid))
 
     def menu_cargo(self):
-        from market import demand_label
         self.page_panel('Cargo exchange', f'Credits {self.player.credits} | Cargo {self.player.cargo_used:.0f}/{self.player.stats["cargo_max"]:.0f} | Mission reserves are protected.')
-        for index, (source, label) in enumerate((('ship', 'Ship cargo'), ('hangar', 'Local hangar'))):
-            self.button((76+index*290, 130, 270, 36), label, lambda s=source: setattr(self, 'cargo_source', s), accent=self.cargo_source == source)
-        self.text('Sales use the selected source only. ' + self.market_summary() + '.', 680, 130, 510, DIM, self.small, 2)
+        for index, (source, label) in enumerate((('ship', 'Sell from ship'), ('hangar', 'Sell from hangar'), ('buy', 'Buy goods'))):
+            selected = self.cargo_mode == 'buy' if source == 'buy' else self.cargo_mode == 'sell' and self.cargo_source == source
+            self.button((76+index*200, 130, 186, 36), label, lambda s=source: self.select_cargo_tab(s), accent=selected)
+        self.text(('Buy what this station has spare; sell where it is in demand. ' if self.cargo_mode == 'buy' else 'Sales use the selected source only. ') + self.market_summary() + '.', 680, 130, 510, DIM, self.small, 2)
+        if self.cargo_mode == 'buy':
+            self.menu_buy_goods()
+        else:
+            self.menu_sell_rows()
+        self.button((76, 613, 260, 40), 'Back to station', self.back)
+        self.button((358, 613, 360, 40), 'Equipment bay', lambda: self.open_menu('equipment'))
+        self.button((740, 613, 458, 40), 'Station hangar', self.open_hangar)
+
+    def select_cargo_tab(self, tab):
+        if tab == 'buy':
+            self.cargo_mode = 'buy'
+        else:
+            self.cargo_mode, self.cargo_source = 'sell', tab
+
+    def menu_sell_rows(self):
+        from market import demand_label
         stock = self.cargo_stock(self.cargo_source) or {}
         for row, key in enumerate(SELL_PRICES):
             price = self.station_sell_price(key)
@@ -311,7 +327,4 @@ class IndustryMixin(ExtractionFeedbackMixin):
             self.button((658, y + 13, 250, 40), label, lambda k=key, src=self.cargo_source: self.request_sell_all(k, src), enabled=surplus > 0 and self.at_fitting_station())
             self.button((927, y + 13, 250, 40), 'Sell reserved...', lambda k=key, src=self.cargo_source: self.request_sell_all(k, src, reserved=True), enabled=reserved > 0 and self.at_fitting_station())
         self.text('Reservations follow materials between your ship and hangars. Research also preserves them.', 90, 571, 1100, DIM, self.small)
-        self.button((76, 613, 260, 40), 'Back to station', self.back)
-        self.button((358, 613, 360, 40), 'Equipment bay', lambda: self.open_menu('equipment'))
-        self.button((740, 613, 458, 40), 'Station hangar', self.open_hangar)
 
