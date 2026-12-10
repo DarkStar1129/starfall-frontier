@@ -67,7 +67,7 @@ class Player:
     def has_module_trait(self, trait: str) -> bool:
         return any(item.get(trait) for item in fitted_items(self, MODULES))
 
-    def update(self, dt: float, keys: pygame.key.ScancodeWrapper, mouse_world: Vec2, in_combat: bool, desired_velocity=None) -> None:
+    def update(self, dt: float, keys: pygame.key.ScancodeWrapper, mouse_world: Vec2, in_combat: bool, desired_velocity=None, analog_move=None) -> None:
         self.recalculate_stats(reset=False)
         if self.hull <= 0:
             self.vel = Vec2()
@@ -81,6 +81,10 @@ class Player:
         accel = 570
         if desired_velocity is not None:
             self.vel += limited(desired_velocity - self.vel, accel * dt)
+        elif analog_move is not None and analog_move.length_squared():
+            # A controller stick: thrust in proportion to how far it is pushed.
+            move = Vec2(analog_move)
+            self.vel += move * accel * dt
         elif move.length_squared():
             self.vel += move.normalize() * accel * dt
         boosting = (keys[pygame.K_LSHIFT] or keys[pygame.K_RSHIFT]) and self.has_module_trait("dash") and self.dash_cooldown <= 0 and self.energy > 12

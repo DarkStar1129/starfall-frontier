@@ -5,6 +5,7 @@ Blocks: ('p', html) paragraph; ('steps', [(lead, text), ...]) numbered steps;
 shot, caption); ('code', text); ('small', html); ('hulls',) hull gallery.
 """
 from version import VERSION, SAVE_VERSION
+from gamepad import layout_rows
 
 STARTER_MODULES = {'ion_thruster', 'civilian_shield', 'basic_scanner'}
 
@@ -132,6 +133,22 @@ def content(d):
             ], [1.4, 3]),
             ('small', 'Boost, approach, aiming, and extraction are separate actions. Selecting a target does not fire a '
                       'weapon, and Approach does not automatically dock or mine.')),
+
+        chapter('Controller', 'Play with a gamepad',
+            ('p', 'Plug in an Xbox, PlayStation, Switch Pro or other SDL-supported controller at any time; the game '
+                  'announces it. Buttons use Xbox names here; other controllers use the buttons in the same positions. '
+                  'Every menu works with the controller, and the mouse and keyboard keep working alongside it.'),
+            ('table', ['Control', 'In flight', 'In menus'], [row for row in layout_rows()], [1.1, 1.9, 1.3]),
+            ('p', 'The left stick gives analog thrust: push it part-way to fly gently. The right stick aims, and a small '
+                  'ring marks the aim point. Until you use the right stick, the ship faces where it flies. Moving the '
+                  'mouse hands aiming back to the pointer. Aim assist (L) works with either.'),
+            ('p', 'In menus the first press shows a highlight before it moves or selects anything; confirmation dialogs '
+                  'start on Cancel. Hold the stick to keep moving. With the system map open, B or D-pad up closes it.'),
+            ('image', 'gamepad', 'Settings &gt; Controller / gamepad with a controller connected.'),
+            ('note', 'Flight buttons send the key bound to their action, so rebinding a key in Flight controls moves it '
+                     'on the keyboard only; the button keeps its action. Settings &gt; Controller / gamepad turns '
+                     'controller input off and sets the stick dead zone (15, 25 or 35%). Unplugging the controller '
+                     'during flight pauses the game.')),
 
         chapter('Station services', 'Docking and menu controls',
             ('p', 'Approach the station within 240 m and press E. Station menus pause flight. Systems without stations '

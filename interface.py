@@ -20,7 +20,7 @@ RED = (255, 127, 119)
 HELP_LAUNCH_RECT = pygame.Rect(1140, 666, 124, 38)
 HELP_PAGE_SIZE = 16
 MENU_STATES = {"main_menu", "pause", "settings", "controls", "saves", "confirm", "navigation", "flight_help",
-               "new_campaign", "campaign_over", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "reputation", "video", "video_confirm", "audio"}
+               "new_campaign", "campaign_over", "gamepad", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "reputation", "video", "video_confirm", "audio"}
 CATALOGS = {"research", "equipment", "weapon_select", "missions", "shipyard", "builds"}
 
 
@@ -263,7 +263,7 @@ class InterfaceMixin:
             self.open_menu("settings")
         elif self.state == "settings":
             self.open_menu(self.settings_return)
-        elif self.state == "controls":
+        elif self.state in ("controls", "gamepad"):
             self.open_menu("settings")
         elif self.state == "video":
             self.open_menu(self.video_return)
@@ -513,11 +513,12 @@ class InterfaceMixin:
                    ("Autosaves: " + ("On" if self.settings["autosave"] else "Off"), lambda: self.setting("autosave", [True, False])),
                    (f"Timed autosave: every {self.settings['autosave_minutes']} minutes", lambda: self.setting("autosave_minutes", [2, 5, 10])),
                    ("Flight controls / key bindings", lambda: self.open_menu("controls")),
+                   ("Controller / gamepad", lambda: self.open_menu("gamepad")),
                    ("Open flight help", self.toggle_help)]
         for i, (label, action) in enumerate(actions):
-            self.button((225, 139+i*60, 830, 48), label, action)
+            self.button((225, 135+i*58, 830, 46), label, action)
         self.button((76, 604, 210, 44), "Back", self.back)
-        self.text("Mouse aiming uses your desktop pointer speed. Menus support Tab, arrows, Enter, and clicks.", 310, 606, 870, DIM, self.small, 2)
+        self.text("Mouse aiming uses your desktop pointer speed. Menus support Tab, arrows, Enter, clicks, and a controller.", 310, 606, 870, DIM, self.small, 2)
 
     def toggle_help(self):
         if self.state == 'flight_help':
@@ -707,7 +708,7 @@ class InterfaceMixin:
             binding = pygame.key.name(self.settings['bindings'][action]).upper()
             self.text(f'{binding}: {action}',188+column*452,229+row*28,428,DIM,self.small)
         self.text('Mouse: aim / left-click fires / right-click selects targets. Arrow keys also move.',188,465,904,DIM,self.small,2)
-        self.text('1-3: weapons | F5: save | F9: load | F11: fullscreen',188,511,904,DIM,self.small)
+        self.text('1-3: weapons | F5: save | F9: load | F11: fullscreen | Controller: Settings > Controller',188,511,904,DIM,self.small)
         self.button((188,548,210,38),'Previous',lambda:self.change_page(-1),enabled=self.help_page>0)
         self.text(f'{self.help_page+1} / {(len(names)+HELP_PAGE_SIZE-1)//HELP_PAGE_SIZE}',420,556,100,DIM,self.small)
         self.button((528,548,210,38),'Next page',lambda:self.change_page(1),enabled=(self.help_page+1)*HELP_PAGE_SIZE<len(names))

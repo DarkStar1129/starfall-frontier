@@ -70,6 +70,7 @@ from exploration import ExplorationMixin, empty_exploration
 from fitting import FittingMixin
 from fleet import FleetMixin
 from flight_hud import FlightHudMixin
+from gamepad import GamepadMixin, PadPressed
 from game_data import (
     BLACK, CYAN, DIM, FPS, GREEN, HEIGHT, MODULES, ORANGE, PANEL, RED, RESEARCH_NODES, SHIP_HULLS,
     Vec2, WEAPONS, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW)
@@ -115,7 +116,7 @@ from utils import rotate_sprite  # noqa: F401
 
 
 
-class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)
     mission_factory = staticmethod(Mission)
@@ -185,6 +186,7 @@ class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin,
         self.reset_reputation_ui()
         self.reset_maneuvers()
         self.defeat_active = False
+        self.setup_gamepad()
         self.audio = AudioEngine(self.settings, pygame.display.get_driver() != "dummy" if audio_enabled is None else audio_enabled)
         if preference_warning:
             self.notify(preference_warning, 6, YELLOW)
@@ -236,36 +238,41 @@ class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin,
         pygame.quit()
 
     def handle_events(self) -> bool:
-        for event in pygame.event.get():
-            if self.route_destruction_event(event):
-                continue
-            if self.route_interface_event(event):
-                continue
-            if self.route_flight_hud(event):
-                continue
-            if self.route_maneuver_event(event):
-                continue
-            if self.route_navigation_event(event):
-                continue
-            if event.type == pygame.KEYDOWN and self.state == "flight":
-                action = next((name for name, key in self.settings["bindings"].items() if key == event.key), None)
-                if action == "Pause":
-                    self.open_pause()
-                elif action == "Help":
-                    self.toggle_help()
-                elif action == "Expedition":
-                    self.open_expedition()
-                elif action == "Mine / salvage":
-                    self.toggle_extraction()
-                elif action == "Discovery journal":
-                    self.open_journal()
-                elif action == "Navigation":
-                    self.navigation_page = 0
-                    self.open_menu("navigation")
-                elif action or event.key in (pygame.K_1, pygame.K_2, pygame.K_3):
-                    from preferences import DEFAULT_BINDINGS
-                    self.handle_flight_key(DEFAULT_BINDINGS[action] if action else event.key)
+        for raw in pygame.event.get():
+            # Controller input arrives as the key events the keyboard would send.
+            for event in self.gamepad_events(raw):
+                self.dispatch_event(event)
         return not self.quit_requested
+
+    def dispatch_event(self, event) -> None:
+        if self.route_destruction_event(event):
+            return
+        if self.route_interface_event(event):
+            return
+        if self.route_flight_hud(event):
+            return
+        if self.route_maneuver_event(event):
+            return
+        if self.route_navigation_event(event):
+            return
+        if event.type == pygame.KEYDOWN and self.state == "flight":
+            action = next((name for name, key in self.settings["bindings"].items() if key == event.key), None)
+            if action == "Pause":
+                self.open_pause()
+            elif action == "Help":
+                self.toggle_help()
+            elif action == "Expedition":
+                self.open_expedition()
+            elif action == "Mine / salvage":
+                self.toggle_extraction()
+            elif action == "Discovery journal":
+                self.open_journal()
+            elif action == "Navigation":
+                self.navigation_page = 0
+                self.open_menu("navigation")
+            elif action or event.key in (pygame.K_1, pygame.K_2, pygame.K_3):
+                from preferences import DEFAULT_BINDINGS
+                self.handle_flight_key(DEFAULT_BINDINGS[action] if action else event.key)
 
     def handle_flight_key(self, key: int) -> None:
         if key == pygame.K_TAB:
@@ -297,6 +304,7 @@ class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin,
 
     def update(self, dt: float) -> None:
         self.tick_interface(dt)
+        self.tick_gamepad(dt)
         self.audio.update(self, dt)
         for n in self.notifications: n.time -= dt
         self.notifications = [n for n in self.notifications if n.time > 0]
@@ -314,12 +322,13 @@ class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin,
         self.camera = self.player.pos - Vec2(WIDTH/2, HEIGHT/2)
         self.camera.x = clamp(self.camera.x, 0, WORLD_W - WIDTH)
         self.camera.y = clamp(self.camera.y, 0, WORLD_H - HEIGHT)
-        mouse_world = mouse_screen + self.camera
-        keys = FlightKeys(pygame.key.get_pressed(), self.settings["bindings"])
+        mouse_world = self.pad_aim_point() or mouse_screen + self.camera
+        keys = FlightKeys(PadPressed(pygame.key.get_pressed(), self.pad_held_keys()), self.settings["bindings"])
         desired_velocity = self.maneuver_velocity(dt, keys)
         old_boost = self.player.dash_cooldown
         old_health = (self.player.shield, self.player.hull)
-        self.player.update(dt, keys, mouse_world, in_combat=bool(self.enemies), desired_velocity=desired_velocity)
+        self.player.update(dt, keys, mouse_world, in_combat=bool(self.enemies), desired_velocity=desired_velocity,
+                           analog_move=self.pad_move())
         self.emit_engine_trail(dt)
         if self.player.dash_cooldown > old_boost:
             self.play_sound("boost")
@@ -533,6 +542,7 @@ class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin,
             self.draw_industry()
             self.draw_maneuvers()
             self.draw_help_launcher()
+            self.draw_pad_reticle()
         self.draw_interface()
         self.draw_notifications()
         self.draw_combat_status()
@@ -590,7 +600,7 @@ def main():
                 game.handle_events()
                 game.update(1 / FPS)
                 game.draw()
-            for state in ("main_menu", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "pause", "settings", "controls", "saves", "navigation", "journal", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "flight_help", "reputation", "video", "audio", "new_campaign"):
+            for state in ("main_menu", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "pause", "settings", "controls", "saves", "navigation", "journal", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "flight_help", "reputation", "video", "audio", "new_campaign", "gamepad"):
                 game.state = state
                 game.draw()
             game.open_route_planner()

@@ -1,4 +1,27 @@
-# Starfall Frontier v3.32 — validation
+# Starfall Frontier v3.33 — validation
+
+## v3.33 (2026-12-10 UTC)
+
+- Full suite: 426 tests passed; `--smoke-test` passed (it now renders the
+  controller settings page). Headless SDL only.
+- Gamepad: 13 new tests drive the game with posted SDL controller events (no
+  physical controller is available in the test environment). They cover
+  starting a new game from the main menu with only the controller; the first
+  menu press showing focus and confirmations focusing Cancel; every flight
+  button group (scan, weapon cycle, map open and close, pause and resume, help,
+  navigation); buttons following rebound keys; analog thrust in proportion to
+  the stick with the dead zone; right-stick aim holding its direction and the
+  mouse taking aim back; facing the flight direction before the right stick is
+  used; trigger fire and boost; the stick cancelling a flight command; menu
+  stick repeat timing; the settings page, saved and validated `gamepad` and
+  `stick_deadzone` settings, and input being ignored when switched off;
+  rebinding ignoring buttons with B cancelling; and unplugging pausing flight
+  while an unopenable device is reported without a crash.
+- Not verified: behaviour with real controller hardware and SDL's mapping
+  database for specific models.
+- The controller page (100% and 130% text) and the flight aim ring were
+  inspected in rendered screenshots; the guide (49 pages) was rebuilt and the
+  new Controller chapter checked for fit.
 
 ## v3.32 (2026-12-10 UTC)
 

@@ -1,10 +1,35 @@
-# Starfall Frontier v3.32 — Difficulty and ironman
+# Starfall Frontier v3.33 — Gamepad support
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.32 player’s guide](docs/Starfall_Frontier_v3.32_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.33 player’s guide](docs/Starfall_Frontier_v3.33_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Gamepad support
+
+Plug in an Xbox, PlayStation, Switch Pro or other SDL-supported controller at
+any time. Buttons below use Xbox names; other controllers use the buttons in the
+same positions. Mouse and keyboard keep working alongside it.
+
+| Control | In flight | In menus |
+|---|---|---|
+| Left stick | Move (analog thrust) | Move focus (hold to repeat) |
+| Right stick | Aim (a ring marks the aim point) | — |
+| Right / left trigger | Fire / boost | — |
+| A / B / X / Y | Interact / mine or salvage / scan / cycle weapon | Select / back / — / — |
+| LB / RB | Nearest hostile / cycle hostile | Previous / next page |
+| D-pad up / right / down / left | System map / travel / navigation / flight commands | Previous item / next page / next item / previous page |
+| Start / Back (View) | Pause / flight help | Back / — |
+| Left / right stick click | Stop ship / return beacon | — |
+
+Until you use the right stick, the ship faces where it flies; moving the mouse
+returns aiming to the pointer. In menus the first press shows a highlight before
+anything moves or is selected, and confirmations start on **Cancel**. Flight
+buttons send the key bound to their action. **Settings > Controller / gamepad**
+shows connected controllers, turns controller input off, and sets the stick dead
+zone (15/25/35%). Unplugging the controller in flight pauses the game. Save
+files are unchanged (format 20).
 
 ## Difficulty and ironman
 
@@ -497,7 +522,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.32 writes save format 20 and imports formats 2–20** (v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.33 writes save format 20 and imports formats 2–20** (v3.32 also wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -1475,6 +1500,7 @@ Regression tests:
 | `ships.py` | Player ship and hostile ships (movement, weapons, AI) |
 | `sector.py` | System generation, spawning, site encounters, scanner pulse |
 | `boss_gear.py` | Boss trophy equipment, defeat counts and their save checks |
+| `gamepad.py` | Controller events translated to key presses, analog sticks and triggers, the controller settings page |
 | `campaign_mode.py` | Difficulty levels, ironman rules, the new campaign and campaign over screens |
 | `special_contracts.py` | Escort, rush delivery and strike contracts: offers, terms, timers, the freighter |
 | `living_sector.py` | Unrest, regrouping patrols and new sites in systems left alone |
