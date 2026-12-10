@@ -64,6 +64,11 @@ def capture(folder, save_dir):
     g.open_new_campaign(); g.new_campaign_choice.update(difficulty='hard', ironman=True)
     save(g, folder, 'new_campaign', shots, crop=(48, 28, 1184, 632))
 
+    # Controller settings with a connected pad (Controller chapter).
+    g.pad_devices[1] = 'Xbox Wireless Controller'
+    g.open_menu('gamepad'); save(g, folder, 'gamepad', shots, crop=(48, 28, 1184, 632))
+    g.pad_devices = {}
+
     # Sector travel and the equipment bay.
     g = new_game(save_dir)
     dock(g); g.open_menu('sector'); save(g, folder, 'travel', shots)

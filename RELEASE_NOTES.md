@@ -1,3 +1,24 @@
+# v3.33 — gamepad support
+
+Save format unchanged (20). Two new settings, `gamepad` and `stick_deadzone`,
+are added to settings.json with defaults; older settings files load normally.
+
+- Controllers (Xbox, PlayStation, Switch Pro and others SDL recognizes) work in
+  flight and every menu, and can be plugged in or out while playing.
+- Flight: left stick analog thrust, right stick aim with an aim ring, right
+  trigger fires, left trigger boosts; A interact, B mine/salvage, X scan,
+  Y cycle weapon, LB/RB nearest/cycle hostile, D-pad for map, travel,
+  navigation and flight commands, Start pause, Back help, stick clicks stop
+  ship and return beacon. Buttons send the key bound to their action.
+- Menus: D-pad or left stick (with repeat) moves the focus, A selects, B and
+  Start go back, LB/RB and D-pad left/right change page. The first press only
+  shows the focus, and confirmations start on Cancel.
+- Settings > Controller / gamepad: connected controllers, an on/off switch, the
+  stick dead zone, and the full button layout.
+- Unplugging a controller in flight pauses the game.
+- Player's guide: now `docs/Starfall_Frontier_v3.33_Players_Guide.pdf`, with a
+  Controller chapter.
+
 # v3.32 — difficulty and ironman
 
 Save format 20 (adds the campaign's difficulty and ironman flag). v3.31 and
