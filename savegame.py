@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pygame
 
+from boss_gear import empty_trophies, validate_trophies
 from combat import DESTRUCTION_SECONDS, RECOVERY_SECONDS
 from contract_board import empty_board, validate_board, validate_mission_records
 from expedition import (
@@ -139,6 +140,7 @@ class SaveGameMixin:
             "contract_board": self.contract_board,
             "sector_activity": self.sector_activity,
             "market_stock": self.market_stock_state,
+            "trophies": self.trophies,
         }
 
     def validate_save(self, data):
@@ -309,6 +311,7 @@ class SaveGameMixin:
             raw_board = {**raw_board, "terms": {}}
         contract_board = validate_board(raw_board, missions, systems)
         sector_activity = validate_activity(data.get("sector_activity", empty_activity() if version < 16 else None), systems)
+        trophies = validate_trophies(data.get("trophies", empty_trophies() if version < 19 else None), player)
         market_stock = validate_market_stock(data.get("market_stock", empty_market_stock() if version < 17 else None), systems, sector_activity["jumps"])
         session = data.get("session_id", str(uuid.uuid4()))
         if not isinstance(session, str):
@@ -316,7 +319,7 @@ class SaveGameMixin:
         return dict(systems=systems, current_system=current, player=player, missions=missions,
                     system_states=states, entities=decoded[systems[current].system_id],
                     rng_state=rng_state, waypoint=waypoint, play_seconds=play_seconds,
-                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock)
+                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, trophies=trophies)
 
     def load_game(self, path=None):
         if path is None:
@@ -412,6 +415,7 @@ class SaveGameMixin:
         self.contract_board = empty_board()
         self.sector_activity = empty_activity()
         self.market_stock_state = empty_market_stock()
+        self.trophies = empty_trophies()
         self.docked = False
         self.show_map = False
         self.scan_ring = 0.0

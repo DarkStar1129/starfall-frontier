@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Tuple
 
 import pygame
 
+from boss_gear import install_boss_gear
 from discovery_content import install_modules
 from expedition import install_expedition_data
 from fitting import install_fitting_data
@@ -125,6 +126,7 @@ install_modules(MODULES)
 install_fitting_data(MODULES, WEAPONS)
 install_industry_data(MODULES)
 install_fleet_data(SHIP_HULLS, MODULES)
+install_boss_gear(MODULES)
 
 RESEARCH_NODES: Dict[str, Dict[str, Any]] = {
     "improved_laser": {"name": "Improved Laser Focusing", "cost": {"research_data": 8, "weapon_parts": 3}, "desc": "+35% pulse laser damage."},

@@ -272,6 +272,8 @@ def content(d):
                 ('Distress Signal', 'A new call. It may be a real rescue or a lure; scan intel tells you which.'),
                 ('Staging point', 'A faction site (ambush beacon, mining complex, shrine or defense grid) one threat '
                  'level above the system. Clearing it is the fastest way to calm a system.'),
+                ('Warlord (Overrun only)', "The faction's boss takes over a new boss site: a repeat fight for its "
+                 'Mk II trophy (see Contracts and major bosses).'),
             ], [1.4, 3.2]),
             ('note', 'A system holds at most two new sites at a time, marked on your map as they appear. Regrouped '
                      'patrols count toward kill contracts. Reloading a save does not change what happens on arrival.')),
@@ -630,13 +632,16 @@ def content(d):
                   'top of every board until claimed. You can hold four open contracts at once. Haulage is handed in at '
                   'the destination from your hold plus its hangar and never takes Silent Forge reserves; bounties and '
                   'surveys can be claimed at any station. Abandoning costs 5 sponsor standing.'),
-            ('table', ['Boss', 'Guaranteed progression reward'], [
-                ('Grim Voss, Clan Reaver', 'Owned Railgun prototype.'),
-                ('Excavator Prime', 'Salvage Drone research unlock; purchase and fit the module.'),
-                ('The Hollow Prophet', 'Phase Shield research unlock; purchase and fit the module.'),
-                ('Warden of Axiom', 'Void Lance research and owned weapon.'),
-                ('Forge Warden', 'Silent Forge story progress; return home for the final contract reward.'),
-            ], [1.5, 3]),
+            ('table', ['Boss', 'Progression reward', 'Trophy (Mk I first defeat, Mk II second)'], [
+                ('Grim Voss, Clan Reaver', 'Owned Railgun prototype.', 'Reaver Fire Control (utility): +20/30% kinetic, +15/25% missile damage.'),
+                ('Excavator Prime', 'Salvage Drone research unlock.', 'Excavator Drive Core (engine): +15/22% speed, +6/9 energy/s, +20/30% mining and salvage.'),
+                ('The Hollow Prophet', 'Phase Shield research unlock.', 'Hollow Veil (shield): +110/150 shield, +10/14 shield/s, +10/15% energy damage.'),
+                ('Warden of Axiom', 'Void Lance research and owned weapon.', 'Axiom Lattice (rig): +110/160 hull, +10/16% damage, -4% speed.'),
+                ('Forge Warden', 'Silent Forge story progress.', 'None; return home for the final contract reward.'),
+            ], [1.3, 1.5, 2.6]),
+            ('p', 'Trophies are free to fit and marked <b>Boss trophy</b> in the equipment bay. Later defeats pay a '
+                  '400-credit bounty. Bosses return as <b>warlords</b>: an Overrun system can be taken over by its '
+                  "faction's boss (see A living sector)."),
             ('small', 'Harder systems can contain hidden boss sites. Scan them: intel lists the boss and its escorts. '
                       'Campaign goals: finish Silent Forge, recover discovery chains, earn the exploration modules, try '
                       'specialist builds, reach faction ranks, and defeat major bosses, in any order. The story '

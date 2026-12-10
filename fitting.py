@@ -310,7 +310,7 @@ class FittingMixin:
             self.button(rect,'',lambda idx=absolute:self.select_fitting_choice(idx),item.get('desc',item['name']),accent=key==self.fitting_choice)
             self.text(f'{row+1}. {item["name"]}',rect.x+12,rect.y+9,402,WHITE,self.small)
             price=self.fitting_price(key,self.fitting_category())
-            status='FITTED' if key==current else f'{price} credits' if price else 'Owned' if key else 'Unfit'
+            status='FITTED' if key==current else f'{price} credits' if price else 'Boss trophy' if item.get('requires_trophy') else 'Owned' if key else 'Unfit'
             self.text(f"Power {item.get('power',0)} | CPU {item.get('cpu',0)} | {status}",rect.x+12,rect.y+44,402,CYAN,self.small)
         self.button((358,565,122,34),'Prev',lambda:self.change_page(-1),enabled=self.fitting_page>0)
         self.text(f'{self.fitting_page+1}/{max(1,(len(choices)+3)//4)}',488,571,64,DIM,self.small)

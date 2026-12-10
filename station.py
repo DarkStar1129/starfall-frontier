@@ -54,6 +54,8 @@ class StationMixin:
                     continue
                 if data.get("requires_discovery") and mid not in self.player.owned_modules:
                     continue
+                if data.get("requires_trophy") and mid not in self.player.owned_modules:
+                    continue
                 req = data.get("requires")
                 if req and req not in self.player.unlocked_research and mid not in self.player.owned_modules:
                     continue

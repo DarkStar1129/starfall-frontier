@@ -1,3 +1,23 @@
+# v3.31 — boss trophies
+
+Save format 19 (adds boss defeat counts). v3.30 and older cannot read
+format-19 saves; older format 2–18 saves load normally with no trophies earned,
+since earlier saves did not record which bosses were defeated.
+
+- Each major boss leaves signature equipment: Mk I on the first defeat, Mk II on
+  the second. Reaver Fire Control (Grim Voss, utility), Excavator Drive Core
+  (Excavator Prime, engine), Hollow Veil (Hollow Prophet, shield) and Axiom
+  Lattice (Warden of Axiom, rig). Trophies are free to fit and marked
+  "Boss trophy" in the equipment bay. Later defeats pay a 400-credit bounty.
+- The existing boss unlocks (Railgun, Salvage Drone, Phase Shield, Void Lance)
+  are unchanged.
+- Repeatable boss fights: an Overrun system can be taken over by its faction's
+  warlord, which appears as a new boss site. This also makes Grim Voss
+  reachable: no Raider system in the sector was hard enough to host his boss
+  site before.
+- Player's guide: now `docs/Starfall_Frontier_v3.31_Players_Guide.pdf`, with the
+  trophies in the bosses table and warlords in the living sector chapter.
+
 # v3.30 — escorts, rush deliveries and strikes
 
 Save format 18 (adds the terms of special contracts to the contract board).
