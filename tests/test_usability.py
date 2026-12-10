@@ -13,6 +13,7 @@ from unittest.mock import patch
 os.environ['SDL_VIDEODRIVER'] = 'dummy'
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = '1'
 import main
+import savegame
 from persistence import object_data, read_json
 from preferences import DEFAULT_BINDINGS, FlightKeys, load_settings, rebind
 
@@ -222,7 +223,7 @@ class UsabilityTests(unittest.TestCase):
         self.key(main.pygame.K_ESCAPE)
         self.assertFalse(self.game.quit_requested)
         self.game.request_quit()
-        with patch.object(main,'write_slot',side_effect=PermissionError('denied')),contextlib.redirect_stderr(io.StringIO()):
+        with patch.object(savegame,'write_slot',side_effect=PermissionError('denied')),contextlib.redirect_stderr(io.StringIO()):
             self.game.save_and_quit()
         self.assertFalse(self.game.quit_requested)
         self.assertEqual(self.game.state,'confirm')
