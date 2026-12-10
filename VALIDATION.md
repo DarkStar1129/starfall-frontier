@@ -1,4 +1,20 @@
-# Starfall Frontier v3.30 — validation
+# Starfall Frontier v3.31 — validation
+
+## v3.31 (2026-12-10 UTC)
+
+- Full suite: 401 tests passed; `--smoke-test` passed. Headless SDL only.
+- Boss trophies: 7 new tests cover every boss having a free Mk I and a
+  stronger Mk II module; the first, second and later defeats (trophies, the
+  old unlock still happening, the repeat bounty, equipment bay listing);
+  fitting all three slot types for free with the expected stat changes and a
+  save/load of the fit; overrun systems raising the right warlord as a
+  scannable boss site, never a second one while a boss waits, and never below
+  Overrun; Raider systems giving Grim Voss; save round trip; format 18 saves
+  loading with none earned; and eight kinds of corrupt trophy data (including
+  owned trophy gear that was never earned) being rejected.
+- The trophy notification and the equipment bay's "Boss trophy" label were
+  inspected in rendered screenshots; the guide (45 pages) was rebuilt and the
+  two changed chapters checked for fit.
 
 ## v3.30 (2026-12-10 UTC)
 

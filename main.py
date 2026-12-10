@@ -60,6 +60,7 @@ except ImportError:
     sys.exit(1)
 
 from audio_system import AudioEngine, AudioMixin, WEAPON_SOUNDS
+from boss_gear import BossGearMixin, empty_trophies
 from combat import CombatMixin
 from contract_board import ContractBoardMixin, empty_board
 from contracts import ContractMixin
@@ -113,7 +114,7 @@ from utils import rotate_sprite  # noqa: F401
 
 
 
-class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)
     mission_factory = staticmethod(Mission)
@@ -136,6 +137,7 @@ class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, StationMixin, 
         self.contract_board = empty_board()
         self.sector_activity = empty_activity()
         self.market_stock_state = empty_market_stock()
+        self.trophies = empty_trophies()
         self.docked = False
         self.session_active = not start_menu
         self.assets = Assets()
@@ -442,6 +444,7 @@ class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, StationMixin, 
             self.player.unlocked_research.add("void_lance_research")
             self.player.owned_weapons.add("void_lance")
             self.notify("Final guardian defeated: Void Lance unlocked.", 5, YELLOW)
+        self.award_boss_trophy(kind)
 
     def apply_blueprint(self, kind: str) -> None:
         if kind == "reaver_blueprint": self.player.owned_weapons.add("railgun")

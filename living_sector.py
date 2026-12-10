@@ -22,6 +22,8 @@ from game_data import CYAN, GREEN, ORANGE, RED, Vec2, WORLD_H, WORLD_W, YELLOW
 MAX_PRESSURE = 9
 MAX_COUNTER = 10**9
 MAX_EVENT_SITES = 2
+# Overrun systems can be taken over by their faction's boss (a repeatable boss fight).
+WARLORD_LEVEL = 3
 UNREST_LEVELS = ("Calm", "Restless", "Contested", "Overrun")
 UNREST_COLORS = (GREEN, YELLOW, ORANGE, RED)
 # Jumps elsewhere before anything changes: a quick out-and-back trip (elapsed 1) leaves a system
@@ -35,6 +37,7 @@ EVENT_TEXT = {
     "distress": ("Distress Signal", "A new distress call is broadcasting near {where}.", YELLOW),
     "cache": ("Smuggler Cache", "Smugglers left a cache near {where}.", CYAN),
     "staging": (None, "Hostiles have set up a staging point near {where}. Clear it to calm the system.", RED),
+    "warlord": ("Boss Site", "A warlord has taken over {where}. Scan it before you go in.", RED),
 }
 
 
@@ -158,14 +161,18 @@ class LivingSectorMixin:
     def spawn_sector_event(self, system, record, level, rng):
         from world import POI
         options = ["salvage", "distress", "cache"] + ["staging"] * (level * 2)
+        boss_waiting = any(p.boss_kind and not p.resolved for p in self.pois)
+        if level >= WARLORD_LEVEL and not boss_waiting:
+            options += ["warlord"] * 3
         event = rng.choice(options)
         site_type, text, color = EVENT_TEXT[event]
-        threat = max(1, min(5, system.difficulty + (1 if event == "staging" else 0)))
+        threat = max(1, min(5, system.difficulty + (1 if event in ("staging", "warlord") else 0)))
         if event == "staging":
             site_type = STAGING_SITES.get(system.faction, "Pirate Ambush Zone")
         pos = self.living_spawn_point(rng, min_station=900, min_player=600)
         names = {p.name for p in self.pois}
-        poi = POI(site_type, pos, threat, system.faction)
+        boss = self.boss_for_system(system) if event == "warlord" else None
+        poi = POI(site_type, pos, max(2, threat) if boss else threat, system.faction, boss_kind=boss)
         for _ in range(20):
             if poi.name not in names:
                 break

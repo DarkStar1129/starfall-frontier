@@ -1,10 +1,33 @@
-# Starfall Frontier v3.30 — Escorts, rush deliveries and strikes
+# Starfall Frontier v3.31 — Boss trophies
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.30 player’s guide](docs/Starfall_Frontier_v3.30_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.31 player’s guide](docs/Starfall_Frontier_v3.31_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Boss trophies
+
+Each major boss now leaves signature equipment. The first time you defeat a
+boss you earn its **Mk I** trophy; the second time, its **Mk II**. Trophies are
+added to your owned equipment, cost nothing to fit, and show as **Boss trophy**
+in the equipment bay. The boss's original unlock (Railgun, Salvage Drone, Phase
+Shield, Void Lance) still happens. Later defeats pay a 400-credit bounty.
+
+| Boss | Trophy (slot) | Mk I | Mk II |
+|---|---|---|---|
+| Grim Voss, Clan Reaver | Reaver Fire Control (utility) | +20% kinetic, +15% missile damage | +30% kinetic, +25% missile damage |
+| Excavator Prime | Excavator Drive Core (engine) | +15% speed, +6 energy/s, +20% mining and salvage rate | +22% speed, +9 energy/s, +30% mining and salvage rate |
+| The Hollow Prophet | Hollow Veil (shield) | +110 shield, +10 shield/s, +10% energy weapon damage | +150 shield, +14 shield/s, +15% energy weapon damage |
+| Warden of Axiom | Axiom Lattice (rig) | +110 hull, +10% weapon damage, -4% speed | +160 hull, +16% weapon damage, -4% speed |
+
+Bosses can now be fought again. When a system you left alone becomes
+**Overrun** (see A living sector), its faction's warlord can take it over and
+appear as a new boss site: Grim Voss in Raider systems, Excavator Prime in Drone
+systems, the Hollow Prophet in Cult systems, and the Warden of Axiom in the
+hardest Sentinel and Mixed systems. Grim Voss had no boss site in the sector
+before this release; warlord sites are now the way to meet him. Scan a warlord
+site first: intel lists the boss and its escorts.
 
 ## Escorts, rush deliveries and strikes
 
@@ -451,13 +474,13 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.30 writes save format 18 and imports formats 2–18** (v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.31 writes save format 19 and imports formats 2–19** (v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
 v3.23 and earlier cannot read format-14 saves; back up your save folder before
 upgrading if you want to return to an older build. Builds v3.26 and earlier
-cannot read format-15 saves, v3.27 cannot read format-16 saves, v3.28 cannot read format-17 saves, and v3.29 cannot read format-18 saves.
+cannot read format-15 saves, v3.27 cannot read format-16 saves, v3.28 cannot read format-17 saves, v3.29 cannot read format-18 saves, and v3.30 cannot read format-19 saves.
 
 ## Other Linux distributions
 
@@ -1428,6 +1451,7 @@ Regression tests:
 | `world.py` | Sector systems, missions, and sites (points of interest) |
 | `ships.py` | Player ship and hostile ships (movement, weapons, AI) |
 | `sector.py` | System generation, spawning, site encounters, scanner pulse |
+| `boss_gear.py` | Boss trophy equipment, defeat counts and their save checks |
 | `special_contracts.py` | Escort, rush delivery and strike contracts: offers, terms, timers, the freighter |
 | `living_sector.py` | Unrest, regrouping patrols and new sites in systems left alone |
 | `station.py` | Research, equipment, shipyard, repairs, mission board actions, sector jumps |
