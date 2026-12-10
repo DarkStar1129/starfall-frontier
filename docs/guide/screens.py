@@ -60,6 +60,10 @@ def capture(folder, save_dir):
     settle(g, 40)
     save(g, folder, 'cover', shots)
 
+    # The new campaign screen (Difficulty and ironman chapter).
+    g.open_new_campaign(); g.new_campaign_choice.update(difficulty='hard', ironman=True)
+    save(g, folder, 'new_campaign', shots, crop=(48, 28, 1184, 632))
+
     # Sector travel and the equipment bay.
     g = new_game(save_dir)
     dock(g); g.open_menu('sector'); save(g, folder, 'travel', shots)

@@ -1,3 +1,23 @@
+# v3.32 — difficulty and ironman
+
+Save format 20 (adds the campaign's difficulty and ironman flag). v3.31 and
+older cannot read format-20 saves; older format 2–19 saves load normally as
+Standard, non-ironman campaigns.
+
+- New game opens a campaign screen with three difficulties: Relaxed (hostiles
+  deal 60% damage, a lost ship leaves a quarter of its cargo), Standard
+  (unchanged) and Hard (140% damage, three quarters of the cargo, +25% mission
+  credits paid as a bonus on claim). Pause > Difficulty changes it later.
+- Ironman mode: one automatic save slot written at every checkpoint, on quit
+  and on Pause > Main menu; manual saves, Quicksave, F9 and loading are off and
+  difficulty is locked. Losing the ship ends the campaign, shows a summary and
+  deletes the ironman save and its backup, including when you quit while the
+  ship is exploding.
+- The save browser shows the campaign when it is not Standard.
+- Keyboard: Tab, Enter on the new campaign screen starts a Standard campaign.
+- Player's guide: now `docs/Starfall_Frontier_v3.32_Players_Guide.pdf`, with a
+  Difficulty and ironman chapter.
+
 # v3.31 — boss trophies
 
 Save format 19 (adds boss defeat counts). v3.30 and older cannot read

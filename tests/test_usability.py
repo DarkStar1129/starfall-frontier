@@ -48,6 +48,9 @@ class UsabilityTests(unittest.TestCase):
         self.assertFalse(next(b for b in self.game.ui_buttons if b['label']=='Continue latest save')['enabled'])
         self.key(main.pygame.K_TAB)
         self.key(main.pygame.K_RETURN)
+        self.assertEqual(self.game.state, 'new_campaign')
+        self.key(main.pygame.K_TAB)
+        self.key(main.pygame.K_RETURN)
         self.assertEqual(self.game.state, 'flight')
         self.assertTrue(self.game.session_active)
         self.key(main.pygame.K_ESCAPE)
@@ -332,6 +335,8 @@ class UsabilityTests(unittest.TestCase):
         self.game.request_new_game()
         self.assertEqual(self.game.state,'confirm')
         self.game.confirm_action()
+        self.assertEqual(self.game.state,'new_campaign')
+        self.game.start_new_campaign()
         self.assertEqual(self.game.state,'flight')
         self.assertEqual(self.game.save_path('slot_1').read_bytes(),original)
 

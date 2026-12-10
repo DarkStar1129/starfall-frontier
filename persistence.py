@@ -9,7 +9,7 @@ from version import SAVE_VERSION
 
 SLOTS = [("slot_1", "Manual slot 1"), ("slot_2", "Manual slot 2"), ("slot_3", "Manual slot 3"),
          ("quicksave", "Quicksave"), ("autosave_1", "Autosave 1"),
-         ("autosave_2", "Autosave 2"), ("autosave_3", "Autosave 3")]
+         ("autosave_2", "Autosave 2"), ("autosave_3", "Autosave 3"), ("ironman", "Ironman campaign")]
 
 
 def encode(value):

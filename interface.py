@@ -20,7 +20,7 @@ RED = (255, 127, 119)
 HELP_LAUNCH_RECT = pygame.Rect(1140, 666, 124, 38)
 HELP_PAGE_SIZE = 16
 MENU_STATES = {"main_menu", "pause", "settings", "controls", "saves", "confirm", "navigation", "flight_help",
-               "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "reputation", "video", "video_confirm", "audio"}
+               "new_campaign", "campaign_over", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "reputation", "video", "video_confirm", "audio"}
 CATALOGS = {"research", "equipment", "weapon_select", "missions", "shipyard", "builds"}
 
 
@@ -131,6 +131,8 @@ class InterfaceMixin:
         self.open_menu("settings")
 
     def open_saves(self, mode):
+        if self.ironman_blocks("saving and loading by hand"):
+            return
         self.modal_return = self.state
         self.save_mode = mode
         self.save_page = 0
@@ -162,6 +164,9 @@ class InterfaceMixin:
             self.pending_confirmation = None
         if not self.session_active:
             self.quit_requested = True
+        elif self.ironman():
+            self.ironman_leave("quit")
+            self.quit_requested = True
         else:
             self.ask("Leave the frontier?", "Save to Quicksave and quit, or quit without saving. Manual slots stay untouched.",
                      lambda: setattr(self, "quit_requested", True), exit_choices=True)
@@ -171,18 +176,33 @@ class InterfaceMixin:
             self.quit_requested = True
 
     def request_new_game(self):
-        if self.session_active:
-            self.ask("Start a new game?", "Unsaved progress in the current session will be lost. Existing manual saves remain available.", self.new_game)
+        if self.session_active and not self.ironman():
+            self.ask("Start a new game?", "Unsaved progress in the current session will be lost. Existing manual saves remain available.", self.open_new_campaign)
         else:
-            self.new_game()
+            if self.session_active and not self.ironman_leave("new game"):
+                return
+            self.open_new_campaign()
+
+    def leave_to_main_menu(self):
+        """Pause > Main menu. An ironman campaign saves and closes, so it cannot be reloaded to undo."""
+        if self.session_active and self.ironman():
+            if not self.ironman_leave("main menu"):
+                return
+            self.session_active = False
+            self.refresh_saves()
+        self.open_menu("main_menu")
 
     def request_continue(self):
+        if self.ironman_blocks("loading"):
+            return
         if self.session_active:
             self.ask("Continue from a save?", "The newest usable save will replace your current session. Unsaved progress will be lost.", self.continue_game)
         else:
             self.continue_game()
 
     def request_save(self, slot="quicksave"):
+        if self.ironman_blocks("saving by hand"):
+            return
         def perform():
             label = next(title for key, title in self.save_labels if key == slot)
             self.save_game(slot, label)
@@ -192,6 +212,8 @@ class InterfaceMixin:
             perform()
 
     def request_load(self, path):
+        if self.ironman_blocks("loading"):
+            return
         if self.session_active:
             self.ask("Load this save?", "Loading replaces the current session. Unsaved progress will be lost.", lambda: self.load_game(path))
         else:
@@ -251,6 +273,8 @@ class InterfaceMixin:
             self.close_help()
         elif self.state == "saves":
             self.open_menu(self.modal_return)
+        elif self.state in ("new_campaign", "campaign_over"):
+            self.open_menu("main_menu")
         elif self.state == "expedition":
             self.open_menu(self.expedition_return)
         elif self.state == "reputation":
@@ -454,14 +478,18 @@ class InterfaceMixin:
             self.button((735, 145 + index * 72, 450, 58), label, action, enabled=enabled, accent=index == 0)
 
     def menu_pause(self):
-        self.page_panel("Flight paused", "Your session is frozen. Esc resumes. F5 quicksaves; F9 loads Quicksave.")
-        actions = [("Resume", self.back), ("Save game", lambda: self.open_saves("save")),
-                   ("Load game", lambda: self.open_saves("load")), ("Settings", self.open_settings),
-                   ("Exploration journal", self.open_journal),
-                   ("Flight help", self.toggle_help), ("Faction reputation", self.open_reputation),
-                   ("Main menu", lambda: self.open_menu("main_menu")), ("Quit game", self.request_quit)]
-        for i, (label, action) in enumerate(actions):
-            self.button((345, 139+i*56, 590, 46), label, action, accent=i == 0)
+        from campaign_mode import campaign_label
+        ironman = self.session_active and self.ironman()
+        self.page_panel("Flight paused", f"{campaign_label(self.campaign)}. Esc resumes. " +
+                        ("This ironman campaign saves itself." if ironman else "F5 quicksaves; F9 loads Quicksave."))
+        actions = [("Resume", self.back, True), ("Save game", lambda: self.open_saves("save"), not ironman),
+                   ("Load game", lambda: self.open_saves("load"), not ironman), ("Settings", self.open_settings, True),
+                   ("Difficulty: " + self.difficulty()["name"], self.cycle_difficulty, not ironman),
+                   ("Exploration journal", self.open_journal, True),
+                   ("Flight help", self.toggle_help, True), ("Faction reputation", self.open_reputation, True),
+                   ("Main menu" + (" (saves)" if ironman else ""), self.leave_to_main_menu, True), ("Quit game", self.request_quit, True)]
+        for i, (label, action, enabled) in enumerate(actions):
+            self.button((345, 137+i*50, 590, 42), label, action, enabled=enabled, accent=i == 0)
 
     def menu_confirm(self):
         pending = self.pending_confirmation
@@ -533,6 +561,13 @@ class InterfaceMixin:
             ship = self.catalog["ships"][data["player"]["ship_id"]]["name"]
             date = datetime.fromisoformat(data["saved_at"]).astimezone().strftime("%b %d, %H:%M") if data.get("saved_at") else "Legacy save"
             minutes = int(data.get("play_seconds", 0)//60)
+            from campaign_mode import campaign_label, validate_campaign
+            try:
+                campaign = validate_campaign(data.get("campaign"))
+                if campaign["difficulty"] != "standard" or campaign["ironman"]:
+                    system = f"{system} ({campaign_label(campaign)})"
+            except ValueError:
+                pass
             return f"{date} | {system} | {ship} | {minutes} min | {data.get('reason', 'Manual save')}"
         except (KeyError, IndexError, TypeError, ValueError, OverflowError):
             return "Unrecognized metadata; Load will validate the complete save."

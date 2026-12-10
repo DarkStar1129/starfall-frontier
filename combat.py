@@ -6,7 +6,7 @@ from rendering import draw
 from interface import PANEL, WHITE, DIM, CYAN, RED
 
 DESTRUCTION_SECONDS = 2.5
-WRECK_SHARE = .5          # share of unreserved trade cargo left in the wreck
+WRECK_SHARE = .5          # Standard share of unreserved trade cargo left in the wreck (see campaign_mode)
 WRECK_MARKER = ':lost:'   # resource identities of the player's own wrecks
 MAX_WRECK_STOCK = 1000    # resource-site stock limit (see industry.validate_resource_fields)
 MIN_WRECK_UNITS = 2       # smaller leftovers are not worth a trip back
@@ -29,7 +29,7 @@ def enemy_fire_delay(base, boss=False):
 class CombatMixin:
     def hostile_damage_scale(self):
         difficulty = self.systems[self.current_system].difficulty
-        return HOSTILE_DAMAGE[max(0,min(len(HOSTILE_DAMAGE)-1,difficulty-1))]
+        return HOSTILE_DAMAGE[max(0,min(len(HOSTILE_DAMAGE)-1,difficulty-1))]*self.difficulty()['damage']
 
     def take_hostile_damage(self, amount):
         return self.player.take_damage(amount*self.hostile_damage_scale())
@@ -59,6 +59,9 @@ class CombatMixin:
         self.begin_destruction()
         self.player.dead_timer=max(0,self.player.dead_timer-dt)
         if self.player.dead_timer>0:return
+        if self.ironman():
+            self.end_ironman_campaign()
+            return
         death=self.player.pos.copy()
         lost=self.player.respawn(protected_scrap=self.reserved_material('scrap'))
         dropped=self.leave_cargo_wreck(death)
@@ -77,7 +80,7 @@ class CombatMixin:
         self.autosave('ship recovered')
 
     def leave_cargo_wreck(self, pos):
-        """Move half of the unreserved trade cargo into wrecks at the death site.
+        """Move a share of the unreserved trade cargo (half on Standard) into wrecks at the death site.
 
         Silent Forge reserves, credits, research data and fragments stay aboard.
         Ore goes into a mineable pod and everything else into one salvage wreck,
@@ -86,7 +89,7 @@ class CombatMixin:
         from industry import SELL_PRICES
         dropped={}
         for key in SELL_PRICES:
-            count=min(MAX_WRECK_STOCK,int(self.sellable_material(key)*WRECK_SHARE))
+            count=min(MAX_WRECK_STOCK,int(self.sellable_material(key)*self.difficulty()['wreck_share']))
             if count>=MIN_WRECK_UNITS:
                 self.player.inventory[key]-=count
                 dropped[key]=count

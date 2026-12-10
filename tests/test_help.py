@@ -44,6 +44,8 @@ class HelpTests(unittest.TestCase):
 
     def start(self):
         self.click('New game')
+        self.assertEqual(self.g.state,'new_campaign')
+        self.click('Start: Standard')
         self.g.enemies=[];self.g.loot=[];self.g.mines=[];self.g.projectiles=[]
         self.g.systems[0].hazard='Clear'
 

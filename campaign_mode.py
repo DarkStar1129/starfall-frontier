@@ -1,0 +1,148 @@
+"""Campaign difficulty and ironman mode, chosen when a new game starts.
+
+Difficulty sets how hard hostiles hit, how much cargo a destroyed ship leaves
+in its wreck, and a credit bonus on claimed missions. It can be changed later
+from the pause menu, except in an ironman campaign.
+
+Ironman campaigns keep one save, the "Ironman campaign" slot, which the game
+writes at every checkpoint and whenever you leave. Manual saves and loads are
+off while one is running, and losing your ship ends the campaign: its save is
+deleted and a summary is shown.
+"""
+from __future__ import annotations
+
+import copy
+import math
+
+from interface import CYAN, DIM, GREEN, RED, WHITE, YELLOW
+
+IRONMAN_SLOT = 'ironman'
+DIFFICULTY_ORDER = ('relaxed', 'standard', 'hard')
+DIFFICULTIES = {
+    'relaxed': dict(name='Relaxed', damage=0.6, wreck_share=0.25, reward_bonus=0.0,
+                    text='Hostiles hit 40% softer; a lost ship leaves a quarter of its cargo behind.'),
+    'standard': dict(name='Standard', damage=1.0, wreck_share=0.5, reward_bonus=0.0,
+                     text='The balance the game was built around; a lost ship leaves half its cargo behind.'),
+    'hard': dict(name='Hard', damage=1.4, wreck_share=0.75, reward_bonus=0.25,
+                 text='Hostiles hit 40% harder; a lost ship leaves three quarters of its cargo behind; '
+                      'missions pay 25% more credits.'),
+}
+
+
+def default_campaign():
+    return {'difficulty': 'standard', 'ironman': False}
+
+
+def validate_campaign(raw):
+    if not isinstance(raw, dict) or set(raw) != {'difficulty', 'ironman'}:
+        raise ValueError('Missing or invalid campaign settings.')
+    if raw['difficulty'] not in DIFFICULTIES or type(raw['ironman']) is not bool:
+        raise ValueError('Invalid campaign difficulty.')
+    return copy.deepcopy(raw)
+
+
+def campaign_label(campaign):
+    return DIFFICULTIES[campaign['difficulty']]['name'] + (' / Ironman' if campaign['ironman'] else '')
+
+
+class CampaignModeMixin:
+    # ------------------------------------------------------------------
+    # Effects
+    # ------------------------------------------------------------------
+    def difficulty(self):
+        return DIFFICULTIES[self.campaign['difficulty']]
+
+    def ironman(self):
+        return self.campaign['ironman']
+
+    def mission_bonus_credits(self, credits):
+        return math.floor(credits * self.difficulty()['reward_bonus'])
+
+    def cycle_difficulty(self):
+        if self.ironman():
+            self.notify('Ironman campaigns keep the difficulty they started with.', 3.5, YELLOW)
+            return
+        order = DIFFICULTY_ORDER
+        self.campaign['difficulty'] = order[(order.index(self.campaign['difficulty']) + 1) % len(order)]
+        self.notify(f'Difficulty: {self.difficulty()["name"]}. {self.difficulty()["text"]}', 5, CYAN)
+
+    def ironman_blocks(self, action):
+        """True (with a notice) when an ironman campaign forbids a manual save or load."""
+        if self.session_active and self.ironman():
+            self.notify(f'Ironman: {action} is off. The campaign saves itself at every checkpoint.', 4, YELLOW)
+            return True
+        return False
+
+    def ironman_leave(self, reason):
+        """Leaving an ironman session saves it, unless the ship is already being destroyed:
+        then the loss stands, so quitting mid-explosion cannot keep the older checkpoint."""
+        if getattr(self, 'defeat_active', False):
+            self.end_ironman_campaign()
+            return False
+        self.autosave(reason)
+        return True
+
+    # ------------------------------------------------------------------
+    # New campaign menu
+    # ------------------------------------------------------------------
+    def open_new_campaign(self):
+        self.new_campaign_choice = default_campaign()
+        self.open_menu('new_campaign')
+
+    def start_new_campaign(self):
+        choice = validate_campaign(getattr(self, 'new_campaign_choice', default_campaign()))
+        self.new_game(choice)
+
+    def menu_new_campaign(self):
+        choice = self.new_campaign_choice
+        self.page_panel('New game', 'Choose a difficulty. Ironman is optional. Esc returns.')
+        # Start is registered first so Tab, Enter starts a Standard campaign from the keyboard.
+        self.button((760, 604, 438, 44), f'Start: {campaign_label(choice)}', self.start_new_campaign, accent=True)
+        for i, key in enumerate(DIFFICULTY_ORDER):
+            data = DIFFICULTIES[key]
+            self.button((76, 140 + i * 96, 360, 80), data['name'], lambda k=key: choice.update(difficulty=k),
+                        accent=choice['difficulty'] == key)
+            self.text(data['text'], 460, 150 + i * 96, 735, WHITE if choice['difficulty'] == key else DIM, self.small, 2)
+        y = 140 + 3 * 96 + 10
+        self.button((76, y, 360, 80), 'Ironman: ' + ('On' if choice['ironman'] else 'Off'),
+                    lambda: choice.update(ironman=not choice['ironman']), accent=choice['ironman'])
+        self.text('One save that the game keeps for you. Manual saves and loads are off, and losing your ship ends '
+                  'the campaign and deletes its save. Difficulty is locked.', 460, y + 10, 735,
+                  RED if choice['ironman'] else DIM, self.small, 3)
+        self.button((76, 604, 210, 44), 'Back', self.back)
+
+    # ------------------------------------------------------------------
+    # Ironman end
+    # ------------------------------------------------------------------
+    def end_ironman_campaign(self):
+        """The ship was lost in an ironman campaign: delete its save and show the summary."""
+        self.campaign_summary = {
+            'system': self.systems[self.current_system].name, 'minutes': int(self.play_seconds // 60),
+            'credits': self.player.credits, 'score': self.player.score,
+            'label': campaign_label(self.campaign),
+            'trophies': sum(1 for n in self.trophies.values() if n),
+            'discoveries': len(self.exploration.get('journal', [])),
+        }
+        for path in (self.save_path(IRONMAN_SLOT), self.save_path(IRONMAN_SLOT).with_name(IRONMAN_SLOT + '.json.bak')):
+            try:
+                path.unlink()
+            except FileNotFoundError:
+                pass
+            except OSError as exc:
+                print(f'Could not delete the ironman save {path}: {exc}')
+        self.session_active = False
+        self.defeat_active = False
+        self.refresh_saves()
+        self.open_menu('campaign_over')
+
+    def menu_campaign_over(self):
+        s = getattr(self, 'campaign_summary', None) or {}
+        self.page_panel('Campaign over', 'Your ship was lost. Ironman campaigns end here.')
+        self.text('SHIP LOST', 120, 170, 1040, RED, self.big)
+        lines = [f"Lost in {s.get('system', '?')} after {s.get('minutes', 0)} minutes ({s.get('label', '')}).",
+                 f"Score {s.get('score', 0)} | Credits {s.get('credits', 0)}",
+                 f"Boss trophies {s.get('trophies', 0)} | Journal records {s.get('discoveries', 0)}",
+                 'The ironman save has been deleted. Your other save slots are untouched.']
+        for i, line in enumerate(lines):
+            self.text(line, 120, 230 + i * 48, 1040, GREEN if i == 1 else WHITE if i < 3 else DIM)
+        self.button((440, 520, 400, 58), 'Main menu', lambda: self.open_menu('main_menu'), accent=True)

@@ -1,10 +1,33 @@
-# Starfall Frontier v3.31 — Boss trophies
+# Starfall Frontier v3.32 — Difficulty and ironman
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.31 player’s guide](docs/Starfall_Frontier_v3.31_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.32 player’s guide](docs/Starfall_Frontier_v3.32_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Difficulty and ironman
+
+**New game** now opens a campaign screen: choose **Relaxed**, **Standard** or
+**Hard**, optionally turn **Ironman** on, then **Start**.
+
+| Difficulty | Hostile damage | Cargo left in your wreck | Mission credits |
+|---|---|---|---|
+| Relaxed | 60% | a quarter | as posted |
+| Standard | 100% | half | as posted |
+| Hard | 140% | three quarters | +25% bonus on claim |
+
+Outside ironman, **Pause > Difficulty** cycles the three at any time. The
+choice is saved with the campaign; older saves load as Standard.
+
+**Ironman** campaigns keep one save, the **Ironman campaign** slot
+(`ironman.json`). The game writes it at every autosave checkpoint (even with
+autosaves off), when you quit, and on **Pause > Main menu**. Manual saves,
+Quicksave, F9 and the load browser are disabled and the difficulty is locked.
+Losing your ship ends the campaign: a summary is shown and the ironman save and
+its backup are deleted. Quitting mid-explosion still counts as a loss. Other
+save slots are never touched. Resume an ironman run with **Continue latest
+save** or **Load game**.
 
 ## Boss trophies
 
@@ -474,13 +497,13 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.31 writes save format 19 and imports formats 2–19** (v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.32 writes save format 20 and imports formats 2–20** (v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
 v3.23 and earlier cannot read format-14 saves; back up your save folder before
 upgrading if you want to return to an older build. Builds v3.26 and earlier
-cannot read format-15 saves, v3.27 cannot read format-16 saves, v3.28 cannot read format-17 saves, v3.29 cannot read format-18 saves, and v3.30 cannot read format-19 saves.
+cannot read format-15 saves, v3.27 cannot read format-16 saves, v3.28 cannot read format-17 saves, v3.29 cannot read format-18 saves, v3.30 cannot read format-19 saves, and v3.31 cannot read format-20 saves.
 
 ## Other Linux distributions
 
@@ -1452,6 +1475,7 @@ Regression tests:
 | `ships.py` | Player ship and hostile ships (movement, weapons, AI) |
 | `sector.py` | System generation, spawning, site encounters, scanner pulse |
 | `boss_gear.py` | Boss trophy equipment, defeat counts and their save checks |
+| `campaign_mode.py` | Difficulty levels, ironman rules, the new campaign and campaign over screens |
 | `special_contracts.py` | Escort, rush delivery and strike contracts: offers, terms, timers, the freighter |
 | `living_sector.py` | Unrest, regrouping patrols and new sites in systems left alone |
 | `station.py` | Research, equipment, shipyard, repairs, mission board actions, sector jumps |

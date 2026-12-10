@@ -818,6 +818,26 @@ def content(d):
                   'audio initialization deliberately:'),
             ('code', 'bash run_linux.sh --no-audio')),
 
+        chapter('Difficulty and ironman', 'Choose how hard the frontier pushes back',
+            ('p', 'New game opens a campaign screen. Pick a difficulty, optionally turn Ironman on, and select Start. '
+                  'Back returns to the main menu without starting anything.'),
+            ('image', 'new_campaign', 'The new campaign screen with Hard and Ironman selected.'),
+            ('table', ['Difficulty', 'Hostile damage', 'Cargo left in your wreck', 'Mission credits'], [
+                ('Relaxed', '60%', 'A quarter', 'As posted'),
+                ('Standard', '100%', 'Half', 'As posted'),
+                ('Hard', '140%', 'Three quarters', '+25% bonus when claimed'),
+            ], [1.1, 1.2, 1.7, 1.6]),
+            ('p', 'Outside ironman, Pause &gt; Difficulty switches between the three at any time and takes effect at '
+                  'once. The difficulty is saved with the campaign and shown in the save browser when it is not '
+                  'Standard. Saves from before this release load as Standard.'),
+            ('p', '<b>Ironman</b> keeps one save, the Ironman campaign slot, which the game writes at every autosave '
+                  'checkpoint even when autosaves are switched off, and whenever you quit or use Pause &gt; Main menu. '
+                  'Manual saves, Quicksave, F9 and the load browser are off while it runs, and its difficulty is locked. '
+                  'Continue latest save or Load game resumes it from the main menu.'),
+            ('note', 'Losing your ship in ironman ends the campaign: there is no tow home. A summary shows where you '
+                     'fell, your score, credits, trophies and journal records, and the ironman save and its backup are '
+                     'deleted. Quitting while the ship is exploding does not save you. Other save slots are untouched.')),
+
         chapter('Save system', 'Save, load, and protect progress',
             ('table', ['Save type', 'Purpose'], [
                 ('Manual slots 1-3', 'Named positions in the save browser for deliberate checkpoints.'),
@@ -825,6 +845,7 @@ def content(d):
                 ('Autosaves 1-3', 'Rotating checkpoints, separate from manual slots and Quicksave.'),
                 ('Previous-valid backup', 'A .bak beside each replaced slot; one earlier valid revision.'),
                 ('Continue latest save', 'Loads the most recently modified usable save, with backup recovery where possible.'),
+                ('Ironman campaign', 'The single, automatic save of an ironman run (see Difficulty and ironman).'),
             ], [1.4, 3.4]),
             ('p', 'Autosaves occur at important events such as docking, travel, discoveries, fitting, research, resource '
                   'depletion, sales, hangar transfers, reputation transactions, contract claims, ship recovery, and '
@@ -845,13 +866,14 @@ def content(d):
                 ('slot_1.json ... slot_3.json', 'Manual campaigns.'),
                 ('quicksave.json', 'Quicksave and save-and-quit checkpoint.'),
                 ('autosave_1.json ... autosave_3.json', 'Rotating checkpoints.'),
+                ('ironman.json', 'The one save of an ironman campaign, deleted if its ship is lost.'),
                 ('*.json.bak', 'Previous valid copy of the corresponding slot.'),
                 ('settings.json', 'Video, audio, controls, accessibility and other preferences.'),
             ], [2, 2.8]),
             ('p', 'Close the game before copying this entire directory for backup. When upgrading, extract into a fresh '
                   'folder and run setup there; do not copy an old .venv. Saves/settings are detected automatically. '
                   f'The current release writes format {SAVE_VERSION} and imports formats 2-{SAVE_VERSION}. Builds '
-                  f'v3.26 and older cannot read format {SAVE_VERSION}.'),
+                  f'from before format {SAVE_VERSION} cannot read it.'),
             ('p', 'For an original legacy campaign, use Load game &gt; Legacy v2/v3 save, then save to a manual slot. '
                   'The original save_data_v2.json is left unchanged. For a separate campaign profile, launch with:'),
             ('code', 'env STARFALL_SAVE_DIR="$HOME/Games/StarfallSaves" \\\nbash run_linux.sh'),

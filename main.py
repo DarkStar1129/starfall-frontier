@@ -61,6 +61,7 @@ except ImportError:
 
 from audio_system import AudioEngine, AudioMixin, WEAPON_SOUNDS
 from boss_gear import BossGearMixin, empty_trophies
+from campaign_mode import CampaignModeMixin, default_campaign
 from combat import CombatMixin
 from contract_board import ContractBoardMixin, empty_board
 from contracts import ContractMixin
@@ -114,7 +115,7 @@ from utils import rotate_sprite  # noqa: F401
 
 
 
-class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)
     mission_factory = staticmethod(Mission)
@@ -138,6 +139,8 @@ class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin,
         self.sector_activity = empty_activity()
         self.market_stock_state = empty_market_stock()
         self.trophies = empty_trophies()
+        self.campaign = default_campaign()
+        self.new_campaign_choice = default_campaign()
         self.docked = False
         self.session_active = not start_menu
         self.assets = Assets()
@@ -587,7 +590,7 @@ def main():
                 game.handle_events()
                 game.update(1 / FPS)
                 game.draw()
-            for state in ("main_menu", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "pause", "settings", "controls", "saves", "navigation", "journal", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "flight_help", "reputation", "video", "audio"):
+            for state in ("main_menu", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "pause", "settings", "controls", "saves", "navigation", "journal", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "flight_help", "reputation", "video", "audio", "new_campaign"):
                 game.state = state
                 game.draw()
             game.open_route_planner()
