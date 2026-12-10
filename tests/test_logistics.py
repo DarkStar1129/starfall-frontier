@@ -130,7 +130,7 @@ class LogisticsTests(unittest.TestCase):
 
     def test_hangar_sales_use_selected_source_and_stale_station_confirmations_fail(self):
         self.dock(); self.g.deposit_all_materials(); self.g.open_menu('cargo')
-        self.click('Local hangar'); self.click('Sell 10')
+        self.click('Sell from hangar'); self.click('Sell 10')
         self.assertEqual((self.stock()['scrap'], self.g.player.inventory['scrap']), (2, 0))
         self.g.request_sell_all('scrap', 'hangar'); action = self.g.pending_confirmation['action']
         self.g.cancel_confirmation(); self.g.player.credits = 1000; self.g.jump_to_system(1); self.dock()

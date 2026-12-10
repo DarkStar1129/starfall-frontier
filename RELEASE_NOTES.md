@@ -1,3 +1,23 @@
+# v3.29 — buy goods at stations
+
+Save format 17 (adds station stock). v3.28 and older cannot read format-17
+saves; older format 2–16 saves load normally with every station fully stocked.
+
+- Cargo exchange has a new **Buy goods** tab. Stations sell the goods they are
+  not short of: Buy 10, or Buy max with a confirmation. Purchases go into the
+  ship's hold and are limited by stock, credits and free cargo space.
+- Prices are about 20% above what the station pays for the same good, less the
+  faction reputation discount, and never at or below its own buying price, so
+  profit comes from hauling. Each row shows the best price a charted station
+  pays and the margin per unit.
+- Stock: up to 60 ore, 50 scrap and 12 of each part type per station (half
+  again for low-demand goods). An emptied shelf refills over four jumps. Only
+  stations you have bought from are saved.
+- The cargo exchange tabs are now Sell from ship, Sell from hangar and Buy goods.
+- Player's guide: now `docs/Starfall_Frontier_v3.29_Players_Guide.pdf`. The
+  station price table shows each station's buying and selling prices, and the
+  cargo chapter covers buying.
+
 # v3.28 — a living sector
 
 Save format 16 (adds the sector's activity record). v3.27 and older cannot read

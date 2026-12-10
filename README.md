@@ -1,10 +1,17 @@
-# Starfall Frontier v3.28 — A living sector
+# Starfall Frontier v3.29 — Buy goods at stations
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.28 player’s guide](docs/Starfall_Frontier_v3.28_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.29 player’s guide](docs/Starfall_Frontier_v3.29_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Buy goods at stations
+
+Stations now sell the trade goods they have spare. Dock, open **Cargo exchange**
+and choose **Buy goods**. Buy cheap where a good is in low demand, haul it to a
+station that pays well for it, and sell. Stock is limited and refills as you
+travel. See [Station prices and trade runs](#station-prices-and-trade-runs).
 
 ## A living sector
 
@@ -437,13 +444,13 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.28 writes save format 16 and imports formats 2–16** (v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.29 writes save format 17 and imports formats 2–17** (v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
 v3.23 and earlier cannot read format-14 saves; back up your save folder before
 upgrading if you want to return to an older build. Builds v3.26 and earlier
-cannot read format-15 saves, and v3.27 cannot read format-16 saves.
+cannot read format-15 saves, v3.27 cannot read format-16 saves, and v3.28 cannot read format-17 saves.
 
 ## Other Linux distributions
 
@@ -1036,7 +1043,7 @@ For a first mining trip:
 5. Return to a station and open **Cargo exchange [6]**. Sell ore for credits or
    store it in **Station hangar [7]**. **Sell 10** sells up to ten unreserved
    units; **Sell all / Surplus** asks for confirmation and excludes mission
-   reserves. Select **Ship cargo** or **Local hangar** as the sale source.
+   reserves. Select **Sell from ship** or **Sell from hangar** as the sale source.
    Prices, stock, and reserved quantities are visible before sale.
 
 ### Station prices and trade runs
@@ -1050,6 +1057,18 @@ more. Prices are fixed per station, so you can plan around them:
 | Frontier Union | weapon parts, shield parts | engine parts |
 | Helix Research | engine parts, scrap, ore | weapon parts |
 | Belt Cooperative | engine parts, weapon parts | ore, shield parts |
+
+Stations also **sell** the goods they are not short of. Open **Cargo exchange →
+Buy goods**: each row shows the price, the stock on the shelf, and the best price
+a station you have charted pays for it. **Buy 10** or **Buy max** (confirmed)
+puts goods in your hold, limited by stock, credits and free cargo space.
+
+- A station charges about 20% more than it pays (less your reputation
+  discount, but always more than it pays), so profit comes from hauling goods
+  to a station that needs them, or from buying the goods a haulage contract asks for.
+- High-demand goods are not sold at that station.
+- Each station stocks up to 60 ore, 50 scrap and 12 of each part type, half
+  again for goods in low demand there. An emptied shelf refills over four jumps.
 
 Vesper-9 keeps the base price for ore (8) and scrap (5). **Cargo exchange** shows
 each price, whether it is high or low demand, and the best price at any station

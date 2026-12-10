@@ -76,7 +76,7 @@ from interface import InterfaceMixin
 from living_sector import LivingSectorMixin, empty_activity
 from logistics import LogisticsMixin, empty_hangars
 from maneuvers import ManeuverMixin
-from market import MarketMixin
+from market import MarketMixin, empty_market_stock
 from navigation import NavigationMixin
 from objects import Assets, FloatingText, Loot, Mine, Notification, Projectile, Starfield
 from persistence import SLOTS
@@ -134,6 +134,7 @@ class Game(SectorMixin, LivingSectorMixin, StationMixin, SaveGameMixin, ScanInte
         self.tracked_mission = None
         self.contract_board = empty_board()
         self.sector_activity = empty_activity()
+        self.market_stock_state = empty_market_stock()
         self.docked = False
         self.session_active = not start_menu
         self.assets = Assets()
