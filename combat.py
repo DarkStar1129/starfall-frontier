@@ -37,6 +37,7 @@ class CombatMixin:
     def begin_destruction(self):
         if getattr(self,'defeat_active',False):return
         self.defeat_active=True
+        self.record_stat('ships_lost')
         self.special_player_lost()
         self.player.hull=0
         self.player.shield=0

@@ -116,6 +116,7 @@ class StationMixin:
             if not self.deliver_contract(m):
                 return
         if m.completed:
+            special = m.mission_id in self.contract_board.get("terms", {})
             for kind, amount in m.reward.items():
                 if kind == "credits": self.player.credits += amount
                 else: self.player.inventory[kind] = self.player.inventory.get(kind, 0) + amount
@@ -125,6 +126,10 @@ class StationMixin:
                 self.notify(f"Hard difficulty bonus: +{bonus} credits.", 3, GREEN)
             self.player.recalculate_stats()
             m.claimed = True
+            self.record_stat("credits_earned", m.reward.get("credits", 0) + bonus, check=False)
+            self.record_stat("special_missions", int(special), check=False)
+            self.record_stat("hard_missions", int(self.campaign["difficulty"] == "hard"), check=False)
+            self.record_stat("missions")
             self.change_reputation(mission_faction(m), 10, "Claimed: " + m.title)
             self.play_sound("reward")
             self.autosave("mission reward claimed")
@@ -178,6 +183,7 @@ class StationMixin:
         self.note_sector_departure()
         revisit = target.system_id in self.system_states
         self.current_system = index
+        self.record_stat("jumps", check=False)
         self.note_contract_jump()
         target.discovered = True
         # Reveal adjacent systems to create a sector progression feel.

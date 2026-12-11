@@ -1,4 +1,24 @@
-# Starfall Frontier v3.34 — validation
+# Starfall Frontier v3.35 — validation
+
+## v3.35 (2026-12-11 UTC)
+
+- Full suite: 442 tests passed; `--smoke-test` passed (it now renders the
+  statistics screen). Headless SDL only.
+- Statistics and achievements: 9 new tests cover kills and bosses being
+  counted through the real defeat path, unlocking First blood and Boss hunter
+  with a notice and writing them to `achievements.json`; contract claims
+  counting credits (including the Hard bonus), special contracts and Hard
+  claims; buying, selling, a real mining cycle, scans, distance flown, jumps
+  and a ship loss counted once; save round trip, format 20 saves starting at
+  zero, and six kinds of corrupt statistics rejected; achievements surviving a
+  new game and a new session while statistics reset, and nothing counting
+  without a session; loading a save that already qualifies unlocking it;
+  damaged or tampered achievement files being tolerated; the screen's tabs,
+  paging and pause and main menu entry points; and every achievement having
+  text and an integer progress.
+- The statistics tab, achievements tab and pause menu were inspected at 100%
+  and 130% text; the guide (52 pages) was rebuilt and the new chapter checked
+  for fit.
 
 ## v3.34 (2026-12-10 UTC)
 

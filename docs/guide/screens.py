@@ -80,6 +80,16 @@ def capture(folder, save_dir):
     g.open_menu('flight'); g.show_map = True; save(g, folder, 'palette_map', shots, crop=(60, 120, 1160, 520)); g.show_map = False
     apply_palette('standard'); g.enemies = []
 
+    # Achievements tab with a campaign in progress (Statistics and achievements chapter).
+    g.statistics.update(kills=48, bosses=1, missions=12, special_missions=3, jumps=17)
+    for system in g.systems[:6]:
+        system.discovered = True
+    g.check_achievements(); g.notifications = []
+    g.open_statistics('achievements'); save(g, folder, 'achievements', shots, crop=(48, 28, 1184, 632))
+    from achievements import empty_statistics
+    g.statistics = empty_statistics()
+    g.open_menu('flight')
+
     # Sector travel and the equipment bay.
     g = new_game(save_dir)
     dock(g); g.open_menu('sector'); save(g, folder, 'travel', shots)

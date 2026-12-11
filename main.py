@@ -71,6 +71,7 @@ from fitting import FittingMixin
 from fleet import FleetMixin
 from flight_hud import FlightHudMixin
 from gamepad import GamepadMixin, PadPressed
+from achievements import AchievementsMixin
 from game_data import (
     BLACK, CYAN, DIM, FPS, GREEN, HEIGHT, MODULES, ORANGE, PANEL, RED, RESEARCH_NODES, SHIP_HULLS,
     Vec2, WEAPONS, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW)
@@ -116,7 +117,7 @@ from utils import rotate_sprite  # noqa: F401
 
 
 
-class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)
     mission_factory = staticmethod(Mission)
@@ -187,6 +188,8 @@ class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin,
         self.reset_maneuvers()
         self.defeat_active = False
         self.setup_gamepad()
+        self.setup_achievements()
+        self.distance_carry = 0.0
         from palette import apply_palette
         apply_palette(self.settings["color_palette"])
         self.audio = AudioEngine(self.settings, pygame.display.get_driver() != "dummy" if audio_enabled is None else audio_enabled)
@@ -331,6 +334,11 @@ class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin,
         old_health = (self.player.shield, self.player.hull)
         self.player.update(dt, keys, mouse_world, in_combat=bool(self.enemies), desired_velocity=desired_velocity,
                            analog_move=self.pad_move())
+        self.distance_carry += self.player.vel.length() * dt
+        if self.distance_carry >= 1:
+            whole = int(self.distance_carry)
+            self.distance_carry -= whole
+            self.record_stat("distance", whole, check=False)
         self.emit_engine_trail(dt)
         if self.player.dash_cooldown > old_boost:
             self.play_sound("boost")
@@ -410,6 +418,11 @@ class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin,
             self.ease_unrest(1)
             self.unlock_blueprint_from_boss(e.kind)
             self.expedition_enemy_defeated(e)
+            self.record_stat("kills", check=False)
+            if e.boss:
+                self.record_stat("bosses", check=False)
+        if dead:
+            self.check_achievements()
         self.enemies = [e for e in self.enemies if e.alive]
         if self.player.hull <= 0:
             self.begin_destruction()
@@ -424,7 +437,9 @@ class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin,
                 if item.cargo_cost() == 0 or self.player.cargo_used + item.cargo_cost() <= self.player.stats["cargo_max"]:
                     item.picked = True
                     self.play_sound("pickup", item.pos)
-                    if item.kind == "credits": self.player.credits += item.amount
+                    if item.kind == "credits":
+                        self.player.credits += item.amount
+                        self.record_stat("credits_earned", item.amount)
                     elif item.kind.endswith("blueprint"):
                         self.apply_blueprint(item.kind)
                     else:
@@ -602,7 +617,7 @@ def main():
                 game.handle_events()
                 game.update(1 / FPS)
                 game.draw()
-            for state in ("main_menu", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "pause", "settings", "controls", "saves", "navigation", "journal", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "flight_help", "reputation", "video", "audio", "new_campaign", "gamepad"):
+            for state in ("main_menu", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "pause", "settings", "controls", "saves", "navigation", "journal", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "flight_help", "reputation", "video", "audio", "new_campaign", "gamepad", "statistics"):
                 game.state = state
                 game.draw()
             game.open_route_planner()
