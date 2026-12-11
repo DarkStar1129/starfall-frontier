@@ -69,6 +69,17 @@ def capture(folder, save_dir):
     g.open_menu('gamepad'); save(g, folder, 'gamepad', shots, crop=(48, 28, 1184, 632))
     g.pad_devices = {}
 
+    # Tactical map in the red-green safe palette (Color palettes chapter).
+    from palette import apply_palette
+    apply_palette('red_green')
+    for poi in g.pois:
+        poi.discovered = True
+    g.pois[0].resolved = True
+    g.enemies = []
+    g.spawn_enemy(next(iter(main.ENEMY_STATS)), g.player.pos + main.Vec2(320, -140), 1)
+    g.open_menu('flight'); g.show_map = True; save(g, folder, 'palette_map', shots, crop=(60, 120, 1160, 520)); g.show_map = False
+    apply_palette('standard'); g.enemies = []
+
     # Sector travel and the equipment bay.
     g = new_game(save_dir)
     dock(g); g.open_menu('sector'); save(g, folder, 'travel', shots)

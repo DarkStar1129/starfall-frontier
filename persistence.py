@@ -15,6 +15,9 @@ SLOTS = [("slot_1", "Manual slot 1"), ("slot_2", "Manual slot 2"), ("slot_3", "M
 def encode(value):
     if isinstance(value, pygame.Vector2):
         return [value.x, value.y]
+    if isinstance(value, pygame.Color):
+        # Palette colors are mutable Color objects; saves keep the plain RGB triple they always had.
+        return [value.r, value.g, value.b]
     if isinstance(value, dict):
         return {key: encode(item) for key, item in value.items()}
     if isinstance(value, (list, tuple, set)):
@@ -71,8 +74,9 @@ def restore_object(template, data, required=True, exclude=()):
             if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
                 raise ValueError(f"Invalid collection: {key}")
             value = set(value)
-        elif isinstance(default, tuple):
-            if not isinstance(value, list) or len(value) != len(default) or not all(type(v) is int and 0 <= v <= 255 for v in value):
+        elif isinstance(default, (tuple, pygame.Color)):
+            size = 3 if isinstance(default, pygame.Color) else len(default)
+            if not isinstance(value, list) or len(value) != size or not all(type(v) is int and 0 <= v <= 255 for v in value):
                 raise ValueError(f"Invalid color: {key}")
             value = tuple(value)
         elif type(default) is bool:

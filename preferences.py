@@ -35,6 +35,7 @@ DEFAULT_SETTINGS = {
     "map_hostiles": True, "map_loot": True,
     "orbit_distance": 300, "keep_distance": 450, "orbit_clockwise": True,
     "gamepad": True, "stick_deadzone": 0.25,
+    "color_palette": "standard",
 }
 # These controls remain available even after rebinding; arrow keys are movement aliases.
 RESERVED_KEYS = {pygame.K_ESCAPE, pygame.K_F5, pygame.K_F9, pygame.K_F11,
@@ -53,6 +54,8 @@ def load_settings(path):
                 result[key] = data[key]
         if data.get("graphics_quality") in ("native", "balanced", "performance"):
             result["graphics_quality"] = data["graphics_quality"]
+        if data.get("color_palette") in ("standard", "red_green", "blue_yellow"):
+            result["color_palette"] = data["color_palette"]
         if data.get("stick_deadzone") in (0.15, 0.25, 0.35):
             result["stick_deadzone"] = data["stick_deadzone"]
         if data.get("text_scale") in (1.0, 1.15, 1.3):

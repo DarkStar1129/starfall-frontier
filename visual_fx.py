@@ -103,6 +103,7 @@ def build_glow(radius, color, falloff):
 
 
 def glow_sprite(radius, color, falloff=2.0):
+    color = tuple(color)[:3]  # palette colors are mutable pygame.Color objects
     return SPRITES.get(('glow', radius, color, falloff), lambda: build_glow(radius, color, falloff))
 
 
@@ -133,7 +134,7 @@ def add_glow(surface, pos, radius, color, intensity=1.0, falloff=2.0):
     # Fades and many colours would otherwise mint a new sprite per frame: quantize
     # intensity to 16 levels and colour channels to 16 steps.
     q = round(max(0.0, min(1.0, intensity)) * 16) / 16
-    col = tuple(min(255, int(c * q)) // 16 * 16 for c in color)
+    col = tuple(min(255, int(c * q)) // 16 * 16 for c in tuple(color)[:3])
     if not any(col):
         return
     image = glow_sprite(r, col, falloff)

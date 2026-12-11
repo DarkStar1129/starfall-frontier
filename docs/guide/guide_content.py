@@ -786,6 +786,8 @@ def content(d):
                 ('Aim assist', 'L in flight; off by default; remembered in preferences.'),
                 ('Map layers', 'Labels, cleared sites, hostiles, loot; remembered.'),
                 ('Maneuver preferences', 'Z: orbit/range distance and orbit direction; remembered.'),
+                ('Colors', 'Standard, Red-green safe (protanopia, deuteranopia) or Blue-yellow safe (tritanopia). '
+                           'Takes effect at once; chips beside the button preview good, warning, danger and info.'),
             ], [1.3, 3.5]),
             ('p', 'Esc, F5, F9, F11, weapon keys 1-3, and arrow keys remain reserved. Arrow keys always provide movement '
                   'aliases. Flight bindings do not change fixed station and menu shortcuts. The Travel / sector map '
@@ -795,6 +797,22 @@ def content(d):
             ('note', '<b>Comfortable starting setup:</b> use a 1280x720 or larger window, try 115% or 130% text, and '
                      'keep frequently used actions on easy keys. There is no font-family selector or separate mouse '
                      'sensitivity slider; aiming uses desktop pointer speed.')),
+
+        chapter('Color palettes', 'Colors you can tell apart',
+            ('p', 'Settings &gt; Colors switches between three palettes. Each changes the colors that carry meaning: '
+                  'good news and cleared sites, warnings and unresolved sites, danger and hostiles, information, '
+                  'resource and rarity colors, and the hull bar.'),
+            ('table', ['Palette', 'For', 'Good', 'Warning', 'Danger'], [
+                ('Standard', 'Typical color vision', 'Green', 'Yellow', 'Red'),
+                ('Red-green safe', 'Protanopia, deuteranopia', 'Blue', 'Pale yellow', 'Vermillion'),
+                ('Blue-yellow safe', 'Tritanopia', 'Yellow-green', 'Sand', 'Pink-red'),
+            ], [1.3, 1.8, 1.1, 1.1, 1.1]),
+            ('image', 'palette_map', 'The tactical map in the Red-green safe palette: hostiles are triangles, stations '
+                                     'squares and sites circles, whatever their color.'),
+            ('p', 'Shapes and words carry the same meaning as color: on the tactical map and the minimap hostiles are '
+                  'triangles, stations and beacons squares, sites and loot circles; bars are labeled; notices say what '
+                  'happened. The palettes were checked by simulating each color vision type.'),
+            ('note', 'The palette is a preference, not part of a campaign: it applies to every save.')),
 
         chapter('Display setup and recovery', 'Video resolution and graphics',
             ('image', 'combat', f'v{v} graphics: painted system sky, engine plumes, glowing shots and an explosion with '

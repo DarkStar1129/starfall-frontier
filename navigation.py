@@ -376,7 +376,13 @@ class NavigationMixin:
         selected=self.selected_contact()
         for c in self.visible_map_contacts():
             point=self.minimap_project(c.pos)
-            draw.circle(self.screen,c.color,point,4 if c.kind in ('station','beacon') else 2)
+            # Same shapes as the tactical map, so contacts never rely on color alone.
+            if c.kind=='enemy':
+                draw.polygon(self.screen,c.color,[point+(0,-4),point+(4,3),point+(-4,3)])
+            elif c.kind in ('station','beacon'):
+                draw.rect(self.screen,c.color,pygame.Rect(point.x-4,point.y-4,8,8),1)
+            else:
+                draw.circle(self.screen,c.color,point,2)
             if selected and c.kind==selected.kind and c.obj is selected.obj:
                 draw.circle(self.screen,WHITE,point,6,1)
         draw.circle(self.screen,WHITE,player,3)
