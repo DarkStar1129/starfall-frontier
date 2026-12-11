@@ -236,6 +236,7 @@ class SectorMixin:
             return
         self.player.scan_cooldown = 4.0 * self.player.stats["scan_cooldown_mult"]
         self.play_sound("scan")
+        self.record_stat("scans")
         self.scan_ring = self.player.stats["scan_range"]
         found = 0
         surveyed = 0

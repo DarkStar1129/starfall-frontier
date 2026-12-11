@@ -1,3 +1,23 @@
+# v3.35 — statistics and achievements
+
+Save format 21 (adds campaign statistics). v3.34 and older cannot read
+format-21 saves; older format 2–20 saves load normally and start counting from
+zero. Achievements are stored outside saves in `achievements.json`.
+
+- Pause > Statistics / achievements and Main menu > Achievements open a new
+  screen with two tabs.
+- Campaign statistics: time, score, hostiles, bosses, ships lost, contracts
+  (and escorts, rushes, strikes), credits earned, cargo sold, goods bought, ore
+  mined, salvage recovered, scans, jumps, distance flown, systems discovered,
+  journal records, trophies and hulls owned.
+- 17 achievements kept across campaigns, with unlock dates, progress bars and
+  an unlock notice. They can be earned on any difficulty, and loading a
+  campaign that already meets a goal unlocks it.
+- The pause menu gains a button and its buttons are slightly closer together;
+  the main menu gains an Achievements button.
+- Player's guide: now `docs/Starfall_Frontier_v3.35_Players_Guide.pdf`, with a
+  Statistics and achievements chapter.
+
 # v3.34 — color-blind friendly palettes
 
 Save format unchanged (20). A new `color_palette` setting is added to

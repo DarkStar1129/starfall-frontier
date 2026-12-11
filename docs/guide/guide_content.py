@@ -6,6 +6,7 @@ shot, caption); ('code', text); ('small', html); ('hulls',) hull gallery.
 """
 from version import VERSION, SAVE_VERSION
 from gamepad import layout_rows
+from achievements import ACHIEVEMENTS
 
 STARTER_MODULES = {'ion_thruster', 'civilian_shield', 'basic_scanner'}
 
@@ -873,6 +874,20 @@ def content(d):
                      'fell, your score, credits, trophies and journal records, and the ironman save and its backup are '
                      'deleted. Quitting while the ship is exploding does not save you. Other save slots are untouched.')),
 
+        chapter('Statistics and achievements', 'Keep score',
+            ('p', 'Pause &gt; Statistics / achievements shows two tabs. Main menu &gt; Achievements opens the second one '
+                  'without a campaign loaded.'),
+            ('p', '<b>Campaign statistics</b> count this campaign: time played, score, hostiles and bosses destroyed, ships '
+                  'lost, contracts claimed, credits earned, cargo sold and goods bought, ore and salvage, scans, jumps, '
+                  'distance flown, systems discovered, journal records, trophies and hulls. They are saved with the '
+                  'campaign and start at zero for saves from older versions.'),
+            ('image', 'achievements', 'The achievements tab: earned goals show a star and their date; the rest show '
+                                      'progress in the current campaign.'),
+            ('table', ['Achievement', 'Goal'], [(name, text) for name, text, _, _ in ACHIEVEMENTS.values()], [1.3, 3.5]),
+            ('note', 'Achievements belong to your profile, not a campaign: they live in achievements.json beside '
+                     'settings.json and stay when you start a new game. Every difficulty counts, and loading a save '
+                     'that already meets a goal unlocks it.')),
+
         chapter('Save system', 'Save, load, and protect progress',
             ('table', ['Save type', 'Purpose'], [
                 ('Manual slots 1-3', 'Named positions in the save browser for deliberate checkpoints.'),
@@ -904,6 +919,7 @@ def content(d):
                 ('ironman.json', 'The one save of an ironman campaign, deleted if its ship is lost.'),
                 ('*.json.bak', 'Previous valid copy of the corresponding slot.'),
                 ('settings.json', 'Video, audio, controls, accessibility and other preferences.'),
+                ('achievements.json', 'Achievements earned in any campaign, with their dates.'),
             ], [2, 2.8]),
             ('p', 'Close the game before copying this entire directory for backup. When upgrading, extract into a fresh '
                   'folder and run setup there; do not copy an old .venv. Saves/settings are detected automatically. '

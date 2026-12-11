@@ -22,7 +22,7 @@ RED = pygame.Color(255, 127, 119)
 HELP_LAUNCH_RECT = pygame.Rect(1140, 666, 124, 38)
 HELP_PAGE_SIZE = 16
 MENU_STATES = {"main_menu", "pause", "settings", "controls", "saves", "confirm", "navigation", "flight_help",
-               "new_campaign", "campaign_over", "gamepad", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "reputation", "video", "video_confirm", "audio"}
+               "new_campaign", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "reputation", "video", "video_confirm", "audio"}
 CATALOGS = {"research", "equipment", "weapon_select", "missions", "shipyard", "builds"}
 
 
@@ -280,6 +280,8 @@ class InterfaceMixin:
             self.open_menu(self.modal_return)
         elif self.state in ("new_campaign", "campaign_over"):
             self.open_menu("main_menu")
+        elif self.state == "statistics":
+            self.open_menu(self.stats_return)
         elif self.state == "expedition":
             self.open_menu(self.expedition_return)
         elif self.state == "reputation":
@@ -438,6 +440,9 @@ class InterfaceMixin:
             self.journal_page = max(0, min((len(self.exploration["journal"])-1)//4, self.journal_page+step))
         elif self.state == "navigation":
             self.navigation_page = max(0, min((len(self.navigation_items())-1)//5, self.navigation_page + step))
+        elif self.state == "statistics" and self.stats_tab == "achievements":
+            from achievements import ACHIEVEMENTS, PAGE_SIZE
+            self.achievement_page = max(0, min((len(ACHIEVEMENTS)-1)//PAGE_SIZE, self.achievement_page + step))
         self.ui_focus = -1
         self.ui_state = None
 
@@ -478,9 +483,11 @@ class InterfaceMixin:
         actions.extend([("Continue latest save", self.request_continue, any(r["exists"] or r["backup"] for r in self.save_rows)),
                         ("New game", self.request_new_game, True),
                         ("Load game", lambda: self.open_saves("load"), True),
+                        ("Achievements", self.open_statistics, True),
                         ("Settings", self.open_settings, True), ("Quit", self.request_quit, True)])
+        step = 72 if len(actions) <= 6 else 64
         for index, (label, action, enabled) in enumerate(actions):
-            self.button((735, 145 + index * 72, 450, 58), label, action, enabled=enabled, accent=index == 0)
+            self.button((735, 140 + index * step, 450, step - 12), label, action, enabled=enabled, accent=index == 0)
 
     def menu_pause(self):
         from campaign_mode import campaign_label
@@ -491,10 +498,11 @@ class InterfaceMixin:
                    ("Load game", lambda: self.open_saves("load"), not ironman), ("Settings", self.open_settings, True),
                    ("Difficulty: " + self.difficulty()["name"], self.cycle_difficulty, not ironman),
                    ("Exploration journal", self.open_journal, True),
+                   ("Statistics / achievements", self.open_statistics, True),
                    ("Flight help", self.toggle_help, True), ("Faction reputation", self.open_reputation, True),
                    ("Main menu" + (" (saves)" if ironman else ""), self.leave_to_main_menu, True), ("Quit game", self.request_quit, True)]
         for i, (label, action, enabled) in enumerate(actions):
-            self.button((345, 137+i*50, 590, 42), label, action, enabled=enabled, accent=i == 0)
+            self.button((345, 132+i*46, 590, 40), label, action, enabled=enabled, accent=i == 0)
 
     def menu_confirm(self):
         pending = self.pending_confirmation

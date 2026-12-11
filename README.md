@@ -1,10 +1,39 @@
-# Starfall Frontier v3.34 — Color-blind friendly palettes
+# Starfall Frontier v3.35 — Statistics and achievements
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.34 player’s guide](docs/Starfall_Frontier_v3.34_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.35 player’s guide](docs/Starfall_Frontier_v3.35_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Statistics and achievements
+
+**Pause > Statistics / achievements** (or **Achievements** on the main menu)
+opens two tabs:
+
+- **Campaign statistics**: time played, score, hostiles and bosses destroyed,
+  ships lost, contracts claimed (and how many were escorts, rushes or strikes),
+  credits earned, cargo sold and goods bought, ore mined, salvage recovered,
+  scanner pulses, jumps, distance flown, systems discovered, journal records,
+  boss trophies and hulls owned. These are saved with the campaign; saves from
+  before v3.35 start counting from zero.
+- **Achievements**: 17 goals kept across every campaign in your profile
+  (`achievements.json` beside `settings.json`), shown with a star and unlock
+  date, or a progress bar while the current campaign works toward them. A
+  notice announces each unlock. Loading an older campaign that already meets a
+  goal unlocks it.
+
+| Achievement | Goal |
+|---|---|
+| First blood / Ace | Destroy 1 / 100 hostile ships |
+| Boss hunter / Trophy case | Defeat a boss / earn a trophy from all four warlords |
+| Contractor / Special operations / Hard bargain | Claim 10 contracts / 5 escorts, rushes or strikes / 10 contracts on Hard |
+| Wanderer / Cartographer / Archivist | 25 jumps / every system discovered / 20 journal records |
+| Prospector / Scrapper | Mine 300 ore / recover 300 salvage |
+| Trader / Merchant | Earn 25,000 credits / buy 200 units of goods |
+| Shipwright | Own four hulls at once |
+| Silent Forge | Complete Operation Silent Forge |
+| Iron will | Play an ironman campaign for an hour |
 
 ## Color-blind friendly palettes
 
@@ -539,13 +568,13 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.34 writes save format 20 and imports formats 2–20** (v3.32 and v3.33 also wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.35 writes save format 21 and imports formats 2–21** (v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
 v3.23 and earlier cannot read format-14 saves; back up your save folder before
 upgrading if you want to return to an older build. Builds v3.26 and earlier
-cannot read format-15 saves, v3.27 cannot read format-16 saves, v3.28 cannot read format-17 saves, v3.29 cannot read format-18 saves, v3.30 cannot read format-19 saves, and v3.31 cannot read format-20 saves.
+cannot read format-15 saves, v3.27 cannot read format-16 saves, v3.28 cannot read format-17 saves, v3.29 cannot read format-18 saves, v3.30 cannot read format-19 saves, v3.31 cannot read format-20 saves, and v3.34 and older cannot read format-21 saves.
 
 ## Other Linux distributions
 
@@ -1518,6 +1547,7 @@ Regression tests:
 | `ships.py` | Player ship and hostile ships (movement, weapons, AI) |
 | `sector.py` | System generation, spawning, site encounters, scanner pulse |
 | `boss_gear.py` | Boss trophy equipment, defeat counts and their save checks |
+| `achievements.py` | Campaign statistics, profile achievements and the statistics screen |
 | `palette.py` | Standard and color-blind friendly palettes, applied in place to the shared colors |
 | `gamepad.py` | Controller events translated to key presses, analog sticks and triggers, the controller settings page |
 | `campaign_mode.py` | Difficulty levels, ironman rules, the new campaign and campaign over screens |

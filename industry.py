@@ -219,6 +219,8 @@ class IndustryMixin(ExtractionFeedbackMixin):
                 self.play_sound("cycle")
                 poi.resolved = not any(poi.resource_stock.values())
                 self.record_extraction_yield(poi, recovered)
+                self.record_stat('ore_mined', recovered.get('ore', 0))
+                self.record_stat('salvage_recovered', sum(n for k, n in recovered.items() if k != 'ore'))
                 if poi.resolved:
                     self.stop_extraction('Site depleted. All recoverable material collected.')
                     self.autosave('resource site depleted')
@@ -268,6 +270,8 @@ class IndustryMixin(ExtractionFeedbackMixin):
         credits = amount * self.station_sell_price(key)
         self.player.credits += credits
         self.player.recalculate_stats()
+        self.record_stat('cargo_sold', amount, check=False)
+        self.record_stat('credits_earned', credits)
         self.autosave('cargo sold')
         self.notify(f'Sold {amount} {key.replace("_", " ")} for {credits} credits.', 3, GREEN)
         return True

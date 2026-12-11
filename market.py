@@ -180,6 +180,7 @@ class MarketMixin:
         self.player.credits -= amount * price
         self.player.inventory[key] = self.player.inventory.get(key, 0) + amount
         self.player.recalculate_stats()
+        self.record_stat('goods_bought', amount)
         self.autosave('goods bought')
         self.notify(f'Bought {amount} {key.replace("_", " ")} for {amount * price} credits.', 3, GREEN)
         return True

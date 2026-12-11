@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pygame
 
+from achievements import empty_statistics, validate_statistics
 from boss_gear import empty_trophies, validate_trophies
 from campaign_mode import IRONMAN_SLOT, campaign_label, default_campaign, validate_campaign
 from combat import DESTRUCTION_SECONDS, RECOVERY_SECONDS
@@ -143,6 +144,7 @@ class SaveGameMixin:
             "market_stock": self.market_stock_state,
             "trophies": self.trophies,
             "campaign": self.campaign,
+            "statistics": self.statistics,
         }
 
     def validate_save(self, data):
@@ -185,6 +187,8 @@ class SaveGameMixin:
         return True
 
     def autosave(self, reason):
+        # Checkpoints mark progress (docking, discoveries, purchases): a good moment to check achievements.
+        self.check_achievements()
         if self.session_active and self.ironman():
             self.autosave_elapsed = 0.0
             return self.save_game(IRONMAN_SLOT, f"Ironman: {reason}", quiet=True)
@@ -322,6 +326,7 @@ class SaveGameMixin:
         contract_board = validate_board(raw_board, missions, systems)
         sector_activity = validate_activity(data.get("sector_activity", empty_activity() if version < 16 else None), systems)
         campaign = validate_campaign(data.get("campaign", default_campaign() if version < 20 else None))
+        statistics = validate_statistics(data.get("statistics", empty_statistics() if version < 21 else None))
         trophies = validate_trophies(data.get("trophies", empty_trophies() if version < 19 else None), player)
         market_stock = validate_market_stock(data.get("market_stock", empty_market_stock() if version < 17 else None), systems, sector_activity["jumps"])
         session = data.get("session_id", str(uuid.uuid4()))
@@ -330,7 +335,7 @@ class SaveGameMixin:
         return dict(systems=systems, current_system=current, player=player, missions=missions,
                     system_states=states, entities=decoded[systems[current].system_id],
                     rng_state=rng_state, waypoint=waypoint, play_seconds=play_seconds,
-                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, trophies=trophies, campaign=campaign)
+                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, trophies=trophies, campaign=campaign, statistics=statistics)
 
     def load_game(self, path=None):
         if path is None:
@@ -384,6 +389,8 @@ class SaveGameMixin:
         self.show_map = False
         self.session_active = True
         self.autosave_elapsed = 0.0
+        self.distance_carry = 0.0
+        self.check_achievements()
         self.state = "station" if self.docked else "flight"
         self.pending_confirmation = None
         self.suppress_fire = True
@@ -428,6 +435,8 @@ class SaveGameMixin:
         self.sector_activity = empty_activity()
         self.market_stock_state = empty_market_stock()
         self.trophies = empty_trophies()
+        self.statistics = empty_statistics()
+        self.distance_carry = 0.0
         self.docked = False
         self.show_map = False
         self.scan_ring = 0.0
