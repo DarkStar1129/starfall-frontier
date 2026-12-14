@@ -18,14 +18,19 @@ from interface import CYAN, DIM, GREEN, RED, WHITE, YELLOW
 
 IRONMAN_SLOT = 'ironman'
 DIFFICULTY_ORDER = ('relaxed', 'standard', 'hard')
+# damage: hostile damage multiplier; lead: how far ahead of a moving ship hostiles aim (0-1);
+# recovery_fee: multiplier on the credit fee for recovering a lost ship (combat.recovery_fee);
+# wreck_share: unreserved cargo left in the wreck; reward_bonus: extra mission credits.
 DIFFICULTIES = {
-    'relaxed': dict(name='Relaxed', damage=0.6, wreck_share=0.25, reward_bonus=0.0,
-                    text='Hostiles hit 40% softer; a lost ship leaves a quarter of its cargo behind.'),
-    'standard': dict(name='Standard', damage=1.0, wreck_share=0.5, reward_bonus=0.0,
-                     text='The balance the game was built around; a lost ship leaves half its cargo behind.'),
-    'hard': dict(name='Hard', damage=1.4, wreck_share=0.75, reward_bonus=0.25,
-                 text='Hostiles hit 40% harder; a lost ship leaves three quarters of its cargo behind; '
-                      'missions pay 25% more credits.'),
+    'relaxed': dict(name='Relaxed', damage=0.6, lead=0.0, recovery_fee=0.5, wreck_share=0.25, reward_bonus=0.0,
+                    text='Hostiles hit 40% softer and fire where you are now. Recovering a lost ship costs half; '
+                         'a quarter of its cargo stays in the wreck.'),
+    'standard': dict(name='Standard', damage=1.0, lead=0.5, recovery_fee=1.0, wreck_share=0.5, reward_bonus=0.0,
+                     text='The intended balance. Hostiles partly lead their shots; a lost ship leaves half its '
+                          'cargo behind.'),
+    'hard': dict(name='Hard', damage=1.4, lead=1.0, recovery_fee=1.5, wreck_share=0.75, reward_bonus=0.25,
+                 text='Hostiles hit 40% harder and fully lead their shots. Recovery costs 50% more, a lost ship '
+                      'leaves 3/4 of its cargo, and missions pay 25% more.'),
 }
 
 

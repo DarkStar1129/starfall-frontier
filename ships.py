@@ -228,7 +228,8 @@ class Enemy:
         self.alive = True
         self.hit_flash = 0.0
 
-    def update(self, dt: float, player: Player, damage_scale=1.0) -> Tuple[Optional[Projectile], List["Enemy"], List[Mine]]:
+    def update(self, dt: float, player: Player, damage_scale=1.0, lead=0.0) -> Tuple[Optional[Projectile], List["Enemy"], List[Mine]]:
+        """Move, act and maybe fire. `lead` (0-1) is how far ahead of a moving target shots are aimed."""
         to_player = player.pos - self.pos
         dist = to_player.length()
         if not self.alive or player.hull <= 0:
@@ -298,30 +299,42 @@ class Enemy:
         self.hit_flash = max(0, self.hit_flash - dt)
 
         shot = None
+        aim = self.aim_direction(player, to_player, lead)
         # Beamships visibly charge before firing.
         if self.behavior in ("beamer", "boss_cult", "forge_warden") and dist < self.fire_range:
             if self.charge_time > 0:
                 self.charge_time -= dt
                 if self.charge_time <= 0:
-                    shot = self.make_projectile(direction, charge_bonus=1.65)
+                    shot = self.make_projectile(aim, charge_bonus=1.65)
                     base_delay = (1.5 if self.hull > self.hull_max*.5 else .9) if self.kind == "forge_warden" else WEAPONS[self.weapon_id]["cooldown"] * self.cooldown_mult + 1.0
                     self.cooldown = enemy_fire_delay(base_delay, self.boss)
             elif self.cooldown <= 0:
                 self.charge_time = (1.1 if self.hull > self.hull_max*.5 else .7) if self.kind == "forge_warden" else .75 if not self.boss else .55
         elif dist < self.fire_range and self.cooldown <= 0:
-            shot = self.make_projectile(direction)
+            shot = self.make_projectile(aim)
             self.cooldown = enemy_fire_delay(WEAPONS[self.weapon_id]["cooldown"] * self.cooldown_mult, self.boss)
             if self.boss and random.random() < 0.38:
                 # Boss spread shot: return one now, spawn extras by special summons not here.
                 pass
         return shot, summons, mines
 
+    def aim_direction(self, target, offset: Vec2, lead: float) -> Vec2:
+        """Unit vector to fire along: straight at the target, or `lead` of the way to where it will be."""
+        velocity = getattr(target, 'vel', None)
+        if lead <= 0 or velocity is None or not velocity.length_squared():
+            return normalized(offset)
+        flight = offset.length() / max(1.0, self.projectile_speed())
+        return normalized(offset + Vec2(velocity) * flight * min(1.0, lead))
+
+    def projectile_speed(self) -> float:
+        return WEAPONS[self.weapon_id]["speed"] * (0.9 if self.weapon_id == "plasma_launcher" else 1.0)
+
     def make_projectile(self, direction: Vec2, charge_bonus: float = 1.0) -> Projectile:
         data = WEAPONS[self.weapon_id]
         spread = 0.03 if self.boss else 0.08
         aim = direction.rotate_rad(random.uniform(-spread, spread))
         dmg = data["damage"] * self.damage_mult * charge_bonus
-        spd = data["speed"] * (0.9 if self.weapon_id == "plasma_launcher" else 1.0)
+        spd = self.projectile_speed()
         life = data["range"] / max(1, spd)
         radius = 6 if self.weapon_id in ("missile_rack", "plasma_launcher") else 4
         return Projectile(self.pos + aim * (self.radius + 6), aim * spd, dmg, "enemy", data["color"], life, radius, self.weapon_id)

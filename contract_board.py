@@ -20,9 +20,11 @@ import math
 import random
 from collections import Counter
 
+from game_data import contract_pay
 from industry import SELL_PRICES
 from interface import YELLOW
 from logistics import MATERIALS
+from market import stock_limit
 from route_planner import JUMP_REACH, jump_cost
 from special_contracts import validate_terms
 
@@ -219,7 +221,7 @@ class ContractBoardMixin:
             required = 2 + system.difficulty // 2 + rng.randint(0, 1)
             intel = (f'Station sensors count {seen[target]} {name}s active in {system.name}.' if seen
                      else f'{system.name} is uncharted; expect {name} patrols.')
-            reward = {'credits': 55 * required + 50 * system.difficulty + self.travel_bonus(station, system),
+            reward = {'credits': contract_pay(55 * required + 50 * system.difficulty) + self.travel_bonus(station, system),
                       'research_data': 1 + system.difficulty // 2}
             return self.mission_factory(mission_id, f'Bounty: {name}s', f'{intel} Destroy {required} of them.',
                                         'kill', target, required, reward, system.system_id)
@@ -238,11 +240,17 @@ class ContractBoardMixin:
             target = rng.choice(pool)
             intel = (f'Survey logs place an unresolved {target} in {system.name}.' if known
                      else f'{article(target).title()} {target} was reported in uncharted {system.name}.')
-            reward = {'credits': 150 + 100 * system.difficulty + self.travel_bonus(station, system),
+            reward = {'credits': contract_pay(150 + 100 * system.difficulty) + self.travel_bonus(station, system),
                       'scrap': 4 + 2 * system.difficulty}
             return self.mission_factory(mission_id, f'Survey: {target}', f'{intel} Find and resolve it.',
                                         'site', target, 1, reward, system.system_id)
         return None
+
+    def wanted_goods(self, destination):
+        """Goods a delivery may ask for: ones the destination station is short of and does not sell,
+        so a contract cannot be filled by buying the cargo where it is handed in."""
+        short = [k for k in DELIVERY_GOODS if not stock_limit(k, self.station_sell_price(k, destination.system_id))]
+        return short or list(DELIVERY_GOODS)
 
     def make_delivery_offer(self, rng, station, mission_id):
         others = [s for s in self.systems if s.has_station and s.system_id != station.system_id]
@@ -250,7 +258,7 @@ class ContractBoardMixin:
             return None
         near = [s for s in others if math.hypot(s.x - station.x, s.y - station.y) <= OFFER_RANGE]
         destination = rng.choice(near or sorted(others, key=lambda s: math.hypot(s.x - station.x, s.y - station.y))[:1])
-        good = rng.choice(DELIVERY_GOODS)
+        good = rng.choice(self.wanted_goods(destination))
         bulk = good in ('ore', 'scrap')
         required = (rng.randint(6, 12) + 2 * destination.difficulty) if bulk else (rng.randint(3, 5) + destination.difficulty)
         label = good.replace('_', ' ')

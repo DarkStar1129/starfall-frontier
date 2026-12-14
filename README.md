@@ -1,10 +1,40 @@
-# Starfall Frontier v3.35 — Statistics and achievements
+# Starfall Frontier v3.36 — Economy and balance pass
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.35 player’s guide](docs/Starfall_Frontier_v3.35_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.36 player’s guide](docs/Starfall_Frontier_v3.36_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Economy and balance pass
+
+v3.36 rebalances credits after a headless simulation of every way to earn them
+(see `tools/economy_sim.py` under Checks). Before this release, hunting patrols
+for loot paid several times more than contracts, and difficulty barely changed
+income.
+
+- **Contracts pay 50% more.** Bounty, survey, escort and strike contracts and
+  the standing missions pay 1.5 times their old base credits (the round-trip
+  fuel bonus is unchanged). Haulage still pays by the destination price.
+- **Combat loot is trimmed.** A destroyed ship drops 2–4 loot items at any
+  threat (it used to be 2–4 plus the system difficulty), credit drops are
+  smaller and part/scrap/ore drops grow more slowly with threat. Research data
+  and alien fragments are scaled up so their yield per kill is unchanged.
+- **Hostiles lead their shots** on Standard (half way) and Hard (fully): they
+  aim where a ship flying straight will be. On Relaxed they still fire where
+  you are. Change direction to make them miss.
+- **Recovering a lost ship costs credits:** 60 + 20 × system difficulty (half
+  on Relaxed, +50% on Hard), never more than you have, on top of the existing
+  surplus-scrap tow.
+- **Haulage and rush deliveries only ask for goods the destination is short
+  of**, so they can no longer be filled by buying the cargo where it is handed in.
+- **Fuel safety.** The travel confirmation warns when a jump would leave you
+  too few credits to reach any station from there, and a ship that cannot
+  afford any jump to a station gets a **free emergency tow** to the cheapest
+  one (shown as `free tow` in Travel).
+
+Saves are unchanged (format 21). Contracts already on a board keep the reward
+they were posted with.
 
 ## Statistics and achievements
 
@@ -82,11 +112,11 @@ files are unchanged (format 20).
 **New game** now opens a campaign screen: choose **Relaxed**, **Standard** or
 **Hard**, optionally turn **Ironman** on, then **Start**.
 
-| Difficulty | Hostile damage | Cargo left in your wreck | Mission credits |
-|---|---|---|---|
-| Relaxed | 60% | a quarter | as posted |
-| Standard | 100% | half | as posted |
-| Hard | 140% | three quarters | +25% bonus on claim |
+| Difficulty | Hostile damage | Hostile aim | Recovery fee | Cargo left in your wreck | Mission credits |
+|---|---|---|---|---|---|
+| Relaxed | 60% | where you are | half | a quarter | as posted |
+| Standard | 100% | half-way lead | standard | half | as posted |
+| Hard | 140% | full lead | +50% | three quarters | +25% bonus on claim |
 
 Outside ironman, **Pause > Difficulty** cycles the three at any time. The
 choice is saved with the campaign; older saves load as Standard.
@@ -167,6 +197,11 @@ Press **G** in flight to open **Travel / sector map**, then select a destination
 If you are too far from a station or jump beacon, click **Approach departure
 point**. When you arrive, press **G** again, click **Travel**, and confirm the
 credit cost. The Travel toolbar button opens the same menu.
+
+The confirmation warns when the jump would leave too few credits to reach any
+station from the destination. If you are ever stuck in a system without a
+station and cannot afford a jump to one, the cheapest station is listed as
+**free tow**: an emergency tow there costs nothing.
 
 The flight hint, boundary hint, and toolbar show your actual assigned key.
 Change **Travel / sector map** in Controls to remap it; the new binding persists
@@ -432,16 +467,18 @@ use the damage rebalance immediately, without restarting the campaign.
 At zero hull, your ship is destroyed: hull stays at zero, movement/weapons and
 extraction stop, and a visible 2.5-second emergency-recovery countdown starts.
 Further hits cannot restart this timer. Recovery restores the ship at the current
-system's station/beacon entry point and costs **up to 10 surplus scrap**.
-No debt is created if you have fewer than 10 surplus scrap.
+system's station/beacon entry point and costs a **recovery fee of 60 + 20 ×
+system difficulty credits** (half on Relaxed, +50% on Hard) plus **up to 10
+surplus scrap**. No debt is created: you never pay more credits or scrap than
+you have.
 
-**Your wreck.** Half of the remaining unreserved trade cargo (ore, scrap and
+**Your wreck.** Half (a quarter on Relaxed, three quarters on Hard) of the remaining unreserved trade cargo (ore, scrap and
 ship parts) stays behind where you were destroyed, and a waypoint marks it.
 Ore is left in an ore pod you recover with a mining tool; everything else is in
 one salvage wreck you recover with a salvage tool. Both glow cyan, are listed
 in Nav as "Your wreck", and stay in that system (also in saves) until you
-strip them. Materials with fewer than 2 units to leave behind stay aboard. Silent Forge reserves, research data, alien fragments, credits,
-equipment, unlocks and station stock are never dropped.
+strip them. Materials with fewer than 2 units to leave behind stay aboard. Silent Forge reserves, research data, alien fragments, credits
+(apart from the recovery fee), equipment, unlocks and station stock are never dropped.
 
 Recovery clears incoming projectiles and nearby mines, then provides a visible
 **five-second recovery shield**. Use that time to move or dock. Esc pauses the
@@ -568,7 +605,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.35 writes save format 21 and imports formats 2–21** (v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.36 writes save format 21 and imports formats 2–21** (v3.35 also wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -678,7 +715,8 @@ of its mission board, labelled `Contract:` (standing missions are labelled
   systems name that system's usual patrols.
 - **Survey**: an unresolved site that exists in a nearby visited system, or a
   site type an uncharted system can contain.
-- **Haulage**: ore, scrap or ship parts to deliver to another station. Hand it
+- **Haulage**: ore, scrap or ship parts that another station is short of (it
+  never asks for goods the destination sells). Hand it
   in at that station from your hold plus its hangar; Silent Forge reserves are
   never taken. Kill and survey contracts can still be claimed at any station.
 - **Special**: one escort, rush delivery or strike (below).
@@ -1551,9 +1589,25 @@ bash check.sh --install-hook   # run the checks before every git push
 
 Linting is expected to be clean: any pyflakes warning fails the check.
 
+**Economy simulation.** `tools/economy_sim.py` plays scripted runs headless
+against the real game code (a simple autopilot flies, fights, mines, salvages,
+trades and runs contracts) and reports credits per hour by activity and
+difficulty. It also checks for trade loops that make money, deliveries that
+can be filled at the destination, the finite ore and salvage in the sector, and
+the average value of a kill. Each run uses its own temporary data folder.
+
+```sh
+.venv/bin/python tools/economy_sim.py --static-only      # prices and exploit checks (seconds)
+.venv/bin/python tools/economy_sim.py --minutes 30 --seeds 3 --json report.json
+```
+
+The autopilot is quicker than most players (about 200 kills an hour), so read
+the numbers as a comparison between activities rather than what a player earns.
+
 | File | Purpose |
 |---|---|
 | `check.sh` | Local checks: compile, pyflakes, unit tests, smoke test |
+| `tools/economy_sim.py` | Headless economy simulation and exploit checks (not used by the game) |
 | `main.py` | `Game` class: startup, main loop, input, per-frame update and drawing; command-line options |
 | `game_data.py` | Window/world size, colors, and the weapon, module, hull, enemy, research and loot tables |
 | `utils.py` | Small math, drawing and formatting helpers |

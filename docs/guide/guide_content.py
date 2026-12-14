@@ -238,7 +238,10 @@ def content(d):
             ('p', 'Jump fees depend on chart distance and destination difficulty, so a return trip can cost a '
                   'different amount. Travel clears the local target, waypoint, and flight command. Visited systems '
                   'retain their encounters, resource stocks, scan intel, and any wreck you left. They do not stay '
-                  'quiet for long: see A living sector.')),
+                  'quiet for long: see A living sector.'),
+            ('note', '<b>Fuel safety:</b> the confirmation warns when a jump would leave you too few credits to reach '
+                     'any station from the destination. If you are stuck without a station and cannot afford a jump '
+                     'to one, Travel lists the cheapest station as <b>free tow</b>: the emergency tow costs nothing.')),
 
         chapter('Route planner', 'Plan a multi-system expedition',
             ('steps', [
@@ -619,14 +622,15 @@ def content(d):
             ('p', '<b>Before a fight:</b> scan the site, repair, check energy recovery, select a weapon, and keep a '
                   'return route in mind. Save before activating a boss. Avoid opening several encounters at once, '
                   'particularly in a slow industrial hull.'),
-            ('p', '<b>During a fight:</b> strafe across incoming fire, watch charged attacks, and focus dangerous '
+            ('p', '<b>During a fight:</b> change direction often: on Standard hostiles aim half way ahead of a ship '
+                  'flying straight, and on Hard fully ahead (on Relaxed they fire where you are). Watch charged attacks, and focus dangerous '
                   'reinforcements or summoners. Normal hostiles disengage outside 1,100 m; bosses use 1,400 m. '
                   'Reinforcement calls have delays and a live-encounter cap.'),
             ('table', ['State', 'What happens'], [
                 ('Hull reaches zero', 'Hull stays at zero. Flight, weapons, and extraction stop; a 2.5-second emergency-recovery countdown begins.'),
-                ('Emergency recovery', 'The ship returns to the current system station/beacon entry point, restored. Up to 10 surplus scrap pays the towing cost.'),
-                ('Your wreck', 'Half of your remaining unreserved trade cargo (ore, scrap, ship parts) stays where you were destroyed, marked by a waypoint.'),
-                ('What is retained', 'The other half of that cargo, mission reserves, research data, fragments, samples, credits, equipment, unlocks, and station stock.'),
+                ('Emergency recovery', 'The ship returns to the current system station/beacon entry point, restored. A recovery fee of 60 + 20 x system difficulty credits (half on Relaxed, +50% on Hard) and up to 10 surplus scrap pay for it; never more than you have.'),
+                ('Your wreck', 'Half of your remaining unreserved trade cargo (ore, scrap, ship parts) stays where you were destroyed, marked by a waypoint: a quarter on Relaxed, three quarters on Hard.'),
+                ('What is retained', 'The rest of that cargo, mission reserves, research data, fragments, samples, credits after the fee, equipment, unlocks, and station stock.'),
                 ('Recovery shield', 'Five seconds of protection; incoming projectiles and nearby mines are cleared. Use the time to dock or move.'),
                 ('Saving and pausing', 'Esc pauses the countdown. Recovery state and wrecks are saved and loaded.'),
             ], [1.2, 3.6]),
@@ -642,7 +646,8 @@ def content(d):
             ('p', 'Open <b>Mission board [3]</b>. Each station posts four <b>contracts</b> above its standing missions, '
                   'built from what the sector really holds: a <b>bounty</b> on hostiles flying in a nearby system, a '
                   '<b>survey</b> of a site that exists there (or one an uncharted system can contain), a '
-                  '<b>haulage</b> run of ore, scrap or parts to another station, and one <b>special contract</b> '
+                  '<b>haulage</b> run of ore, scrap or parts to another station that is short of them (never goods '
+                  'it sells), and one <b>special contract</b> '
                   '(next chapter).'),
             ('p', 'Rewards include the round-trip fuel. Offers refresh after three jumps; accepted contracts stay at the '
                   'top of every board until claimed. You can hold four open contracts at once. Haulage is handed in at '
@@ -856,14 +861,14 @@ def content(d):
             ('p', 'New game opens a campaign screen. Pick a difficulty, optionally turn Ironman on, and select Start. '
                   'Back returns to the main menu without starting anything.'),
             ('image', 'new_campaign', 'The new campaign screen with Hard and Ironman selected.'),
-            ('table', ['Difficulty', 'Hostile damage', 'Cargo left in your wreck', 'Mission credits'], [
-                ('Relaxed', '60%', 'A quarter', 'As posted'),
-                ('Standard', '100%', 'Half', 'As posted'),
-                ('Hard', '140%', 'Three quarters', '+25% bonus when claimed'),
-            ], [1.1, 1.2, 1.7, 1.6]),
+            ('table', ['Difficulty', 'Hostile damage', 'Hostile aim', 'Recovery fee', 'Cargo left in your wreck', 'Mission credits'], [
+                ('Relaxed', '60%', 'Where you are', 'Half', 'A quarter', 'As posted'),
+                ('Standard', '100%', 'Half-way lead', 'Standard', 'Half', 'As posted'),
+                ('Hard', '140%', 'Full lead', '+50%', 'Three quarters', '+25% bonus when claimed'),
+            ], [1, 1, 1.1, 1, 1.3, 1.5]),
             ('p', 'Outside ironman, Pause &gt; Difficulty switches between the three at any time and takes effect at '
                   'once. The difficulty is saved with the campaign and shown in the save browser when it is not '
-                  'Standard. Saves from before this release load as Standard.'),
+                  'Standard. Saves from before v3.32 load as Standard.'),
             ('p', '<b>Ironman</b> keeps one save, the Ironman campaign slot, which the game writes at every autosave '
                   'checkpoint even when autosaves are switched off, and whenever you quit or use Pause &gt; Main menu. '
                   'Manual saves, Quicksave, F9 and the load browser are off while it runs, and its difficulty is locked. '

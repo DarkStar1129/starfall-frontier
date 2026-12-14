@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Tuple
 from contract_board import MAX_OPEN_OFFERS, is_offer
 from game_data import CYAN, DIM, GREEN, MODULES, RED, RESEARCH_NODES, Vec2, WEAPONS, WORLD_H, WORLD_W, YELLOW
 from reputation import mission_faction
-from route_planner import JUMP_REACH, REVEAL_RADIUS, jump_cost
+from route_planner import JUMP_REACH, REVEAL_RADIUS
 
 
 class StationMixin:
@@ -173,7 +173,8 @@ class StationMixin:
         if not target.discovered and current_distance > JUMP_REACH:
             self.notify("System is too far or undiscovered. Accept missions or explore adjacent routes.", 3, RED)
             return
-        fuel_cost = jump_cost(current, target)
+        tow = index == self.emergency_tow_target()
+        fuel_cost = self.jump_fare(index)
         if self.player.credits < fuel_cost:
             self.notify(f"Need {fuel_cost} credits for fuel and docking fees.", 2.5, RED); return
         self.store_current_system_state()
@@ -210,3 +211,5 @@ class StationMixin:
         self.advance_route()
         self.autosave("system travel")
         self.notify(f"Jumped to {target.name}. Difficulty {target.difficulty}, Faction {target.faction}, Hazard {target.hazard}.", 4, CYAN)
+        if tow:
+            self.notify(f"Emergency tow to {target.name}: no charge. Sell cargo or take a contract to refuel.", 5, YELLOW)

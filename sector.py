@@ -8,7 +8,7 @@ from expedition import add_expedition_sites
 from exploration import add_discovery_sites
 from game_data import (
     CYAN, DIM, ENEMY_STATS, GREEN, LOOT_TABLES, ORANGE, RED, SYSTEM_NAMES, Vec2, WORLD_H, WORLD_W,
-    YELLOW)
+    YELLOW, contract_pay)
 from industry import add_resource_sites
 from objects import Loot
 from scan_intel import describe_plan
@@ -121,10 +121,10 @@ class SectorMixin:
             # one kill mission and one site mission for each station-bearing system and nearby starter systems
             if sys.has_station or sys.difficulty <= 2:
                 enemy_target = self.enemy_for_system(sys)
-                reward = {"credits": 140 + sys.difficulty * 95, "research_data": 2 + sys.difficulty}
+                reward = {"credits": contract_pay(140 + sys.difficulty * 95), "research_data": 2 + sys.difficulty}
                 self.missions.append(Mission(f"kill_{sys.system_id}", f"Suppress {ENEMY_STATS[enemy_target]['name']}s", f"Destroy hostile {ENEMY_STATS[enemy_target]['name']} ships in {sys.name}.", "kill", enemy_target, 3 + sys.difficulty, reward, sys.system_id))
                 site_target = rng.choice(["Pirate Ambush Zone", "Drone Mining Complex", "Cult Signal Shrine", "Ancient Ruin", "Abandoned Wreck"])
-                reward2 = {"credits": 180 + sys.difficulty * 115, "scrap": 5 + sys.difficulty * 2, "research_data": 2 + sys.difficulty}
+                reward2 = {"credits": contract_pay(180 + sys.difficulty * 115), "scrap": 5 + sys.difficulty * 2, "research_data": 2 + sys.difficulty}
                 self.missions.append(Mission(f"site_{sys.system_id}", f"Clear {site_target}", f"Find and resolve a {site_target} in {sys.name}.", "site", site_target, 1, reward2, sys.system_id))
         self.missions = self.missions[:22]
 
@@ -140,7 +140,11 @@ class SectorMixin:
         self.enemies.append(Enemy(kind, pos, threat))
 
     def spawn_loot_bundle(self, pos: Vec2, table: str, threat: int, bonus: int = 0) -> None:
-        drops = random.randint(2, 4) + threat + bonus
+        # Economy pass (v3.36): the number of drops no longer grows with threat and sellable amounts
+        # grow slowly, so combat loot no longer outearns contracts. Research data and alien fragments
+        # are scaled up to keep their average yield per kill what it was before.
+        drops = random.randint(2, 4) + bonus
+        research_scale = (3 + threat) / 3
         for _ in range(drops):
             kind = weighted_choice(LOOT_TABLES.get(table, LOOT_TABLES["cache"]))
             rarity = "common"
@@ -149,17 +153,17 @@ class SectorMixin:
                 amount = 1
             elif kind == "alien_fragments":
                 rarity = "epic" if threat >= 4 else "rare"
-                amount = random.randint(1, 3) + threat // 2
+                amount = max(1, round((random.randint(1, 3) + threat // 2) * research_scale))
             elif kind == "research_data":
                 rarity = "rare"
-                amount = random.randint(1, 4) + threat // 2
+                amount = max(1, round((random.randint(1, 4) + threat // 2) * research_scale))
             elif kind in ("weapon_parts", "engine_parts", "shield_parts"):
                 rarity = "uncommon"
-                amount = random.randint(2, 8) + threat
+                amount = random.randint(1, 5) + threat // 2
             elif kind == "credits":
-                amount = random.randint(18, 48) * max(1, threat)
+                amount = random.randint(8, 20) * max(1, threat)
             else:
-                amount = random.randint(2, 9) + threat
+                amount = random.randint(2, 6) + threat // 2
             self.loot.append(Loot(kind, amount, Vec2(pos) + Vec2(random.uniform(-40, 40), random.uniform(-40, 40)), rarity, Vec2(random.uniform(-80, 80), random.uniform(-80, 80))))
 
     def activate_poi(self, poi: POI) -> None:

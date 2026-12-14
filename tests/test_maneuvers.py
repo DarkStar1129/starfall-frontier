@@ -89,7 +89,7 @@ class ManeuverTests(unittest.TestCase):
 
     def test_moving_target_follow_uses_target_velocity_and_speed_limit(self):
         self.g.player.pos=main.Vec2(2400,2200);e=self.enemy();e.vel=main.Vec2(40,20)
-        def move(dt, player, damage_scale=1.0):
+        def move(dt, player, damage_scale=1.0, lead=0.0):
             e.pos+=e.vel*dt
             return None,[],[]
         with patch.object(e,'update',side_effect=move):
