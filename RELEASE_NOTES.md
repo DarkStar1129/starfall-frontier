@@ -1,3 +1,33 @@
+# v3.36 — economy and balance pass
+
+Save format unchanged (21). Contracts already posted keep their rewards.
+
+- A new headless simulator, `tools/economy_sim.py`, measures credits per hour
+  for contracts, patrol hunting, mining, salvage and trading on each difficulty
+  and checks for exploits. Before this pass, hunting patrols for loot paid more
+  than running contracts, and difficulty barely changed income.
+- Bounty, survey, escort and strike contracts and the standing missions pay 1.5
+  times their base credits (travel bonuses unchanged).
+- Combat loot: 2-4 drops per kill at any threat (was 2-4 plus the system
+  difficulty); smaller credit drops; part, scrap and ore drops grow more slowly
+  with threat. Research data and alien fragments per kill are unchanged on
+  average.
+- Hostiles lead their shots: half way on Standard, fully on Hard; Relaxed is
+  unchanged. Circling a hostile at full speed no longer dodges every shot.
+- Recovering a lost ship costs 60 + 20 x system difficulty credits (half on
+  Relaxed, +50% on Hard), never more than you have.
+- Haulage and rush deliveries only ask for goods the destination does not sell,
+  so they cannot be filled by buying the cargo at the hand-in station.
+- Travel warns when a jump would leave too few credits to reach a station from
+  the destination, and a ship that cannot afford any jump to a station gets a
+  free emergency tow to the cheapest one.
+- The destruction screen states the recovery fee and the wreck share for the
+  current difficulty (it always said "half" before).
+- Simulated results (bot pilot, 30-minute runs, credits per hour, Standard):
+  contracts 54,900 -> 36,500; patrol hunting 55,300 -> 15,200; mining 23,800 ->
+  20,400 (finite deposits); salvage 19,700 -> 12,800; trading about 5,000.
+- Player's guide: now `docs/Starfall_Frontier_v3.36_Players_Guide.pdf`.
+
 # v3.35 — statistics and achievements
 
 Save format 21 (adds campaign statistics). v3.34 and older cannot read

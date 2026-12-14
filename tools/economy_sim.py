@@ -136,6 +136,8 @@ class Bot:
         self.clock += DT
         if g.player.credits > before:
             self.ledger['loot credits'] += g.player.credits - before
+        elif g.player.credits < before:
+            self.ledger['recovery fees'] -= before - g.player.credits
         if alive:
             self.events['damage_taken'] += max(0, health - g.player.hull - g.player.shield)
         if alive and g.player.hull <= 0:
@@ -691,22 +693,16 @@ def same_station_loop(g):
 
 
 def delivery_check(g):
-    """Delivery contracts whose goods can be bought at the destination for less than the reward."""
+    """Delivery contracts that could be filled by buying the goods at the destination itself.
+
+    Delivery offers only ask for goods the destination does not sell, so this list should be empty.
+    """
     rows = []
-    for a in stations(g):
-        for b in stations(g):
-            if a is b:
-                continue
-            for key in SELL_PRICES:
-                price_b = g.station_sell_price(key, b.system_id)
-                if not stock_limit(key, price_b):
-                    continue
-                req = 10 if key in ('ore', 'scrap') else 5
-                reward = round(req * price_b * 1.6) + 2 * jump_cost(a, b)
-                cost = req * round(price_b * BUY_MARKUP) + jump_cost(a, b)
-                rows.append({'accept_at': a.name, 'deliver_to': b.name, 'good': key, 'units': req,
-                             'reward': reward, 'buy_at_destination_cost': cost, 'profit': reward - cost})
-    rows.sort(key=lambda r: r['profit'], reverse=True)
+    for b in stations(g):
+        for key in g.wanted_goods(b):
+            price_b = g.station_sell_price(key, b.system_id)
+            if stock_limit(key, price_b):
+                rows.append({'deliver_to': b.name, 'good': key, 'sold_there_at': round(price_b * BUY_MARKUP)})
     return rows
 
 
@@ -820,10 +816,7 @@ def main(argv=None):
         print(f'  {row["good"]:13s} {row["buy_at"]:12s} -> {row["sell_at"]:12s} +{row["margin"]}/u x{row["shelf"]} '
               f'- fuel {row["fuel"]} = {row["net_per_full_shelf"]}')
     print(f'Same-station buy/sell profits: {len(report["static"]["same_station_profit"])}')
-    print('Delivery contracts filled by buying at the destination (best cases):')
-    for row in report['static']['delivery_at_destination'][:5]:
-        print(f'  {row["units"]} {row["good"]} {row["accept_at"]} -> {row["deliver_to"]}: reward {row["reward"]}, '
-              f'cost {row["buy_at_destination_cost"]}, profit {row["profit"]}')
+    print(f'Delivery contracts that can be filled at the destination: {len(report["static"]["delivery_at_destination"])}')
     dep = report['static']['deposits']
     print(f'Finite deposits in the sector: mining worth {dep["base_value"]["mining"]} cr, '
           f'salvage worth {dep["base_value"]["salvage"]} cr at base prices ({dep["units"]})')

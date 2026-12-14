@@ -24,7 +24,7 @@ import random
 
 import pygame
 
-from game_data import CYAN, GREEN, ORANGE, RED, Vec2, WORLD_H, WORLD_W, YELLOW
+from game_data import CYAN, GREEN, ORANGE, RED, Vec2, WORLD_H, WORLD_W, YELLOW, contract_pay
 from rendering import draw
 from utils import rotate_sprite
 
@@ -146,7 +146,7 @@ class SpecialContractsMixin:
         self.contract_board['terms'][mission_id] = {
             'kind': 'escort', 'state': 'waiting', 'start': [start.x, start.y], 'end': [end.x, end.y],
             'pos': [start.x, start.y], 'hull': float(hull), 'hull_max': float(hull), 'waves': 0}
-        reward = {'credits': 240 + 110 * station.difficulty, 'research_data': 1 + station.difficulty // 2}
+        reward = {'credits': contract_pay(240 + 110 * station.difficulty), 'research_data': 1 + station.difficulty // 2}
         return self.mission_factory(
             mission_id, f'Escort: freighter out of {station.name}',
             f'A freighter at {station.name} station needs an escort to the outer lane. Undock and fly close to it to '
@@ -155,12 +155,11 @@ class SpecialContractsMixin:
 
     def make_rush_offer(self, rng, station, mission_id):
         from route_planner import JUMP_REACH, jump_cost
-        from contract_board import DELIVERY_GOODS
         others = [s for s in self.systems if s.has_station and s.system_id != station.system_id]
         if not others:
             return None
         destination = min(rng.sample(others, min(3, len(others))), key=lambda s: math.hypot(s.x - station.x, s.y - station.y))
-        good = rng.choice(DELIVERY_GOODS)
+        good = rng.choice(self.wanted_goods(destination))
         bulk = good in ('ore', 'scrap')
         required = (rng.randint(5, 10) + destination.difficulty) if bulk else (rng.randint(2, 4) + destination.difficulty // 2)
         hops = max(1, math.ceil(math.hypot(destination.x - station.x, destination.y - station.y) / JUMP_REACH))
@@ -184,7 +183,7 @@ class SpecialContractsMixin:
             required = 3 + system.difficulty // 2
             limit = float(STRIKE_BASE_SECONDS + STRIKE_SECONDS_PER_KILL * required)
             name = self.enemy_name(target)
-            reward = {'credits': 80 * required + 70 * system.difficulty + self.travel_bonus(station, system),
+            reward = {'credits': contract_pay(80 * required + 70 * system.difficulty) + self.travel_bonus(station, system),
                       'research_data': 2 + system.difficulty // 2}
             self.contract_board['terms'][mission_id] = {'kind': 'strike', 'limit': limit, 'left': limit, 'started': False}
             return self.mission_factory(

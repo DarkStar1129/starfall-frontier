@@ -17,6 +17,10 @@ def is_player_wreck(poi):
 RECOVERY_SECONDS = 5.0
 # Half the incoming damage of v3.15/v3.16 at every difficulty.
 HOSTILE_DAMAGE = (.25, .30, .35, .40, .425)
+# Credits charged to recover a lost ship: base + step per system difficulty, times the
+# campaign difficulty's recovery_fee multiplier. Never more than the credits on hand.
+RECOVERY_FEE_BASE = 60
+RECOVERY_FEE_STEP = 20
 NORMAL_FIRE_DELAY = 2.4
 BOSS_FIRE_DELAY = 2.0
 
@@ -29,6 +33,14 @@ class CombatMixin:
     def hostile_damage_scale(self):
         difficulty = self.systems[self.current_system].difficulty
         return HOSTILE_DAMAGE[max(0,min(len(HOSTILE_DAMAGE)-1,difficulty-1))]*self.difficulty()['damage']
+
+    def hostile_lead(self):
+        return self.difficulty()['lead']
+
+    def recovery_fee(self):
+        """Credits a recovery here would cost (before the cap at the credits on hand)."""
+        base = RECOVERY_FEE_BASE + RECOVERY_FEE_STEP * self.systems[self.current_system].difficulty
+        return round(base * self.difficulty()['recovery_fee'])
 
     def take_hostile_damage(self, amount):
         return self.player.take_damage(amount*self.hostile_damage_scale())
@@ -64,6 +76,8 @@ class CombatMixin:
             return
         death=self.player.pos.copy()
         lost=self.player.respawn(protected_scrap=self.reserved_material('scrap'))
+        fee=min(self.recovery_fee(),max(0,self.player.credits))
+        self.player.credits-=fee
         dropped=self.leave_cargo_wreck(death)
         self.defeat_active=False
         # Clear incoming ordnance so recovery never starts inside a mine/projectile.
@@ -72,7 +86,7 @@ class CombatMixin:
         self.scan_ring=0
         self.suppress_fire=True
         self.audio.reset()
-        self.notify(f'Ship recovered at departure point. Towing cost {lost} surplus scrap. Recovery shield: 5 seconds.',9,CYAN)
+        self.notify(f'Ship recovered at departure point. Recovery fee {fee} credits; towing cost {lost} surplus scrap. Recovery shield: 5 seconds.',9,CYAN)
         if dropped:
             cargo=', '.join(f'{n} {k.replace("_"," ")}' for k,n in dropped.items())
             tools='Recover it with a salvage tool'+(' and a mining laser for the ore pod.' if 'ore' in dropped else '.')
@@ -126,7 +140,8 @@ class CombatMixin:
             draw.rect(self.screen,PANEL,(260,224,760,240),border_radius=14)
             self.text('SHIP DESTROYED',294,250,692,RED,self.big)
             self.text(f'Emergency recovery in {max(0,self.player.dead_timer):.1f}s',294,298,692,WHITE)
-            self.text('Tow cost: up to 10 surplus scrap. Half your other unreserved cargo stays in a wreck here to recover. Mission cargo, equipment, and station storage are protected.',294,341,692,DIM,self.small,3)
+            share={.25:'A quarter of',.5:'Half',.75:'Three quarters of'}.get(self.difficulty()['wreck_share'],'Part of')
+            self.text(f'Recovery fee: {min(self.recovery_fee(),max(0,self.player.credits))} credits and up to 10 surplus scrap. {share} your other unreserved cargo stays in a wreck here. Mission cargo, equipment, and station storage are protected.',294,341,692,DIM,self.small,3)
             self.text('Esc pauses recovery. Save / load remains available.',294,421,692,DIM,self.small)
         elif self.player.recovery_timer>0:
             self.text(f'Recovery shield: {self.player.recovery_timer:.1f}s',274,138,650,CYAN,self.small)

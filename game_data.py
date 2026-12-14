@@ -172,6 +172,14 @@ ENEMY_STATS: Dict[str, Dict[str, Any]] = {
 install_expedition_data(MODULES, ENEMY_STATS)
 install_reputation_data(MODULES)
 
+# Board contracts and sector missions pay their base credits times this (travel bonuses excluded).
+CONTRACT_PAY = 1.5
+
+
+def contract_pay(base):
+    return round(base * CONTRACT_PAY)
+
+
 LOOT_TABLES: Dict[str, List[Tuple[str, int]]] = {
     "raider": [("scrap", 38), ("credits", 28), ("weapon_parts", 18), ("research_data", 9), ("engine_parts", 7)],
     "drone": [("ore", 38), ("scrap", 32), ("engine_parts", 18), ("shield_parts", 7), ("research_data", 5)],

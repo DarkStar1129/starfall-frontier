@@ -367,7 +367,7 @@ class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin,
         new_mines: List[Mine] = []
         for enemy in self.enemies:
             old_charge = enemy.charge_time
-            shot, summons, mines = enemy.update(dt, self.enemy_target(enemy), self.hostile_damage_scale())
+            shot, summons, mines = enemy.update(dt, self.enemy_target(enemy), self.hostile_damage_scale(), self.hostile_lead())
             if enemy.boss and enemy.charge_time > old_charge:
                 self.play_sound("boss_charge", enemy.pos)
             if shot:

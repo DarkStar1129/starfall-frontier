@@ -69,6 +69,7 @@ class SpecialContractTests(unittest.TestCase):
     def test_boards_post_every_kind_with_its_terms(self):
         before = random.getstate()
         kinds = set()
+        self.g.session_id = 'fixed-board-seed'   # boards are seeded by session; keep this test deterministic
         for _ in range(12):
             self.g.refresh_contract_board(force=True)
             offers = self.g.contract_board['stations'][self.g.systems[0].system_id]['offers']

@@ -11,10 +11,44 @@ class TravelMixin:
     def departure_ready(self):
         return self.docked or self.player.pos.distance_to(self.home_contact().pos) <= DEPARTURE_RANGE
 
+    def emergency_tow_target(self):
+        """Index of the cheapest station to reach when the player is stranded, else None.
+
+        Stranded means: no station here and too few credits for any jump to a station.
+        The tow to that station is free, so running out of credits never strands a ship.
+        """
+        here = self.systems[self.current_system]
+        if here.has_station:
+            return None
+        fares = [(jump_cost(here, s), i) for i, s in enumerate(self.systems)
+                 if s.has_station and (s.discovered or math.hypot(s.x-here.x, s.y-here.y) <= JUMP_REACH)]
+        if not fares:
+            return None
+        fare, index = min(fares)
+        return index if self.player.credits < fare else None
+
+    def jump_fare(self, index):
+        """Credits a jump to systems[index] costs now: 0 for an emergency tow."""
+        if index == self.emergency_tow_target():
+            return 0
+        return jump_cost(self.systems[self.current_system], self.systems[index])
+
+    def stranding_warning(self, index):
+        """Warning text when a jump would leave too few credits to reach any station from there."""
+        target = self.systems[index]
+        if target.has_station:
+            return ''
+        left = self.player.credits - self.jump_fare(index)
+        fares = [jump_cost(target, s) for s in self.systems if s.has_station]
+        way_out = min(fares) if fares else 0
+        if left >= way_out:
+            return ''
+        return f'Warning: that leaves {left} credits; the cheapest jump from there to a station costs {way_out}.'
+
     def travel_details(self, index):
         target, current = self.systems[index], self.systems[self.current_system]
         distance = math.hypot(target.x-current.x, target.y-current.y)
-        cost = jump_cost(current,target)
+        cost = self.jump_fare(index)
         reachable = target.discovered or distance <= JUMP_REACH
         reason = ('Current system' if index == self.current_system else
                   'Explore nearer systems first' if not reachable else
@@ -49,7 +83,11 @@ class TravelMixin:
             self.ask('Approach departure point?', 'Travel requires a nearby station or jump beacon. Approach it now, then open Travel to confirm your destination? Movement keys cancel approach.', self.approach_departure)
         else:
             target=self.systems[index]
-            self.ask('Confirm sector travel',f'Travel to {target.name} for {cost} credits? Difficulty {target.difficulty}. Remaining credits: {self.player.credits-cost}.',lambda:self.jump_to_system(index))
+            if index == self.emergency_tow_target():
+                self.ask('Emergency tow',f'You cannot afford a jump to any station. Take a free emergency tow to {target.name}? Difficulty {target.difficulty}.',lambda:self.jump_to_system(index))
+                return
+            warning=self.stranding_warning(index)
+            self.ask('Confirm sector travel',f'Travel to {target.name} for {cost} credits? Difficulty {target.difficulty}. '+(warning or f'Remaining credits: {self.player.credits-cost}.'),lambda:self.jump_to_system(index))
 
     def menu_sector(self):
         self.page_panel('Sector travel', 'Select a destination, then Travel. Number keys 1-9, 0, -, = select routes. Esc returns.')
@@ -76,7 +114,7 @@ class TravelMixin:
             self.text(str(i+1),point.x-12,point.y+10,40,color,self.small)
             level,unrest,unrest_color=self.system_unrest(i)
             if level and reachable:draw.circle(self.screen,unrest_color,point,10,2)
-            label=f'{i+1}. {s.name if reachable else "Uncharted"} / D{s.difficulty} / '+(f'{unrest} / ' if level and reachable else '')+('Here' if i==self.current_system else f'{cost} cr' if reachable else 'Out of range')
+            label=f'{i+1}. {s.name if reachable else "Uncharted"} / D{s.difficulty} / '+(f'{unrest} / ' if level and reachable else '')+('Here' if i==self.current_system else 'free tow' if i==self.emergency_tow_target() else f'{cost} cr' if reachable else 'Out of range')
             self.button((542,136+i*37,658,33),label,lambda n=i:setattr(self,'sector_selection',n),accent=i==selected)
         target=self.systems[selected];cost,reachable,reason=self.travel_details(selected)
         self.text(target.name if reachable else 'Uncharted system',80,480,430,CYAN)

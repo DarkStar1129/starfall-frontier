@@ -1,4 +1,35 @@
-# Starfall Frontier v3.35 — validation
+# Starfall Frontier v3.36 — validation
+
+## v3.36 economy pass (2026-12-14 UTC)
+
+- `bash check.sh`: compile, lint, 456 tests and the smoke test passed.
+- Economy: 14 new tests (`tests/test_economy.py`) cover 2-4 loot drops at
+  every threat; research data per kill staying within 12% of its old average
+  at threat 1 and 5; the trimmed part and credit drop ceilings; bounty and
+  standing-mission credits using the 1.5x pay; the lead values per difficulty,
+  a fully led shot passing within 20 m of a moving ship while an unled one
+  misses by more than 60 m, and the game passing each difficulty's lead to
+  hostiles; the recovery fee per difficulty and system and its cap at the
+  credits on hand; haulage and rush offers at every station only naming goods
+  the destination does not sell; the stranding warning; and the free emergency
+  tow (offered only when broke outside a station system, listed in Travel,
+  confirmed in a dialog and charging nothing).
+- Two existing tests were adjusted: the maneuver test's stand-in for
+  `Enemy.update` accepts the new `lead` argument, and the special-contract
+  board test fixes its session seed (it was random, so about 1 run in 130
+  could see no rush offer in 12 refreshes and fail).
+- `tools/economy_sim.py --minutes 30 --seeds 3` (8 activities x 3
+  difficulties x 3 seeds) before and after the pass, credits per hour on
+  Standard: contracts 54,883 -> 36,503; patrol hunting 55,298 -> 15,153;
+  hunting while rarely dodging 51,242 -> 13,815; mining 23,803 -> 20,412;
+  salvage 19,736 -> 12,812; trading 4,996 (unchanged). Damage taken while
+  circling hostiles rose from about 340 to 4,200 per hour on Standard and
+  7,800 on Hard. The static checks report no same-station profit and no
+  delivery that can be filled at its destination.
+- The new campaign screen, destruction notice, Travel list with a free tow and
+  both travel dialogs were inspected at 130% text; the guide (52 pages) was
+  rebuilt and its changed pages checked.
+
 
 ## Local checks (2026-12-14 UTC)
 
