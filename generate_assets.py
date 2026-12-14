@@ -56,7 +56,7 @@ def asteroid(path, ore=False):
     img.save(path)
 
 def station(path):
-    img = Image.new("RGBA", (160,160), (0,0,0,0)); d=ImageDraw.Draw(img); c=80
+    img = Image.new("RGBA", (160,160), (0,0,0,0)); d=ImageDraw.Draw(img)
     d.ellipse((42,42,118,118), fill=(38,52,72,255), outline=COLORS["cyan"], width=3)
     d.rectangle((70,8,90,152), fill=(50,65,88,255), outline=COLORS["cyan"])
     d.rectangle((8,70,152,90), fill=(50,65,88,255), outline=COLORS["cyan"])

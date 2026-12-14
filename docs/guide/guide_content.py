@@ -27,7 +27,6 @@ def acquisition(m):
 def content(d):
     v = VERSION
     hulls, mods = d['hulls'], d['modules']
-    names = d['enemy_names']
 
     weapon_rows = [(w['name'], w['damage'], f"{w['cooldown']} s", w['energy'], f"{w['range']} m",
                     f"{w['power']} / {w['cpu']}") for w in d['weapons']]
@@ -51,7 +50,6 @@ def content(d):
             buy = s['buy'][key]
             cells.append(f"{s['prices'][key]}{mark}" + (f" / {buy}" if buy is not None else ''))
         price_rows.append((f"<b>{s['name']}</b><br/>{s['faction']}, D{s['difficulty']}", *cells))
-    raider = lambda k: names[k]
 
     cover = {
         'caption': f'Actual v{v} flight screen near the Vesper-9 home station, at 130% text size.',

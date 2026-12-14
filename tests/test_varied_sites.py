@@ -2,7 +2,6 @@
 import copy
 import json
 import os
-from pathlib import Path
 import random
 import tempfile
 import unittest
@@ -60,7 +59,7 @@ class VariedSiteTests(unittest.TestCase):
             self.g.system_states={};self.g.generate_system_contents(self.g.systems[self.g.current_system])
             for key,site in SITES.items():
                 with self.subTest(key=key,choice=index):
-                    g=self.g;p=self.approach(key);choice=site['choices'][index]
+                    g=self.g;self.approach(key);choice=site['choices'][index]
                     if 'tool' in choice:self.equip(choice['tool'])
                     g.player.energy=g.player.stats['energy_max'];g.player.shield=g.player.stats['shield_max']
                     before=(g.player.credits,g.player.inventory['research_data'],g.player.energy,g.player.shield,g.player.hull)

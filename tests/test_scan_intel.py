@@ -108,7 +108,7 @@ class ScanIntelTests(unittest.TestCase):
         self.g.validate_save(old)
 
     def test_bad_intel_records_are_rejected(self):
-        poi = self.site('Smuggler Cache', name='Bad Cache')
+        self.site('Smuggler Cache', name='Bad Cache')
         self.pulse()
         data = json.loads(json.dumps(self.g.snapshot()))
         sid = self.g.systems[self.g.current_system].system_id

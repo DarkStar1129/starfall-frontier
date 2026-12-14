@@ -13,7 +13,7 @@ from unittest.mock import patch
 os.environ['SDL_VIDEODRIVER'] = 'dummy'
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = '1'
 import main
-from fleet_data import BUILDS, HULL_ROLES, NEW_HULLS
+from fleet_data import BUILDS, HULL_ROLES
 from fitting import HULL_FITTING, capture_loadout, fitting_errors
 from discovery_content import KINDS, RECORDS, PROJECTS
 from persistence import object_data, read_json

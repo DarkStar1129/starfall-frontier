@@ -5,7 +5,7 @@ import pygame
 from rendering import draw
 from fitting import HULL_FITTING, capture_loadout, fitting_budget, fitting_errors, with_loadout
 from fleet_data import HULL_ROLES, BUILDS
-from interface import PANEL, CARD, WHITE, DIM, CYAN, GREEN, YELLOW, RED
+from interface import CARD, WHITE, DIM, CYAN, GREEN, YELLOW
 
 
 class FleetMixin:

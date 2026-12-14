@@ -1,5 +1,16 @@
 # Starfall Frontier v3.35 — validation
 
+## Local checks (2026-12-14 UTC)
+
+- New `check.sh` runs compile, pyflakes, the unit tests and the smoke test
+  headless against a temporary save folder; 442 tests passed and lint is clean.
+- The failure path was exercised with a deliberately failing test and an
+  unused import: both steps reported FAILED with their output and the script
+  exited non-zero. `--install-hook` was tried in a scratch repository.
+- Lint cleanup removed every pyflakes warning (unused imports and dead local
+  variables) with no behaviour change; `main.py` now lists its re-exports in
+  `REEXPORTS` instead of relying on `noqa` comments that pyflakes ignores.
+
 ## v3.35 (2026-12-11 UTC)
 
 - Full suite: 442 tests passed; `--smoke-test` passed (it now renders the

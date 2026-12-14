@@ -317,7 +317,7 @@ class IndustryTests(unittest.TestCase):
         self.assertFalse(self.g.sell_cargo('scrap', 1))
 
     def test_starting_balance_can_fund_both_tools_through_mining_and_sales(self):
-        self.equip(); poi = self.approach(); self.g.toggle_extraction()
+        self.equip(); self.approach(); self.g.toggle_extraction()
         self.g.update_industry(32)
         self.assertEqual(self.g.player.inventory['ore'], 32)
         self.dock(); self.assertTrue(self.g.sell_cargo('ore', 32))

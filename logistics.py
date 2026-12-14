@@ -2,7 +2,6 @@
 import copy
 import math
 
-import pygame
 from rendering import draw
 from fitting import cargo_usage
 from interface import CARD, WHITE, DIM, CYAN, GREEN, YELLOW

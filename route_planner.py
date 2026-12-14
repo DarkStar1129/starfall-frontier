@@ -51,7 +51,6 @@ def find_leg(catalog, origin, goal, mode, known):
     """
     def ranking(hops,cost,risk):
         return (hops,cost,risk) if mode=='fewest' else (cost,hops,risk) if mode=='cheapest' else (risk,cost,hops)
-    n=len(catalog)
     reveal=[];distances=[]
     for i,s in enumerate(catalog):
         ds=[math.hypot(t[1]-s[1],t[2]-s[2]) for t in catalog]

@@ -1537,8 +1537,23 @@ Regression tests:
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
+**All local checks in one command** (there is no hosted CI; run this before
+committing). It compiles every source file, lints with pyflakes, runs the unit
+tests and the smoke test, and prints a pass/fail summary. Everything runs
+headless against a temporary save folder, so real saves and settings are never
+touched. Install the lint tool once with `bash check.sh --setup`.
+
+```sh
+bash check.sh                  # everything (about 2-3 minutes)
+bash check.sh -k palette       # unit tests limited to names matching "palette"
+bash check.sh --install-hook   # run the checks before every git push
+```
+
+Linting is expected to be clean: any pyflakes warning fails the check.
+
 | File | Purpose |
 |---|---|
+| `check.sh` | Local checks: compile, pyflakes, unit tests, smoke test |
 | `main.py` | `Game` class: startup, main loop, input, per-frame update and drawing; command-line options |
 | `game_data.py` | Window/world size, colors, and the weapon, module, hull, enemy, research and loot tables |
 | `utils.py` | Small math, drawing and formatting helpers |

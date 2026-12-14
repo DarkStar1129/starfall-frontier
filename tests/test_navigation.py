@@ -11,7 +11,7 @@ from pathlib import Path
 os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT']='1'
 import main
-from navigation import MAP_RECT, MINIMAP_RECT, MapView, edge_indicator, intercept_aim
+from navigation import MAP_RECT, MapView, edge_indicator, intercept_aim
 from preferences import DEFAULT_BINDINGS, load_settings
 
 

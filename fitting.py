@@ -324,7 +324,7 @@ class FittingMixin:
 
     def draw_fit_comparison(self,candidate,errors):
         rect=pygame.Rect(802,182,396,418);draw.rect(self.screen,PANEL,rect,border_radius=8)
-        category=self.fitting_category();key=self.fitting_choice
+        key=self.fitting_choice
         if key is None:
             title='Current fitting';desc='Select equipment to preview changes before spending credits.'
         else:

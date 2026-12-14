@@ -12,10 +12,10 @@ import unittest
 os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT']='1'
 import main
-from discovery_content import KINDS, TYPES, MATERIALS, RECORDS, PROJECTS
+from discovery_content import KINDS, TYPES, RECORDS, PROJECTS
 from exploration import add_discovery_sites
 from persistence import object_data, read_json
-from preferences import load_settings, rebind
+from preferences import load_settings
 
 
 class ExplorationTests(unittest.TestCase):

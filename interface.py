@@ -4,7 +4,7 @@ from datetime import datetime
 
 import pygame
 from rendering import draw, Font
-from preferences import DEFAULT_BINDINGS, DEFAULT_SETTINGS, rebind, save_settings
+from preferences import DEFAULT_BINDINGS, rebind, save_settings
 from version import VERSION
 from palette import PALETTE_NAMES, PALETTE_ORDER
 
