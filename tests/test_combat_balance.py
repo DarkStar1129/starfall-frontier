@@ -1,7 +1,6 @@
 """Encounter-level pressure checks for the gentler combat tuning."""
 import os
 os.environ['SDL_VIDEODRIVER']='dummy'
-import math
 import random
 import tempfile
 import unittest

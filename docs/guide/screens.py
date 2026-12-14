@@ -4,7 +4,6 @@ Runs the real game headlessly (SDL dummy driver) against a throwaway save
 directory. Returns ({name: png_path}, data) for build_guide.py.
 """
 import random
-from collections import Counter
 
 import pygame
 

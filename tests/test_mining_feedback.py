@@ -1,5 +1,4 @@
 """Extraction UI predicts real recovery, preserves progress, and never mutates RNG."""
-import copy
 import os
 import random
 import tempfile
@@ -67,7 +66,7 @@ class MiningFeedbackTests(unittest.TestCase):
         self.assertIn('Cargo full',data['detail']);self.assertFalse(data['can_start'])
 
     def test_visuals_animate_at_native_densities_without_mutating_world_or_rng(self):
-        g=self.g;p=self.ready();g.toggle_extraction();g.camera=g.player.pos-main.Vec2(640,360)
+        g=self.g;self.ready();g.toggle_extraction();g.camera=g.player.pos-main.Vec2(640,360)
         before=g.snapshot();rng=random.getstate()
         for size in ((1280,720),(2560,1440)):
             g.screen=Canvas(size);g.refresh_fonts();g.screen.fill((0,0,0));g.industry_time=0

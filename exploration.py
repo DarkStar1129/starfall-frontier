@@ -8,7 +8,7 @@ import pygame
 from rendering import draw
 from reputation import discovery_faction, FACTIONS
 from discovery_content import KINDS, TYPES, KIND_LABELS, MATERIALS, RECORDS, PROJECTS
-from interface import PANEL, CARD, WHITE, DIM, CYAN, GREEN, YELLOW, RED
+from interface import CARD, WHITE, DIM, CYAN, GREEN, YELLOW
 
 DISCOVERY_FIELDS = ('discovery_id', 'discovery_key', 'surveyed')
 SHORT_MATERIALS = {'data_core': 'Cores', 'living_alloy': 'Alloy', 'phase_crystal': 'Crystals'}

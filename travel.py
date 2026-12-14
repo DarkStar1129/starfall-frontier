@@ -3,7 +3,7 @@ import math
 import pygame
 from rendering import draw
 from route_planner import jump_cost, JUMP_REACH
-from interface import BG, WHITE, DIM, CYAN, EDGE, GREEN, YELLOW, RED
+from interface import BG, WHITE, DIM, CYAN, EDGE, GREEN, YELLOW
 
 DEPARTURE_RANGE = 240
 

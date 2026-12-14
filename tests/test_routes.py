@@ -6,10 +6,9 @@ import random
 import tempfile
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
 os.environ['SDL_VIDEODRIVER']='dummy'
 import main
-from route_planner import empty_route, plan_route, validate_route, jump_cost
+from route_planner import empty_route, plan_route, jump_cost
 
 
 def system(i,x,y,difficulty=1,known=False):

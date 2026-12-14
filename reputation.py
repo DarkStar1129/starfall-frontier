@@ -2,7 +2,6 @@
 import copy
 import math
 
-import pygame
 from rendering import draw
 from discovery_content import RECORDS
 from interface import CARD, EDGE, WHITE, DIM, CYAN, GREEN, YELLOW

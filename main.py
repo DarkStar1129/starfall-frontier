@@ -103,12 +103,14 @@ from visual_fx import PLAYER_ENGINE, ParticleField, add_glow, effects_level, eng
 from world import Mission, POI
 
 # Re-exported for code and tests that use main.<name>.
-from game_data import ASSET_DIR, ENEMY_STATS  # noqa: F401
-from combat import DESTRUCTION_SECONDS, enemy_fire_delay  # noqa: F401
-from fitting import HULL_FITTING  # noqa: F401
-from version import SAVE_VERSION  # noqa: F401
-from persistence import encode  # noqa: F401
-from utils import rotate_sprite  # noqa: F401
+from game_data import ASSET_DIR, ENEMY_STATS
+from combat import DESTRUCTION_SECONDS, enemy_fire_delay
+from fitting import HULL_FITTING
+from version import SAVE_VERSION
+from persistence import encode
+from utils import rotate_sprite
+REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL_FITTING, SAVE_VERSION,
+             encode, rotate_sprite)
 
 # -----------------------------------------------------------------------------
 # Game

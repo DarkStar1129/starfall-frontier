@@ -1,5 +1,4 @@
 """Combat balance and one-shot destruction/recovery flow."""
-import math
 import uuid
 import pygame
 from rendering import draw

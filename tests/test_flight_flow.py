@@ -8,7 +8,6 @@ from collections import defaultdict
 from unittest.mock import patch
 import pygame
 import main
-from flight_hud import COMPACT_TARGET
 from preferences import rebind, save_settings, load_settings
 
 class FlightFlowTests(unittest.TestCase):

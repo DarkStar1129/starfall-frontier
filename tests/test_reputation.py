@@ -8,7 +8,6 @@ import random
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 os.environ['SDL_VIDEODRIVER'] = 'dummy'
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = '1'
@@ -16,7 +15,7 @@ import main
 from discovery_content import RECORDS
 from fitting import fitting_errors
 from persistence import object_data, read_json
-from reputation import FACTIONS, REWARD_MODULES, tier, mission_faction, discovery_faction
+from reputation import FACTIONS, tier, mission_faction, discovery_faction
 from version import SAVE_VERSION
 
 

@@ -4,7 +4,7 @@ import time
 
 import pygame
 from rendering import draw, QUALITY_LABELS
-from interface import CARD, WHITE, DIM, CYAN, GREEN, YELLOW
+from interface import CARD, WHITE, DIM, CYAN, YELLOW
 
 PRESETS = ((800,450), (960,540), (1024,768), (1152,648), (1280,720),
            (1280,800), (1280,1024), (1366,768), (1600,900), (1920,1080),

@@ -10,7 +10,7 @@ from unittest.mock import patch
 from pathlib import Path
 import pygame
 import main
-from combat import DESTRUCTION_SECONDS, RECOVERY_SECONDS
+from combat import DESTRUCTION_SECONDS
 
 class CombatTests(unittest.TestCase):
     def setUp(self):

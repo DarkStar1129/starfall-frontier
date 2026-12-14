@@ -16,7 +16,6 @@ os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = '1'
 import main
 import pygame
 from contracts import contract_site_available
-from persistence import read_json
 from preferences import rebind
 from route_planner import plan_route, JUMP_REACH
 

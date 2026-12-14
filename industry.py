@@ -8,7 +8,7 @@ import pygame
 from rendering import draw
 from mining_feedback import ExtractionFeedbackMixin, planned_yield
 from fitting import fitted_items
-from interface import PANEL, CARD, WHITE, DIM, CYAN, GREEN, YELLOW
+from interface import CARD, DIM, CYAN, GREEN, YELLOW
 
 RESOURCE_FIELDS = ('resource_id', 'resource_kind', 'resource_stock', 'resource_initial', 'resource_progress')
 RESOURCE_TYPES = {'mining': 'Mineable Asteroid', 'salvage': 'Salvage Wreck'}

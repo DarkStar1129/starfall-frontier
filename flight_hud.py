@@ -2,7 +2,7 @@
 import math
 import pygame
 from rendering import draw
-from interface import PANEL, CARD, EDGE, WHITE, DIM, CYAN, GREEN, YELLOW, RED, HELP_LAUNCH_RECT
+from interface import PANEL, CARD, EDGE, WHITE, DIM, CYAN, GREEN, YELLOW, RED
 from visual_fx import add_glow
 from navigation import edge_indicator
 
