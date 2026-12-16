@@ -1,3 +1,20 @@
+# v3.37 — guided first flight
+
+Save format 22 (adds first-flight progress). v3.36 and older cannot read
+format-22 saves; format 2-21 saves load normally with the first flight off.
+
+- New game gains a First flight toggle, on by default. It shows one goal at a
+  time in the objective card: fly 450 m out, stop, scan, reach the ship log,
+  recover it, dock, and take a contract.
+- Goals are checked from the game state, so any route counts; the text uses
+  your key bindings, or controller buttons when a controller is in use.
+- Finishing pays a 100-credit flight-school bonus. Skip on the card or Pause >
+  Skip first flight ends it without the bonus.
+- The pause menu's buttons are slightly closer together while the first flight
+  runs, to fit the Skip button.
+- Player's guide: now `docs/Starfall_Frontier_v3.37_Players_Guide.pdf`; Quick
+  start and Difficulty and ironman describe the first flight.
+
 # v3.36 — economy and balance pass
 
 Save format unchanged (21). Contracts already posted keep their rewards.

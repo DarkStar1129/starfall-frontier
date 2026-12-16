@@ -1,4 +1,23 @@
-# Starfall Frontier v3.36 — validation
+# Starfall Frontier v3.37 — validation
+
+## v3.37 guided first flight (2026-12-16 UTC)
+
+- `bash check.sh`: compile, lint, 463 tests and the smoke test passed.
+- First flight: 7 new tests (`tests/test_first_flight.py`) cover the New game
+  toggle (on by default, Off starts without it) and a plain new game starting
+  with it off; a full walkthrough of all seven goals through real game actions
+  (flying out, braking, scanning, approaching and recovering the ship log,
+  docking, accepting Silent Forge) paying the 100-credit bonus exactly once;
+  goals not advancing out of order, from a scan made before the scan step, or
+  while the flight is off; Skip from a click on the card and from the pause
+  menu, both confirmed and paying nothing; the card text following rebound
+  keys and switching to controller wording; and saves (round trip, format-21
+  saves loading with it off, a format-22 save missing the key refused, and
+  seven malformed values rejected).
+- The goal card at 100% and 130% text, the campaign screen with the new toggle
+  and the pause menu with Skip first flight (12 buttons) were inspected at 130%
+  text; the guide (52 pages) was rebuilt and its Quick start page checked.
+
 
 ## v3.36 economy pass (2026-12-14 UTC)
 

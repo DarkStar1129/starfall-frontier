@@ -77,6 +77,10 @@ def content(d):
                   'begins closed.'),
             ('p', '<b>3. Save a baseline.</b> Press Esc and use Save game to write a manual slot. Reserve separate '
                   'slots for your main campaign and experiments. New games do not erase manual slots.'),
+            ('note', '<b>Guided first flight:</b> leave First flight on when you start a New game and the objective '
+                     'card walks you through the steps below one goal at a time: fly 450 m out, stop, scan, reach and '
+                     'recover the ship log, dock, and take a contract. Any route to a goal counts. Finishing pays a '
+                     '100-credit bonus; Skip on the card or Pause &gt; Skip first flight ends it.'),
             ('p', '<b>4. Learn movement near home.</b> Use WASD or arrows to move and the mouse to aim. Press X to '
                   'brake. Press E while near the station to dock; Esc undocks. H opens paused help and Esc closes it.'),
             ('p', '<b>5. Recover your first log.</b> Open J, choose Discoveries, and select the ship log. Approach '
@@ -858,7 +862,8 @@ def content(d):
             ('code', 'bash run_linux.sh --no-audio')),
 
         chapter('Difficulty and ironman', 'Choose how hard the frontier pushes back',
-            ('p', 'New game opens a campaign screen. Pick a difficulty, optionally turn Ironman on, and select Start. '
+            ('p', 'New game opens a campaign screen. Pick a difficulty, optionally turn Ironman on, leave First flight '
+                  'on for guided goals (see Quick start), and select Start. '
                   'Back returns to the main menu without starting anything.'),
             ('image', 'new_campaign', 'The new campaign screen with Hard and Ironman selected.'),
             ('table', ['Difficulty', 'Hostile damage', 'Hostile aim', 'Recovery fee', 'Cargo left in your wreck', 'Mission credits'], [

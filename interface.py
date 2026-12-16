@@ -501,8 +501,11 @@ class InterfaceMixin:
                    ("Statistics / achievements", self.open_statistics, True),
                    ("Flight help", self.toggle_help, True), ("Faction reputation", self.open_reputation, True),
                    ("Main menu" + (" (saves)" if ironman else ""), self.leave_to_main_menu, True), ("Quit game", self.request_quit, True)]
+        if self.session_active and self.first_flight_active():
+            actions.insert(8, ("Skip first flight", self.request_skip_first_flight, True))
+        step = 46 if len(actions) <= 11 else 43
         for i, (label, action, enabled) in enumerate(actions):
-            self.button((345, 132+i*46, 590, 40), label, action, enabled=enabled, accent=i == 0)
+            self.button((345, 132+i*step, 590, step - 6), label, action, enabled=enabled, accent=i == 0)
 
     def menu_confirm(self):
         pending = self.pending_confirmation

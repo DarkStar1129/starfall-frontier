@@ -92,15 +92,19 @@ class CampaignModeMixin:
     # ------------------------------------------------------------------
     def open_new_campaign(self):
         self.new_campaign_choice = default_campaign()
+        self.new_campaign_first_flight = True
         self.open_menu('new_campaign')
 
     def start_new_campaign(self):
         choice = validate_campaign(getattr(self, 'new_campaign_choice', default_campaign()))
-        self.new_game(choice)
+        self.new_game(choice, first_flight=getattr(self, 'new_campaign_first_flight', True))
+
+    def toggle_new_campaign_first_flight(self):
+        self.new_campaign_first_flight = not getattr(self, 'new_campaign_first_flight', True)
 
     def menu_new_campaign(self):
         choice = self.new_campaign_choice
-        self.page_panel('New game', 'Choose a difficulty. Ironman is optional. Esc returns.')
+        self.page_panel('New game', 'Choose a difficulty. Ironman and the guided first flight are optional. Esc returns.')
         # Start is registered first so Tab, Enter starts a Standard campaign from the keyboard.
         self.button((760, 604, 438, 44), f'Start: {campaign_label(choice)}', self.start_new_campaign, accent=True)
         for i, key in enumerate(DIFFICULTY_ORDER):
@@ -114,6 +118,12 @@ class CampaignModeMixin:
         self.text('One save that the game keeps for you. Manual saves and loads are off, and losing your ship ends '
                   'the campaign and deletes its save. Difficulty is locked.', 460, y + 10, 735,
                   RED if choice['ironman'] else DIM, self.small, 3)
+        guided = getattr(self, 'new_campaign_first_flight', True)
+        y += 92
+        self.button((76, y, 360, 64), 'First flight: ' + ('On' if guided else 'Off'),
+                    self.toggle_new_campaign_first_flight, accent=guided)
+        self.text('Step-by-step goals for your first minutes: fly, scan, recover a log, dock and take a contract.',
+                  460, y + 6, 735, WHITE if guided else DIM, self.small, 2)
         self.button((76, 604, 210, 44), 'Back', self.back)
 
     # ------------------------------------------------------------------
