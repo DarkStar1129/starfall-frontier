@@ -239,6 +239,7 @@ class SectorMixin:
             self.notify(f"Scanner recharging: {self.player.scan_cooldown:.1f}s", 1.5, DIM)
             return
         self.player.scan_cooldown = 4.0 * self.player.stats["scan_cooldown_mult"]
+        self.note_first_flight("scan")
         self.play_sound("scan")
         self.record_stat("scans")
         self.scan_ring = self.player.stats["scan_range"]

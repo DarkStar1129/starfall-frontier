@@ -72,6 +72,7 @@ from fleet import FleetMixin
 from flight_hud import FlightHudMixin
 from gamepad import GamepadMixin, PadPressed
 from achievements import AchievementsMixin
+from first_flight import FirstFlightMixin, empty_first_flight
 from game_data import (
     BLACK, CYAN, DIM, FPS, GREEN, HEIGHT, MODULES, ORANGE, PANEL, RED, RESEARCH_NODES, SHIP_HULLS,
     Vec2, WEAPONS, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW)
@@ -119,7 +120,7 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 
 
 
-class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(FirstFlightMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)
     mission_factory = staticmethod(Mission)
@@ -144,6 +145,8 @@ class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin,
         self.market_stock_state = empty_market_stock()
         self.trophies = empty_trophies()
         self.campaign = default_campaign()
+        self.first_flight = empty_first_flight()
+        self.first_flight_scanned = False
         self.new_campaign_choice = default_campaign()
         self.docked = False
         self.session_active = not start_menu
@@ -312,6 +315,7 @@ class Game(SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin,
     def update(self, dt: float) -> None:
         self.tick_interface(dt)
         self.tick_gamepad(dt)
+        self.tick_first_flight()
         self.audio.update(self, dt)
         for n in self.notifications: n.time -= dt
         self.notifications = [n for n in self.notifications if n.time > 0]

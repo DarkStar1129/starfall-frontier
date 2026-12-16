@@ -31,6 +31,11 @@ class FlightHudMixin:
                 if event.button==1:action()
                 self.suppress_fire=True
                 return True
+        from first_flight import SKIP_RECT
+        if self.first_flight_active() and SKIP_RECT.collidepoint(point):
+            if event.button==1:self.request_skip_first_flight()
+            self.suppress_fire=True
+            return True
         for i in range(len(self.player.weapons)):
             if pygame.Rect(16+i*198,666,190,38).collidepoint(point):
                 if event.button==1:self.player.selected_weapon=i
@@ -155,7 +160,9 @@ class FlightHudMixin:
                 draw.line(self.screen,GREEN,aim+(-12,0),aim+(12,0),1)
         self.draw_target_panel()
         stage=self.expedition['stage']
-        if 0<stage<8:
+        if self.draw_first_flight():
+            pass
+        elif 0<stage<8:
             from expedition import TITLES
             self.draw_objective('Silent Forge / '+TITLES[stage],self.expedition_progress())
         else:

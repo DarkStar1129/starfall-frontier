@@ -1,10 +1,34 @@
-# Starfall Frontier v3.36 — Economy and balance pass
+# Starfall Frontier v3.37 — Guided first flight
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.36 player’s guide](docs/Starfall_Frontier_v3.36_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.37 player’s guide](docs/Starfall_Frontier_v3.37_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Guided first flight
+
+**New game** has a **First flight** toggle, on by default. With it on, the
+objective card (bottom left) shows one goal at a time for the opening minutes:
+
+| # | Goal | Done when |
+|---|---|---|
+| 1 | Take the controls | You fly 450 m from the Vesper-9 station |
+| 2 | Come to a stop | The ship is nearly still (Stop ship brakes) |
+| 3 | Pulse the scanner | You scan while this goal is shown |
+| 4 | Find the ship log | You reach a ship log (J > Discoveries > Approach) |
+| 5 | Recover the log | A record is in your exploration journal |
+| 6 | Dock at the station | You are docked at any station |
+| 7 | Take a contract | Any contract or Operation Silent Forge is accepted |
+
+Goals are checked from what you have actually done, so any route to them
+counts, and the card names your own key bindings (or controller buttons once
+you use a controller). Each finished goal shows the next one as a notice.
+Finishing pays a **100-credit flight-school bonus**. **Skip** on the card or
+**Pause > Skip first flight** ends it without the bonus.
+
+Progress is saved with the campaign. **Save format 22**: v3.36 and older cannot
+read it; format 2–21 saves load normally with the first flight off.
 
 ## Economy and balance pass
 
@@ -605,7 +629,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.36 writes save format 21 and imports formats 2–21** (v3.35 also wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.37 writes save format 22 and imports formats 2–22** (v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -1607,6 +1631,7 @@ the numbers as a comparison between activities rather than what a player earns.
 | File | Purpose |
 |---|---|
 | `check.sh` | Local checks: compile, pyflakes, unit tests, smoke test |
+| `first_flight.py` | Guided first flight: goals, checks, the goal card, skip and save data |
 | `tools/economy_sim.py` | Headless economy simulation and exploit checks (not used by the game) |
 | `main.py` | `Game` class: startup, main loop, input, per-frame update and drawing; command-line options |
 | `game_data.py` | Window/world size, colors, and the weapon, module, hull, enemy, research and loot tables |
