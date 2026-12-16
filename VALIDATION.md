@@ -1,4 +1,22 @@
-# Starfall Frontier v3.37 — validation
+# Starfall Frontier v3.38 — validation
+
+## v3.38 save management (2026-12-16 UTC)
+
+- `bash check.sh`: compile, lint, 471 tests and the smoke test passed.
+- Save management: 8 new tests (`tests/test_save_manager.py`) cover which of
+  Rename, Copy and Delete each slot offers (and the screen staying closed in an
+  ironman run); renaming by typing, with menu shortcut letters typed rather
+  than acted on, the name kept after saving over the slot and read by a new
+  game instance; Esc, the 32-character limit, Use built-in name and refusing
+  names for other slots; cleaning names and ignoring damaged or unknown entries
+  in save_names.json; copying into empty and used slots (confirmation, old save
+  kept as backup, name passed on, the copy loading); refusing copies that fail
+  the load check, unreadable sources and non-manual targets; deleting a save,
+  its backup and its name after confirmation, deleting a backup-only slot, and
+  the ironman warning; and paging and drawing the Manage, Rename and Copy pages.
+- The Manage tab, Rename page, Copy page and delete confirmation were inspected
+  at 130% text; the guide was rebuilt and its Save system page checked.
+
 
 ## v3.37 guided first flight (2026-12-16 UTC)
 

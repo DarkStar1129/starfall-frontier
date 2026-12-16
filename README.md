@@ -1,10 +1,31 @@
-# Starfall Frontier v3.37 — Guided first flight
+# Starfall Frontier v3.38 — Save management
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.37 player’s guide](docs/Starfall_Frontier_v3.37_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.38 player’s guide](docs/Starfall_Frontier_v3.38_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Save management
+
+The Save / Load screen has a third tab, **Manage**, listing every slot with
+three buttons:
+
+- **Rename** gives a manual slot a name of up to 32 characters, typed on the
+  keyboard (Enter saves, Esc cancels, **Use built-in name** clears it). The name
+  shows in every save list with the slot's built-in title beside it, and stays
+  when you save over the slot. Quicksave, autosaves and the ironman slot keep
+  their built-in names.
+- **Copy** copies a save into a manual slot: for example, keep an autosave or
+  Quicksave from being rotated away. The copy must pass the same check as a
+  load; replacing a used slot asks first and keeps its old save as the backup.
+  A named save's copy is named "… (copy)".
+- **Delete** removes a save and its backup after a confirmation. It also works
+  on a slot that only has a backup left.
+
+Ironman saves can be deleted but not copied, and the whole screen stays closed
+during an ironman run. Names are kept in `save_names.json` beside the saves;
+the save format is unchanged (22).
 
 ## Guided first flight
 
@@ -629,7 +650,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.37 writes save format 22 and imports formats 2–22** (v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.38 writes save format 22 and imports formats 2–22** (v3.37 also wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -827,12 +848,14 @@ Default save directory:
 | `quicksave.json` | F5 / F9 and Save and quit |
 | `autosave_1.json` through `autosave_3.json` | Three rotating checkpoints |
 | `*.json.bak` | Previous valid version of a slot |
+| `save_names.json` | Names given to manual slots in Save / Load > Manage |
 | `settings.json` | Display, text, controls, autosaves, aim assist, map layers, and preferred maneuver distances/direction |
 | `save_data_v2.json` | Detected as a legacy save; left unchanged |
 
 **F5** quicksaves; replacing an existing Quicksave asks for confirmation. **F9**
 loads Quicksave, with confirmation before replacing an active session. The pause
-menu and station Save / Load screen provide all the other slots.
+menu and station Save / Load screen provide all the other slots; its Manage tab
+renames manual slots and copies or deletes saves.
 
 Autosaves occur when docking, after successful sector travel, after recovering a
 discovery or fabricating exploration equipment, after changing fittings or hulls,
@@ -1632,6 +1655,7 @@ the numbers as a comparison between activities rather than what a player earns.
 |---|---|
 | `check.sh` | Local checks: compile, pyflakes, unit tests, smoke test |
 | `first_flight.py` | Guided first flight: goals, checks, the goal card, skip and save data |
+| `save_manager.py` | Save / Load > Manage: slot names, copying saves into manual slots, deleting saves |
 | `tools/economy_sim.py` | Headless economy simulation and exploit checks (not used by the game) |
 | `main.py` | `Game` class: startup, main loop, input, per-frame update and drawing; command-line options |
 | `game_data.py` | Window/world size, colors, and the weapon, module, hull, enemy, research and loot tables |

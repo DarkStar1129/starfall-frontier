@@ -1,3 +1,19 @@
+# v3.38 — save management
+
+Saves are unchanged (format 22).
+
+- Save / Load gains a Manage tab with Rename, Copy and Delete for each slot.
+- Rename: manual slots take a typed name (up to 32 characters), kept when you
+  save over the slot and shown in every save list. Stored in save_names.json.
+- Copy: any readable save except the ironman save can be copied into a manual
+  slot after passing the load check; replacing a used slot asks first and keeps
+  its previous save as the backup.
+- Delete: removes a save and its backup after confirmation, including a slot
+  with only a backup left. Deleting the ironman save ends that campaign.
+- The Replace this save? prompt uses the slot's name.
+- Player's guide: now `docs/Starfall_Frontier_v3.38_Players_Guide.pdf`; Save
+  system and Local data reference describe the Manage tab.
+
 # v3.37 — guided first flight
 
 Save format 22 (adds first-flight progress). v3.36 and older cannot read

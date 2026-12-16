@@ -120,7 +120,7 @@ class SaveGameMixin:
         legacy = [self.data_dir / "save_data_v2.json"]
         if not os.environ.get("STARFALL_SAVE_DIR"):
             legacy.append(BASE_DIR / "save_data_v2.json")
-        self.save_rows = list_slots(self.data_dir, legacy)
+        self.save_rows = self.apply_slot_names(list_slots(self.data_dir, legacy))
 
     def snapshot(self, reason="Manual save"):
         self.store_current_system_state()

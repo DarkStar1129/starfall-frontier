@@ -898,13 +898,18 @@ def content(d):
 
         chapter('Save system', 'Save, load, and protect progress',
             ('table', ['Save type', 'Purpose'], [
-                ('Manual slots 1-3', 'Named positions in the save browser for deliberate checkpoints.'),
+                ('Manual slots 1-3', 'Positions in the save browser for deliberate checkpoints; Manage can rename them.'),
                 ('Quicksave', 'F5 writes; F9 loads. Existing saves/session replacement can require confirmation.'),
                 ('Autosaves 1-3', 'Rotating checkpoints, separate from manual slots and Quicksave.'),
                 ('Previous-valid backup', 'A .bak beside each replaced slot; one earlier valid revision.'),
                 ('Continue latest save', 'Loads the most recently modified usable save, with backup recovery where possible.'),
                 ('Ironman campaign', 'The single, automatic save of an ironman run (see Difficulty and ironman).'),
             ], [1.4, 3.4]),
+            ('p', '<b>Manage tab:</b> Save / Load &gt; Manage lists every slot with Rename, Copy and Delete. Rename '
+                  'gives a manual slot a typed name of up to 32 characters (Enter saves, Esc cancels) that stays when '
+                  'you save over it. Copy puts any readable save, except an ironman save, into a manual slot, so an '
+                  'autosave or Quicksave is not rotated away; replacing a used slot asks first and keeps its old save '
+                  'as the backup. Delete removes a save and its backup after you confirm.'),
             ('p', 'Autosaves occur at important events such as docking, travel, discoveries, fitting, research, resource '
                   'depletion, sales, hangar transfers, reputation transactions, contract claims, ship recovery, and '
                   'Silent Forge milestones. A timed checkpoint runs every five minutes of active flight by default.'),
@@ -926,6 +931,7 @@ def content(d):
                 ('autosave_1.json ... autosave_3.json', 'Rotating checkpoints.'),
                 ('ironman.json', 'The one save of an ironman campaign, deleted if its ship is lost.'),
                 ('*.json.bak', 'Previous valid copy of the corresponding slot.'),
+                ('save_names.json', 'Names given to manual slots in Save / Load &gt; Manage.'),
                 ('settings.json', 'Video, audio, controls, accessibility and other preferences.'),
                 ('achievements.json', 'Achievements earned in any campaign, with their dates.'),
             ], [2, 2.8]),

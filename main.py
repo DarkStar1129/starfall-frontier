@@ -73,6 +73,7 @@ from flight_hud import FlightHudMixin
 from gamepad import GamepadMixin, PadPressed
 from achievements import AchievementsMixin
 from first_flight import FirstFlightMixin, empty_first_flight
+from save_manager import SaveManagerMixin
 from game_data import (
     BLACK, CYAN, DIM, FPS, GREEN, HEIGHT, MODULES, ORANGE, PANEL, RED, RESEARCH_NODES, SHIP_HULLS,
     Vec2, WEAPONS, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW)
@@ -120,7 +121,7 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 
 
 
-class Game(FirstFlightMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(FirstFlightMixin, SaveManagerMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)
     mission_factory = staticmethod(Mission)
@@ -135,6 +136,9 @@ class Game(FirstFlightMixin, SectorMixin, LivingSectorMixin, SpecialContractsMix
         self.clock = pygame.time.Clock()
         self.catalog = {"weapons": WEAPONS, "ships": SHIP_HULLS, "research": RESEARCH_NODES, "modules": MODULES}
         self.save_labels = SLOTS
+        self.rename_slot = None
+        self.rename_text = ""
+        self.copy_source = None
         self.session_id = str(uuid.uuid4())
         self.play_seconds = 0.0
         self.autosave_elapsed = 0.0

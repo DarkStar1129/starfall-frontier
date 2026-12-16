@@ -21,7 +21,7 @@ YELLOW = pygame.Color(255, 211, 121)
 RED = pygame.Color(255, 127, 119)
 HELP_LAUNCH_RECT = pygame.Rect(1140, 666, 124, 38)
 HELP_PAGE_SIZE = 16
-MENU_STATES = {"main_menu", "pause", "settings", "controls", "saves", "confirm", "navigation", "flight_help",
+MENU_STATES = {"main_menu", "pause", "settings", "controls", "saves", "save_rename", "save_copy", "confirm", "navigation", "flight_help",
                "new_campaign", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "reputation", "video", "video_confirm", "audio"}
 CATALOGS = {"research", "equipment", "weapon_select", "missions", "shipyard", "builds"}
 
@@ -209,7 +209,7 @@ class InterfaceMixin:
             label = next(title for key, title in self.save_labels if key == slot)
             self.save_game(slot, label)
         if self.save_path(slot).exists():
-            self.ask("Replace this save?", f"{slot.replace('_', ' ').title()} will be replaced. Its previous readable version is kept as a backup.", perform)
+            self.ask("Replace this save?", f"{self.slot_title(slot)} will be replaced. Its previous readable version is kept as a backup.", perform)
         else:
             perform()
 
@@ -278,6 +278,10 @@ class InterfaceMixin:
             self.close_help()
         elif self.state == "saves":
             self.open_menu(self.modal_return)
+        elif self.state == "save_rename":
+            self.close_rename()
+        elif self.state == "save_copy":
+            self.open_menu("saves")
         elif self.state in ("new_campaign", "campaign_over"):
             self.open_menu("main_menu")
         elif self.state == "statistics":
@@ -325,6 +329,8 @@ class InterfaceMixin:
             if not self.settings["fullscreen"]:
                 self.settings["window_size"] = list(self.window.get_size())
                 self.preference_delay = 0.6
+            return True
+        if self.route_rename_event(event):
             return True
         if self.rebinding:
             if event.type == pygame.KEYDOWN:
@@ -600,12 +606,16 @@ class InterfaceMixin:
             return "Unrecognized metadata; Load will validate the complete save."
 
     def menu_saves(self):
-        self.page_panel("Save / Load", "Three manual slots, Quicksave, and three rotating autosaves. Previous versions are kept as backups.")
+        self.page_panel("Save / Load", "Three manual slots, Quicksave, and three rotating autosaves. Manage renames, copies and deletes saves.")
         self.button((76, 126, 240, 42), "Save slots", lambda: self.switch_save_mode("save"), enabled=self.session_active, accent=self.save_mode == "save")
         self.button((332, 126, 240, 42), "Load saves", lambda: self.switch_save_mode("load"), accent=self.save_mode == "load")
+        self.button((588, 126, 240, 42), "Manage", lambda: self.switch_save_mode("manage"), accent=self.save_mode == "manage")
         rows = self.visible_save_rows()
         for i, row in enumerate(rows[self.save_page*4:self.save_page*4+4]):
             rect = pygame.Rect(76, 184+i*99, 1122, 87)
+            if self.save_mode == "manage":
+                self.draw_manage_row(row, rect)
+                continue
             draw.rect(self.screen, CARD, rect, border_radius=8)
             self.text(row["title"], rect.x+14, rect.y+9, 835, WHITE)
             self.text(self.save_description(row), rect.x+14, rect.y+40, 835, DIM, self.small, 2)
