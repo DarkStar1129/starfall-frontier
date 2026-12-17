@@ -21,7 +21,7 @@ YELLOW = pygame.Color(255, 211, 121)
 RED = pygame.Color(255, 127, 119)
 HELP_LAUNCH_RECT = pygame.Rect(1140, 666, 124, 38)
 HELP_PAGE_SIZE = 16
-MENU_STATES = {"main_menu", "pause", "settings", "controls", "saves", "save_rename", "save_copy", "confirm", "navigation", "flight_help",
+MENU_STATES = {"main_menu", "pause", "settings", "controls", "pad_buttons", "saves", "save_rename", "save_copy", "confirm", "navigation", "flight_help",
                "new_campaign", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "reputation", "video", "video_confirm", "audio"}
 CATALOGS = {"research", "equipment", "weapon_select", "missions", "shipyard", "builds"}
 
@@ -270,6 +270,11 @@ class InterfaceMixin:
             self.open_menu(self.settings_return)
         elif self.state in ("controls", "gamepad"):
             self.open_menu("settings")
+        elif self.state == "pad_buttons":
+            if self.pad_capture:
+                self.cancel_pad_capture()
+            else:
+                self.open_menu("gamepad")
         elif self.state == "video":
             self.open_menu(self.video_return)
         elif self.state == "video_confirm":

@@ -1,4 +1,27 @@
-# Starfall Frontier v3.38 — validation
+# Starfall Frontier v3.39 — validation
+
+## v3.39 controller remap and map cursor (2026-12-17 UTC)
+
+- `bash check.sh`: compile, lint, 479 tests and the smoke test passed.
+- Controller: 8 new tests (`tests/test_pad_remap.py`) cover the assignable
+  actions plus the fixed ones matching the key bindings exactly; assignment
+  swaps, never duplicating an action and refusing fixed or unknown actions and
+  Start; the Remap buttons page driven by the controller itself (the A that
+  selects is not captured, the next button is), notices for moved and
+  keyboard-only actions, settings saved and reloaded, and flight buttons and
+  the layout table following the new layout; Start, Esc and B on the page and
+  Reset buttons; seven damaged or inconsistent saved layouts falling back to
+  the standard one and defaults not being shared; the first flight naming
+  remapped buttons and falling back to the key; and the map cursor (speed,
+  game paused beneath, X selecting a hostile, A setting a waypoint at the
+  cursor and pressing a layer button, staying on the map area, resetting when
+  the map closes), zoom, pan and centering, and the mouse taking over.
+- Existing gamepad, first-flight and navigation tests pass unchanged; the map
+  click handler was moved into `map_click` so mouse and cursor share it.
+- The Controller page, Remap buttons page (with an assignment pending) and the
+  system map with the cursor were inspected at 130% text; the guide was rebuilt
+  and its Controller chapter checked.
+
 
 ## v3.38 save management (2026-12-16 UTC)
 

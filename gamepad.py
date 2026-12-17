@@ -8,6 +8,10 @@ triggers are read as held state: the left stick moves the ship with analog
 thrust, the right stick aims, the right trigger fires and the left trigger
 boosts. Moving the mouse hands aiming back to the pointer.
 
+Flight buttons follow settings['pad_buttons'] (Settings > Controller > Remap
+buttons); Start always pauses. With the system map open, the left stick drives
+a cursor that A clicks with, so waypoints and targets need no mouse.
+
 Axis and button state comes only from events, so the game behaves the same
 with no controller connected and tests can drive it with posted events.
 """
@@ -15,7 +19,11 @@ from __future__ import annotations
 
 import pygame
 
-from interface import CYAN, DIM, MENU_STATES, WHITE, YELLOW
+from interface import CYAN, DIM, GREEN, MENU_STATES, WHITE, YELLOW
+from navigation import MAP_RECT
+from pad_layout import (BUTTON_IDS, BUTTON_NAMES, DEFAULT_PAD_BUTTONS, PAD_ACTIONS,
+                        assign_pad_button, pad_button_for)
+from rendering import draw
 
 try:  # SDL's game controller API; missing only on unusual pygame builds.
     from pygame._sdl2 import controller as sdl_controller
@@ -28,27 +36,10 @@ TRIGGER_PRESS = 0.35
 MENU_STICK = 0.6
 REPEAT_DELAY, REPEAT_RATE = 0.4, 0.15
 AIM_DISTANCE = 320
+CURSOR_SPEED, PAN_SPEED = 720, 900  # Map cursor and pan, pixels a second at full tilt.
+MAP_AREA = pygame.Rect(76, 128, 1120, 499)  # The map, its layer buttons and its target panel.
 
-BUTTON_NAMES = {
-    pygame.CONTROLLER_BUTTON_A: 'A', pygame.CONTROLLER_BUTTON_B: 'B',
-    pygame.CONTROLLER_BUTTON_X: 'X', pygame.CONTROLLER_BUTTON_Y: 'Y',
-    pygame.CONTROLLER_BUTTON_LEFTSHOULDER: 'LB', pygame.CONTROLLER_BUTTON_RIGHTSHOULDER: 'RB',
-    pygame.CONTROLLER_BUTTON_DPAD_UP: 'D-pad up', pygame.CONTROLLER_BUTTON_DPAD_DOWN: 'D-pad down',
-    pygame.CONTROLLER_BUTTON_DPAD_LEFT: 'D-pad left', pygame.CONTROLLER_BUTTON_DPAD_RIGHT: 'D-pad right',
-    pygame.CONTROLLER_BUTTON_START: 'Start', pygame.CONTROLLER_BUTTON_BACK: 'Back / View',
-    pygame.CONTROLLER_BUTTON_LEFTSTICK: 'LS click', pygame.CONTROLLER_BUTTON_RIGHTSTICK: 'RS click',
-}
-# Flight: button -> action in the key bindings (the bound key is what gets sent).
-FLIGHT_BUTTONS = {
-    pygame.CONTROLLER_BUTTON_A: 'Interact', pygame.CONTROLLER_BUTTON_B: 'Mine / salvage',
-    pygame.CONTROLLER_BUTTON_X: 'Scan', pygame.CONTROLLER_BUTTON_Y: 'Cycle weapon',
-    pygame.CONTROLLER_BUTTON_LEFTSHOULDER: 'Nearest hostile', pygame.CONTROLLER_BUTTON_RIGHTSHOULDER: 'Cycle hostile',
-    pygame.CONTROLLER_BUTTON_DPAD_UP: 'System map', pygame.CONTROLLER_BUTTON_DPAD_RIGHT: 'Sector map',
-    pygame.CONTROLLER_BUTTON_DPAD_DOWN: 'Navigation', pygame.CONTROLLER_BUTTON_DPAD_LEFT: 'Flight commands',
-    pygame.CONTROLLER_BUTTON_START: 'Pause', pygame.CONTROLLER_BUTTON_BACK: 'Help',
-    pygame.CONTROLLER_BUTTON_LEFTSTICK: 'Stop ship', pygame.CONTROLLER_BUTTON_RIGHTSTICK: 'Return beacon',
-}
-# Menus (and the open system map): button -> key.
+# Menus: button -> key.
 MENU_BUTTONS = {
     pygame.CONTROLLER_BUTTON_A: pygame.K_RETURN, pygame.CONTROLLER_BUTTON_B: pygame.K_ESCAPE,
     pygame.CONTROLLER_BUTTON_START: pygame.K_ESCAPE,
@@ -60,15 +51,17 @@ HELD_AXES = {'Fire': pygame.CONTROLLER_AXIS_TRIGGERRIGHT, 'Boost': pygame.CONTRO
 PAD_EVENTS = (pygame.CONTROLLERBUTTONDOWN, pygame.CONTROLLERBUTTONUP, pygame.CONTROLLERAXISMOTION)
 
 
-def layout_rows():
+def layout_rows(pad_buttons=None):
     """(control, flight, menus) rows for the settings page and the guide."""
+    pad_buttons = DEFAULT_PAD_BUTTONS if pad_buttons is None else pad_buttons
     menu_names = {pygame.K_RETURN: 'Select', pygame.K_ESCAPE: 'Back', pygame.K_UP: 'Previous item',
                   pygame.K_DOWN: 'Next item', pygame.K_PAGEUP: 'Previous page', pygame.K_PAGEDOWN: 'Next page'}
     rows = [('Left stick', 'Move (analog thrust)', 'Move focus'),
             ('Right stick', 'Aim', '-'),
             ('Right trigger', 'Fire', '-'), ('Left trigger', 'Boost', '-')]
-    for button, action in FLIGHT_BUTTONS.items():
-        name = 'Travel / sector map' if action == 'Sector map' else action
+    for button in BUTTON_NAMES:
+        action = 'Pause' if button == pygame.CONTROLLER_BUTTON_START else pad_buttons.get(BUTTON_IDS[button])
+        name = 'Travel / sector map' if action == 'Sector map' else action or '-'
         rows.append((BUTTON_NAMES[button], name, menu_names.get(MENU_BUTTONS.get(button), '-')))
     return rows
 
@@ -95,6 +88,9 @@ class GamepadMixin:
         self.pad_aim_from_stick = False
         self.pad_nav = 0
         self.pad_nav_timer = 0.0
+        self.pad_capture = None      # Action waiting for a button on the Remap buttons page.
+        self.pad_buttons_return = 'gamepad'
+        self.map_cursor = None       # Controller cursor on the open system map (game-space point).
         if sdl_controller is None:
             return
         try:
@@ -211,6 +207,11 @@ class GamepadMixin:
         if self.rebinding:
             # Bindings are keyboard keys; B cancels like Esc.
             return [key_event(pygame.K_ESCAPE)] if event.button == pygame.CONTROLLER_BUTTON_B else []
+        if self.pad_capture:
+            self.capture_pad_button(event.button)
+            return []
+        if self.show_map and self.state == 'flight':
+            return self.pad_map_button(event.button)
         if self.in_pad_menu():
             key = MENU_BUTTONS.get(event.button)
             if key in (pygame.K_RETURN, pygame.K_UP, pygame.K_DOWN) and self.state in MENU_STATES \
@@ -218,13 +219,130 @@ class GamepadMixin:
                 # The first press only shows the focus, so it never lands on an unseen button.
                 self.pad_focus_default()
                 return []
-            if self.show_map and self.state == 'flight' and event.button == pygame.CONTROLLER_BUTTON_DPAD_UP:
-                key = self.settings['bindings']['System map']
             return [key_event(key)] if key is not None else []
-        action = FLIGHT_BUTTONS.get(event.button)
+        action = self.pad_action(event.button)
         if action is None or self.state != 'flight':
             return []
         return [key_event(self.settings['bindings'][action])]
+
+    def pad_action(self, button):
+        """The flight action a button carries now, or None."""
+        if button == pygame.CONTROLLER_BUTTON_START:
+            return 'Pause'
+        button_id = BUTTON_IDS.get(button)
+        return self.settings['pad_buttons'].get(button_id) if button_id else None
+
+    def pad_button_name(self, action):
+        """The controller button an action is on (for instructions), or None."""
+        return pad_button_for(self.settings['pad_buttons'], action)
+
+    # ------------------------------------------------------------------
+    # System map cursor
+    # ------------------------------------------------------------------
+    def pad_map_cursor(self):
+        if self.map_cursor is None:
+            point = self.map_view.project(self.player.pos)
+            self.map_cursor = pygame.Vector2(point) if MAP_RECT.collidepoint(point) else pygame.Vector2(MAP_RECT.center)
+        return self.map_cursor
+
+    def pad_map_button(self, button):
+        """Controller buttons while the system map is open."""
+        cursor = self.pad_map_cursor()
+        if button == pygame.CONTROLLER_BUTTON_A:
+            self.map_click(cursor, 1)
+        elif button == pygame.CONTROLLER_BUTTON_X:
+            self.map_click(cursor, 3)
+        elif button == pygame.CONTROLLER_BUTTON_Y:
+            self.map_view.center_on(self.player.pos)
+            self.map_cursor = pygame.Vector2(self.map_view.project(self.player.pos))
+        elif button in (pygame.CONTROLLER_BUTTON_LEFTSHOULDER, pygame.CONTROLLER_BUTTON_RIGHTSHOULDER):
+            factor = 1.25 if button == pygame.CONTROLLER_BUTTON_RIGHTSHOULDER else 0.8
+            self.map_view.zoom_at(factor, cursor if MAP_RECT.collidepoint(cursor) else MAP_RECT.center)
+        elif button in (pygame.CONTROLLER_BUTTON_B, pygame.CONTROLLER_BUTTON_START):
+            return [key_event(pygame.K_ESCAPE)]
+        elif button == pygame.CONTROLLER_BUTTON_DPAD_UP:
+            return [key_event(self.settings['bindings']['System map'])]
+        return []
+
+    def tick_map_cursor(self, dt):
+        cursor = self.pad_map_cursor()
+        move = self.pad_stick(pygame.CONTROLLER_AXIS_LEFTX, pygame.CONTROLLER_AXIS_LEFTY)
+        cursor += move * CURSOR_SPEED * dt
+        cursor.x = max(MAP_AREA.left, min(MAP_AREA.right - 1, cursor.x))
+        cursor.y = max(MAP_AREA.top, min(MAP_AREA.bottom - 1, cursor.y))
+        pan = self.pad_stick(pygame.CONTROLLER_AXIS_RIGHTX, pygame.CONTROLLER_AXIS_RIGHTY)
+        if pan.length_squared():
+            # Push the view the way the stick points, like moving a camera.
+            self.map_view.pan(-pan * PAN_SPEED * dt)
+
+    def draw_pad_map_cursor(self):
+        if not (self.pad_active and self.show_map and self.state == 'flight' and self.settings['gamepad']):
+            return
+        cursor = self.pad_map_cursor()
+        if MAP_RECT.collidepoint(cursor):
+            contact = self.map_contact_at(cursor, self.map_view.project)
+            if contact is not None:
+                draw.circle(self.screen, GREEN, self.map_view.project(contact.pos), 15, 2)
+        x, y = int(cursor.x), int(cursor.y)
+        for color, width in ((DIM, 4), (WHITE, 2)):
+            draw.line(self.screen, color, (x - 14, y), (x - 5, y), width)
+            draw.line(self.screen, color, (x + 5, y), (x + 14, y), width)
+            draw.line(self.screen, color, (x, y - 14), (x, y - 5), width)
+            draw.line(self.screen, color, (x, y + 5), (x, y + 14), width)
+        draw.circle(self.screen, CYAN, (x, y), 3)
+
+    # ------------------------------------------------------------------
+    # Remap buttons page
+    # ------------------------------------------------------------------
+    def open_pad_buttons(self):
+        self.pad_capture = None
+        self.open_menu('pad_buttons')
+
+    def start_pad_capture(self, action):
+        self.pad_capture = None if self.pad_capture == action else action
+        self.pad_nav = 0
+
+    def cancel_pad_capture(self):
+        self.pad_capture = None
+        self.ui_state = None
+
+    def capture_pad_button(self, button):
+        """The button pressed while an action waits for one. Start cancels: it always pauses."""
+        action, self.pad_capture = self.pad_capture, None
+        self.ui_state = None
+        if button == pygame.CONTROLLER_BUTTON_START or button not in BUTTON_IDS:
+            return
+        buttons = self.settings['pad_buttons']
+        button_id = BUTTON_IDS[button]
+        displaced = buttons.get(button_id)
+        assign_pad_button(buttons, button_id, action)
+        self.persist_preferences()
+        message = f'{action}: {BUTTON_NAMES[button]}.'
+        if displaced and displaced != action:
+            moved = self.pad_button_name(displaced)
+            message += f' {displaced} moved to {moved}.' if moved else f' {displaced} now has no button (keyboard only).'
+        self.notify(message, 4, CYAN)
+
+    def reset_pad_buttons(self):
+        self.pad_capture = None
+        self.settings['pad_buttons'] = dict(DEFAULT_PAD_BUTTONS)
+        self.persist_preferences()
+        self.notify('Controller buttons reset to the standard layout.', 3, CYAN)
+
+    def menu_pad_buttons(self):
+        self.page_panel('Controller buttons', 'Select an action, then press a button. Taking a used button swaps; Start cancels.')
+        half = (len(PAD_ACTIONS) + 1) // 2
+        for i, action in enumerate(PAD_ACTIONS):
+            column, row = divmod(i, half)
+            name = 'Travel / sector map' if action == 'Sector map' else action
+            button = self.pad_button_name(action) or '-'
+            label = f'{name}:  PRESS A BUTTON...' if self.pad_capture == action else f'{name}:  {button}'
+            self.button((76 + column * 566, 140 + row * 41, 554, 36), label, lambda a=action: self.start_pad_capture(a),
+                        accent=self.pad_capture == action)
+        self.button((76, 604, 170, 44), 'Back', self.back)
+        self.button((267, 604, 300, 44), 'Reset buttons', self.reset_pad_buttons)
+        status = '' if self.connected_pad_names() else 'Connect a controller to assign buttons. '
+        self.text(status + 'Sticks, triggers and Start (Pause) are fixed.', 590, 606, 606, DIM, self.small, 2)
 
     def pad_focus_valid(self):
         return 0 <= self.ui_focus < len(self.ui_buttons) and self.ui_buttons[self.ui_focus]['enabled']
@@ -243,7 +361,13 @@ class GamepadMixin:
 
     def tick_gamepad(self, dt):
         """Left-stick menu navigation with key-repeat timing."""
-        if not self.settings['gamepad'] or not self.pad_active or self.state not in MENU_STATES or self.rebinding:
+        if self.settings['gamepad'] and self.pad_active and self.state == 'flight' and self.show_map:
+            self.tick_map_cursor(dt)
+            return
+        if not self.show_map:
+            self.map_cursor = None
+        if not self.settings['gamepad'] or not self.pad_active or self.state not in MENU_STATES or self.rebinding \
+                or self.pad_capture:
             self.pad_nav = 0
             return
         if not self.pad_focus_valid():
@@ -282,7 +406,8 @@ class GamepadMixin:
                     lambda: self.setting('gamepad', [True, False]), accent=self.settings['gamepad'])
         self.button((456, 160, 360, 44), f"Stick dead zone: {round(self.settings['stick_deadzone']*100)}%",
                     lambda: self.setting('stick_deadzone', list(DEADZONES)))
-        rows = layout_rows()
+        self.button((836, 160, 360, 44), 'Remap buttons', self.open_pad_buttons)
+        rows = layout_rows(self.settings['pad_buttons'])
         half = (len(rows) + 1) // 2
         step = min(36, max(26, self.small.get_linesize() + 6))
         for column in range(2):
@@ -296,5 +421,4 @@ class GamepadMixin:
                 self.text(flight, x + 160, y, 230, DIM, self.small)
                 self.text(menu, x + 400, y, 150, DIM, self.small)
         self.button((76, 604, 210, 44), 'Back', self.back)
-        self.text('Bindings follow your keyboard bindings: a button sends the key bound to its action.',
-                  310, 614, 880, DIM, self.small)
+        self.text('On the system map, the left stick moves a cursor and A clicks.', 310, 614, 880, DIM, self.small)
