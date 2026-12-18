@@ -1,3 +1,22 @@
+# v3.39 — controller remap and map cursor
+
+Saves are unchanged (format 22). settings.json gains `pad_buttons`.
+
+- Settings > Controller / gamepad > Remap buttons: select any of 22 flight
+  actions, then press a controller button to put it there. Taking a used
+  button swaps; an action left without a button stays on the keyboard. Reset
+  buttons restores the standard layout. Sticks, triggers and Start (Pause)
+  stay fixed, and Start cancels a pending assignment.
+- The system map works without a mouse: the left stick moves a cursor; A sets
+  a waypoint or presses the map button under it, X selects a target, the right
+  stick pans, LB / RB zoom at the cursor, Y centers on your ship, B closes.
+  A ring marks the object the cursor would pick.
+- The map's help line and the empty target panel use controller wording while
+  a controller is in use.
+- The guided first flight names remapped buttons.
+- Player's guide: now `docs/Starfall_Frontier_v3.39_Players_Guide.pdf`; the
+  Controller chapter describes both.
+
 # v3.38 — save management
 
 Saves are unchanged (format 22).

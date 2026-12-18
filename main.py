@@ -564,6 +564,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, SectorMixin, LivingSectorMixin, S
         self.draw_hud()
         if self.show_map:
             self.draw_map_overlay()
+            self.draw_pad_map_cursor()
         elif self.state == "flight":
             self.draw_navigation()
             self.draw_industry()

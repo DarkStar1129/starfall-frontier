@@ -41,10 +41,10 @@ STEPS = (
      'Open the Mission board and accept a contract, or Operation Silent Forge for your first mining and '
      'salvage tools.'),
 )
-# Controller wording for the same goals (see gamepad.FLIGHT_BUTTONS).
+# The actions the goals name. With a controller in use, buttons follow Settings > Controller >
+# Remap buttons; the sticks have fixed roles.
 PAD_WORDS = {'Move up': 'the left stick', 'Move left': '', 'Move down': '', 'Move right': '',
-             'Stop ship': 'LS click', 'Scan': 'X', 'Navigation': 'D-pad down', 'Interact': 'A',
-             'Return beacon': 'RS click'}
+             'Stop ship': None, 'Scan': None, 'Navigation': None, 'Interact': None, 'Return beacon': None}
 
 
 def empty_first_flight(active=False):
@@ -66,7 +66,11 @@ class FirstFlightMixin:
 
     def first_flight_key(self, action):
         if getattr(self, 'pad_active', False):
-            return PAD_WORDS.get(action, action)
+            if PAD_WORDS.get(action) is not None:
+                return PAD_WORDS[action]
+            button = self.pad_button_name(action)
+            if button:
+                return button
         name = pygame.key.name(self.settings['bindings'][action]).upper()
         return name if action in ('Move up', 'Move left', 'Move down', 'Move right') else f'[{name}]'
 

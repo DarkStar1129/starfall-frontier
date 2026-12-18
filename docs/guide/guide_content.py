@@ -146,10 +146,18 @@ def content(d):
                   'ring marks the aim point. Until you use the right stick, the ship faces where it flies. Moving the '
                   'mouse hands aiming back to the pointer. Aim assist (L) works with either.'),
             ('p', 'In menus the first press shows a highlight before it moves or selects anything; confirmation dialogs '
-                  'start on Cancel. Hold the stick to keep moving. With the system map open, B or D-pad up closes it.'),
+                  'start on Cancel. Hold the stick to keep moving.'),
+            ('p', '<b>System map:</b> with the map open, the left stick moves a cursor over the map, its layer buttons and '
+                  'its target panel. A sets a waypoint there (or presses the button under it), X selects the object '
+                  'under it as your target, the right stick pans, LB and RB zoom at the cursor, Y centers on your ship, '
+                  'and B or D-pad up closes the map. A green ring shows which object the cursor would pick.'),
+            ('p', '<b>Remap buttons:</b> Settings &gt; Controller / gamepad &gt; Remap buttons lists 22 flight actions. '
+                  'Select one, then press a button to put it there; taking a used button swaps the two actions, and '
+                  'Reset buttons restores the layout above. The sticks, triggers and Start (Pause) are fixed, and Start '
+                  'cancels a pending assignment.'),
             ('image', 'gamepad', 'Settings &gt; Controller / gamepad with a controller connected.'),
             ('note', 'Flight buttons send the key bound to their action, so rebinding a key in Flight controls moves it '
-                     'on the keyboard only; the button keeps its action. Settings &gt; Controller / gamepad turns '
+                     'on the keyboard only; the button keeps its action until you remap it. Settings &gt; Controller / gamepad turns '
                      'controller input off and sets the stick dead zone (15, 25 or 35%). Unplugging the controller '
                      'during flight pauses the game.')),
 

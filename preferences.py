@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pygame
+from pad_layout import DEFAULT_PAD_BUTTONS, validate_pad_buttons
 from platform_support import write_save
 
 DEFAULT_BINDINGS = {
@@ -34,7 +35,7 @@ DEFAULT_SETTINGS = {
     "aim_assist": False, "map_labels": True, "map_cleared": True,
     "map_hostiles": True, "map_loot": True,
     "orbit_distance": 300, "keep_distance": 450, "orbit_clockwise": True,
-    "gamepad": True, "stick_deadzone": 0.25,
+    "gamepad": True, "stick_deadzone": 0.25, "pad_buttons": DEFAULT_PAD_BUTTONS,
     "color_palette": "standard",
 }
 # These controls remain available even after rebinding; arrow keys are movement aliases.
@@ -56,6 +57,9 @@ def load_settings(path):
             result["graphics_quality"] = data["graphics_quality"]
         if data.get("color_palette") in ("standard", "red_green", "blue_yellow"):
             result["color_palette"] = data["color_palette"]
+        pad_buttons = validate_pad_buttons(data.get("pad_buttons"))
+        if pad_buttons is not None:
+            result["pad_buttons"] = pad_buttons
         if data.get("stick_deadzone") in (0.15, 0.25, 0.35):
             result["stick_deadzone"] = data["stick_deadzone"]
         if data.get("text_scale") in (1.0, 1.15, 1.3):

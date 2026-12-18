@@ -8,6 +8,7 @@ from interface import BG, PANEL, CARD, EDGE, WHITE, DIM, CYAN, GREEN, YELLOW, RE
 
 WORLD_SIZE = pygame.Vector2(5600, 5600)
 MAP_RECT = pygame.Rect(76, 177, 805, 450)
+PAD_MAP_HELP = 'Left stick: cursor | A: waypoint / press | X: target | Right stick: pan | LB / RB: zoom | Y: center ship | B: close'
 MINIMAP_RECT = pygame.Rect(1084, 16, 178, 126)
 TARGET_RECT = pygame.Rect(930, 181, 336, 282)
 NAV_ACTIONS = {'Nearest hostile', 'Cycle hostile', 'Clear target', 'Aim assist',
@@ -295,6 +296,27 @@ class NavigationMixin:
         found=[(distance,c) for distance,c in found if distance<=c.radius]
         self.select_contact(min(found,key=lambda item:item[0])[1] if found else None)
 
+    def map_click(self,point,button):
+        """A click on the open system map at a game-space point: map buttons, waypoint (1),
+        middle-drag start (2) or target selection (3). The controller cursor uses it too."""
+        point=pygame.Vector2(point)
+        for rect,action in self.map_buttons:
+            if button==1 and rect.collidepoint(point):
+                action();self.suppress_fire=True;return
+        if MAP_RECT.collidepoint(point):
+            if button==2:
+                self.map_drag=True;self.map_last_mouse=point
+            elif button in (1,3):
+                contact=self.map_contact_at(point,self.map_view.project)
+                if button==3:
+                    self.select_contact(contact)
+                else:
+                    world=self.map_view.unproject(point)
+                    if 0<=world.x<=WORLD_SIZE.x and 0<=world.y<=WORLD_SIZE.y:
+                        label=(contact.name+(' (last position)' if contact.kind=='enemy' else '')) if contact else 'Map waypoint'
+                        self.set_waypoint(label,contact.pos if contact else world,close_map=False)
+        self.suppress_fire=True
+
     def route_navigation_event(self,event):
         if event.type==pygame.MOUSEBUTTONUP and event.button==2:
             self.map_drag=False
@@ -306,23 +328,7 @@ class NavigationMixin:
                 self.map_view.zoom_at(1.25**event.y,pointer if MAP_RECT.collidepoint(pointer) else MAP_RECT.center)
                 return True
             if event.type==pygame.MOUSEBUTTONDOWN:
-                point=self.window_to_game(event.pos)
-                for rect,action in self.map_buttons:
-                    if event.button==1 and rect.collidepoint(point):
-                        action();self.suppress_fire=True;return True
-                if MAP_RECT.collidepoint(point):
-                    if event.button==2:
-                        self.map_drag=True;self.map_last_mouse=point
-                    elif event.button in (1,3):
-                        contact=self.map_contact_at(point,self.map_view.project)
-                        if event.button==3:
-                            self.select_contact(contact)
-                        else:
-                            world=self.map_view.unproject(point)
-                            if 0<=world.x<=WORLD_SIZE.x and 0<=world.y<=WORLD_SIZE.y:
-                                label=(contact.name+(' (last position)' if contact.kind=='enemy' else '')) if contact else 'Map waypoint'
-                                self.set_waypoint(label,contact.pos if contact else world,close_map=False)
-                    self.suppress_fire=True
+                self.map_click(self.window_to_game(event.pos),event.button)
                 return True
             if event.type==pygame.MOUSEMOTION and self.map_drag:
                 point=self.window_to_game(event.pos)
@@ -389,7 +395,7 @@ class NavigationMixin:
 
     def draw_map_overlay(self):
         self.map_buttons=[]
-        self.page_panel('Tactical system map','Wheel / +/-: zoom | Middle drag: pan | Home: center ship | End: fit | Left click: waypoint | Right click: target')
+        self.page_panel('Tactical system map',PAD_MAP_HELP if getattr(self,'pad_active',False) else 'Wheel / +/-: zoom | Middle drag: pan | Home: center ship | End: fit | Left click: waypoint | Right click: target')
         for i,(key,label) in enumerate((('map_labels','Labels'),('map_cleared','Cleared'),('map_hostiles','Hostiles'),('map_loot','Loot'))):
             rect=pygame.Rect(76+i*202,128,191,36)
             draw.rect(self.screen,CARD,rect,border_radius=6)
@@ -478,6 +484,10 @@ class NavigationMixin:
             self.text('No target selected',x,y,width,WHITE,self.font,2);y+=58
             nearest=pygame.key.name(self.settings['bindings']['Nearest hostile']).upper()
             cycle=pygame.key.name(self.settings['bindings']['Cycle hostile']).upper()
+            if in_map and getattr(self,'pad_active',False):
+                # On the map LB / RB zoom, so the controller selects with the cursor.
+                self.text('Move the cursor onto an object and press X to select it.',x,y,width,DIM,self.small,4)
+                return
             self.text(f'Right-click an object. {nearest}: nearest hostile. {cycle}: next hostile.',x,y,width,DIM,self.small,4)
             return
         y+=self.text(contact.name,x,y,width,WHITE,self.font,2)+7

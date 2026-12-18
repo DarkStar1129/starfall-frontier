@@ -1,10 +1,40 @@
-# Starfall Frontier v3.38 — Save management
+# Starfall Frontier v3.39 — Controller remap and map cursor
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.38 player’s guide](docs/Starfall_Frontier_v3.38_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.39 player’s guide](docs/Starfall_Frontier_v3.39_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Controller remap and map cursor
+
+**Settings > Controller / gamepad > Remap buttons** lists the 22 flight actions
+a button can carry. Select one, then press a controller button: that button now
+does it. A button carries one action, so taking a used button swaps the two
+actions (or leaves the old one keyboard-only if the new action had no button);
+a notice says which. **Reset buttons** restores the standard layout. The sticks,
+triggers and **Start** (Pause) keep their roles, and Start cancels a pending
+assignment. Menu buttons (A select, B back, D-pad and bumpers to move) are
+unchanged. Assignments are saved in `settings.json`; a damaged or inconsistent
+set falls back to the standard layout. The guided first flight names your
+assigned buttons.
+
+The **system map** no longer needs a mouse. With the map open and a controller
+in use, the left stick moves a cursor over the map, its layer buttons and its
+target panel:
+
+| Button | On the system map |
+|---|---|
+| A | Set a waypoint (on an object, its position), or press the map button under the cursor |
+| X | Select the object under the cursor as your target |
+| Right stick | Pan |
+| LB / RB | Zoom out / in at the cursor |
+| Y | Center on your ship |
+| B / Start / D-pad up | Close the map |
+
+A ring shows which object the cursor would pick, and the map's help line and
+target panel switch to controller wording. Moving the mouse hands the map back
+to the pointer. Saves are unchanged (format 22).
 
 ## Save management
 
@@ -147,8 +177,9 @@ same positions. Mouse and keyboard keep working alongside it.
 Until you use the right stick, the ship faces where it flies; moving the mouse
 returns aiming to the pointer. In menus the first press shows a highlight before
 anything moves or is selected, and confirmations start on **Cancel**. Flight
-buttons send the key bound to their action. **Settings > Controller / gamepad**
-shows connected controllers, turns controller input off, and sets the stick dead
+buttons send the key bound to their action. (Since v3.39 the buttons can be
+remapped and the system map has a controller cursor; see above.)
+**Settings > Controller / gamepad** shows connected controllers, turns controller input off, and sets the stick dead
 zone (15/25/35%). Unplugging the controller in flight pauses the game. Save
 files are unchanged (format 20).
 
@@ -650,7 +681,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.38 writes save format 22 and imports formats 2–22** (v3.37 also wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.39 writes save format 22 and imports formats 2–22** (v3.37 and v3.38 also wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -1667,7 +1698,8 @@ the numbers as a comparison between activities rather than what a player earns.
 | `boss_gear.py` | Boss trophy equipment, defeat counts and their save checks |
 | `achievements.py` | Campaign statistics, profile achievements and the statistics screen |
 | `palette.py` | Standard and color-blind friendly palettes, applied in place to the shared colors |
-| `gamepad.py` | Controller events translated to key presses, analog sticks and triggers, the controller settings page |
+| `gamepad.py` | Controller events translated to key presses, analog sticks and triggers, the system map cursor, the controller and Remap buttons pages |
+| `pad_layout.py` | Controller button names, the default flight-button layout, and assigning and validating remapped buttons |
 | `campaign_mode.py` | Difficulty levels, ironman rules, the new campaign and campaign over screens |
 | `special_contracts.py` | Escort, rush delivery and strike contracts: offers, terms, timers, the freighter |
 | `living_sector.py` | Unrest, regrouping patrols and new sites in systems left alone |
