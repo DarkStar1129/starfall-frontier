@@ -888,7 +888,15 @@ def content(d):
                   'Continue latest save or Load game resumes it from the main menu.'),
             ('note', 'Losing your ship in ironman ends the campaign: there is no tow home. A summary shows where you '
                      'fell, your score, credits, trophies and journal records, and the ironman save and its backup are '
-                     'deleted. Quitting while the ship is exploding does not save you. Other save slots are untouched.')),
+                     'deleted. Quitting while the ship is exploding does not save you. Other save slots are untouched.'),
+            ('p', '<b>New Game+</b> unlocks when you defeat the Warden of Axiom: Pause &gt; New Game+ restarts the '
+                  'sector as the next cycle (NG+1, NG+2 ...). You keep your boss trophies and their equipment, one hull '
+                  'you choose from those you own, your difficulty and ironman; everything else starts fresh, and '
+                  'achievements stay. Outside ironman your old save slots are kept, so save first to return.'),
+            ('table', ['Each cycle', 'Effect'], [
+                ('Hostile hull and shields', '+40%'), ('Hostile damage', '+20%'), ('Hostile score', '+50%'),
+                ('Mission credits', '+25% bonus when claimed, on top of Hard'),
+            ], [2, 3])),
 
         chapter('Statistics and achievements', 'Keep score',
             ('p', 'Pause &gt; Statistics / achievements shows two tabs. Main menu &gt; Achievements opens the second one '

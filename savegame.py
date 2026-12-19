@@ -15,7 +15,7 @@ import pygame
 from achievements import empty_statistics, validate_statistics
 from first_flight import empty_first_flight, validate_first_flight
 from boss_gear import empty_trophies, validate_trophies
-from campaign_mode import IRONMAN_SLOT, campaign_label, default_campaign, validate_campaign
+from campaign_mode import IRONMAN_SLOT, campaign_label, default_campaign, upgrade_campaign, validate_campaign
 from combat import DESTRUCTION_SECONDS, RECOVERY_SECONDS
 from contract_board import empty_board, validate_board, validate_mission_records
 from expedition import (
@@ -327,7 +327,8 @@ class SaveGameMixin:
             raw_board = {**raw_board, "terms": {}}
         contract_board = validate_board(raw_board, missions, systems)
         sector_activity = validate_activity(data.get("sector_activity", empty_activity() if version < 16 else None), systems)
-        campaign = validate_campaign(data.get("campaign", default_campaign() if version < 20 else None))
+        campaign = data.get("campaign", default_campaign() if version < 20 else None)
+        campaign = validate_campaign(upgrade_campaign(campaign) if version < 23 else campaign)
         statistics = validate_statistics(data.get("statistics", empty_statistics() if version < 21 else None))
         first_flight = validate_first_flight(data.get("first_flight", empty_first_flight() if version < 22 else None))
         trophies = validate_trophies(data.get("trophies", empty_trophies() if version < 19 else None), player)
