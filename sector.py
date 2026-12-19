@@ -137,7 +137,7 @@ class SectorMixin:
     # ------------------------------------------------------------------
 
     def spawn_enemy(self, kind: str, pos: Vec2, threat: int) -> None:
-        self.enemies.append(Enemy(kind, pos, threat))
+        self.enemies.append(self.scale_hostile(Enemy(kind, pos, threat)))
 
     def spawn_loot_bundle(self, pos: Vec2, table: str, threat: int, bonus: int = 0) -> None:
         # Economy pass (v3.36): the number of drops no longer grows with threat and sellable amounts

@@ -32,7 +32,7 @@ def enemy_fire_delay(base, boss=False):
 class CombatMixin:
     def hostile_damage_scale(self):
         difficulty = self.systems[self.current_system].difficulty
-        return HOSTILE_DAMAGE[max(0,min(len(HOSTILE_DAMAGE)-1,difficulty-1))]*self.difficulty()['damage']
+        return HOSTILE_DAMAGE[max(0,min(len(HOSTILE_DAMAGE)-1,difficulty-1))]*self.difficulty()['damage']*self.ng_hostile_damage()
 
     def hostile_lead(self):
         return self.difficulty()['lead']

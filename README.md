@@ -1,10 +1,43 @@
-# Starfall Frontier v3.39 — Controller remap and map cursor
+# Starfall Frontier v3.40 — New Game+
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.39 player’s guide](docs/Starfall_Frontier_v3.39_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.40 player’s guide](docs/Starfall_Frontier_v3.40_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## New Game+
+
+Defeating the **Warden of Axiom** unlocks **Pause > New Game+**. It restarts
+the sector from Vesper-9 as the next cycle (NG+1, NG+2, …), keeping:
+
+- your **boss trophy** counts and their equipment (fit free in the equipment bay;
+  Mk II pieces carry on from where you left off),
+- **one hull** of your choice from those you own, with a standard starter fit,
+- your **difficulty** and **ironman** setting.
+
+Everything else starts fresh: credits, research, weapons and modules, cargo,
+reputation, contracts, Operation Silent Forge, discoveries and statistics.
+Achievements are profile-wide and stay. The guided first flight is off.
+
+Each cycle toughens the sector:
+
+| Per cycle | Effect |
+|---|---|
+| Hostile hull and shields | +40% |
+| Hostile damage | +20% |
+| Hostile score | +50% |
+| Mission credits | +25% bonus when claimed (stacks with Hard's +25%) |
+
+The New Game+ screen shows the next cycle's numbers and lists your hulls (6 a
+page). Starting asks for confirmation: outside ironman the old campaign's save
+slots are kept, so save first to return to it; in ironman the ironman save
+becomes the new campaign. The cycle shows wherever the campaign is named
+(pause menu, save browser), for example **Hard / NG+1**. A new achievement,
+**New horizons**, marks the first New Game+. Cycles stop at NG+99.
+
+**Save format 23** (adds the cycle to the campaign settings): v3.39 and older
+cannot read it; format 2–22 saves load as a first run (cycle 0).
 
 ## Controller remap and map cursor
 
@@ -122,7 +155,7 @@ opens two tabs:
   scanner pulses, jumps, distance flown, systems discovered, journal records,
   boss trophies and hulls owned. These are saved with the campaign; saves from
   before v3.35 start counting from zero.
-- **Achievements**: 17 goals kept across every campaign in your profile
+- **Achievements**: 18 goals kept across every campaign in your profile
   (`achievements.json` beside `settings.json`), shown with a star and unlock
   date, or a progress bar while the current campaign works toward them. A
   notice announces each unlock. Loading an older campaign that already meets a
@@ -681,7 +714,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.39 writes save format 22 and imports formats 2–22** (v3.37 and v3.38 also wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.40 writes save format 23 and imports formats 2–23** (v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -1687,6 +1720,7 @@ the numbers as a comparison between activities rather than what a player earns.
 | `check.sh` | Local checks: compile, pyflakes, unit tests, smoke test |
 | `first_flight.py` | Guided first flight: goals, checks, the goal card, skip and save data |
 | `save_manager.py` | Save / Load > Manage: slot names, copying saves into manual slots, deleting saves |
+| `new_game_plus.py` | New Game+: unlock, the carry-over screen, starting the next cycle and its hostile and pay scaling |
 | `tools/economy_sim.py` | Headless economy simulation and exploit checks (not used by the game) |
 | `main.py` | `Game` class: startup, main loop, input, per-frame update and drawing; command-line options |
 | `game_data.py` | Window/world size, colors, and the weapon, module, hull, enemy, research and loot tables |

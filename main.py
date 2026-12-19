@@ -74,6 +74,7 @@ from gamepad import GamepadMixin, PadPressed
 from achievements import AchievementsMixin
 from first_flight import FirstFlightMixin, empty_first_flight
 from save_manager import SaveManagerMixin
+from new_game_plus import NewGamePlusMixin
 from game_data import (
     BLACK, CYAN, DIM, FPS, GREEN, HEIGHT, MODULES, ORANGE, PANEL, RED, RESEARCH_NODES, SHIP_HULLS,
     Vec2, WEAPONS, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW)
@@ -121,7 +122,7 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 
 
 
-class Game(FirstFlightMixin, SaveManagerMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)
     mission_factory = staticmethod(Mission)
@@ -139,6 +140,8 @@ class Game(FirstFlightMixin, SaveManagerMixin, SectorMixin, LivingSectorMixin, S
         self.rename_slot = None
         self.rename_text = ""
         self.copy_source = None
+        self.ng_hull = None
+        self.ng_page = 0
         self.session_id = str(uuid.uuid4())
         self.play_seconds = 0.0
         self.autosave_elapsed = 0.0
@@ -381,7 +384,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, SectorMixin, LivingSectorMixin, S
             if shot:
                 self.projectiles.append(shot)
                 self.play_sound(WEAPON_SOUNDS.get(shot.weapon_id, "laser"), shot.pos)
-            new_enemies.extend(summons[:max(0, 24-len(self.enemies)-len(new_enemies))])
+            new_enemies.extend(self.scale_hostile(s) for s in summons[:max(0, 24-len(self.enemies)-len(new_enemies))])
             new_mines.extend(mines)
         self.enemies.extend(new_enemies)
         self.mines.extend(new_mines)
@@ -484,6 +487,8 @@ class Game(FirstFlightMixin, SaveManagerMixin, SectorMixin, LivingSectorMixin, S
             self.player.owned_weapons.add("void_lance")
             self.notify("Final guardian defeated: Void Lance unlocked.", 5, YELLOW)
         self.award_boss_trophy(kind)
+        if kind == "warden_axiom":
+            self.announce_new_game_plus()
 
     def apply_blueprint(self, kind: str) -> None:
         if kind == "reaver_blueprint": self.player.owned_weapons.add("railgun")

@@ -1,4 +1,25 @@
-# Starfall Frontier v3.39 — validation
+# Starfall Frontier v3.40 — validation
+
+## v3.40 New Game+ (2026-12-19 UTC)
+
+- `bash check.sh`: compile, lint, 486 tests and the smoke test passed.
+- New Game+: 7 new tests (`tests/test_new_game_plus.py`) cover it staying
+  locked (pause menu and direct open) until the Warden of Axiom falls, and
+  announcing itself once; a full start from the pause menu keeping trophy
+  counts, trophy modules and the chosen hull while resetting credits,
+  research, weapons, cargo and statistics, with a valid fit, the campaign
+  label, the New horizons achievement and a save and load; hostiles made at
+  the start of the cycle and later, damage, pay and boss summons scaling, with
+  no double scaling on load and a second cycle stacking (Mk II trophy
+  earned); the hull list paging and refusing hulls not owned; ironman
+  campaigns continuing as ironman in their slot; format-22 and older saves
+  loading as cycle 0 and six bad cycles refused, with old saves still labelled
+  in the save list; and the NG+99 limit.
+- Existing tests updated for the campaign's new `cycle` key and the 18th
+  achievement.
+- The pause menu (13 buttons), New Game+ screen and first moments of NG+1 were
+  inspected at 130% text; the guide was rebuilt (53 pages) and checked.
+
 
 ## v3.39 controller remap and map cursor (2026-12-17 UTC)
 

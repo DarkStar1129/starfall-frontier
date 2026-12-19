@@ -1,3 +1,22 @@
+# v3.40 — New Game+
+
+Save format 23 (adds the New Game+ cycle to the campaign settings). v3.39 and
+older cannot read format-23 saves; format 2-22 saves load as a first run.
+
+- Defeating the Warden of Axiom unlocks Pause > New Game+: restart the sector
+  as the next cycle, keeping boss trophies (and their equipment), one owned
+  hull of your choice, difficulty and ironman. Everything else starts fresh;
+  achievements stay.
+- Each cycle: hostiles +40% hull and shields, +20% damage, +50% score;
+  missions pay a further +25% when claimed. Boss summons are toughened too.
+- The cycle appears in campaign labels (for example Hard / NG+1).
+- The mission bonus notice now reads "Campaign bonus" (Hard and New Game+).
+- New achievement: New horizons (begin a New Game+). 18 in all.
+- The pause menu fits a 13th button when both New Game+ and Skip first flight
+  are offered.
+- Player's guide: now `docs/Starfall_Frontier_v3.40_Players_Guide.pdf`; the
+  Difficulty and ironman chapter describes New Game+.
+
 # v3.39 — controller remap and map cursor
 
 Saves are unchanged (format 22). settings.json gains `pad_buttons`.
