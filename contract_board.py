@@ -29,7 +29,7 @@ from route_planner import JUMP_REACH, jump_cost
 from special_contracts import validate_terms
 
 OFFER_PREFIX = 'offer_'
-OFFERS_PER_STATION = 4
+OFFERS_PER_STATION = 5
 REFRESH_JUMPS = 3
 MAX_OPEN_OFFERS = 4
 OFFER_RANGE = JUMP_REACH * 2
@@ -186,13 +186,24 @@ class ContractBoardMixin:
         if self.tracked_mission in stale:
             self.tracked_mission = None
         offers = []
-        for maker in (self.make_bounty_offer, self.make_site_offer, self.make_delivery_offer, self.make_special_offer):
+        # The faction running the station posts one more offer of its own kind (territory.py).
+        makers = (self.make_bounty_offer, self.make_site_offer, self.make_delivery_offer, self.make_special_offer,
+                  self.territory_offer_maker(station))
+        self.posting_offers = offers
+        for maker in makers:
             rng = random.Random(f'{self.session_id}:{station.system_id}:{board["serial"]}')
-            mission = maker(rng, station, f'{OFFER_PREFIX}{board["serial"]}')
+            mission_id = f'{OFFER_PREFIX}{board["serial"]}'
+            mission = maker(rng, station, mission_id)
             board['serial'] += 1
+            if mission is not None and any((m.mission_type, m.target, m.system_id) ==
+                                           (mission.mission_type, mission.target, mission.system_id)
+                                           for m in self.missions if m.mission_id in offers):
+                mission = None
+                board['terms'].pop(mission_id, None)  # A dropped special offer leaves no terms behind.
             if mission is not None:
                 self.missions.append(mission)
                 offers.append(mission.mission_id)
+        self.posting_offers = []
         board['stations'][station.system_id] = {'refreshed': board['jumps'], 'offers': offers}
         return True
 
@@ -201,8 +212,9 @@ class ContractBoardMixin:
                 if math.hypot(s.x - station.x, s.y - station.y) <= OFFER_RANGE and s.difficulty <= station.difficulty + 2]
 
     def duplicate_contract(self, mission_type, target, system_id):
+        # Offers being posted in this refresh count too, so a station never lists the same job twice.
         return any(m.mission_type == mission_type and m.target == target and m.system_id == system_id
-                   and m.active and not m.claimed for m in self.missions)
+                   and (m.active or m.mission_id in self.posting_offers) and not m.claimed for m in self.missions)
 
     def travel_bonus(self, station, system):
         return 0 if system.system_id == station.system_id else 2 * jump_cost(station, system)

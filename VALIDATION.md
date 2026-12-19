@@ -1,4 +1,38 @@
-# Starfall Frontier v3.40 — validation
+# Starfall Frontier v3.41 — validation
+
+## v3.41 faction territory (2026-12-19 UTC)
+
+- `bash check.sh`: compile, lint, 493 tests and the smoke test passed (run
+  twice).
+- Territory: 7 new tests (`tests/test_territory.py`) cover the founding layout
+  (the old sponsors, every system in one territory); claims strengthening the
+  owner and wearing down a rival until it takes over, the Respected doubling
+  and work in another station's territory; owner prices, terms, the reputation
+  discount, the +10% contested sale price, the owner's extra contract and
+  supply deliveries following the owner; unrest wearing a station down every
+  4 jumps, the rival with the best standing moving in, the territory calming
+  and not flipping straight back; 40 board seeds posting no duplicate offers
+  and keeping no terms for dropped ones; saves (round trip, format-23 saves
+  getting the founding layout; seven bad entries, a missing layout and a
+  non-station key refused); and the sector
+  list and Faction reputation labels.
+- Fixed while testing: a board could post the same contract twice in one
+  refresh, and dropping a duplicate special offer left its terms behind,
+  which blocked saving.
+- `tests/test_special_contracts.py` now reads terms from all five offers.
+- Economy simulation (standard, 30 minutes, 3 seeds), main → this branch:
+  contracts 34,561 → 37,647 cr/h (the contract bot varies run to run;
+  deaths 1-3), mining 20,352 → 19,932, trade 4,996 → 4,686 (station owners
+  now change over a campaign, which moves demand). The static exploit checks
+  still find no same-station profit and no delivery fillable at its
+  destination. An early version let neglected stations flip every few jumps;
+  the crackdown after an unrest takeover and the 4-jump erosion interval fixed
+  that (about one flip per 24 jumps for a neglected station in the trade run).
+- The station header (including the longest contested, Disfavored line with
+  7-digit credits), the takeover notice, the sector list and Faction
+  reputation were inspected at 130% text; the guide was rebuilt (54 pages)
+  and the new Faction territory chapter checked.
+
 
 ## v3.40 New Game+ (2026-12-19 UTC)
 

@@ -109,18 +109,14 @@ class ReputationMixin:
         self.reputation_selection = 'union'
         self.reputation_return = 'flight'
 
-    def station_faction(self, system_id=None):
-        system_id = system_id or self.systems[self.current_system].system_id
-        stations = [s.system_id for s in self.systems if s.has_station]
-        return FACTION_ORDER[stations.index(system_id) % len(FACTION_ORDER)] if system_id in stations else None
-
     def station_terms(self):
         faction = self.station_faction()
         if faction is None:
             return 'No station services'
         _, rank, discount = tier(self.reputation['standings'][faction])
         terms = f'{discount}% discount' if discount > 0 else f'{-discount}% surcharge' if discount < 0 else 'standard prices'
-        return f'{FACTIONS[faction]["name"]} | {rank} | {terms}'
+        hold = self.station_hold()
+        return f'{FACTIONS[faction]["name"]} {hold}/10' + (' (contested, +10% sale prices)' if self.station_contested() else '') + f' | {rank} | {terms}'
 
     def station_price(self, base):
         # Prices in remote/flight previews stay at the standard price.
@@ -258,8 +254,9 @@ class ReputationMixin:
             y = 236 + i*80
             self.text(f'{FACTIONS[entry["faction"]]["short"]} {entry["delta"]:+d}', 784, y, 410, GREEN if entry['delta'] > 0 else YELLOW, self.small)
             self.text(entry['reason'], 784, y+25, 410, DIM, self.small, 2)
-        stations = ', '.join(s.name for s in self.systems if self.station_faction(s.system_id) == key)
-        self.text('Stations: ' + stations, 784, 480, 410, CYAN, self.small, 2)
+        stations = ', '.join(f'{s.name} {self.station_hold(s.system_id)}/10' for s in self.systems
+                             if self.station_faction(s.system_id) == key)
+        self.text('Stations held: ' + (stations or 'none'), 784, 480, 410, CYAN, self.small, 2)
         problem = self.reputation_supply_problem(key)
         # Keep requirements inside the panel, clear of the notification footer.
         self.text(problem or 'Supply delivery available. Review cost before confirming.', 784, 536, 410, YELLOW if problem else GREEN, self.small, 2)

@@ -1,10 +1,46 @@
-# Starfall Frontier v3.40 — New Game+
+# Starfall Frontier v3.41 — Faction territory
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.40 player’s guide](docs/Starfall_Frontier_v3.40_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.41 player’s guide](docs/Starfall_Frontier_v3.41_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Faction territory
+
+The three civilian factions now contest the sector's stations. Each station is
+held by one faction, and every system belongs to the territory of its nearest
+station. A faction's grip is a **hold** from 1 to 10: stations are founded at 6
+(the same owners as before) and a station that changes hands starts at 4.
+
+| What happens | Effect on the station's hold |
+|---|---|
+| You claim a contract for the owner | +1 (+2 at Respected), up to 10 |
+| You claim a contract for a rival | −1 (−2 at Respected); at 0 that rival takes over |
+| Unrest in its territory (every 4 jumps, worst system) | −1 at Contested, −2 at Overrun; at 0 the rival you stand best with moves in |
+
+The contract's faction gains in the territory where the work was done. A
+faction that takes over after unrest cracks down, calming its whole territory,
+so a station does not change hands again until the area is neglected for a
+long while.
+
+Who holds a station matters:
+
+- **Prices and terms:** the owner's reputation discount or surcharge applies to
+  hulls, equipment and repairs there. A **contested** station (hold 3 or less)
+  buys cargo for **10% more**.
+- **Contracts:** each board posts five offers, the fifth of the owner's kind:
+  Union bounties, Helix surveys or Belt deliveries.
+- **Where to see it:** the station header (for example *Belt Cooperative 2/10
+  (contested, +10% sale prices)*), the Travel sector list and system details
+  (*Union 6/10*, orange while contested), and Faction reputation (*Stations
+  held*). Takeovers and weakening holds are announced.
+
+Your standing with a faction does not change when it loses a station, and
+claimed faction modules stay yours.
+
+**Save format 24** (adds station control): v3.40 and older cannot read it;
+format 2–23 saves start with the founding layout.
 
 ## New Game+
 
@@ -714,7 +750,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.40 writes save format 23 and imports formats 2–23** (v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.41 writes save format 24 and imports formats 2–24** (v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -1721,6 +1757,7 @@ the numbers as a comparison between activities rather than what a player earns.
 | `first_flight.py` | Guided first flight: goals, checks, the goal card, skip and save data |
 | `save_manager.py` | Save / Load > Manage: slot names, copying saves into manual slots, deleting saves |
 | `new_game_plus.py` | New Game+: unlock, the carry-over screen, starting the next cycle and its hostile and pay scaling |
+| `territory.py` | Faction territory: station owners and holds, contract and unrest shifts, takeovers, contested prices and the owner's extra contract |
 | `tools/economy_sim.py` | Headless economy simulation and exploit checks (not used by the game) |
 | `main.py` | `Game` class: startup, main loop, input, per-frame update and drawing; command-line options |
 | `game_data.py` | Window/world size, colors, and the weapon, module, hull, enemy, research and loot tables |

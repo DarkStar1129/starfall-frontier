@@ -107,6 +107,7 @@ class LivingSectorMixin:
         activity = self.sector_activity
         activity["jumps"] = min(MAX_COUNTER, activity["jumps"] + 1)
         record["left"] = activity["jumps"]
+        self.erode_territory()
         rising = [self.systems[i] for i, level in before.items() if self.system_unrest(i)[0] > level and self.system_unrest(i)[0] >= 2]
         for system in rising[:2]:
             label = UNREST_LEVELS[unrest_level(self.system_pressure(self.systems.index(system)))]

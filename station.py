@@ -131,6 +131,7 @@ class StationMixin:
             self.record_stat("hard_missions", int(self.campaign["difficulty"] == "hard"), check=False)
             self.record_stat("missions")
             self.change_reputation(mission_faction(m), 10, "Claimed: " + m.title)
+            self.shift_territory(m.system_id, mission_faction(m))
             self.play_sound("reward")
             self.autosave("mission reward claimed")
             self.notify(f"Mission reward claimed: {m.title}", 3, GREEN)

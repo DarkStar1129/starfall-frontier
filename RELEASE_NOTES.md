@@ -1,3 +1,26 @@
+# v3.41 — faction territory
+
+Save format 24 (adds station control). v3.40 and older cannot read format-24
+saves; format 2-23 saves start with the founding layout.
+
+- Each station is held by a civilian faction with a hold of 1-10 (founded at
+  6, the same owners as before); every system belongs to its nearest
+  station's territory.
+- Claiming a contract strengthens its faction's hold on that territory's
+  station, or wears down a rival owner's (2 at Respected, otherwise 1). At 0
+  the station changes hands (hold 4).
+- Every 4 jumps, Contested or Overrun unrest in a territory wears its
+  station's hold down by 1 or 2. When it breaks, the rival faction you stand
+  best with moves in and calms the territory.
+- Owners set the station's reputation terms. Contested stations (hold 3 or
+  less) buy cargo for 10% more.
+- Boards post 5 offers; the fifth is the owner's kind (Union bounty, Helix
+  survey, Belt delivery). A board no longer posts the same contract twice.
+- Holds appear in the station header, Travel sector list and system details
+  (orange while contested) and Faction reputation (Stations held).
+- Player's guide: now `docs/Starfall_Frontier_v3.41_Players_Guide.pdf`, with a
+  new Faction territory chapter.
+
 # v3.40 — New Game+
 
 Save format 23 (adds the New Game+ cycle to the campaign settings). v3.39 and
