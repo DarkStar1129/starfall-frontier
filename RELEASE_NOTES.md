@@ -1,3 +1,25 @@
+# v3.42 — hired wingmen
+
+Save format 25 (adds your wing). v3.41 and older cannot read format-25 saves;
+format 2-24 saves start with no wingmen.
+
+- Station > Wingmen [9]: hire up to two pilots from a roster of three (it
+  changes every 10 jumps; the station owner's kind of pilot comes first).
+  Gunners (Union) hit hardest, Support pilots (Helix) recharge your shields,
+  Salvagers (Belt) tow loot to you.
+- Wingmen fly in formation, attack hostiles near you (Engage 700 m or Defend
+  380 m) and draw fire from hostiles closer to them than to you. Their kills
+  count as yours.
+- Kills promote rookies to Veteran (12) and Ace (35): tougher, harder-hitting
+  and better paid. Harder stations offer veterans and aces.
+- Signing fees follow station reputation terms; Disfavored pilots will not
+  sign. Wages are paid on every jump; unpaid pilots leave.
+- Docking repairs wingmen. Disabled wingmen need paid repairs at a station.
+- Wingmen appear under the ship status panel and beside their ships.
+- `tools/economy_sim.py` gains `bounty-wing` and `contracts-wing` runs.
+- Player's guide: now `docs/Starfall_Frontier_v3.42_Players_Guide.pdf`, with a
+  new Hired wingmen chapter.
+
 # v3.41 — faction territory
 
 Save format 24 (adds station control). v3.40 and older cannot read format-24

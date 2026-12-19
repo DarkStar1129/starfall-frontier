@@ -172,7 +172,7 @@ def content(d):
                 ('4', 'Shipyard: buy or board hulls; open Specialist builds.'),
                 ('5', 'Sector travel.'),
                 ('6 / 7', "Cargo exchange (this station's prices) / local station hangar."),
-                ('8', 'Faction reputation and supply deliveries.'),
+                ('8 / 9', 'Faction reputation and supply deliveries / hire wingmen.'),
                 ('S / L', 'Save browser / load browser.'),
                 ('K / O', 'Journal and fabrication / Silent Forge.'),
                 ('Esc', 'Undock or go back.'),
@@ -793,6 +793,29 @@ def content(d):
                   'the stations each faction holds.'),
             ('note', 'Taking a station from a faction does not change your standing with it, and faction modules you '
                      'already claimed stay yours. Saves from v3.40 and earlier start with the founding layout.')),
+
+        chapter('Pilots for hire', 'Hired wingmen',
+            ('p', 'Dock and open Wingmen [9]. Each station lists three pilots; the list changes every 10 jumps. The '
+                  "faction running the station puts its own kind of pilot first. Up to two wingmen fly in formation "
+                  'behind you, attack hostiles near you and draw some of their fire. Their kills count as yours for '
+                  'missions, score and loot.'),
+            ('table', ['Role (faction)', 'Hull / shields', 'Strength', 'Fee / wage'], [
+                ('Gunner (Union)', '130 / 60', 'Twice the firepower of the others.', '400 / 12'),
+                ('Support (Helix)', '150 / 110', 'Recharges your shields by 3 a second within 450 m.', '450 / 15'),
+                ('Salvager (Belt)', '180 / 70', 'Tows loot within 450 m of it over to you.', '350 / 10'),
+            ], [1.4, 1.1, 2.6, 1]),
+            ('table', ['Rank', 'Kills', 'Hull, shields, damage', 'Fee', 'Wage'], [
+                ('Rookie', '0', 'Base', 'Base', 'Base'), ('Veteran', '12', '+25%', 'x1.8', 'x1.5'),
+                ('Ace', '35', '+50%', 'x3', 'x2.2'),
+            ], [1, 0.8, 1.8, 0.8, 0.8]),
+            ('p', "The signing fee follows the station's reputation terms, and pilots will not sign while that "
+                  'faction rates you Disfavored. Difficulty 1-2 stations offer rookies, 3-4 some veterans, 5 and up '
+                  'veterans and aces. Wages are paid on every jump; a pilot you cannot pay leaves.'),
+            ('p', '<b>Stance:</b> Engage attacks hostiles within 700 m of you; Defend only those within 380 m. '
+                  'Shields recharge after 3 seconds out of fire. Docking repairs hull for free.'),
+            ('note', 'A wingman whose hull fails is disabled and leaves the fight. Dock at any station to pay for '
+                     'repairs (30% of their current fee); if you cannot pay, they wait until you can. Dismissing a '
+                     'pilot is permanent and refunds nothing.')),
 
         chapter('Reputation reference', 'Supply deliveries and faction gear',
             ('table', ['Recipient', 'Supply cost', 'Standing'], [

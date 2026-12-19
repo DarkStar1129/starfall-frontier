@@ -76,6 +76,7 @@ from first_flight import FirstFlightMixin, empty_first_flight
 from save_manager import SaveManagerMixin
 from new_game_plus import NewGamePlusMixin
 from territory import TerritoryMixin, initial_territory
+from wingmen import WingmenMixin, empty_wingmen
 from game_data import (
     BLACK, CYAN, DIM, FPS, GREEN, HEIGHT, MODULES, ORANGE, PANEL, RED, RESEARCH_NODES, SHIP_HULLS,
     Vec2, WEAPONS, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW)
@@ -123,7 +124,7 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 
 
 
-class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)
     mission_factory = staticmethod(Mission)
@@ -174,6 +175,9 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
         self.route_page = 0
         self.reputation = empty_reputation()
         self.territory = initial_territory(self.systems)
+        self.wingmen = empty_wingmen()
+        self.wing_sprites = {}
+        self.reset_wingmen_flight()
         self.exploration = empty_exploration()
         self.expedition = empty_expedition(self.systems)
         self.hangars = empty_hangars(self.systems)
@@ -313,6 +317,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
                 self.docked = True
                 self.player.vel = Vec2()
                 self.refresh_contract_board()
+                self.wingmen_docked()
                 self.autosave("docked at station")
                 self.notify("Docked at station. Repair, research, fit modules, accept missions, or jump systems.", 3.5, CYAN)
             elif poi:
@@ -421,6 +426,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
                     if actual: self.floaters.append(FloatingText(f"-{int(actual)}", Vec2(self.player.pos), RED, 0.8))
                     proj.life = 0
         self.projectiles = [p for p in self.projectiles if p.life > 0 and -100 <= p.pos.x <= WORLD_W + 100 and -100 <= p.pos.y <= WORLD_H + 100]
+        self.update_wingmen(dt)
         # Enemy death.
         dead = [e for e in self.enemies if not e.alive]
         for e in dead:
@@ -560,6 +566,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
         for enemy in self.enemies:
             enemy.draw(self.screen, self.camera, self.assets, self.small)
         self.draw_freighter()
+        self.draw_wingmen()
         self.draw_extraction_effects()
         if self.player.hull > 0:
             self.player.draw(self.screen, self.camera, self.assets, 0.75 + 0.25 * math.sin(self.fx.time * 37))
