@@ -83,7 +83,7 @@ class MarketMixin:
         faction = self.station_faction(system.system_id) if system is not None else None
         if faction is None:
             return SELL_PRICES[key]
-        return market_price(key, faction, system.difficulty)
+        return self.territory_price(market_price(key, faction, system.difficulty), system.system_id)
 
     def known_markets(self):
         """Stations the player has charted, nearest first by jump fuel."""

@@ -75,6 +75,7 @@ from achievements import AchievementsMixin
 from first_flight import FirstFlightMixin, empty_first_flight
 from save_manager import SaveManagerMixin
 from new_game_plus import NewGamePlusMixin
+from territory import TerritoryMixin, initial_territory
 from game_data import (
     BLACK, CYAN, DIM, FPS, GREEN, HEIGHT, MODULES, ORANGE, PANEL, RED, RESEARCH_NODES, SHIP_HULLS,
     Vec2, WEAPONS, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW)
@@ -122,7 +123,7 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 
 
 
-class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)
     mission_factory = staticmethod(Mission)
@@ -142,6 +143,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, SectorMixin, Li
         self.copy_source = None
         self.ng_hull = None
         self.ng_page = 0
+        self.posting_offers = []
         self.session_id = str(uuid.uuid4())
         self.play_seconds = 0.0
         self.autosave_elapsed = 0.0
@@ -171,6 +173,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, SectorMixin, Li
         self.travel_route = empty_route()
         self.route_page = 0
         self.reputation = empty_reputation()
+        self.territory = initial_territory(self.systems)
         self.exploration = empty_exploration()
         self.expedition = empty_expedition(self.systems)
         self.hangars = empty_hangars(self.systems)

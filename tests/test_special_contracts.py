@@ -73,10 +73,11 @@ class SpecialContractTests(unittest.TestCase):
         for _ in range(12):
             self.g.refresh_contract_board(force=True)
             offers = self.g.contract_board['stations'][self.g.systems[0].system_id]['offers']
-            self.assertEqual(len(offers), 4)
-            terms = self.g.contract_board['terms'].get(offers[-1])
-            if terms:
-                kinds.add(terms['kind'])
+            self.assertIn(len(offers), (4, 5))   # 5 when the station's faction offer is not a duplicate
+            for offer in offers:
+                terms = self.g.contract_board['terms'].get(offer)
+                if terms:
+                    kinds.add(terms['kind'])
         self.assertEqual(kinds, {'escort', 'rush', 'strike'})
         self.assertEqual(random.getstate(), before, 'boards never touch the shared random stream')
         live = {m.mission_id for m in self.g.missions}

@@ -755,10 +755,10 @@ def content(d):
         chapter('Civilian reputation', 'Faction standing and rewards',
             ('p', 'Open station Faction reputation [8] or Pause &gt; Faction reputation. The three civilian groups run '
                   'station services. Hostile Raiders, Drones, Cult, and Sentinels are separate from these standings.'),
-            ('table', ['Faction', 'Earn standing / station locations'], [
-                ('Frontier Union', 'Kill and Pirate Ambush Zone contracts: +10 on claim. Stations: Vesper-9, Riftward.'),
-                ('Helix Research', 'Logs, research stations, signals: +4; other research/site contracts: +10. Stations: Kharon Belt, Helix Grave.'),
-                ('Belt Cooperative', 'Rare deposits: +4; haulage, Drone Mining Complex, Abandoned Wreck or Asteroid Field contracts: +10. Stations: Delta Crown, Ardent Spur.'),
+            ('table', ['Faction', 'Earn standing / founding stations'], [
+                ('Frontier Union', 'Kill and Pirate Ambush Zone contracts: +10 on claim. Founding stations: Vesper-9, Riftward.'),
+                ('Helix Research', 'Logs, research stations, signals: +4; other research/site contracts: +10. Founding stations: Kharon Belt, Helix Grave.'),
+                ('Belt Cooperative', 'Rare deposits: +4; haulage, Drone Mining Complex, Abandoned Wreck or Asteroid Field contracts: +10. Founding stations: Delta Crown, Ardent Spur.'),
             ], [1.2, 3.6]),
             ('table', ['Standing', 'Rank', 'Station price effect'], [
                 ('-100 to -20', 'Disfavored', '10% surcharge'), ('-19 to -1', 'Wary', '5% surcharge'),
@@ -766,11 +766,33 @@ def content(d):
                 ('50 to 79', 'Respected', '10% discount; claim faction utility'), ('80 to 100', 'Allied', '15% discount'),
             ], [1.2, 1.2, 2.6]),
             ('p', "Discounts affect purchased hulls, purchased equipment, and repairs at that faction's stations, rounded "
-                  'up to whole credits. Travel, cargo sales, research, fabrication, and mission credit rewards keep '
+                  'up to whole credits. Travel, cargo sales (apart from contested stations), research, fabrication, and mission credit rewards keep '
                   'their normal prices. All stations remain open at every rank.'),
             ('note', 'Helping one civilian faction does not lower another. Optional survey choices also grant the '
                      'standing shown on their cards. Abandoning an unfinished contract costs 5 with its sponsor. '
                      'Completing Silent Forge pays +15 to all three.')),
+
+        chapter('Who runs each station', 'Faction territory',
+            ('p', 'Each station is held by one civilian faction, and every system belongs to the territory of its '
+                  'nearest station. Control is measured as a hold from 1 to 10; a faction founds each station at 6 '
+                  'and a newly taken station starts at 4. The Travel sector list and system details show the owner '
+                  'and hold, for example <b>Union 6/10</b>, in orange while contested.'),
+            ('table', ['Event', 'Effect on the hold'], [
+                ('Claim a contract for the owner', '+1 (+2 at Respected); up to 10.'),
+                ('Claim a contract for a rival', '-1 (-2 at Respected). At 0 that rival takes the station over.'),
+                ('Unrest in its territory', 'Every 4 jumps, by its worst system: -1 at Contested, -2 at Overrun. At 0 the '
+                                            'rival you stand best with moves in and calms the whole territory.'),
+            ], [1.8, 3.2]),
+            ('table', ['Hold', 'Label', 'Effect'], [
+                ('1 to 3', 'Contested', 'Stations buy cargo for 10% more.'),
+                ('4 to 7', 'Steady', 'Normal prices.'), ('8 to 10', 'Firm', 'Normal prices.'),
+            ], [1, 1.2, 2.8]),
+            ('p', "The contract's sponsor decides which faction gains: the system where you did the work picks the "
+                  "station. The owner sets the station's reputation discount and posts one extra contract of its own "
+                  'kind: Union bounties, Helix surveys, Belt deliveries. Station terms and Faction reputation list '
+                  'the stations each faction holds.'),
+            ('note', 'Taking a station from a faction does not change your standing with it, and faction modules you '
+                     'already claimed stay yours. Saves from v3.40 and earlier start with the founding layout.')),
 
         chapter('Reputation reference', 'Supply deliveries and faction gear',
             ('table', ['Recipient', 'Supply cost', 'Standing'], [

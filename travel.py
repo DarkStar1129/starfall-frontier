@@ -4,6 +4,8 @@ import pygame
 from rendering import draw
 from route_planner import jump_cost, JUMP_REACH
 from interface import BG, WHITE, DIM, CYAN, EDGE, GREEN, YELLOW
+from game_data import ORANGE
+from reputation import FACTIONS
 
 DEPARTURE_RANGE = 240
 
@@ -114,10 +116,15 @@ class TravelMixin:
             self.text(str(i+1),point.x-12,point.y+10,40,color,self.small)
             level,unrest,unrest_color=self.system_unrest(i)
             if level and reachable:draw.circle(self.screen,unrest_color,point,10,2)
-            label=f'{i+1}. {s.name if reachable else "Uncharted"} / D{s.difficulty} / '+(f'{unrest} / ' if level and reachable else '')+('Here' if i==self.current_system else 'free tow' if i==self.emergency_tow_target() else f'{cost} cr' if reachable else 'Out of range')
+            owner=self.station_faction(s.system_id) if s.has_station and reachable else None
+            label=f'{i+1}. {s.name if reachable else "Uncharted"} / D{s.difficulty} / '+(f'{FACTIONS[owner]["short"]} {self.station_hold(s.system_id)}/10 / ' if owner else '')+(f'{unrest} / ' if level and reachable else '')+('Here' if i==self.current_system else 'free tow' if i==self.emergency_tow_target() else f'{cost} cr' if reachable else 'Out of range')
             self.button((542,136+i*37,658,33),label,lambda n=i:setattr(self,'sector_selection',n),accent=i==selected)
         target=self.systems[selected];cost,reachable,reason=self.travel_details(selected)
-        self.text(target.name if reachable else 'Uncharted system',80,480,430,CYAN)
+        owner=self.station_faction(target.system_id) if target.has_station and reachable else None
+        held=f' | {FACTIONS[owner]["short"]} {self.station_hold(target.system_id)}/10' if owner else ''
+        if reachable and not owner:
+            held=f' | {FACTIONS[self.station_faction(self.territory_station(target.system_id).system_id)]["short"]} territory'
+        self.text((target.name+held) if reachable else 'Uncharted system',80,480,430,ORANGE if owner and self.station_contested(target.system_id) else CYAN)
         _,unrest,unrest_color=self.system_unrest(selected)
         self.text(f'Difficulty {target.difficulty} | {target.hazard} | {unrest}' if reachable else 'Use Route planner for uncharted systems.',80,507,430,unrest_color if reachable and unrest!='Calm' else DIM,self.small)
         status=reason or ('Ready to depart' if self.departure_ready() else f'Approach {self.home_contact().name}: {int(self.player.pos.distance_to(self.home_contact().pos))} m')

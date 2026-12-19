@@ -37,6 +37,7 @@ from persistence import SLOTS, encode, list_slots, object_data, read_json, resto
 from platform_support import BASE_DIR
 from reputation import empty_reputation, migrate_reputation, validate_reputation
 from route_planner import empty_route, validate_route
+from territory import initial_territory, validate_territory
 from scan_intel import INTEL_FIELD, validate_intel_field
 from ships import Enemy, Player
 from varied_sites import SITE_FIELDS, add_varied_sites, validate_site_fields, validate_site_systems
@@ -143,6 +144,7 @@ class SaveGameMixin:
             "contract_board": self.contract_board,
             "sector_activity": self.sector_activity,
             "market_stock": self.market_stock_state,
+            "territory": self.territory,
             "trophies": self.trophies,
             "campaign": self.campaign,
             "statistics": self.statistics,
@@ -332,6 +334,7 @@ class SaveGameMixin:
         statistics = validate_statistics(data.get("statistics", empty_statistics() if version < 21 else None))
         first_flight = validate_first_flight(data.get("first_flight", empty_first_flight() if version < 22 else None))
         trophies = validate_trophies(data.get("trophies", empty_trophies() if version < 19 else None), player)
+        territory = validate_territory(data.get("territory", initial_territory(systems) if version < 24 else None), systems)
         market_stock = validate_market_stock(data.get("market_stock", empty_market_stock() if version < 17 else None), systems, sector_activity["jumps"])
         session = data.get("session_id", str(uuid.uuid4()))
         if not isinstance(session, str):
@@ -339,7 +342,7 @@ class SaveGameMixin:
         return dict(systems=systems, current_system=current, player=player, missions=missions,
                     system_states=states, entities=decoded[systems[current].system_id],
                     rng_state=rng_state, waypoint=waypoint, play_seconds=play_seconds,
-                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, trophies=trophies, campaign=campaign, statistics=statistics, first_flight=first_flight)
+                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, trophies=trophies, campaign=campaign, statistics=statistics, first_flight=first_flight)
 
     def load_game(self, path=None):
         if path is None:
@@ -425,6 +428,7 @@ class SaveGameMixin:
         self.travel_route = empty_route()
         self.route_page = 0
         self.reputation = empty_reputation()
+        self.territory = initial_territory(self.systems)
         self.exploration = empty_exploration()
         self.expedition = empty_expedition(self.systems)
         self.hangars = empty_hangars(self.systems)
