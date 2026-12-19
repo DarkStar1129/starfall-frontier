@@ -257,8 +257,8 @@ class SpecialContractsMixin:
                 return mission, terms
         return None, None
 
-    def enemy_target(self, enemy):
-        """Hostiles go after the moving freighter when it is closer to them than you are."""
+    def escort_target(self, enemy):
+        """You, or the moving freighter when it is closer to the hostile than you are (wingmen.py adds the wing)."""
         _, terms = self.active_freighter()
         if terms is None or terms['state'] != 'moving' or self.player.hull <= 0:
             return self.player

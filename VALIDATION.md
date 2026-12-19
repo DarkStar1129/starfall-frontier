@@ -1,4 +1,43 @@
-# Starfall Frontier v3.41 — validation
+# Starfall Frontier v3.42 — validation
+
+## v3.42 hired wingmen (2026-12-19 UTC)
+
+- `bash check.sh`: compile, lint, 500 tests and the smoke test passed (run
+  twice).
+- Wingmen: 7 new tests (`tests/test_wingmen.py`, all passing in 12 repeat runs)
+  cover:
+  - station rosters: none away from a station; the owner's role first, for
+    each of the three owners; stable between visits and changing every 10
+    jumps; the game's random stream untouched; hired pilots left off the list;
+    rookies at difficulty 1 and only veterans and aces at difficulty 6;
+  - hiring through Wingmen [9] and the confirmation, at the Allied discount;
+    the two-pilot limit, Disfavored and credit refusals, dismissing, the
+    stance toggle, Back, and no Wingmen screen away from a station;
+  - wages paid on a jump alongside the fare, and an unpaid pilot leaving;
+  - a fight the wing wins alone, with their kills counting for missions;
+    hostiles going for the nearest ship; hostile fire hitting wingmen until one
+    is disabled; promotion to Veteran (extra hull, higher wage, notice);
+    docking repairs, and paid recovery of a disabled pilot (it waits when you
+    cannot pay);
+  - Defend and Engage ranges, Support recharging your shields only when close,
+    and the Salvager towing loot to you;
+  - saves: a round trip, format-24 saves with no wingmen, and 15 damaged wing
+    records and a missing one refused.
+- Existing tests unchanged. Freighter targeting moved to `escort_target`, so
+  no mixin method is shadowed.
+- Economy simulation (standard, 30 minutes, 3 seeds), solo → with rookie
+  wingmen hired at the start (fees and wages counted against earnings):
+  - contracts with a casual pilot: 30,897 → 36,745 cr/h, with deaths falling
+    from 5-9 to 1-2 per run;
+  - bounty hunting with a casual pilot, two gunners: 13,247 → 10,045 cr/h
+    (90 minutes: 17,161 → 15,703). That pilot rarely dies, so the wing saves
+    no recovery fees; extra kills do not cover the wages on a jump-heavy patrol
+    route. Wages were halved after a first run that showed 7,750.
+- The station menu, the Wingmen screen (empty, full, and with a disabled
+  veteran and an ace), a fight, and the flight panel with a disabled pilot
+  were inspected at 130% text. The guide was rebuilt (55 pages) and the new
+  chapter checked.
+
 
 ## v3.41 faction territory (2026-12-19 UTC)
 

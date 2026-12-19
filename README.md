@@ -1,10 +1,40 @@
-# Starfall Frontier v3.41 — Faction territory
+# Starfall Frontier v3.42 — Hired wingmen
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.41 player’s guide](docs/Starfall_Frontier_v3.41_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.42 player’s guide](docs/Starfall_Frontier_v3.42_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Hired wingmen
+
+Dock and open **Wingmen [9]** to hire up to two pilots who fly beside you. Each
+station lists three pilots (the list changes every 10 jumps), with the station
+owner's own kind of pilot first:
+
+| Role (faction) | Hull / shields | Strength | Fee / wage per jump |
+|---|---|---|---|
+| Gunner (Union) | 130 / 60 | Twice the firepower of the others | 400 / 12 |
+| Support (Helix) | 150 / 110 | Recharges your shields by 3/s within 450 m | 450 / 15 |
+| Salvager (Belt) | 180 / 70 | Tows loot within 450 m of it over to you | 350 / 10 |
+
+- **In flight** wingmen keep formation behind you, attack hostiles near you
+  (stance **Engage**, 700 m, or **Defend**, 380 m) and draw some of their fire:
+  hostiles go after whichever ship is closest. Their kills count as yours for
+  missions, score and loot. Names and hull bars show beside each ship and under
+  your status panel.
+- **Ranks:** 12 kills make a Veteran, 35 an Ace: +25% / +50% hull, shields and
+  damage, with wages ×1.5 / ×2.2. Difficulty 1–2 stations offer rookies, 3–4
+  some veterans, 5+ veterans and aces (with higher fees).
+- **Costs:** the signing fee follows the station's reputation terms, and pilots
+  will not sign while its faction rates you Disfavored. Wages are paid on every
+  jump; a pilot you cannot pay leaves.
+- **Damage:** shields recharge out of fire and docking repairs hull for free. A
+  wingman whose hull fails is disabled; dock anywhere to pay for repairs (30% of
+  their fee). Dismissing a pilot is permanent.
+
+**Save format 25** (adds your wing): v3.41 and older cannot read it; format 2–24
+saves start with no wingmen.
 
 ## Faction territory
 
@@ -750,7 +780,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.41 writes save format 24 and imports formats 2–24** (v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.42 writes save format 25 and imports formats 2–25** (v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -1750,6 +1780,8 @@ the average value of a kill. Each run uses its own temporary data folder.
 
 The autopilot is quicker than most players (about 200 kills an hour), so read
 the numbers as a comparison between activities rather than what a player earns.
+The `bounty-wing` and `contracts-wing` runs fly the same routes with rookie
+wingmen hired at the start (their fees and wages count against earnings).
 
 | File | Purpose |
 |---|---|
@@ -1757,6 +1789,7 @@ the numbers as a comparison between activities rather than what a player earns.
 | `first_flight.py` | Guided first flight: goals, checks, the goal card, skip and save data |
 | `save_manager.py` | Save / Load > Manage: slot names, copying saves into manual slots, deleting saves |
 | `new_game_plus.py` | New Game+: unlock, the carry-over screen, starting the next cycle and its hostile and pay scaling |
+| `wingmen.py` | Hired wingmen: station rosters, hiring and wages, flight and combat AI, ranks, repairs and the Wingmen screen |
 | `territory.py` | Faction territory: station owners and holds, contract and unrest shifts, takeovers, contested prices and the owner's extra contract |
 | `tools/economy_sim.py` | Headless economy simulation and exploit checks (not used by the game) |
 | `main.py` | `Game` class: startup, main loop, input, per-frame update and drawing; command-line options |

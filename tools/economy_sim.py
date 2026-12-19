@@ -251,6 +251,7 @@ class Bot:
         g.docked = True
         g.player.vel = Vec2()
         g.refresh_contract_board()
+        g.wingmen_docked()
         self.wait(OVERHEAD['dock'], 'dock')
         return True
 
@@ -626,12 +627,31 @@ def run_mining_with_tool(bot, seconds, tool, kind):
 
 
 # name: (runner, combat style, what it models)
+def with_wing(runner, *roles):
+    """Run `runner` flying with rookie wingmen hired at the start. 2000 cr of working money (not counted as
+    earnings) pays their fees, which do count against earnings, and covers the first wages."""
+    def run(bot, seconds):
+        from wingmen import hire_fee, new_pilot
+        bot.g.player.credits += 2000
+        bot.start_credits += 2000
+        for i, role in enumerate(roles):
+            pilot = new_pilot(f'Sim Pilot{i}', role, 0)
+            bot.g.player.credits -= hire_fee(pilot)
+            bot.g.wingmen['pilots'].append(pilot)
+        return runner(bot, seconds)
+    return run
+
+
 ACTIVITIES = {
     'contracts': (run_contracts, 'strafe', 'board contracts at every station, skilled pilot'),
     'contracts-casual': (run_contracts, 'casual', 'board contracts, pilot who rarely dodges'),
     'bounty': (lambda bot, s: run_bounty(bot, s, 5), 'strafe', 'clear patrols in every station system'),
     'bounty-casual': (lambda bot, s: run_bounty(bot, s, 5), 'casual', 'same, pilot who rarely dodges'),
     'bounty-starter': (lambda bot, s: run_bounty(bot, s, 2), 'casual', 'patrols in difficulty 1-2 systems only'),
+    'bounty-wing': (with_wing(lambda bot, s: run_bounty(bot, s, 5), 'gunner', 'gunner'), 'casual',
+                    'bounty-casual with two rookie gunners hired'),
+    'contracts-wing': (with_wing(run_contracts, 'gunner', 'support'), 'casual',
+                       'contracts-casual with a rookie gunner and support hired'),
     'mining': (lambda bot, s: run_mining_with_tool(bot, s, 'mining_laser', 'mining'), 'casual', 'Mining Laser, sell ore'),
     'salvage': (lambda bot, s: run_mining_with_tool(bot, s, 'salvage_cutter', 'salvage'), 'casual', 'Salvage Cutter, sell salvage'),
     'trade': (run_trade, 'casual', 'greedy hauler with 3000 cr of stock money'),

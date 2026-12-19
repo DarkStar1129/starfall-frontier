@@ -67,6 +67,7 @@ class FlightHudMixin:
         self.text(f'{system.name} / Difficulty {system.difficulty} / {system.hazard}',274,20,760,CYAN,self.small)
         self.text(f'{self.player.credits} credits | Cargo {int(self.player.cargo_used)}/{int(self.player.stats["cargo_max"])} | Speed {int(self.player.vel.length())} m/s',274,48,760,DIM,self.small)
         self.draw_minimap()
+        self.draw_wingmen_hud()
         for i,wid in enumerate(self.player.weapons):
             rect=pygame.Rect(16+i*198,666,190,38)
             draw.rect(self.screen,CARD if i==self.player.selected_weapon else PANEL,rect,border_radius=6)
