@@ -1,4 +1,32 @@
-# Starfall Frontier v3.42 — validation
+# Starfall Frontier v3.43 — validation
+
+## v3.43 wingman orders (2026-12-19 UTC)
+
+- `bash check.sh`: compile, lint, 501 tests and the smoke test passed.
+- `tests/test_wingmen.py` (8 tests, passing in 6 repeat runs):
+  - a new orders test covers refusing orders with no wing; the 4 key and
+    cycling, with Attack target skipped until a hostile is selected; Attack
+    target sending both wingmen after that hostile alone, leaving the other
+    untouched, then returning to Escort; Form up keeping formation without
+    firing; Hold position staying put while you fly 1,600 m away and engaging
+    a hostile in range; the Flight commands row giving an order and returning
+    to flight; and orders resetting.
+  - the wages test now checks that docked time and jumps cost nothing, nothing
+    is paid before a full minute of flight, both wages are paid after it, and
+    an unpaid pilot leaves (and their ship goes).
+- Controller and key-binding tests pass with the 23rd assignable action. A
+  settings file from v3.42 with Scan moved to 4 keeps it there, and Wingman
+  orders takes the free key instead.
+- Economy simulation (standard, 30 minutes, 3 seeds), solo → with rookie
+  wingmen, fees and wages counted against earnings:
+  - bounty, casual pilot with two gunners: 12,923 → 11,114 cr/h (it was
+    10,045 with per-jump wages). Over 90 minutes, once the signing fees are
+    spread out, 17,128 with the wing against 17,161 alone (it was 15,703).
+  - contracts, casual pilot: 29,988 → 36,413 cr/h.
+- The Flight commands screen, the flight panel with an order, the controller
+  remap page (23 actions) and the last Flight controls page were inspected at
+  130% text. The guide was rebuilt (55 pages) and its wingmen page checked.
+
 
 ## v3.42 hired wingmen (2026-12-19 UTC)
 

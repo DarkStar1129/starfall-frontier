@@ -183,7 +183,7 @@ class StationMixin:
         self.cancel_maneuver()
         self.player.credits -= fuel_cost
         self.note_sector_departure()
-        self.pay_wingmen()
+        self.reset_wingmen_flight()
         revisit = target.system_id in self.system_states
         self.current_system = index
         self.record_stat("jumps", check=False)

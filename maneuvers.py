@@ -197,10 +197,10 @@ class ManeuverMixin:
                 ('approach', 'Approach', 'Fly close enough to interact, then release control. No automatic docking or mining.'),
                 ('orbit', 'Orbit', 'Circle the selected target, matching its movement within your ship speed limit.'),
                 ('keep_range', 'Keep at range', 'Approach or back away to hold the requested distance from the selected target.'))):
-            y = 172 + index * 132
-            draw.rect(self.screen, CARD, (76, y, 1122, 118), border_radius=8)
-            self.text(label, 92, y+8, 350, CYAN)
-            self.text(description, 92, y+43, 590, DIM, self.small, 2)
+            y = 166 + index * 110
+            draw.rect(self.screen, CARD, (76, y, 1122, 102), border_radius=8)
+            self.text(label, 92, y+6, 350, CYAN)
+            self.text(description, 92, y+38, 590, DIM, self.small, 2)
             self.button((978, y+13, 204, 42), 'Start '+label.split()[0], lambda m=mode: self.start_maneuver(m), enabled=contact is not None and not self.docked)
             if mode != 'approach':
                 value = self.settings['orbit_distance' if mode == 'orbit' else 'keep_distance']
@@ -208,7 +208,8 @@ class ManeuverMixin:
                 self.button((826, y+10, 60, 40), '-', lambda m=mode: self.adjust_maneuver_distance(m, -50), enabled=value > 100)
                 self.button((897, y+10, 60, 40), '+', lambda m=mode: self.adjust_maneuver_distance(m, 50), enabled=value < 1200)
             if mode == 'orbit':
-                self.button((711, y+66, 471, 40), 'Clockwise' if self.settings['orbit_clockwise'] else 'Counterclockwise', self.toggle_orbit_direction)
+                self.button((711, y+58, 471, 36), 'Clockwise' if self.settings['orbit_clockwise'] else 'Counterclockwise', self.toggle_orbit_direction)
+        self.draw_wing_orders(498)
         self.text('Move or boost: manual override | Target change/loss: brake | Menus and map: pause', 90, 581, 1100, DIM, self.small)
         self.button((76, 613, 310, 38), 'Back to flight', self.back)
         self.button((407, 613, 380, 38), 'Stop ship', lambda: self.start_maneuver('stop'))

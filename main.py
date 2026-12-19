@@ -326,6 +326,8 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
                 self.notify("No interactable site nearby.", 1.8, DIM)
         elif key == pygame.K_g:
             self.open_travel()
+        elif key == pygame.K_4:
+            self.cycle_wing_order()
 
     def update(self, dt: float) -> None:
         self.tick_interface(dt)

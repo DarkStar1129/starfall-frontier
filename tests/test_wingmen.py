@@ -112,21 +112,92 @@ class WingmenTests(unittest.TestCase):
         self.fly(); g.open_wingmen()
         self.assertEqual(g.state, 'flight')
 
-    def test_wages_are_paid_on_every_jump_and_unpaid_pilots_leave(self):
+    def test_wages_are_paid_per_minute_of_flight_and_unpaid_pilots_leave(self):
         g = self.g
         self.dock()
         gunner, support = self.hire('gunner', 'support')
+        # Docked time and jumps are free: only time in flight is paid.
+        g.update(90)
         target = next(i for i, s in enumerate(g.systems) if i and s.has_station)
         g.systems[target].discovered = True
         fare = g.jump_fare(target)
         g.jump_to_system(target)
+        self.assertEqual(g.player.credits, 100000 - fare)
+        g.player.recovery_timer = 999
+        g.enemies = []
+        self.step(59)
+        self.assertEqual(g.wingmen['wages_paid'], 0)
+        self.step(2)
         self.assertEqual(g.player.credits, 100000 - fare - wage(gunner) - wage(support))
         self.assertEqual(g.wingmen['wages_paid'], wage(gunner) + wage(support))
-        g.player.credits = g.jump_fare(0) + wage(gunner)
-        g.jump_to_system(0)
+        g.player.credits = wage(gunner)
+        self.step(60)
         self.assertEqual(g.wingmen['pilots'], [gunner])
+        self.assertNotIn(support['name'], g.wing_ships)
         self.assertTrue(any('could not pay' in n.text for n in g.notifications))
         self.assertEqual(g.player.credits, 0)
+
+    def test_orders(self):
+        g = self.g
+        self.fly()
+        self.assertFalse(g.give_wing_order('hold'))          # Nobody to order yet.
+        self.assertIn('No wingmen', g.notifications[0].text)
+        gunner, support = self.hire('gunner', 'support')
+        g.player.recovery_timer = 999
+        self.step(0.5)
+        for i in range(2):
+            g.spawn_enemy('raider_scout', g.player.pos + Vec2(400, -120 + 240 * i), 1)
+        for enemy in g.enemies:
+            enemy.speed = 0
+        near, far = g.enemies
+        # Attack needs a selected hostile; the key skips it otherwise.
+        self.assertFalse(g.give_wing_order('attack'))
+        main.pygame.event.post(main.pygame.event.Event(main.pygame.KEYDOWN, key=main.pygame.K_4, mod=0)); g.handle_events()
+        self.assertEqual(g.wing_order, 'hold')
+        g.cycle_wing_order(); self.assertEqual(g.wing_order, 'form_up')
+        g.cycle_wing_order(); self.assertEqual(g.wing_order, 'escort')
+        g.cycle_target(nearest=True)
+        target = g.selected_hostile()
+        self.assertIsNotNone(target)
+        g.cycle_wing_order(); self.assertEqual(g.wing_order, 'attack')
+        self.assertTrue(all(g.wingman_pick_target(s) is target for _, s in g.active_wingmen()))
+        self.assertIn(target.name, g.wing_order_label())
+        other = far if target is near else near
+        for _ in range(1200):
+            if not target.alive:
+                break
+            g.update(1 / 60)
+        self.assertFalse(target.alive)
+        g.update(1 / 60)
+        self.assertTrue(other.alive)                          # Only the ordered target was attacked...
+        self.assertEqual(other.hull, other.hull_max)
+        self.assertEqual(g.wing_order, 'escort')              # ...then the wing went back to escort.
+        # Form up: formation, no shots.
+        g.give_wing_order('form_up')
+        g.wing_shots = []
+        self.step(3)
+        self.assertEqual(g.wing_shots, [])
+        self.assertTrue(all(s.pos.distance_to(g.formation_point(slot)) < 60 for slot, s in g.active_wingmen()))
+        # Hold position: stay put while you fly away, and fight what comes in range.
+        g.give_wing_order('hold')
+        spots = {s.name: Vec2(s.pos) for _, s in g.active_wingmen()}
+        g.enemies = []
+        g.player.pos += Vec2(1600, 0)
+        self.step(2)
+        self.assertTrue(all(s.pos.distance_to(spots[s.name]) < 30 for _, s in g.active_wingmen()))
+        ship = g.active_wingmen()[0][1]
+        g.spawn_enemy('raider_scout', ship.pos + Vec2(200, 0), 1)
+        g.enemies[0].speed = 0
+        self.assertIs(g.wingman_pick_target(ship), g.enemies[0])
+        # The Flight commands screen gives orders and returns to flight; jumping resets them.
+        g.open_flight_commands(); g.draw()
+        labels = [b['label'] for b in g.ui_buttons]
+        self.assertIn('Form up', labels)
+        g.order_from_menu('form_up')
+        self.assertEqual((g.state, g.wing_order), ('flight', 'form_up'))
+        g.reset_wingmen_flight()
+        self.assertEqual(g.wing_order, 'escort')
+        g.draw()
 
     def test_wingmen_fight_draw_fire_and_rank_up(self):
         g = self.g

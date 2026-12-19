@@ -24,6 +24,7 @@ DEFAULT_BINDINGS = {
     "Expedition": pygame.K_o,
     "Approach": pygame.K_b, "Orbit": pygame.K_n, "Keep at range": pygame.K_i,
     "Stop ship": pygame.K_x, "Flight commands": pygame.K_z,
+    "Wingman orders": pygame.K_4,
 }
 DEFAULT_SETTINGS = {
     "master_volume": 70, "music_volume": 35, "ambience_volume": 45, "effects_volume": 75,
