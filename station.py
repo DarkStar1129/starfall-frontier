@@ -123,7 +123,7 @@ class StationMixin:
             bonus = self.mission_bonus_credits(m.reward.get("credits", 0))
             if bonus:
                 self.player.credits += bonus
-                self.notify(f"Hard difficulty bonus: +{bonus} credits.", 3, GREEN)
+                self.notify(f"Campaign bonus: +{bonus} credits.", 3, GREEN)
             self.player.recalculate_stats()
             m.claimed = True
             self.record_stat("credits_earned", m.reward.get("credits", 0) + bonus, check=False)

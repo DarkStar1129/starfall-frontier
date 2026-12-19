@@ -22,7 +22,7 @@ RED = pygame.Color(255, 127, 119)
 HELP_LAUNCH_RECT = pygame.Rect(1140, 666, 124, 38)
 HELP_PAGE_SIZE = 16
 MENU_STATES = {"main_menu", "pause", "settings", "controls", "pad_buttons", "saves", "save_rename", "save_copy", "confirm", "navigation", "flight_help",
-               "new_campaign", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "reputation", "video", "video_confirm", "audio"}
+               "new_campaign", "new_game_plus", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "reputation", "video", "video_confirm", "audio"}
 CATALOGS = {"research", "equipment", "weapon_select", "missions", "shipyard", "builds"}
 
 
@@ -289,6 +289,8 @@ class InterfaceMixin:
             self.open_menu("saves")
         elif self.state in ("new_campaign", "campaign_over"):
             self.open_menu("main_menu")
+        elif self.state == "new_game_plus":
+            self.open_menu("pause")
         elif self.state == "statistics":
             self.open_menu(self.stats_return)
         elif self.state == "expedition":
@@ -514,7 +516,9 @@ class InterfaceMixin:
                    ("Main menu" + (" (saves)" if ironman else ""), self.leave_to_main_menu, True), ("Quit game", self.request_quit, True)]
         if self.session_active and self.first_flight_active():
             actions.insert(8, ("Skip first flight", self.request_skip_first_flight, True))
-        step = 46 if len(actions) <= 11 else 43
+        if self.new_game_plus_unlocked():
+            actions.insert(len(actions) - 2, ("New Game+", self.open_new_game_plus, True))
+        step = 46 if len(actions) <= 11 else 43 if len(actions) == 12 else 40
         for i, (label, action, enabled) in enumerate(actions):
             self.button((345, 132+i*step, 590, step - 6), label, action, enabled=enabled, accent=i == 0)
 
@@ -599,9 +603,9 @@ class InterfaceMixin:
             ship = self.catalog["ships"][data["player"]["ship_id"]]["name"]
             date = datetime.fromisoformat(data["saved_at"]).astimezone().strftime("%b %d, %H:%M") if data.get("saved_at") else "Legacy save"
             minutes = int(data.get("play_seconds", 0)//60)
-            from campaign_mode import campaign_label, validate_campaign
+            from campaign_mode import campaign_label, upgrade_campaign, validate_campaign
             try:
-                campaign = validate_campaign(data.get("campaign"))
+                campaign = validate_campaign(upgrade_campaign(data.get("campaign")))
                 if campaign["difficulty"] != "standard" or campaign["ironman"]:
                     system = f"{system} ({campaign_label(campaign)})"
             except ValueError:

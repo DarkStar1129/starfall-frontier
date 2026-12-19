@@ -34,20 +34,33 @@ DIFFICULTIES = {
 }
 
 
+MAX_CYCLE = 99  # New Game+ cycles (new_game_plus.py); 0 is the first run.
+
+
 def default_campaign():
-    return {'difficulty': 'standard', 'ironman': False}
+    return {'difficulty': 'standard', 'ironman': False, 'cycle': 0}
+
+
+def upgrade_campaign(raw):
+    """Campaign settings from before New Game+ (save format 21 and older) have no cycle."""
+    if isinstance(raw, dict) and set(raw) == {'difficulty', 'ironman'}:
+        return dict(raw, cycle=0)
+    return raw
 
 
 def validate_campaign(raw):
-    if not isinstance(raw, dict) or set(raw) != {'difficulty', 'ironman'}:
+    if not isinstance(raw, dict) or set(raw) != {'difficulty', 'ironman', 'cycle'}:
         raise ValueError('Missing or invalid campaign settings.')
     if raw['difficulty'] not in DIFFICULTIES or type(raw['ironman']) is not bool:
         raise ValueError('Invalid campaign difficulty.')
+    if type(raw['cycle']) is not int or not 0 <= raw['cycle'] <= MAX_CYCLE:
+        raise ValueError('Invalid New Game+ cycle.')
     return copy.deepcopy(raw)
 
 
 def campaign_label(campaign):
-    return DIFFICULTIES[campaign['difficulty']]['name'] + (' / Ironman' if campaign['ironman'] else '')
+    return (DIFFICULTIES[campaign['difficulty']]['name'] + (' / Ironman' if campaign['ironman'] else '')
+            + (f" / NG+{campaign['cycle']}" if campaign.get('cycle') else ''))
 
 
 class CampaignModeMixin:
@@ -61,7 +74,7 @@ class CampaignModeMixin:
         return self.campaign['ironman']
 
     def mission_bonus_credits(self, credits):
-        return math.floor(credits * self.difficulty()['reward_bonus'])
+        return math.floor(credits * (self.difficulty()['reward_bonus'] + self.ng_pay_bonus()))
 
     def cycle_difficulty(self):
         if self.ironman():

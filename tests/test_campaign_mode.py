@@ -59,7 +59,7 @@ class CampaignModeTests(unittest.TestCase):
     # ------------------------------------------------------------------
     def test_new_game_menu_starts_the_chosen_campaign(self):
         self.start('Hard')
-        self.assertEqual(self.g.campaign, {'difficulty': 'hard', 'ironman': False})
+        self.assertEqual(self.g.campaign, {'difficulty': 'hard', 'ironman': False, 'cycle': 0})
         self.assertFalse(self.ironman_path().exists())
         # Back from the menu returns to the main menu without starting anything.
         self.g.open_menu('main_menu'); self.click('New game'); self.click('Confirm')
@@ -113,7 +113,7 @@ class CampaignModeTests(unittest.TestCase):
         self.start('Standard', ironman=True)
         self.assertTrue(self.ironman_path().exists(), 'campaign start is saved')
         self.assertEqual(json.loads(self.ironman_path().read_text())['campaign'],
-                         {'difficulty': 'standard', 'ironman': True})
+                         {'difficulty': 'standard', 'ironman': True, 'cycle': 0})
         self.key(main.pygame.K_F5)
         self.assertFalse(self.g.save_path('quicksave').exists())
         self.assertFalse(self.g.save_game('slot_1'))
@@ -143,7 +143,7 @@ class CampaignModeTests(unittest.TestCase):
         self.assertFalse(self.g.session_active)
         self.click('Continue latest save')
         self.assertEqual(self.g.player.credits, 777)
-        self.assertEqual(self.g.campaign, {'difficulty': 'hard', 'ironman': True})
+        self.assertEqual(self.g.campaign, {'difficulty': 'hard', 'ironman': True, 'cycle': 0})
         self.assertTrue(self.g.session_active)
         self.g.player.credits = 888
         self.g.request_quit()
