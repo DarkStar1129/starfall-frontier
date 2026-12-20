@@ -1,3 +1,28 @@
+# v3.44 — faction offensives
+
+Save format 26 (adds faction offensives). v3.43 and older cannot read
+format-26 saves; format 2-25 saves start with no offensive under way.
+
+- A station that becomes contested (hold 3 or less) comes under attack: the
+  faction that weakened it, or the rival you stand best with after unrest,
+  launches a 6-jump offensive. One runs at a time; each station then gets 12
+  jumps of peace.
+- Station > Battle [0] (shown while its station is under attack): fight for
+  the owner or the attacker. Three growing waves of raiders hired by the
+  other side attack near the station; the battle pauses while you are away.
+- Winning defends the station (hold +4) or hands it to the attacker (hold
+  5), and pays 300 + 150 per difficulty credits, research data and +12
+  standing with your side. Standing with the losing side does not drop.
+- Unsettled offensives end at the deadline: the station falls if its hold is
+  still contested, otherwise it holds. Contracts still move the hold
+  meanwhile; a station that changes hands ends the offensive.
+- A station taken by an offensive calms its territory, as after an unrest
+  takeover.
+- The flight panel shows the battle and its deadline when nothing nearer
+  needs the line.
+- Player's guide: now `docs/Starfall_Frontier_v3.44_Players_Guide.pdf`, with a
+  new Faction offensives chapter.
+
 # v3.43 — wingman orders
 
 Saves are unchanged (format 25). settings.json gains the Wingman orders

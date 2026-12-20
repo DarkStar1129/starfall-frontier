@@ -173,6 +173,7 @@ def content(d):
                 ('5', 'Sector travel.'),
                 ('6 / 7', "Cargo exchange (this station's prices) / local station hangar."),
                 ('8 / 9', 'Faction reputation and supply deliveries / hire wingmen.'),
+                ('0', 'Battle: pick a side when this station is under attack.'),
                 ('S / L', 'Save browser / load browser.'),
                 ('K / O', 'Journal and fabrication / Silent Forge.'),
                 ('Esc', 'Undock or go back.'),
@@ -793,6 +794,24 @@ def content(d):
                   'the stations each faction holds.'),
             ('note', 'Taking a station from a faction does not change your standing with it, and faction modules you '
                      'already claimed stay yours. Saves from v3.40 and earlier start with the founding layout.')),
+
+        chapter('Battles for stations', 'Faction offensives',
+            ('p', 'When a station becomes contested (hold 3 or less), the faction that pushed it there launches an '
+                  'offensive: the faction whose contract weakened it, or, when unrest wore it down, the rival you '
+                  'stand best with. One offensive runs at a time, for 6 jumps. The flight panel tracks it.'),
+            ('p', 'Dock at the station and open Battle [0] to pick a side; the choice holds until the battle ends. '
+                  'Then fly in its system: raiders hired by the other side attack near the station in 3 waves, each '
+                  'larger than the last. Leaving the system pauses the battle; the wave waits for you.'),
+            ('table', ['Outcome', 'Station', 'You'], [
+                ('You win defending', 'The owner keeps it; hold +4.', '300 + 150 per difficulty credits, research '
+                                                                       'data, +12 standing with your side.'),
+                ('You win attacking', 'The attacker takes it over (hold 5).', 'The same reward.'),
+                ('Nobody settles it', 'At the deadline it falls if its hold is still 3 or less, and holds '
+                                      'otherwise.', 'Nothing.'),
+            ], [1.3, 2, 2.2]),
+            ('note', 'Your standing with the losing side does not drop. Contracts in the territory still move the '
+                     'hold during an offensive, and a station that changes hands ends it. A new owner calms its '
+                     'territory, and a station gets 12 jumps of peace after an offensive.')),
 
         chapter('Pilots for hire', 'Hired wingmen',
             ('p', 'Dock and open Wingmen [9]. Each station lists three pilots; the list changes every 10 jumps. The '

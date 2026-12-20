@@ -1,4 +1,37 @@
-# Starfall Frontier v3.43 — validation
+# Starfall Frontier v3.44 — validation
+
+## v3.44 faction offensives (2026-12-20 UTC)
+
+- `bash check.sh`: compile, lint, 506 tests and the smoke test passed.
+- Offensives: 5 new tests (`tests/test_offensives.py`) cover:
+  - starting: a contract pushing a station to contested starts one, with the
+    right attacker, defender, notice and flight-panel line; a second contested
+    station waits its turn; after unrest, the rival you stand best with
+    attacks; the 12-jump rest after an offensive;
+  - defending through the 0 key and the Battle screen: both choices offered,
+    the choice holding, three tagged waves near the station after undocking,
+    and the win (hold +4, credits, research data, +12 standing, no loss with
+    the attacker, cooldown set);
+  - attacking: hostiles hired by the owner, and the station handed over at
+    hold 5;
+  - unsettled battles: the clock running on jumps, the wave waiting in the
+    saved system, the attacker taking a still-contested station at the
+    deadline with its leftover raiders removed, a firm hold surviving, and a
+    contract handover ending the offensive;
+  - saves: a round trip mid-battle, format-25 saves with none under way, and
+    14 damaged records and a missing one refused.
+- The palette test opens the Battle screen with no battle under way, which
+  shows a short explanation.
+- Economy simulation (standard, 30 minutes, 3 seeds); the bots never pick a
+  side, so offensives settle at their deadlines:
+  - trade: 5,154 cr/h (4,686 in v3.42); 18 offensives and 15 changes of owner
+    across 264 jumps;
+  - contracts: 32,850-38,472 cr/h, deaths 1-3; 7 offensives and 4 changes of
+    owner across 73 jumps.
+- The station menu with Battle [0], the Battle screen before and after
+  choosing a side, and a wave arriving were inspected at 130% text. The guide
+  was rebuilt (56 pages) and the new chapter checked.
+
 
 ## v3.43 wingman orders (2026-12-19 UTC)
 
