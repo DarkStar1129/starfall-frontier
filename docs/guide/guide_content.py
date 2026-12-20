@@ -122,7 +122,7 @@ def content(d):
                 ('T / Y / U', 'Nearest hostile / cycle detected hostiles / clear target.'),
                 ('L', 'Toggle aim assist; off by default.'),
                 ('B / N / I', 'Approach / orbit / keep at range.'),
-                ('Z', 'Flight commands and preferred distances.'),
+                ('Z / 4', 'Flight commands and preferred distances / next wingman order.'),
                 ('Q / E', 'Scanner pulse (reveals sites and scan intel) / interact or dock.'),
                 ('F', 'Start or stop mining / salvage.'),
                 ('M / J', 'Paused system map / contacts and navigation.'),
@@ -799,10 +799,10 @@ def content(d):
                   "faction running the station puts its own kind of pilot first. Up to two wingmen fly in formation "
                   'behind you, attack hostiles near you and draw some of their fire. Their kills count as yours for '
                   'missions, score and loot.'),
-            ('table', ['Role (faction)', 'Hull / shields', 'Strength', 'Fee / wage'], [
-                ('Gunner (Union)', '130 / 60', 'Twice the firepower of the others.', '400 / 12'),
-                ('Support (Helix)', '150 / 110', 'Recharges your shields by 3 a second within 450 m.', '450 / 15'),
-                ('Salvager (Belt)', '180 / 70', 'Tows loot within 450 m of it over to you.', '350 / 10'),
+            ('table', ['Role (faction)', 'Hull / shields', 'Strength', 'Fee / wage a minute'], [
+                ('Gunner (Union)', '130 / 60', 'Twice the firepower of the others.', '400 / 4'),
+                ('Support (Helix)', '150 / 110', 'Recharges your shields by 3 a second within 450 m.', '450 / 5'),
+                ('Salvager (Belt)', '180 / 70', 'Tows loot within 450 m of it over to you.', '350 / 3'),
             ], [1.4, 1.1, 2.6, 1]),
             ('table', ['Rank', 'Kills', 'Hull, shields, damage', 'Fee', 'Wage'], [
                 ('Rookie', '0', 'Base', 'Base', 'Base'), ('Veteran', '12', '+25%', 'x1.8', 'x1.5'),
@@ -810,12 +810,17 @@ def content(d):
             ], [1, 0.8, 1.8, 0.8, 0.8]),
             ('p', "The signing fee follows the station's reputation terms, and pilots will not sign while that "
                   'faction rates you Disfavored. Difficulty 1-2 stations offer rookies, 3-4 some veterans, 5 and up '
-                  'veterans and aces. Wages are paid on every jump; a pilot you cannot pay leaves.'),
-            ('p', '<b>Stance:</b> Engage attacks hostiles within 700 m of you; Defend only those within 380 m. '
-                  'Shields recharge after 3 seconds out of fire. Docking repairs hull for free.'),
+                  'veterans and aces. Wages are paid for each minute in flight (docked time, menus and jumps are free); a '
+                  'pilot you cannot pay leaves. Shields recharge after 3 seconds out of fire; docking repairs hull.'),
+            ('table', ['Order (key 4 cycles; Z lists them)', 'What the wing does'], [
+                ('Escort (default)', 'Fight hostiles near you: within 700 m (stance Engage) or 380 m (Defend, set at a station).'),
+                ('Attack target', 'All attack your selected hostile, then return to Escort.'),
+                ('Hold position', 'Stay where they are and fight whatever comes within weapon range.'),
+                ('Form up', 'Keep formation and hold fire, to slip away from a fight.'),
+            ], [1.6, 3.4]),
             ('note', 'A wingman whose hull fails is disabled and leaves the fight. Dock at any station to pay for '
-                     'repairs (30% of their current fee); if you cannot pay, they wait until you can. Dismissing a '
-                     'pilot is permanent and refunds nothing.')),
+                     'repairs (30% of their current fee); if you cannot pay, they wait until you can. Orders return '
+                     'to Escort when you jump, dock or load. Dismissing a pilot is permanent.')),
 
         chapter('Reputation reference', 'Supply deliveries and faction gear',
             ('table', ['Recipient', 'Supply cost', 'Standing'], [

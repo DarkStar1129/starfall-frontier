@@ -1,4 +1,4 @@
-"""Hired wingmen: pilots who fly beside you for a fee and a wage per jump.
+"""Hired wingmen: pilots who fly beside you for a signing fee and a wage per minute of flight.
 
 Stations list three pilots for hire (the roster changes every ten jumps). The
 faction running the station puts its own kind of pilot first:
@@ -10,8 +10,15 @@ faction running the station puts its own kind of pilot first:
 Up to two wingmen fly in formation, engage hostiles near you and draw some of
 their fire. Kills earn promotion (Veteran, Ace): tougher ships, harder hits and
 higher wages. A wingman whose hull fails is disabled and limps back to the
-nearest station; dock anywhere to pay for their recovery. Wages are paid on
-every jump; a pilot you cannot pay leaves.
+nearest station; dock anywhere to pay for their recovery. Wages are paid for
+each minute of flight (time docked or in menus is free); a pilot you cannot pay
+leaves.
+
+Orders (Wingman orders key, default 4, or Flight commands) change what the wing
+does until you jump, dock or load: Escort (the default: fight hostiles near
+you under the stance set at the station), Attack target (everyone on your
+selected hostile), Hold position (stay put and fight what comes in range) and
+Form up (stay in formation and hold fire).
 
 Saved state lives in ``self.wingmen`` (``validate_wingmen``); ships in flight,
 their positions and their shots are rebuilt from it and never saved.
@@ -45,16 +52,23 @@ SHOT_COLOR = (120, 255, 170)
 SUPPORT_RANGE = 450
 SALVAGE_RANGE = 450
 MAX_KILLS = 100000
+WAGE_PERIOD = 60.0               # Seconds of flight per wage payment.
+ORDERS = {'escort': 'Escort', 'attack': 'Attack target', 'hold': 'Hold position', 'form_up': 'Form up'}
+ORDER_HELP = {'escort': 'Fight hostiles near you (the stance set at a station decides how near).',
+              'attack': 'Everyone attacks your selected hostile, then returns to escort.',
+              'hold': 'Stay where you are now and fight whatever comes within weapon range.',
+              'form_up': 'Keep formation and hold fire: slip away from a fight or save the wing.'}
+ATTACK_REACH = 1300              # How far from you the wing will chase an attack target.
 
 ROLES = {
     'gunner': dict(name='Gunner', faction='union', hull_id='viper', hull=130, shield=60, damage=8, cooldown=0.4,
-                   range=600, speed=280, fee=400, wage=12,
+                   range=600, speed=280, fee=400, wage=4,
                    desc='Twice the firepower of other pilots.'),
     'support': dict(name='Support', faction='helix', hull_id='horizon', hull=150, shield=110, damage=5, cooldown=0.5,
-                    range=560, speed=270, fee=450, wage=15,
+                    range=560, speed=270, fee=450, wage=5,
                     desc=f'Recharges your shields by 3 a second within {SUPPORT_RANGE} m.'),
     'salvager': dict(name='Salvager', faction='belt', hull_id='mule', hull=180, shield=70, damage=5, cooldown=0.5,
-                     range=540, speed=260, fee=350, wage=10,
+                     range=540, speed=260, fee=350, wage=3,
                      desc=f'Tows loot within {SALVAGE_RANGE} m of it over to you.'),
 }
 FACTION_ROLE = {data['faction']: role for role, data in ROLES.items()}
@@ -217,7 +231,7 @@ class WingmenMixin:
         role = ROLES[pilot['role']]
         self.ask(f'Hire {pilot["name"]}?',
                  f'{rank_name(pilot["kills"])} {role["name"]}. Signing fee {self.wingman_hire_price(pilot)} credits, then '
-                 f'{wage(pilot)} credits every jump. {role["desc"]}',
+                 f'{wage(pilot)} credits a minute in flight. {role["desc"]}',
                  lambda: self.hire_wingman(pilot))
 
     def hire_wingman(self, pilot):
@@ -272,13 +286,13 @@ class WingmenMixin:
             else:
                 stats = pilot_stats(pilot)
                 pilot.update(hull=float(stats['hull_max']), shield=float(stats['shield_max']))
-        self.wing_ships = {}
+        self.reset_wingmen_flight()
 
     def wingmen_wages(self):
         return sum(wage(p) for p in self.wingmen['pilots'])
 
     def pay_wingmen(self):
-        """Called on every jump. Pilots you cannot pay leave."""
+        """One minute's wages, after each minute of flight. Pilots you cannot pay leave."""
         from game_data import YELLOW
         paid = 0
         for pilot in list(self.wingmen['pilots']):
@@ -288,12 +302,71 @@ class WingmenMixin:
                 paid += due
             else:
                 self.wingmen['pilots'].remove(pilot)
+                self.wing_ships.pop(pilot['name'], None)
                 self.notify(f'{pilot["name"]} left your wing: you could not pay their {due} credit wage.', 5, YELLOW)
         self.wingmen['wages_paid'] = min(10**9, self.wingmen['wages_paid'] + paid)
-        self.reset_wingmen_flight()
-        if paid:
-            self.notify(f'Wingman wages: {paid} credits.', 2.5, (150, 165, 185))
         return paid
+
+    def tick_wages(self, dt):
+        if not self.wingmen['pilots']:
+            self.wage_clock = 0.0
+            return
+        self.wage_clock += dt
+        while self.wage_clock >= WAGE_PERIOD:
+            self.wage_clock -= WAGE_PERIOD
+            self.pay_wingmen()
+
+    # ------------------------------------------------------------------
+    # Orders
+    # ------------------------------------------------------------------
+    def selected_hostile(self):
+        contact = self.selected_contact()
+        if contact is not None and contact.kind == 'enemy' and getattr(contact.obj, 'alive', False):
+            return contact.obj
+        return None
+
+    def order_problem(self, order):
+        if not any(not p['down'] for p in self.wingmen['pilots']):
+            return 'No wingmen flying with you. Hire pilots at a station (Wingmen [9]).'
+        if order == 'attack' and self.selected_hostile() is None:
+            return 'Select a hostile first (right-click it or use Nearest hostile).'
+        return ''
+
+    def give_wing_order(self, order, quiet=False):
+        from game_data import CYAN, YELLOW
+        problem = self.order_problem(order)
+        if problem:
+            if not quiet:
+                self.notify(problem, 3, YELLOW)
+            return False
+        self.wing_order = order
+        self.wing_attack = self.selected_hostile() if order == 'attack' else None
+        self.wing_holds = {}
+        if order == 'hold':
+            self.wing_holds = {ship.name: Vec2(ship.pos) for _, ship in self.active_wingmen()}
+        if not quiet:
+            detail = f': {self.wing_attack.name}' if order == 'attack' else ''
+            self.notify(f'Wing order: {ORDERS[order]}{detail}.', 2.5, CYAN)
+        return True
+
+    def order_from_menu(self, order):
+        if self.give_wing_order(order):
+            self.open_menu('flight')
+
+    def cycle_wing_order(self):
+        """The Wingman orders key: Escort, Attack target (when a hostile is selected), Hold position, Form up."""
+        order = list(ORDERS)
+        start = order.index(self.wing_order)
+        for step in range(1, len(order) + 1):
+            candidate = order[(start + step) % len(order)]
+            if not self.order_problem(candidate):
+                return self.give_wing_order(candidate)
+        return self.give_wing_order('escort')     # Explains why there is nobody to order.
+
+    def wing_order_label(self):
+        if self.wing_order == 'attack' and self.wing_attack is not None:
+            return f'Attack {self.wing_attack.name}'
+        return ORDERS[self.wing_order]
 
     # ------------------------------------------------------------------
     # Flight
@@ -326,33 +399,61 @@ class WingmenMixin:
         return target
 
     def wingman_pick_target(self, ship):
-        reach = STANCES[self.wingmen['stance']][1]
-        hostiles = [e for e in self.enemies if e.alive and e.pos.distance_to(self.player.pos) <= reach]
+        if self.wing_order == 'form_up':
+            return None
+        if self.wing_order == 'attack':
+            return self.wing_attack
+        if self.wing_order == 'hold':
+            reach, centre = pilot_stats(ship.pilot)['range'], ship.pos
+        else:
+            reach, centre = STANCES[self.wingmen['stance']][1], self.player.pos
+        hostiles = [e for e in self.enemies if e.alive and e.pos.distance_to(centre) <= reach]
         return min(hostiles, key=lambda e: e.pos.distance_to(ship.pos), default=None)
+
+    def check_attack_order(self):
+        """An attack order ends when its target is destroyed, lost or too far away."""
+        from game_data import CYAN
+        if self.wing_order != 'attack':
+            return
+        target = self.wing_attack
+        if target is None or not target.alive or target not in self.enemies:
+            self.wing_order, self.wing_attack = 'escort', None
+            self.notify('Wing: target down. Back to escort.', 2.5, CYAN)
+        elif target.pos.distance_to(self.player.pos) > ATTACK_REACH:
+            self.wing_order, self.wing_attack = 'escort', None
+            self.notify('Wing: target out of reach. Back to escort.', 2.5, CYAN)
 
     def update_wingmen(self, dt):
         from game_data import ORANGE, WORLD_H, WORLD_W
         alive = self.player.hull > 0
+        self.tick_wages(dt)
+        self.check_attack_order()
+        order = self.wing_order
         for slot, ship in self.active_wingmen():
             pilot, stats = ship.pilot, pilot_stats(ship.pilot)
             ship.time_since_hit += dt
             ship.cooldown = max(0.0, ship.cooldown - dt)
-            if ship.pos.distance_to(self.player.pos) > REGROUP:
+            hold = self.wing_holds.get(ship.name) if order == 'hold' else None
+            if order == 'hold' and hold is None:
+                hold = self.wing_holds[ship.name] = Vec2(ship.pos)
+            if hold is None and ship.pos.distance_to(self.player.pos) > REGROUP:
                 ship.pos, ship.vel = self.formation_point(slot), Vec2()
             target = self.wingman_pick_target(ship) if alive else None
-            if target is not None and ship.pos.distance_to(self.player.pos) > LEASH:
+            if target is not None and order == 'escort' and ship.pos.distance_to(self.player.pos) > LEASH:
                 target = None
             ship.target = target
-            if target is not None:
+            if target is not None and order != 'hold':
                 away = ship.pos - target.pos
                 away = away.normalize() if away.length_squared() else Vec2(1, 0)
                 goal = target.pos + away.rotate(20) * stats['range'] * 0.5
-                # Fight close to you rather than chase hostiles across the system.
-                if goal.distance_to(self.player.pos) > COMBAT_RADIUS:
+                # Escorts fight close to you rather than chase hostiles across the system.
+                if order == 'escort' and goal.distance_to(self.player.pos) > COMBAT_RADIUS:
                     goal = self.player.pos + (goal - self.player.pos).normalize() * COMBAT_RADIUS
+            elif hold is not None:
+                goal = hold
             else:
                 goal = self.formation_point(slot)
-            speed = max(stats['speed'], self.player.stats['speed'] * 1.15)
+            speed = max(stats['speed'], self.player.stats['speed'] * (1.3 if order == 'form_up' else 1.15))
             gap = goal - ship.pos
             desired = gap.normalize() * min(speed, gap.length() * 2.5) if gap.length() > 6 else Vec2()
             ship.vel = ship.vel.lerp(desired, min(1.0, dt * 3.0))
@@ -425,7 +526,7 @@ class WingmenMixin:
                             pilot['hull'] += new['hull_max'] - old['hull_max']
                             pilot['shield'] += new['shield_max'] - old['shield_max']
                             self.notify(f'{pilot["name"]} promoted to {rank_name(pilot["kills"])}: tougher and deadlier, '
-                                        f'wage now {wage(pilot)} credits a jump.', 5, GREEN)
+                                        f'wage now {wage(pilot)} credits a minute.', 5, GREEN)
                     break
         self.wing_shots = [s for s in self.wing_shots if s[0].life > 0]
 
@@ -434,6 +535,8 @@ class WingmenMixin:
         self.wing_ships = {}
         self.wing_shots = []
         self.wing_heading = -90.0
+        self.wing_order, self.wing_attack, self.wing_holds = 'escort', None, {}
+        self.wage_clock = getattr(self, 'wage_clock', 0.0)
 
     def draw_wingmen(self):
         from game_data import GREEN, YELLOW
@@ -466,8 +569,9 @@ class WingmenMixin:
         pilots = self.wingmen['pilots']
         if not pilots:
             return
-        rect = pygame.Rect(16, 117, 238, 8 + 26 * len(pilots))
+        rect = pygame.Rect(16, 117, 238, 34 + 26 * len(pilots))
         draw.rect(self.screen, PANEL, rect, border_radius=8)
+        self.text(f'Order: {ORDERS[self.wing_order]}', 26, rect.bottom - 29, 218, DIM, self.small)
         for i, pilot in enumerate(pilots):
             y = rect.y + 4 + i * 26
             if pilot['down']:
@@ -478,6 +582,19 @@ class WingmenMixin:
             self.text(pilot['name'].split()[0], 26, y, 140, GREEN, self.small)
             draw.rect(self.screen, CARD, (170, y + 9, 74, 6), border_radius=3)
             draw.rect(self.screen, GREEN if ratio > .5 else YELLOW, (170, y + 9, int(74 * ratio), 6), border_radius=3)
+
+    def draw_wing_orders(self, y):
+        """The Wingmen row of the Flight commands screen."""
+        from interface import CARD, CYAN, DIM
+        draw.rect(self.screen, CARD, (76, y, 1122, 72), border_radius=8)
+        key = pygame.key.name(self.settings['bindings']['Wingman orders']).upper()
+        flying = self.order_problem('escort') == ''
+        self.text(f'Wingmen [{key}]', 92, y + 6, 300, CYAN)
+        self.text(self.wing_order_label() if flying else 'None flying', 92, y + 38, 300, DIM, self.small)
+        for i, order in enumerate(ORDERS):
+            problem = self.order_problem(order)
+            self.button((330 + i * 218, y + 14, 206, 44), ORDERS[order], lambda o=order: self.order_from_menu(o),
+                        problem or ORDER_HELP[order], enabled=not problem, accent=flying and self.wing_order == order)
 
     # ------------------------------------------------------------------
     # Station screen
@@ -494,7 +611,7 @@ class WingmenMixin:
         pilots = self.wingmen['pilots']
         stance, reach = STANCES[self.wingmen['stance']]
         self.page_panel('Wingmen', f'Credits {self.player.credits} | {len(pilots)}/{MAX_WINGMEN} hired | '
-                                   f'Wages {self.wingmen_wages()} credits per jump | Stance: {stance}')
+                                   f'Wages {self.wingmen_wages()} credits per minute of flight | Stance: {stance}')
         self.text('Your wing', 76, 134, 520, WHITE)
         for slot in range(MAX_WINGMEN):
             rect = pygame.Rect(76, 170 + slot * 206, 520, 192)
@@ -505,7 +622,7 @@ class WingmenMixin:
             pilot = pilots[slot]
             role, stats = ROLES[pilot['role']], pilot_stats(pilot)
             self.text(pilot['name'], rect.x + 16, rect.y + 10, 488, WHITE)
-            self.text(f'{rank_name(pilot["kills"])} {role["name"]} | {pilot["kills"]} kills | wage {wage(pilot)}/jump',
+            self.text(f'{rank_name(pilot["kills"])} {role["name"]} | {pilot["kills"]} kills | wage {wage(pilot)}/min',
                       rect.x + 16, rect.y + 44, 488, CYAN, self.small)
             status = ('Disabled: repairs ' + str(self.station_price(recovery_fee(pilot))) + ' credits' if pilot['down']
                       else f'Hull {int(pilot["hull"])}/{stats["hull_max"]} | Shields {int(pilot["shield"])}/{stats["shield_max"]}')
@@ -530,7 +647,7 @@ class WingmenMixin:
                       WHITE, self.small)
             self.text(role['desc'], rect.x + 14, rect.y + 36, 550, DIM, self.small)
             problem = self.wingman_hire_problem(pilot)
-            self.text(f'Fee {self.wingman_hire_price(pilot)} | wage {wage(pilot)}/jump', rect.x + 14, rect.y + 76, 300,
+            self.text(f'Fee {self.wingman_hire_price(pilot)} | wage {wage(pilot)}/min', rect.x + 14, rect.y + 76, 300,
                       CYAN, self.small)
             self.button((rect.x + 330, rect.y + 70, 234, 40), 'Hire', lambda n=i: self.request_hire_wingman(n),
                         problem or 'Review the terms before signing.', enabled=not problem)

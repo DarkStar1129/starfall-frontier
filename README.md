@@ -1,10 +1,32 @@
-# Starfall Frontier v3.42 — Hired wingmen
+# Starfall Frontier v3.43 — Wingman orders
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.42 player’s guide](docs/Starfall_Frontier_v3.42_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.43 player’s guide](docs/Starfall_Frontier_v3.43_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Wingman orders
+
+Press **4** (rebindable as *Wingman orders*; give it a controller button under
+Settings > Controller > Remap buttons) to cycle the wing's orders, or pick one
+from the new Wingmen row of **Flight commands [Z]**:
+
+| Order | What the wing does |
+|---|---|
+| Escort (default) | Fight hostiles near you, as set by the stance (Engage 700 m, Defend 380 m) |
+| Attack target | Everyone attacks your selected hostile, then returns to Escort (skipped when no hostile is selected) |
+| Hold position | Stay where they are, even as you fly off, and fight whatever comes within weapon range |
+| Form up | Keep formation and hold fire, flying a little faster, to slip away from a fight |
+
+The current order shows under your wingmen on the flight panel. Orders return to
+Escort when you jump, dock or load.
+
+Wages are now paid per minute of flight instead of per jump (see the table
+below), so routes with many short jumps no longer cost more: in the economy
+simulation, a 90-minute bounty patrol with two gunners now earns about the same
+as flying alone (17,128 against 17,161 cr/h), while contract runs earn more and
+lose far fewer ships. Saves are unchanged (format 25).
 
 ## Hired wingmen
 
@@ -12,11 +34,11 @@ Dock and open **Wingmen [9]** to hire up to two pilots who fly beside you. Each
 station lists three pilots (the list changes every 10 jumps), with the station
 owner's own kind of pilot first:
 
-| Role (faction) | Hull / shields | Strength | Fee / wage per jump |
+| Role (faction) | Hull / shields | Strength | Fee / wage per minute of flight |
 |---|---|---|---|
-| Gunner (Union) | 130 / 60 | Twice the firepower of the others | 400 / 12 |
-| Support (Helix) | 150 / 110 | Recharges your shields by 3/s within 450 m | 450 / 15 |
-| Salvager (Belt) | 180 / 70 | Tows loot within 450 m of it over to you | 350 / 10 |
+| Gunner (Union) | 130 / 60 | Twice the firepower of the others | 400 / 4 |
+| Support (Helix) | 150 / 110 | Recharges your shields by 3/s within 450 m | 450 / 5 |
+| Salvager (Belt) | 180 / 70 | Tows loot within 450 m of it over to you | 350 / 3 |
 
 - **In flight** wingmen keep formation behind you, attack hostiles near you
   (stance **Engage**, 700 m, or **Defend**, 380 m) and draw some of their fire:
@@ -27,8 +49,9 @@ owner's own kind of pilot first:
   damage, with wages ×1.5 / ×2.2. Difficulty 1–2 stations offer rookies, 3–4
   some veterans, 5+ veterans and aces (with higher fees).
 - **Costs:** the signing fee follows the station's reputation terms, and pilots
-  will not sign while its faction rates you Disfavored. Wages are paid on every
-  jump; a pilot you cannot pay leaves.
+  will not sign while its faction rates you Disfavored. Wages are paid for each
+  minute in flight (docked time, menus and jumps are free); a pilot you cannot
+  pay leaves.
 - **Damage:** shields recharge out of fire and docking repairs hull for free. A
   wingman whose hull fails is disabled; dock anywhere to pay for repairs (30% of
   their fee). Dismissing a pilot is permanent.
@@ -780,7 +803,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.42 writes save format 25 and imports formats 2–25** (v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.43 writes save format 25 and imports formats 2–25** (v3.42 also wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds

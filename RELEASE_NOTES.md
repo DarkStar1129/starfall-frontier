@@ -1,3 +1,24 @@
+# v3.43 — wingman orders
+
+Saves are unchanged (format 25). settings.json gains the Wingman orders
+binding (key 4).
+
+- New flight action Wingman orders (key 4; assignable to a controller button)
+  cycles the wing between Escort, Attack target (only with a hostile
+  selected), Hold position and Form up. Flight commands [Z] gains a Wingmen
+  row with all four.
+- Attack target sends both wingmen after your selected hostile and returns to
+  Escort when it is destroyed or more than 1,300 m from you. Hold position
+  keeps them where they are while you fly on. Form up holds fire and keeps
+  formation, a little faster.
+- The flight panel shows the current order. Orders return to Escort on jumps,
+  docking and loading.
+- Wages are paid per minute of flight (Gunner 4, Support 5, Salvager 3;
+  ranks raise them as before) instead of per jump. Docked time, menus and
+  jumps cost nothing.
+- The controller remap page fits a 23rd action.
+- Player's guide: now `docs/Starfall_Frontier_v3.43_Players_Guide.pdf`.
+
 # v3.42 — hired wingmen
 
 Save format 25 (adds your wing). v3.41 and older cannot read format-25 saves;
