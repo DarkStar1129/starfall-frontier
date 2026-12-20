@@ -323,7 +323,8 @@ class IndustryMixin(ExtractionFeedbackMixin):
             self.text(key.replace('_', ' ').title(), 92, y + 5, 355, CYAN, self.small)
             best, best_price = self.best_market(key)
             here = best.system_id == self.systems[self.current_system].system_id
-            self.text(f'{price} cr/u ({demand_label(price, SELL_PRICES[key])})', 240, y + 5, 225, GREEN if price > SELL_PRICES[key] else DIM, self.small)
+            label = 'shortage' if self.shortage_at(key, self.systems[self.current_system].system_id) else demand_label(price, SELL_PRICES[key])
+            self.text(f'{price} cr/u ({label})', 240, y + 5, 225, GREEN if price > SELL_PRICES[key] else DIM, self.small)
             self.text(f'{count:g} held | {reserved:g} reserved | ' + ('best known price' if here or best_price <= price else f'{best_price} at {best.name}'),
                       92, y + 35, 375, YELLOW if reserved else DIM, self.small)
             self.button((470, y + 13, 170, 40), f'Sell {min(10, surplus)}', lambda k=key, n=min(10, surplus), src=self.cargo_source: self.sell_cargo(k, n, src), enabled=surplus > 0 and self.at_fitting_station())

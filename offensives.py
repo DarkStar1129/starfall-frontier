@@ -95,12 +95,15 @@ class OffensivesMixin:
         self.offensives['active'] = {'station': station.system_id, 'attacker': attacker, 'defender': entry['owner'],
                                      'jumps_left': OFFENSIVE_JUMPS, 'side': None, 'waves_done': 0, 'wave_active': False}
         self.wave_lull = 0.0
+        self.post_news('battle', f'{FACTIONS[attacker]["name"]} launches an offensive on {station.name} '
+                                 f'(held by {FACTIONS[entry["owner"]]["name"]}). {OFFENSIVE_JUMPS} jumps to decide it.')
         self.notify(f'{FACTIONS[attacker]["name"]} launches an offensive on {station.name}! '
                     f'{OFFENSIVE_JUMPS} jumps to decide it: dock there and open Battle to pick a side.', 7, ORANGE)
         return True
 
-    def end_offensive(self, attacker_won, message, color):
+    def end_offensive(self, attacker_won, message, color, headline=None):
         record = self.offensive()
+        self.post_news('battle', headline or message)
         self.offensives['active'] = None
         self.offensives['cooldowns'][record['station']] = self.contract_board['jumps'] + COOLDOWN_JUMPS
         self.remove_wave_hostiles(record)
@@ -139,7 +142,8 @@ class OffensivesMixin:
         self.play_sound('reward')
         self.end_offensive(side == 'attack', f'{text} You earn {reward["credits"]} credits, '
                                              f'{reward["research_data"]} research data and +{REWARD_STANDING} standing.',
-                           GREEN if by_player else CYAN)
+                           GREEN if by_player else CYAN, f'{text.split("!")[0]}, with your help.' if side == 'attack'
+                           else f'{text[:-1]}, with your help.')
 
     def tick_offensive(self):
         """Called on every jump: the clock runs down, and an unsettled battle is decided by the hold."""

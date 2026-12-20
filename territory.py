@@ -133,6 +133,7 @@ class TerritoryMixin:
     def hand_over_station(self, station, faction, message, color):
         self.territory[station.system_id] = {'owner': faction, 'hold': TAKEOVER_HOLD}
         self.notify(message + ' Its prices, terms and contracts change.', 5, color)
+        self.post_news('territory', message)
         self.offensive_station_changed(station)
 
     def rival_faction(self, owner):

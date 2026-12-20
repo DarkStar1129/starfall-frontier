@@ -174,6 +174,7 @@ def content(d):
                 ('6 / 7', "Cargo exchange (this station's prices) / local station hangar."),
                 ('8 / 9', 'Faction reputation and supply deliveries / hire wingmen.'),
                 ('0', 'Battle: pick a side when this station is under attack.'),
+                ('N', 'Sector news: battles, takeovers, unrest and market shortages.'),
                 ('S / L', 'Save browser / load browser.'),
                 ('K / O', 'Journal and fabrication / Silent Forge.'),
                 ('Esc', 'Undock or go back.'),
@@ -812,6 +813,23 @@ def content(d):
             ('note', 'Your standing with the losing side does not drop. Contracts in the territory still move the '
                      'hold during an offensive, and a station that changes hands ends it. A new owner calms its '
                      'territory, and a station gets 12 jumps of peace after an offensive.')),
+
+        chapter('Frontier reports', 'Sector news',
+            ('p', 'Dock at any station and open Sector news [N] to read what has happened across the frontier, '
+                  'newest first, with how many jumps ago each report came in. The station menu counts the reports '
+                  'you have not read, and the news screen marks them as New. The feed keeps the last 40 reports.'),
+            ('table', ['Report', 'Posted when'], [
+                ('Battle', 'An offensive begins, and when it is won, lost or runs out of time.'),
+                ('Territory', 'A station changes hands through contracts or unrest.'),
+                ('Unrest', 'A system you are away from turns Contested or Overrun.'),
+                ('Market', 'A charted station runs short of a trade good.'),
+            ], [1, 3.6]),
+            ('p', 'Market shortages: after each jump there is a 30% chance that a charted station elsewhere runs short '
+                  'of one trade good. For 8 jumps it pays 40% more for that good, and has none to sell. Up to two '
+                  'shortages run at once, one per station. The news screen shows each with its price, the jumps left '
+                  'and the fuel to get there; Add to route puts the station on your travel route.'),
+            ('note', 'The cargo exchange marks a good in shortage, and its best-price hints and the route planner\'s '
+                     'cargo values include shortages. Saves from v3.44 and earlier start with an empty feed.')),
 
         chapter('Pilots for hire', 'Hired wingmen',
             ('p', 'Dock and open Wingmen [9]. Each station lists three pilots; the list changes every 10 jumps. The '

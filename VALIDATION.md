@@ -1,4 +1,31 @@
-# Starfall Frontier v3.44 — validation
+# Starfall Frontier v3.45 — validation
+
+## v3.45 sector news (2026-12-20 UTC)
+
+- `bash check.sh`: compile, lint, 511 tests and the smoke test passed.
+- Sector news: 5 new tests (`tests/test_sector_news.py`) cover:
+  - the feed: an offensive starting and being won, a contract handover at
+    another station, and unrest rising in a system you are away from;
+  - reading the feed: the unread count on the station menu, the N key, the
+    count clearing on reading, and the screen refusing to open in flight;
+  - the 40-report limit, and paging with N and B;
+  - shortages: never at your station, a 40% higher price with nothing to sell,
+    the news report and notice, at most two at once (one per station), Add to
+    route, and the price returning to normal after 8 jumps;
+  - 40 real jumps posting shortages;
+  - saves: a round trip, format-26 saves with an empty feed, 18 damaged feeds
+    and a missing one refused.
+- Saves older than format 27 ignore any news key, since their jump counter can
+  be older than the reports. This was found by the living-sector save test,
+  which loads a format-15 save edited from a newer one.
+- Economy simulation (standard, 30 minutes, 3 seeds; main for comparison):
+  - trade: 6,556 cr/h (main 5,154); 2,818-8,863 depending on the reports;
+  - contracts: 33,247 cr/h (main 36,782), within the spread between seeds
+    (26-41k on both).
+- The station menu, the news screen and the cargo exchange were inspected at
+  100% and 130% text. The guide was rebuilt (57 pages) and the new chapter
+  checked.
+
 
 ## v3.44 faction offensives (2026-12-20 UTC)
 
