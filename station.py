@@ -188,6 +188,7 @@ class StationMixin:
         self.current_system = index
         self.record_stat("jumps", check=False)
         self.note_contract_jump()
+        self.tick_offensive()
         target.discovered = True
         # Reveal adjacent systems to create a sector progression feel.
         for sys in self.systems:

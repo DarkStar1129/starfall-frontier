@@ -126,11 +126,14 @@ class TerritoryMixin:
             self.notify(f'{FACTIONS[entry["owner"]]["short"]} hold on {station.name} weakens: '
                         f'{entry["hold"]}/{HOLD_MAX}' + (' (contested).' if entry['hold'] <= CONTESTED_HOLD else '.'),
                         3.5, ORANGE if entry['hold'] <= CONTESTED_HOLD else YELLOW)
+            if entry['hold'] <= CONTESTED_HOLD:
+                self.start_offensive(station, faction)    # offensives.py
         return station
 
     def hand_over_station(self, station, faction, message, color):
         self.territory[station.system_id] = {'owner': faction, 'hold': TAKEOVER_HOLD}
         self.notify(message + ' Its prices, terms and contracts change.', 5, color)
+        self.offensive_station_changed(station)
 
     def rival_faction(self, owner):
         """Who moves in when a faction loses a station to unrest: the rival you stand best with."""
@@ -157,6 +160,7 @@ class TerritoryMixin:
                 self.secure_territory(station)
             elif entry['hold'] <= CONTESTED_HOLD:
                 self.notify(f'Unrest is wearing down {station.name}: {self.territory_line(station.system_id)}.', 4, ORANGE)
+                self.start_offensive(station, self.rival_faction(entry['owner']))
         return changed
 
     def secure_territory(self, station):

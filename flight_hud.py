@@ -5,6 +5,7 @@ from rendering import draw
 from interface import PANEL, CARD, EDGE, WHITE, DIM, CYAN, GREEN, YELLOW, RED
 from visual_fx import add_glow
 from navigation import edge_indicator
+from game_data import ORANGE
 
 COMPACT_TARGET = pygame.Rect(948,170,318,144)
 TOOL_RECT = pygame.Rect(948,390,318,262)
@@ -143,6 +144,8 @@ class FlightHudMixin:
                 self.text(f'[{interact}] '+('Dock' if station else 'Jump beacon')+f' | [{travel}] Travel to another system',274,78,650,GREEN,self.small)
             elif poi:
                 self.text(f'[{interact}] Interact: '+(poi.name if poi.discovered else 'unidentified signal'),274,78,650,GREEN,self.small)
+            elif self.offensive_line():
+                self.text(self.offensive_line(),274,78,650,ORANGE,self.small)
             else:
                 self.text(f'[{travel}] Travel: select system; approach station/beacon to jump',274,78,650,DIM,self.small)
         if min(self.player.pos.x,self.player.pos.y,5600-self.player.pos.x,5600-self.player.pos.y)<80:
