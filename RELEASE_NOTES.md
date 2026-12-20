@@ -1,3 +1,21 @@
+# v3.45 — sector news
+
+Save format 27 (adds the news feed and market shortages). v3.44 and older
+cannot read format-27 saves; format 2-26 saves start with an empty feed.
+
+- Station > Sector news [N]: battles, changes of owner, rising unrest and
+  market shortages across the frontier, newest first, with how long ago each
+  happened. The feed keeps the last 40 reports, and the station menu counts
+  the unread ones. Wingmen [9] moves into the station menu beside it.
+- Market shortages: after each jump, a 30% chance that a charted station
+  elsewhere runs short of a trade good and pays 40% more for it (with none to
+  sell) for 8 jumps. Up to two at once, one per station. The news screen
+  shows their price, jumps left and fuel cost, and adds the station to your
+  travel route. Cargo exchange, best-price hints and route cargo values
+  include them.
+- Player's guide: now `docs/Starfall_Frontier_v3.45_Players_Guide.pdf`, with
+  a new Sector news chapter.
+
 # v3.44 — faction offensives
 
 Save format 26 (adds faction offensives). v3.43 and older cannot read

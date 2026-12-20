@@ -1,10 +1,38 @@
-# Starfall Frontier v3.44 — Faction offensives
+# Starfall Frontier v3.45 — Sector news
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.44 player’s guide](docs/Starfall_Frontier_v3.44_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.45 player’s guide](docs/Starfall_Frontier_v3.45_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Sector news
+
+Dock at any station and open **Sector news [N]** to read what has happened
+across the frontier, newest first, with how many jumps ago each report came in:
+
+| Report | Posted when |
+|---|---|
+| Battle | An offensive begins, and when it is won, lost or runs out of time |
+| Territory | A station changes hands through contracts or unrest |
+| Unrest | A system you are away from turns Contested or Overrun |
+| Market | A charted station runs short of a trade good |
+
+The station menu counts the reports you have not read (Wingmen [9] has moved
+into the menu beside it), and new ones are marked on the news screen. The feed
+keeps the last 40 reports.
+
+**Market shortages.** After each jump there is a 30% chance that a charted
+station elsewhere runs short of one trade good. For 8 jumps it pays 40% more
+for it (and has none to sell). Up to two shortages run at once, one per
+station. Each shows on the news screen with its price, the jumps left and the
+fuel to get there, and **Add to route** puts the station on your travel route.
+The cargo exchange marks a good in shortage, and best-price hints and route
+cargo values include it. In the economy simulation, a trade run earns 6,556 cr/h
+on average (5,154 without shortages), varying from run to run with the reports.
+
+**Save format 27** (adds the news feed and shortages): v3.44 and older cannot
+read it; format 2–26 saves start with an empty feed.
 
 ## Faction offensives
 
@@ -829,7 +857,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.44 writes save format 26 and imports formats 2–26** (v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.45 writes save format 27 and imports formats 2–27** (v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -1839,6 +1867,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `save_manager.py` | Save / Load > Manage: slot names, copying saves into manual slots, deleting saves |
 | `new_game_plus.py` | New Game+: unlock, the carry-over screen, starting the next cycle and its hostile and pay scaling |
 | `offensives.py` | Faction offensives: starting them at contested stations, picking a side, the waves, rewards, the deadline and the Battle screen |
+| `sector_news.py` | Sector news: the station news feed, market shortages and their prices, and the news screen |
 | `wingmen.py` | Hired wingmen: station rosters, hiring and wages, flight and combat AI, ranks, repairs and the Wingmen screen |
 | `territory.py` | Faction territory: station owners and holds, contract and unrest shifts, takeovers, contested prices and the owner's extra contract |
 | `tools/economy_sim.py` | Headless economy simulation and exploit checks (not used by the game) |

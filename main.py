@@ -78,6 +78,7 @@ from new_game_plus import NewGamePlusMixin
 from territory import TerritoryMixin, initial_territory
 from wingmen import WingmenMixin, empty_wingmen
 from offensives import OffensivesMixin, empty_offensives
+from sector_news import SectorNewsMixin, empty_news
 from game_data import (
     BLACK, CYAN, DIM, FPS, GREEN, HEIGHT, MODULES, ORANGE, PANEL, RED, RESEARCH_NODES, SHIP_HULLS,
     Vec2, WEAPONS, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW)
@@ -125,7 +126,7 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 
 
 
-class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin, SectorNewsMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)
     mission_factory = staticmethod(Mission)
@@ -178,6 +179,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
         self.territory = initial_territory(self.systems)
         self.wingmen = empty_wingmen()
         self.offensives = empty_offensives()
+        self.news = empty_news()
         self.wave_lull = 0.0
         self.wing_sprites = {}
         self.reset_wingmen_flight()

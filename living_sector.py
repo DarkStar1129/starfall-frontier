@@ -112,6 +112,7 @@ class LivingSectorMixin:
         for system in rising[:2]:
             label = UNREST_LEVELS[unrest_level(self.system_pressure(self.systems.index(system)))]
             self.notify(f"Hostile activity rising in {system.name}: {label}.", 4, ORANGE)
+            self.post_news("unrest", f"Hostile activity is rising in {system.name}: it is now {label}.")
 
     def revive_system(self, index):
         """Apply what happened while the player was away. Call after the system's contents are restored."""

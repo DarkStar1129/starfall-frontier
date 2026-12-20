@@ -40,6 +40,7 @@ from route_planner import empty_route, validate_route
 from territory import initial_territory, validate_territory
 from wingmen import empty_wingmen, validate_wingmen
 from offensives import empty_offensives, validate_offensives
+from sector_news import empty_news, validate_news
 from scan_intel import INTEL_FIELD, validate_intel_field
 from ships import Enemy, Player
 from varied_sites import SITE_FIELDS, add_varied_sites, validate_site_fields, validate_site_systems
@@ -149,6 +150,7 @@ class SaveGameMixin:
             "territory": self.territory,
             "wingmen": self.wingmen,
             "offensives": self.offensives,
+            "news": self.news,
             "trophies": self.trophies,
             "campaign": self.campaign,
             "statistics": self.statistics,
@@ -341,6 +343,8 @@ class SaveGameMixin:
         territory = validate_territory(data.get("territory", initial_territory(systems) if version < 24 else None), systems)
         wingmen = validate_wingmen(data.get("wingmen", empty_wingmen() if version < 25 else None))
         offensives = validate_offensives(data.get("offensives", empty_offensives() if version < 26 else None), systems)
+        # Saves older than format 27 hold no news (and their jump counter may predate any report).
+        news = empty_news() if version < 27 else validate_news(data.get("news"), systems, sector_activity["jumps"])
         market_stock = validate_market_stock(data.get("market_stock", empty_market_stock() if version < 17 else None), systems, sector_activity["jumps"])
         session = data.get("session_id", str(uuid.uuid4()))
         if not isinstance(session, str):
@@ -348,7 +352,7 @@ class SaveGameMixin:
         return dict(systems=systems, current_system=current, player=player, missions=missions,
                     system_states=states, entities=decoded[systems[current].system_id],
                     rng_state=rng_state, waypoint=waypoint, play_seconds=play_seconds,
-                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, trophies=trophies, campaign=campaign, statistics=statistics, first_flight=first_flight)
+                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, trophies=trophies, campaign=campaign, statistics=statistics, first_flight=first_flight)
 
     def load_game(self, path=None):
         if path is None:
@@ -438,6 +442,7 @@ class SaveGameMixin:
         self.territory = initial_territory(self.systems)
         self.wingmen = empty_wingmen()
         self.offensives = empty_offensives()
+        self.news = empty_news()
         self.wave_lull = 0.0
         self.reset_wingmen_flight()
         self.exploration = empty_exploration()
