@@ -1,3 +1,18 @@
+# v3.55 — smarter wingmen
+
+Saves are unchanged (format 34).
+
+- Wingmen choose better targets: repair ships first, then whatever is close,
+  damaged or already under fire from the other wingman.
+- Badly hurt wingmen shelter behind you until their shields are back.
+- They steer around asteroids, hold fire when rock is in the way, get behind a
+  Sentinel Aegis and aim better.
+- They help defend a freighter, story site or raided outpost near you.
+- New order, Guard: stay with it and protect it while you are within 1,000 m.
+- Support pilots also recharge the other wingman. Salvagers fetch loot.
+- Player's guide: now `docs/Starfall_Frontier_v3.55_Players_Guide.pdf`, with an
+  updated Pilots for hire chapter.
+
 # v3.54 — faction stories
 
 Save format 34. Older saves load with the stories unstarted; v3.53 cannot open

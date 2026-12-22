@@ -1,10 +1,35 @@
-# Starfall Frontier v3.54 — Faction stories
+# Starfall Frontier v3.55 — Smarter wingmen
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.54 player’s guide](docs/Starfall_Frontier_v3.54_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.55 player’s guide](docs/Starfall_Frontier_v3.55_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Smarter wingmen
+
+Hired wingmen now think about what they are doing:
+
+- **Targets:** they go for repair ships first, finish off damaged hostiles, stay
+  on a target until it is destroyed and work on it together. They get behind a
+  Sentinel Aegis, whose front stops most of the damage.
+- **Flying:** they circle their target, steer around asteroids and hold fire when
+  rock is in the way. They also aim better, more so with each rank.
+- **Falling back:** below 35% hull with their shields nearly gone, they shelter
+  behind you, still firing at what is in range, until their shields are back. A
+  hostile chasing one may turn on you. Hold position and Form up switch this off.
+- **Protecting:** on Escort they also defend a moving freighter, a story site under
+  attack or your raided outpost, if you are within 900 m of it.
+- **Between fights:** support pilots recharge the other wingman (4 shield a second
+  for a rookie) once your own shields are full, and salvagers go and fetch loot
+  within 700 m of you.
+
+There is a new order, **Guard**: the wing stays with the freighter, site or outpost
+and fights what comes within 700 m of it. It needs you within 1,000 m; fly further
+and they come with you.
+
+The flight panel shows when a wingman is retreating, guarding or fetching.
+Hiring, wages, ranks and saves (format 34) are unchanged.
 
 ## Faction stories
 
@@ -329,6 +354,7 @@ from the new Wingmen row of **Flight commands [Z]**:
 |---|---|
 | Escort (default) | Fight hostiles near you, as set by the stance (Engage 700 m, Defend 380 m) |
 | Attack target | Everyone attacks your selected hostile, then returns to Escort (skipped when no hostile is selected) |
+| Guard (v3.55) | Stay with the freighter, story site or outpost within 1,000 m of you and protect it |
 | Hold position | Stay where they are, even as you fly off, and fight whatever comes within weapon range |
 | Form up | Keep formation and hold fire, flying a little faster, to slip away from a fight |
 
@@ -1118,7 +1144,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.54 writes save format 34 and imports formats 2–33** (v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.55 writes save format 34 and imports formats 2–33** (v3.54 wrote 34 too; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -2137,7 +2163,8 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `pilot_skills.py` | Pilot skills: experience, levels, the eight skills and their stat bonuses, retraining and the Pilot screen |
 | `elites.py` | Elite hostiles: the chance of one appearing, the traits, regeneration, volatile blasts and bounties |
 | `sector_news.py` | Sector news: the station news feed, market shortages and their prices, and the news screen |
-| `wingmen.py` | Hired wingmen: station rosters, hiring and wages, flight and combat AI, ranks, repairs and the Wingmen screen |
+| `wingmen.py` | Hired wingmen: station rosters, hiring and wages, orders, flight, ranks, repairs and the Wingmen screen |
+| `wing_tactics.py` | How wingmen decide: targets, falling back, guarding, steering around rocks, aiming, fetching loot |
 | `territory.py` | Faction territory: station owners and holds, contract and unrest shifts, takeovers, contested prices and the owner's extra contract |
 | `tools/economy_sim.py` | Headless economy simulation and exploit checks (not used by the game) |
 | `main.py` | `Game` class: startup, main loop, flight keys and drawing; command-line options |

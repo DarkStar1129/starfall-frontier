@@ -993,9 +993,17 @@ def content(d):
             ('table', ['Order (key 4 cycles; Z lists them)', 'What the wing does'], [
                 ('Escort (default)', 'Fight hostiles near you: within 700 m (stance Engage) or 380 m (Defend, set at a station).'),
                 ('Attack target', 'All attack your selected hostile, then return to Escort.'),
+                ('Guard', 'Stay with the freighter, story site or outpost within 1,000 m of you and protect it.'),
                 ('Hold position', 'Stay where they are and fight whatever comes within weapon range.'),
                 ('Form up', 'Keep formation and hold fire, to slip away from a fight.'),
             ], [1.6, 3.4]),
+            ('p', 'In a fight they go for repair ships first, finish off damaged hostiles and work together. On '
+                  'Escort they also defend a freighter, story site or raided outpost within 900 m of you. Below 35% '
+                  'hull with their shields nearly gone, they shelter behind you until the shields are back, so a '
+                  'hostile chasing one may turn on you. Hold position and Form up switch this off.'),
+            ('p', 'Between fights a support pilot recharges the other wingman once your own shields are full, and a '
+                  'salvager fetches loot within 700 m of you. The flight panel shows when a wingman is retreating, '
+                  'guarding or fetching.'),
             ('note', 'A wingman whose hull fails is disabled and leaves the fight. Dock at any station to pay for '
                      'repairs (30% of their current fee); if you cannot pay, they wait until you can. Orders return '
                      'to Escort when you jump, dock or load. Dismissing a pilot is permanent.')),
