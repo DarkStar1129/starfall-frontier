@@ -1,3 +1,13 @@
+# v3.49 — code cleanup (no gameplay change)
+
+The version, saves and player's guide are unchanged.
+
+- `interface.py` is split into the interface core, `menu_input.py`,
+  `session_menus.py` and `menus.py`.
+- The per-frame update moved from `main.py` to `flight_loop.py`, as named
+  steps in the same order.
+- Where Back leads from each screen is now a table, checked by new tests.
+
 # v3.49 — accessibility
 
 Saves are unchanged (format 30).

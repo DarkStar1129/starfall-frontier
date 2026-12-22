@@ -1,5 +1,21 @@
 # Starfall Frontier v3.49 — validation
 
+## v3.49 code cleanup (2026-12-22 UTC)
+
+- Compile, lint, 546 tests in 52 modules and the smoke test passed. The test
+  modules ran in four parallel processes rather than through `check.sh`.
+- The old and new code were given identical input and compared; every recorded
+  line matched:
+  - five flights of 140 seconds each with random flying, firing and commands
+    against every hostile kind: full game state every second, and the screen
+    every 20 seconds;
+  - nearly every menu, docked and in flight: its picture at 100% and 130%
+    text, 34 keys, a click on every button, and window close and focus events.
+  - Not in the comparison: renaming and copying saves, the survey, discovery
+    and battle screens as starting points, and a real controller.
+- 2 new tests (`tests/test_back_navigation.py`): each screen has one Back rule,
+  and repeated Back always reaches flight.
+
 ## v3.49 accessibility (2026-12-22 UTC)
 
 - Compile, lint, 544 tests in 51 modules and the smoke test passed. The test
