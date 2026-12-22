@@ -119,6 +119,7 @@ class AchievementsMixin:
         if amount <= 0 or not self.session_active:
             return
         self.statistics[key] = min(STAT_LIMIT, self.statistics[key] + int(amount))
+        self.stat_xp(key, amount)
         if check:
             self.check_achievements()
 

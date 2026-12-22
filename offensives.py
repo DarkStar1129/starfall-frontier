@@ -29,6 +29,7 @@ import pygame
 
 from game_data import ENEMY_STATS, Vec2, WORLD_H, WORLD_W
 from rendering import draw
+from pilot_skills import BATTLE_XP
 from reputation import FACTIONS
 
 OFFENSIVE_JUMPS = 6
@@ -131,6 +132,7 @@ class OffensivesMixin:
         self.record_stat('credits_earned', reward['credits'])
         self.player.inventory['research_data'] = self.player.inventory.get('research_data', 0) + reward['research_data']
         self.change_reputation(winner, REWARD_STANDING, f'Won the battle for {station.name}')
+        self.gain_xp(BATTLE_XP)
         if side == 'attack':
             self.territory[station.system_id] = {'owner': record['attacker'], 'hold': ATTACK_HOLD}
             self.secure_territory(station)      # The new owner calms its territory, as after an unrest takeover.

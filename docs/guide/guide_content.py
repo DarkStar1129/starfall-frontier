@@ -8,6 +8,7 @@ from version import VERSION, SAVE_VERSION
 from gamepad import layout_rows
 from achievements import ACHIEVEMENTS
 from elites import ELITE_TRAITS
+from pilot_skills import BATTLE_XP, DISCOVERY_XP, SKILLS
 
 STARTER_MODULES = {'ion_thruster', 'civilian_shield', 'basic_scanner'}
 
@@ -176,6 +177,7 @@ def content(d):
                 ('8 / 9', 'Faction reputation and supply deliveries / hire wingmen.'),
                 ('0', 'Battle: pick a side when this station is under attack.'),
                 ('N', 'Sector news: battles, takeovers, unrest and market shortages.'),
+                ('P', 'Pilot skills: spend skill points; retrain for credits.'),
                 ('S / L', 'Save browser / load browser.'),
                 ('K / O', 'Journal and fabrication / Silent Forge.'),
                 ('Esc', 'Undock or go back.'),
@@ -668,6 +670,24 @@ def content(d):
             ('note', 'Fly back with a <b>salvage tool</b> for the wreck and a <b>mining tool</b> for the ore pod, then '
                      'extract with F as usual. Materials with fewer than 2 units to leave behind stay aboard; each '
                      'material is capped at 1,000 units. Wrecks stay in that system until you strip them.')),
+
+        chapter('Grow as a pilot', 'Pilot skills',
+            ('p', 'You earn experience (XP) as you play. Each pilot level needs 250 XP more than the last, and every '
+                  'level after the first gives a skill point, up to level 25. Open Pilot [P] at a station, or Pause '
+                  '&gt; Pilot skills anywhere, to spend points; Pilot [P] is highlighted while you have points to spend.'),
+            ('table', ['Activity', 'XP'], [
+                ('Destroy a hostile / elite / boss', '12 / +40 / +150'),
+                ('Claim a contract (escort, rush or strike)', '50 (+30)'),
+                ('Win a battle for a station', str(BATTLE_XP)),
+                ('Record a discovery', str(DISCOVERY_XP)),
+                ('Jump to another system', '4'),
+                ('Mine or salvage / sell cargo', '1 for every 2 units / 2 for every 5 units'),
+            ], [3, 1.6]),
+            ('table', ['Skill', 'Each rank (3 ranks)'], [(name, effect) for name, effect, _ in SKILLS.values()], [1.5, 3]),
+            ('p', 'Skills belong to the pilot: they apply to every hull you fly, show in fitting previews and carry '
+                  'into New Game+. At a station, Retrain refunds every rank for 150 credits a rank.'),
+            ('note', 'In the economy simulation, an hour of contract work reaches about level 7, bounty hunting level '
+                     '5, trading level 4 and mining level 3. Training every skill to rank 3 takes 24 points.')),
 
         chapter('Goals beyond the first flight', 'Contracts and major bosses',
             ('image', 'contracts', 'The mission board: four station contracts (bounty, survey, haulage and a special '

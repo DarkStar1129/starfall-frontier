@@ -1,4 +1,35 @@
-# Starfall Frontier v3.46 — validation
+# Starfall Frontier v3.47 — validation
+
+## v3.47 pilot skills (2026-12-22 UTC)
+
+- `bash check.sh`: compile, lint, 521 tests and the smoke test passed.
+- Pilot skills: 4 new tests (`tests/test_pilot_skills.py`) cover:
+  - the level curve, including that level 25 has enough points for every rank;
+  - XP from a kill, contracts, jumps, mining (fractions carrying over),
+    elites, bosses and a battle won; none from scanner pulses or outside a
+    campaign; the level-up notice;
+  - training: no points, the P key and screen, highest rank, the stat change,
+    fitting previews and hull changes keeping the skills;
+  - retraining: too few credits, the confirmation, the refund, and no
+    retraining away from a station; the Pause menu entry;
+  - saves: a round trip, no skills in the ship record, format-28 saves, 10
+    damaged records and a missing one refused; New Game+ keeping the pilot.
+- XP per hour of play, from the economy simulation's bots (standard, 60
+  minutes, 3 seeds). This set the curve at 250 XP a level step and the
+  mining, salvage and sale rates:
+
+  | Activity | XP | Level reached |
+  |---|---|---|
+  | Contracts | 4,202-5,740 | 6-7 |
+  | Bounty | 3,495-3,562 | 5 |
+  | Trade | 2,409-2,679 | 4-5 |
+  | Mining | 1,183-1,205 | 3 |
+
+  The bots never spend skill points, so credit rates are unchanged.
+- The station menu with Pilot [P], the Pilot screen and the Pause menu were
+  inspected at 100% and 130% text. The guide was rebuilt (59 pages) and the
+  new chapter checked.
+
 
 ## v3.46 elite hostiles (2026-12-22 UTC)
 

@@ -5,6 +5,7 @@ import math
 import random
 
 import pygame
+from pilot_skills import DISCOVERY_XP
 from rendering import draw
 from reputation import discovery_faction, FACTIONS
 from discovery_content import KINDS, TYPES, KIND_LABELS, MATERIALS, RECORDS, PROJECTS
@@ -178,6 +179,7 @@ class ExplorationMixin:
         self.exploration['journal'].append({'site_id':poi.discovery_id,'system_id':self.systems[self.current_system].system_id,
                                             'key':poi.discovery_key,'time':self.play_seconds})
         self.exploration['materials'][record['material']]+=1
+        self.gain_xp(DISCOVERY_XP)
         self.change_reputation(discovery_faction(poi.discovery_key), 4, 'Discovery: ' + record['title'])
         credits=80+20*self.systems[self.current_system].difficulty
         self.player.credits+=credits

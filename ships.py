@@ -47,6 +47,7 @@ class Player:
         self.recovery_timer = 0.0
         self.time_since_hit = 999.0
         self.stats: Dict[str, float] = {}
+        self.skills: Dict[str, int] = {}   # Pilot skill ranks (pilot_skills); saved with the pilot, not the ship.
         self.recalculate_stats(reset=True)
 
     def recalculate_stats(self, reset: bool = False) -> None:

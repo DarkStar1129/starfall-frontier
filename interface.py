@@ -22,7 +22,7 @@ RED = pygame.Color(255, 127, 119)
 HELP_LAUNCH_RECT = pygame.Rect(1140, 666, 124, 38)
 HELP_PAGE_SIZE = 16
 MENU_STATES = {"main_menu", "pause", "settings", "controls", "pad_buttons", "saves", "save_rename", "save_copy", "confirm", "navigation", "flight_help",
-               "new_campaign", "new_game_plus", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "reputation", "wingmen", "offensive", "news", "video", "video_confirm", "audio"}
+               "new_campaign", "new_game_plus", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "reputation", "wingmen", "offensive", "news", "pilot", "video", "video_confirm", "audio"}
 CATALOGS = {"research", "equipment", "weapon_select", "missions", "shipyard", "builds"}
 
 
@@ -299,6 +299,8 @@ class InterfaceMixin:
             self.open_menu(self.reputation_return)
         elif self.state in ("wingmen", "offensive", "news"):
             self.open_menu("station")
+        elif self.state == "pilot":
+            self.open_menu(getattr(self, "pilot_return", "station"))
         elif self.state == "builds":
             self.open_menu(self.fleet_return)
         elif self.state == "loadouts":
@@ -411,7 +413,7 @@ class InterfaceMixin:
                            pygame.K_2: lambda: self.open_menu("equipment"), pygame.K_3: lambda: self.open_menu("missions"),
                            pygame.K_4: lambda: self.open_menu("shipyard"), pygame.K_5: lambda: self.open_menu("sector"),
                            pygame.K_s: lambda: self.open_saves("save"), pygame.K_l: lambda: self.open_saves("load"),
-                           pygame.K_k: self.open_journal, pygame.K_o: self.open_expedition, pygame.K_6: lambda: self.open_menu("cargo"), pygame.K_7: self.open_hangar, pygame.K_8: self.open_reputation, pygame.K_9: self.open_wingmen, pygame.K_0: self.open_offensive, pygame.K_n: self.open_news}
+                           pygame.K_k: self.open_journal, pygame.K_o: self.open_expedition, pygame.K_6: lambda: self.open_menu("cargo"), pygame.K_7: self.open_hangar, pygame.K_8: self.open_reputation, pygame.K_9: self.open_wingmen, pygame.K_0: self.open_offensive, pygame.K_n: self.open_news, pygame.K_p: self.open_pilot}
                 if event.key in actions:
                     actions[event.key]()
             elif self.state in ("equipment", "weapon_select") and pygame.K_1 <= event.key <= pygame.K_4:
@@ -515,7 +517,7 @@ class InterfaceMixin:
                    ("Load game", lambda: self.open_saves("load"), not ironman), ("Settings", self.open_settings, True),
                    ("Difficulty: " + self.difficulty()["name"], self.cycle_difficulty, not ironman),
                    ("Exploration journal", self.open_journal, True),
-                   ("Statistics / achievements", self.open_statistics, True),
+                   ("Statistics / achievements", self.open_statistics, True), ("Pilot skills", self.open_pilot, True),
                    ("Flight help", self.toggle_help, True), ("Faction reputation", self.open_reputation, True),
                    ("Main menu" + (" (saves)" if ironman else ""), self.leave_to_main_menu, True), ("Quit game", self.request_quit, True)]
         if self.session_active and self.first_flight_active():
@@ -651,6 +653,8 @@ class InterfaceMixin:
 
     def menu_station(self):
         self.page_panel("Frontier station", f"Credits {self.player.credits} | {self.station_terms()}")
+        self.button((514, 45, 164, 40), "Pilot [P]", self.open_pilot, "Spend skill points and check your pilot level.",
+                    accent=self.skill_points() > 0)
         if self.at_offensive_station():
             self.button((694, 45, 172, 40), "Battle [0]", self.open_offensive, "Pick a side in the battle for this station.", accent=True)
         self.button((882, 45, 316, 40), "Faction reputation [8]", self.open_reputation)
