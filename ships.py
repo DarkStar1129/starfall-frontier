@@ -246,13 +246,14 @@ class Enemy:
         self.guarded = False   # Protected by live Hush nodes (long_echo); recomputed in flight, never saved.
         self.elite = ""   # An elites.ELITE_TRAITS key for elite hostiles.
 
-    def update(self, dt: float, player: Player, damage_scale=1.0, lead=0.0) -> Tuple[Optional[Projectile], List["Enemy"], List[Mine]]:
-        """Move, act and maybe fire. `lead` (0-1) is how far ahead of a moving target shots are aimed."""
+    def update(self, dt: float, player: Player, damage_scale=1.0, lead=0.0, notice=1.0) -> Tuple[Optional[Projectile], List["Enemy"], List[Mine]]:
+        """Move, act and maybe fire. `lead` (0-1) is how far ahead of a moving target shots are aimed;
+        `notice` scales how close the target must be before the ship engages (see hazards.py)."""
         to_player = player.pos - self.pos
         dist = to_player.length()
         if not self.alive or player.hull <= 0:
             return None, [], []
-        if dist > (1400 if self.boss else 1100):
+        if dist > (1400 if self.boss else 1100) * notice:
             self.vel = Vec2()
             self.cooldown = max(0, self.cooldown-dt)
             self.charge_time = 0

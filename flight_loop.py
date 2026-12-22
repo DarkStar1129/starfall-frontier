@@ -5,14 +5,13 @@ balance rely on, and they share the seeded random stream, so move or reorder the
 """
 from __future__ import annotations
 
-import random
 from typing import List
 
 import pygame
 
 from audio_system import WEAPON_SOUNDS
 from elites import ELITE_LOOT_BONUS
-from game_data import GREEN, HEIGHT, ORANGE, RED, Vec2, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW
+from game_data import GREEN, HEIGHT, RED, Vec2, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW
 from gamepad import PadPressed
 from objects import FloatingText, Mine
 from preferences import FlightKeys
@@ -40,11 +39,12 @@ class FlightLoopMixin:
             return
         shield, hull = self.player.shield, self.player.hull
         firing = self.update_player_ship(dt)
-        self.update_hazard()
+        self.update_hazard(dt)
         self.update_hostiles(dt)
         self.update_elites(dt)
         self.update_operation(dt)
         self.update_mines(dt)
+        self.update_rocks(dt)
         self.update_projectiles(dt)
         self.update_wingmen(dt)
         self.resolve_destroyed_hostiles()
@@ -113,7 +113,7 @@ class FlightLoopMixin:
                 self.fx.muzzle(shot.pos, self.player.angle, shot.color)
                 self.play_sound(WEAPON_SOUNDS.get(shot.weapon_id, "laser"), shot.pos)
         if self.scan_ring > 0:
-            self.scan_ring = max(0, self.scan_ring - self.player.stats["scan_range"] * dt * 1.4)
+            self.scan_ring = max(0, self.scan_ring - self.scan_reach() * dt * 1.4)
         return firing
 
     def emit_engine_trail(self, dt: float) -> None:
@@ -132,12 +132,6 @@ class FlightLoopMixin:
             self.distance_carry -= whole
             self.record_stat("distance", whole, check=False)
 
-    def update_hazard(self) -> None:
-        hazard = self.systems[self.current_system].hazard
-        if hazard == "Radiation" and self.player.shield <= 1 and random.random() < 0.01:
-            self.player.take_damage(4)
-            self.floaters.append(FloatingText("radiation", Vec2(self.player.pos), ORANGE, 0.8))
-
     # ------------------------------------------------------------------
     # Hostiles, mines and shots
     # ------------------------------------------------------------------
@@ -146,7 +140,9 @@ class FlightLoopMixin:
         new_mines: List[Mine] = []
         for enemy in self.enemies:
             old_charge = enemy.charge_time
-            shot, summons, mines = enemy.update(dt, self.enemy_target(enemy), self.hostile_damage_scale(), self.hostile_lead())
+            target = self.enemy_target(enemy)
+            shot, summons, mines = enemy.update(dt, target, self.hostile_damage_scale(), self.hostile_lead(),
+                                                self.notice_factor(enemy, target))
             if enemy.boss and enemy.charge_time > old_charge:
                 self.play_sound("boss_charge", enemy.pos)
             if shot:

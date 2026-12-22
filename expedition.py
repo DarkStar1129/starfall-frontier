@@ -239,7 +239,7 @@ class ExpeditionMixin:
     def scan_expedition_relay(self):
         if self.expedition['stage'] != 5: return
         relay = self.expedition_site('relay')
-        if relay is not None and not isinstance(relay, dict) and self.player.pos.distance_to(relay.pos) <= self.player.stats['scan_range']:
+        if relay is not None and not isinstance(relay, dict) and self.player.pos.distance_to(relay.pos) <= self.scan_reach():
             first = not self.expedition['relay_scanned']
             relay.discovered = True; self.expedition['relay_scanned'] = True
             if first:

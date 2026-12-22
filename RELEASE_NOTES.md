@@ -1,3 +1,20 @@
+# v3.51 — hazards
+
+Saves are unchanged (format 31).
+
+- Asteroid belts have drifting rocks that stop every shot and hurt fast ships.
+- Nebulae shorten your scans and sensors, but hostiles notice you later.
+- Radiation comes in waves with a warning, draining shields and then hull.
+  Stations shelter you. It replaces the old random damage.
+- Ancient signals pulse with a warning, draining your energy and silencing
+  hostile guns for a moment.
+- The flight display counts down to waves and pulses; sound captions name the
+  warning. Sector travel and arrival messages explain each hazard.
+- Five systems have a different hazard, so that every kind exists and the home
+  system is clear. Older saves get the change when loaded.
+- Player's guide: now `docs/Starfall_Frontier_v3.51_Players_Guide.pdf`, with a
+  new Hazards chapter.
+
 # v3.50 — repeating loot fix
 
 The version, save format and player's guide are unchanged.

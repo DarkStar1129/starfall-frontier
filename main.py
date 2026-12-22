@@ -82,6 +82,7 @@ from wingmen import WingmenMixin, empty_wingmen
 from offensives import OffensivesMixin, empty_offensives
 from sector_news import SectorNewsMixin, empty_news
 from elites import EliteMixin
+from hazards import HazardsMixin
 from pilot_skills import PilotSkillsMixin, empty_pilot
 from weapon_upgrades import WeaponUpgradesMixin
 from game_data import (
@@ -134,7 +135,7 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 
 class Game(
         FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin,
-        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
+        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, HazardsMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
         BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin,
         ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin,
         CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin,
@@ -388,6 +389,7 @@ class Game(
             label = self.font.render(f"Frontier Station [{interact_key}]", True, CYAN)
             self.screen.blit(label, (int(screen.x - label.get_width()/2), int(screen.y + 105)))
         self.draw_jump_beacon()
+        self.draw_rocks()
         # POIs and objects
         selected = self.selected_contact()
         nearest, _ = self.nearest_interactable()
@@ -413,10 +415,11 @@ class Game(
                              0.85 if self.settings["reduce_flashes"] else 0.75 + 0.25 * math.sin(self.fx.time * 37))
         self.fx.draw(self.screen, self.camera, 1)
         if self.scan_ring > 0:
-            draw.circle(self.screen, CYAN, (int(self.player.pos.x - self.camera.x), int(self.player.pos.y - self.camera.y)), int(self.player.stats["scan_range"] - self.scan_ring), 2)
+            draw.circle(self.screen, CYAN, (int(self.player.pos.x - self.camera.x), int(self.player.pos.y - self.camera.y)), int(self.scan_reach() - self.scan_ring), 2)
         for ft in self.floaters:
             text = self.small.render(ft.text, True, ft.color)
             self.screen.blit(text, (int(ft.pos.x - self.camera.x), int(ft.pos.y - self.camera.y)))
+        self.draw_hazard()
         self.draw_hud()
         if self.show_map:
             self.draw_map_overlay()

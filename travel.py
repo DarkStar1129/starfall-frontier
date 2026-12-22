@@ -5,6 +5,7 @@ from rendering import draw
 from route_planner import jump_cost, JUMP_REACH
 from interface import BG, WHITE, DIM, CYAN, EDGE, GREEN, YELLOW
 from game_data import ORANGE
+from hazards import HAZARD_TEXT
 from reputation import FACTIONS
 
 DEPARTURE_RANGE = 240
@@ -127,6 +128,8 @@ class TravelMixin:
         self.text((target.name+held) if reachable else 'Uncharted system',80,480,430,ORANGE if owner and self.station_contested(target.system_id) else CYAN)
         _,unrest,unrest_color=self.system_unrest(selected)
         self.text(f'Difficulty {target.difficulty} | {target.hazard} | {unrest}' if reachable else 'Use Route planner for uncharted systems.',80,507,430,unrest_color if reachable and unrest!='Calm' else DIM,self.small)
+        if reachable and not self.notifications:
+            self.text(f'{target.hazard}: {HAZARD_TEXT.get(target.hazard, "")}',80,657,1110,DIM,self.small)
         status=reason or ('Ready to depart' if self.departure_ready() else f'Approach {self.home_contact().name}: {int(self.player.pos.distance_to(self.home_contact().pos))} m')
         self.text(f'Credits: {self.player.credits} | {status}',80,568,430,GREEN if not reason and self.departure_ready() else YELLOW,self.small)
         self.button((80,532,430,30),'Route planner'+(' / Active' if self.travel_route['stops'] else ''),self.open_route_planner)

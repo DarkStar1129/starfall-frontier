@@ -9,6 +9,7 @@ from exploration import add_discovery_sites
 from game_data import (
     CYAN, DIM, ENEMY_STATS, GREEN, LOOT_TABLES, ORANGE, RED, SYSTEM_NAMES, Vec2, WORLD_H, WORLD_W,
     YELLOW, contract_pay)
+from hazards import SYSTEM_HAZARDS
 from industry import add_resource_sites
 from objects import Loot
 from scan_intel import describe_plan
@@ -28,13 +29,13 @@ class SectorMixin:
         rng = random.Random(88231)
         systems: List[SectorSystem] = []
         factions = ["Raiders", "Drones", "Cult", "Sentinels", "Mixed"]
-        hazards = ["Clear", "Asteroid Belt", "Nebula", "Radiation", "Ancient Signal"]
         for i, name in enumerate(SYSTEM_NAMES):
             diff = clamp(1 + i // 2 + rng.choice([-1, 0, 0, 1]), 1, 5)
             faction = factions[min(len(factions)-1, max(0, int(diff)-1))] if rng.random() < 0.55 else rng.choice(factions)
             if i == 0:
                 diff, faction = 1, "Raiders"
-            systems.append(SectorSystem(f"sys_{i}", name, int(diff), faction, rng.choice(hazards), i in (0, 1, 3, 5, 8, 10), 90 + (i % 4) * 250 + rng.randint(-35, 35), 90 + (i // 4) * 170 + rng.randint(-20, 20), i == 0, rng.randint(10000, 99999)))
+            rng.choice(range(5))     # Hazards were once drawn here; kept so everything after stays the same.
+            systems.append(SectorSystem(f"sys_{i}", name, int(diff), faction, SYSTEM_HAZARDS[f"sys_{i}"], i in (0, 1, 3, 5, 8, 10), 90 + (i % 4) * 250 + rng.randint(-35, 35), 90 + (i // 4) * 170 + rng.randint(-20, 20), i == 0, rng.randint(10000, 99999)))
         return systems
 
     def generate_system_contents(self, system: SectorSystem) -> None:
@@ -43,6 +44,7 @@ class SectorMixin:
         The layout seeds the shared random numbers. They are put back afterwards, or loot and
         every other chance event would repeat on each visit.
         """
+        self.reset_hazards()
         previous_rng = random.getstate()
         try:
             self.build_system_contents(system)
@@ -51,6 +53,7 @@ class SectorMixin:
 
     def generate_campaign_start(self) -> None:
         """The first system and the standing missions, which are the same in every campaign."""
+        self.reset_hazards()
         previous_rng = random.getstate()
         try:
             self.build_system_contents(self.systems[0])
@@ -268,32 +271,32 @@ class SectorMixin:
         self.note_first_flight("scan")
         self.play_sound("scan")
         self.record_stat("scans")
-        self.scan_ring = self.player.stats["scan_range"]
+        self.scan_ring = self.scan_reach()
         found = 0
         surveyed = 0
         hidden_allowed = "hidden_sites" in self.player.unlocked_research
         for poi in self.pois:
-            if poi.survey_site and poi.pos.distance_to(self.player.pos) <= self.player.stats["scan_range"]:
+            if poi.survey_site and poi.pos.distance_to(self.player.pos) <= self.scan_reach():
                 surveyed += not poi.survey_site["scanned"]
                 found += not poi.discovered
                 poi.discovered = True
                 poi.survey_site["scanned"] = True
-            elif poi.resource_id and poi.pos.distance_to(self.player.pos) <= self.player.stats["scan_range"]:
+            elif poi.resource_id and poi.pos.distance_to(self.player.pos) <= self.scan_reach():
                 found += not poi.discovered
                 poi.discovered = True
-            elif poi.discovery_id and poi.pos.distance_to(self.player.pos) <= self.player.stats["scan_range"]:
+            elif poi.discovery_id and poi.pos.distance_to(self.player.pos) <= self.scan_reach():
                 if not poi.surveyed:
                     surveyed += 1
                     found += not poi.discovered
                     poi.discovered = True
                     poi.surveyed = True
-            elif not poi.discovered and poi.pos.distance_to(self.player.pos) <= self.player.stats["scan_range"]:
+            elif not poi.discovered and poi.pos.distance_to(self.player.pos) <= self.scan_reach():
                 if not poi.hidden or hidden_allowed or random.random() < 0.35:
                     poi.discovered = True
                     found += 1
-        intel = self.gather_intel(self.player.stats["scan_range"])
+        intel = self.gather_intel(self.scan_reach())
         for loot in self.loot:
-            if loot.pos.distance_to(self.player.pos) <= self.player.stats["scan_range"] * 0.8:
+            if loot.pos.distance_to(self.player.pos) <= self.scan_reach() * 0.8:
                 to_player = self.player.pos - loot.pos
                 if to_player.length_squared(): loot.vel += to_player.normalize() * 95
         if surveyed:

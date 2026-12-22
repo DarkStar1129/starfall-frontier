@@ -123,7 +123,7 @@ class NavigationMixin:
         self.waypoint_arrived=False
 
     def sensor_range(self):
-        return self.player.stats['scan_range']*2
+        return self.scan_reach()*2
 
     def home_contact(self):
         if self.systems[self.current_system].has_station:
@@ -379,6 +379,8 @@ class NavigationMixin:
             wp=self.minimap_project(pygame.Vector2(self.waypoint['x'],self.waypoint['y']))
             draw.line(self.screen,(38,115,115),player,wp,1)
             draw.circle(self.screen,CYAN,wp,5,1)
+        for rock in self.rocks():
+            draw.circle(self.screen,EDGE,self.minimap_project(rock.pos),2)
         selected=self.selected_contact()
         for c in self.visible_map_contacts():
             point=self.minimap_project(c.pos)
@@ -418,6 +420,8 @@ class NavigationMixin:
             wp=self.map_view.project((self.waypoint['x'],self.waypoint['y']))
             draw.line(self.screen,CYAN,player,wp,2)
             draw.circle(self.screen,CYAN,wp,12,2)
+        for rock in self.rocks():
+            draw.circle(self.screen,EDGE,self.map_view.project(rock.pos),max(2,round(rock.radius*self.map_view.scale)))
         selected=self.selected_contact()
         visible=[]
         for c in self.visible_map_contacts():

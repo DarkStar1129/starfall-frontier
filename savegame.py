@@ -42,6 +42,7 @@ from wingmen import empty_wingmen, validate_wingmen
 from offensives import empty_offensives, validate_offensives
 from sector_news import empty_news, validate_news
 from elites import ELITE_TRAITS
+from hazards import SYSTEM_HAZARDS
 from pilot_skills import empty_pilot, validate_pilot
 from weapon_upgrades import validate_upgrades
 from long_echo import empty_operation, validate_operation
@@ -235,6 +236,8 @@ class SaveGameMixin:
         if not isinstance(raw_systems, list) or not 1 <= len(raw_systems) <= 100:
             raise ValueError("Invalid star systems.")
         systems = [restore_object(SectorSystem("", "", 1, "", "", False, 0, 0), s, required=complete) for s in raw_systems]
+        for system in systems:
+            system.hazard = SYSTEM_HAZARDS.get(system.system_id, system.hazard)     # Changed in v3.51.
         ids = {s.system_id for s in systems}
         if len(ids) != len(systems) or any(not s.system_id or not 1 <= s.difficulty <= 10 for s in systems):
             raise ValueError("Invalid star-system identifiers.")
@@ -403,6 +406,7 @@ class SaveGameMixin:
         for key in ("pois", "enemies", "loot", "mines", "projectiles"):
             setattr(self, key, entities[key])
         self.link_pilot()
+        self.reset_hazards()
         self.fx.clear()
         self.reset_wingmen_flight()
         self.station_pos = Vec2(WORLD_W/2, WORLD_H/2) if self.systems[self.current_system].has_station else Vec2(-99999, -99999)

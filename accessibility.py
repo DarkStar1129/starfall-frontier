@@ -39,8 +39,8 @@ CAPTION_RANGE = 1100
 CAPTION_RECT = pygame.Rect(546, 564, 388, 78)
 WEAPON_CAPTION = 'Weapons fire'
 CAPTIONS = {'boss_charge': 'Boss charging a shot', 'explosion': 'Explosion', 'hull_hit': 'Hull hit',
-            'shield_hit': 'Shield hit', 'alarm': 'Hull alarm'}
-URGENT = {'Boss charging a shot', 'Hull hit', 'Hull alarm'}
+            'shield_hit': 'Shield hit', 'alarm': 'Hull alarm', 'hazard': 'Hazard warning'}
+URGENT = {'Boss charging a shot', 'Hull hit', 'Hull alarm', 'Hazard warning'}
 
 
 def apply_contrast(high):

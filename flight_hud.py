@@ -65,7 +65,8 @@ class FlightHudMixin:
             self.text(f'{label} {max(0,int(value))}/{int(maximum)}',26,y,212,WHITE,self.small)
             self.draw_meter((26,y+21,212,5),value/max(1,maximum),color)
         system=self.systems[self.current_system]
-        self.text(f'{system.name} / Difficulty {system.difficulty} / {system.hazard}',274,20,760,CYAN,self.small)
+        status,color=self.hazard_status()
+        self.text(f'{system.name} / Difficulty {system.difficulty} / {status}',274,20,760,color,self.small)
         self.text(f'{self.player.credits} credits | Cargo {int(self.player.cargo_used)}/{int(self.player.stats["cargo_max"])} | Speed {int(self.player.vel.length())} m/s',274,48,760,DIM,self.small)
         self.draw_minimap()
         self.draw_wingmen_hud()
