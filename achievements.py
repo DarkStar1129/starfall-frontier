@@ -66,6 +66,7 @@ ACHIEVEMENTS = {
     'merchant': ('Merchant', 'Buy 200 units of goods at stations.', _stat('goods_bought'), 200),
     'shipwright': ('Shipwright', 'Own four hulls at once.', lambda g: len(g.player.owned_ships), 4),
     'silent_forge': ('Silent Forge', 'Complete Operation Silent Forge.', lambda g: int(g.expedition.get('stage', 0) >= 8), 1),
+    'long_echo': ('Long echo', 'Bring the crew of the Tern home.', lambda g: int(g.operation.get('stage', 0) >= 7), 1),
     'new_horizons': ('New horizons', 'Begin a New Game+ after defeating the Warden of Axiom.',
                      lambda g: g.campaign.get('cycle', 0), 1),
     'iron_will': ('Iron will', 'Play an ironman campaign for an hour.',

@@ -52,6 +52,7 @@ class SectorMixin:
             add_resource_sites(system, self.pois, POI)
             add_expedition_sites(system, self.pois, self.systems, POI)
             add_varied_sites(system, self.pois, self.systems, POI)
+            self.add_operation_sites(system, self.pois)
             return
         self.pois = []
         margin = 450
@@ -73,6 +74,7 @@ class SectorMixin:
         add_resource_sites(system, self.pois, POI)
         add_expedition_sites(system, self.pois, self.systems, POI)
         add_varied_sites(system, self.pois, self.systems, POI)
+        self.add_operation_sites(system, self.pois)
         # Reveal starting area.
         for poi in self.pois:
             if poi.pos.distance_to(self.player.pos) < self.player.stats["scan_range"] * 1.25:
@@ -175,7 +177,7 @@ class SectorMixin:
             return
         if poi.story_id:
             if self.player.pos.distance_to(poi.pos) < poi.radius + 75:
-                self.open_expedition()
+                (self.open_operation if ":echo:" in poi.story_id else self.open_expedition)()
             return
         if poi.resource_id:
             self.toggle_extraction(poi)
@@ -284,4 +286,5 @@ class SectorMixin:
         elif intel:
             self.notify(f"Intel gathered on {len(intel)} sites. Check Contacts or the map before engaging.", 4, YELLOW)
         self.scan_expedition_relay()
+        self.scan_operation_sites()
         self.store_current_system_state()

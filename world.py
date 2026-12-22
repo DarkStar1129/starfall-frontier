@@ -119,7 +119,7 @@ class POI:
             draw.circle(surf, (38, 64, 88), (int(screen.x), int(screen.y)), 13, 2)
             return
         color = GREEN if self.resolved else CYAN if self.discovery_id else (RED if self.boss_kind else ORANGE)
-        if not self.resolved and self.type in ("Nebula Anomaly", "Cult Signal Shrine", "Unusual Signal", "Ancient Ruin", "Ancient Defense Grid", "Forge Relay"):
+        if not self.resolved and self.type in ("Nebula Anomaly", "Cult Signal Shrine", "Unusual Signal", "Ancient Ruin", "Ancient Defense Grid", "Forge Relay", "Echo Buoy", "Echo Array", "Jamming Site"):
             pulse = 0.5 + 0.5 * math.sin(pygame.time.get_ticks() / 520 + self.pos.x)
             glow = PURPLE if self.type in ("Nebula Anomaly", "Cult Signal Shrine") else TEAL
             add_glow(surf, screen, 70, glow, 0.18 + 0.14 * pulse)
@@ -131,7 +131,7 @@ class POI:
             # Small corner markers distinguish optional surveys without a large aura.
             for dx,dy in ((-45,-45),(45,-45),(-45,45),(45,45)):
                 draw.line(surf,color,(screen.x+dx,screen.y+dy),(screen.x+dx*0.75,screen.y+dy),2)
-        elif self.type == "Forge Relay":
+        elif self.type in ("Forge Relay", "Echo Buoy", "Echo Array", "Jamming Site"):
             surf.blit(assets.beacon, assets.beacon.get_rect(center=screen))
         elif self.type == "Abandoned Research Station":
             surf.blit(assets.station, assets.station.get_rect(center=screen))

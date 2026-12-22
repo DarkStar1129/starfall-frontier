@@ -1,3 +1,23 @@
+# v3.48 — Operation Long Echo
+
+Save format 30 (adds the second story operation). v3.47 and older cannot read
+format-30 saves; format 2-29 saves start with it not begun.
+
+- New story operation, open once Silent Forge is complete: find what became of
+  the survey crew's evacuation ship. O and the mission board's story contract
+  open whichever operation is current.
+- Six steps: scan three relay buoys, build a receiver, hold a listening array
+  for 60 seconds under attack, find and break the Hush, and decide what
+  becomes of its core.
+- The Hush is a new boss that takes a fifth of all damage while any of its
+  nodes stands, and rebuilds two nodes once.
+- Three endings with different rewards: standing with every faction and the
+  Echo Lens, the Quiet Core rig, or 4,000 credits.
+- Receiver parts are protected from sale and research like Silent Forge
+  materials. New achievement: Long echo.
+- Player's guide: now `docs/Starfall_Frontier_v3.48_Players_Guide.pdf`, with
+  a new Long Echo walkthrough.
+
 # v3.47 — pilot skills
 
 Save format 29 (adds the pilot record). v3.46 and older cannot read

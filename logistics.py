@@ -55,7 +55,7 @@ class LogisticsMixin:
         home = self.expedition['home']
         order = ([home] if home in self.hangars else []) + ['ship']
         order += sorted(sid for sid in self.hangars if sid != home)
-        for key, required in self.expedition_cost().items():
+        for key, required in self.story_cost().items():
             remaining = required
             for source in order:
                 stock = self.player.inventory if source == 'ship' else self.hangars[source]
@@ -203,4 +203,4 @@ class LogisticsMixin:
         self.button((76, 613, 215, 40), 'Back to station', self.back)
         self.button((313, 613, 280, 40), 'Store all materials', self.deposit_all_materials, enabled=local and any(self.transfer_limit(k, 'deposit') for k in MATERIALS))
         self.button((615, 613, 280, 40), 'Cargo exchange', lambda: self.open_menu('cargo'))
-        self.button((917, 613, 280, 40), 'Mission journal', self.open_expedition)
+        self.button((917, 613, 280, 40), 'Mission journal', self.open_story)

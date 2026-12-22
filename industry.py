@@ -287,7 +287,7 @@ class IndustryMixin(ExtractionFeedbackMixin):
         location = 'ship' if source == 'ship' else 'local hangar'
         title = 'Sell mission reserve?' if reserved else 'Sell this material?'
         detail = f'Sell {count} {key.replace("_", " ")} from your {location} for {count * self.station_sell_price(key)} credits? '
-        detail += ('These units are reserved for Silent Forge. You may need replacements before the hand-in. Protection remains on afterward.' if reserved else 'Mission reserves stay protected. These surplus materials can also be used for research.')
+        detail += ('These units are reserved for your story operation. You may need replacements before the hand-in. Protection remains on afterward.' if reserved else 'Mission reserves stay protected. These surplus materials can also be used for research.')
         self.ask(title, detail, lambda: self.sell_cargo(key, count, source, allow_reserved=reserved, station_id=sid))
 
     def menu_cargo(self):

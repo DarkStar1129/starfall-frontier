@@ -170,6 +170,9 @@ class FlightHudMixin:
         elif 0<stage<8:
             from expedition import TITLES
             self.draw_objective('Silent Forge / '+TITLES[stage],self.expedition_progress())
+        elif 0<self.operation['stage']<7:
+            from long_echo import TITLES as ECHO_TITLES
+            self.draw_objective('Long Echo / '+ECHO_TITLES[self.operation['stage']],self.operation_progress())
         else:
             tracked=next((m for m in self.missions if m.mission_id==self.tracked_mission and m.active and not m.claimed),None)
             if not tracked:tracked=next((m for m in self.missions if m.active and not m.claimed),None)
