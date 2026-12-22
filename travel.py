@@ -116,9 +116,10 @@ class TravelMixin:
             draw.circle(self.screen,color,point,6)
             self.text(str(i+1),point.x-12,point.y+10,40,color,self.small)
             level,unrest,unrest_color=self.system_unrest(i)
+            if self.outpost and self.outpost['system']==s.system_id:draw.rect(self.screen,GREEN,(point.x-11,point.y-11,22,22),2)
             if level and reachable:draw.circle(self.screen,unrest_color,point,10,2)
             owner=self.station_faction(s.system_id) if s.has_station and reachable else None
-            label=f'{i+1}. {s.name if reachable else "Uncharted"} / D{s.difficulty} / '+(f'{FACTIONS[owner]["short"]} {self.station_hold(s.system_id)}/10 / ' if owner else '')+(f'{unrest} / ' if level and reachable else '')+('Here' if i==self.current_system else 'free tow' if i==self.emergency_tow_target() else f'{cost} cr' if reachable else 'Out of range')
+            label=f'{i+1}. {s.name if reachable else "Uncharted"} / D{s.difficulty} / '+(f'{FACTIONS[owner]["short"]} {self.station_hold(s.system_id)}/10 / ' if owner else '')+('Outpost / ' if self.outpost and self.outpost['system']==s.system_id else '')+(f'{unrest} / ' if level and reachable else '')+('Here' if i==self.current_system else 'free tow' if i==self.emergency_tow_target() else f'{cost} cr' if reachable else 'Out of range')
             self.button((542,136+i*37,658,33),label,lambda n=i:setattr(self,'sector_selection',n),accent=i==selected)
         target=self.systems[selected];cost,reachable,reason=self.travel_details(selected)
         owner=self.station_faction(target.system_id) if target.has_station and reachable else None
@@ -132,7 +133,8 @@ class TravelMixin:
             self.text(f'{target.hazard}: {HAZARD_TEXT.get(target.hazard, "")}',80,657,1110,DIM,self.small)
         status=reason or ('Ready to depart' if self.departure_ready() else f'Approach {self.home_contact().name}: {int(self.player.pos.distance_to(self.home_contact().pos))} m')
         self.text(f'Credits: {self.player.credits} | {status}',80,568,430,GREEN if not reason and self.departure_ready() else YELLOW,self.small)
-        self.button((80,532,430,30),'Route planner'+(' / Active' if self.travel_route['stops'] else ''),self.open_route_planner)
+        self.button((374,532,136,30),'Outpost',self.open_outpost)
+        self.button((80,532,286,30),'Route planner'+(' / Active' if self.travel_route['stops'] else ''),self.open_route_planner)
         self.button((76,604,150,44),'Back',self.back)
         self.button((244,604,400,44),'Approach departure point',self.approach_departure,enabled=not self.departure_ready())
         self.button((665,604,535,44),f'Travel / {cost} credits',lambda:self.request_jump(selected),enabled=not reason and self.departure_ready(),accent=True)

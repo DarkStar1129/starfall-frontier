@@ -107,6 +107,19 @@ def capture(folder, save_dir):
     b.spawn_enemy('raider_gunship', rock.base + main.Vec2(230, -60), 1, elite=False)
     save(b, folder, 'hazard', shots)
 
+    # An outpost under attack (Your outpost chapter).
+    b = new_game(save_dir)
+    b.current_system = 2; b.generate_system_contents(b.systems[2]); b.enemies = []; b.pois = []
+    b.player.credits = 9000; b.player.inventory.update(ore=80, scrap=60); b.player.recalculate_stats(); b.build_outpost()
+    post = main.Vec2(b.outpost['pos']); b.outpost['modules']['turrets'] = 3; b.outpost['hull'] = 610.0
+    b.player.pos = post + main.Vec2(150, 90); b.player.angle = -35
+    b.outpost['raid'] = {'until': 9, 'active': False}; b.raid_delay = 0; b.update_outpost(.01)
+    for i, e in enumerate(b.raiders()):
+        e.pos = post + main.Vec2(330, 0).rotate(-60 + i * 50); e.angle = 180
+    settle(b, 12)
+    b.notifications = []
+    save(b, folder, 'outpost', shots)
+
     # A Repair Tender at work (Specialist hostiles chapter).
     b = new_game(save_dir)
     b.current_system = 3; b.generate_system_contents(b.systems[3]); b.enemies = []; b.pois = []

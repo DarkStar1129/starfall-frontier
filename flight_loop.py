@@ -47,6 +47,7 @@ class FlightLoopMixin:
         self.update_operation(dt)
         self.update_mines(dt)
         self.update_rocks(dt)
+        self.update_outpost(dt)
         self.update_projectiles(dt)
         self.update_wingmen(dt)
         self.resolve_destroyed_hostiles()

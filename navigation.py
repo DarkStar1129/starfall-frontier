@@ -138,6 +138,8 @@ class NavigationMixin:
         from varied_sites import site_status
         from scan_intel import is_encounter_site
         contacts=[self.home_contact()]
+        if self.outpost_here():
+            contacts.append(Contact('outpost',None,pygame.Vector2(self.outpost['pos']),'Your outpost',f'Hull {self.outpost_condition()} | Store materials, repair and save.',CYAN,70))
         contacts += [Contact('poi',p,p.pos,p.name,resource_summary(p) if p.resource_id else site_status(p) if p.survey_site else self.encounter_status(p) if is_encounter_site(p) else (('Archived' if p.resolved else 'Surveyed' if p.surveyed else 'Scan to decode') if p.discovery_id else ('Cleared' if p.resolved else f'Threat {p.threat}'))+' | '+p.reward_hint,GREEN if p.resolved else YELLOW,38) for p in self.pois if p.discovered]
         contacts += [Contact('enemy',e,e.pos,e.name,('Elite / ' if e.elite else 'Hostile / ')+e.behavior.replace('_',' '),RED,e.radius+10) for e in self.enemies if e.alive and not e.cloaked and e.pos.distance_to(self.player.pos)<=self.sensor_range()]
         contacts += [Contact('loot',item,item.pos,item.kind.replace('_',' ').title(),f'{item.amount} units | {item.rarity}',GREEN,18) for item in self.loot if not item.picked and item.pos.distance_to(self.player.pos)<=self.sensor_range()]
@@ -161,7 +163,7 @@ class NavigationMixin:
         contact=self.selected_contact()
         if not contact:
             return None
-        if contact.kind in ('station','beacon'):
+        if contact.kind in ('station','beacon','outpost'):
             return {'kind':contact.kind,'index':0}
         entries={'enemy':[e for e in self.enemies if e.alive], 'poi':self.pois,
                  'loot':[item for item in self.loot if not item.picked]}[contact.kind]
@@ -178,6 +180,9 @@ class NavigationMixin:
         if kind in ('station','beacon'):
             if index!=0 or (kind=='station')!=has_station:
                 raise ValueError('Selected travel anchor is invalid.')
+        elif kind=='outpost':
+            if index!=0:
+                raise ValueError('Invalid selected target.')
         elif kind in ('enemy','poi','loot'):
             array=entities[{'enemy':'enemies','poi':'pois','loot':'loot'}[kind]]
             if not 0<=index<len(array):
@@ -190,7 +195,7 @@ class NavigationMixin:
         self.target=None
         if record is not None:
             kind=record['kind']
-            obj=None if kind in ('station','beacon') else getattr(self,{'enemy':'enemies','poi':'pois','loot':'loot'}[kind])[record['index']]
+            obj=None if kind in ('station','beacon','outpost') else getattr(self,{'enemy':'enemies','poi':'pois','loot':'loot'}[kind])[record['index']]
             self.target=(kind,obj)
 
     def cycle_target(self, nearest=False):
@@ -239,7 +244,7 @@ class NavigationMixin:
         pos=pygame.Vector2(pos)
         pos.x=max(0,min(WORLD_SIZE.x,pos.x));pos.y=max(0,min(WORLD_SIZE.y,pos.y))
         matched=next((c for c in self.contacts() if c.pos.distance_to(pos)<2 and c.kind!='enemy'),None)
-        radius=160 if matched and matched.kind in ('station','beacon') else matched.obj.radius+65 if matched and matched.kind=='poi' else 75
+        radius=160 if matched and matched.kind in ('station','beacon','outpost') else matched.obj.radius+65 if matched and matched.kind=='poi' else 75
         self.waypoint={'system_id':self.systems[self.current_system].system_id,'label':label,'x':pos.x,'y':pos.y,'arrival_radius':radius}
         self.waypoint_arrived=False
         if close_map:
@@ -387,7 +392,7 @@ class NavigationMixin:
             # Same shapes as the tactical map, so contacts never rely on color alone.
             if c.kind=='enemy':
                 draw.polygon(self.screen,c.color,[point+(0,-4),point+(4,3),point+(-4,3)])
-            elif c.kind in ('station','beacon'):
+            elif c.kind in ('station','beacon','outpost'):
                 draw.rect(self.screen,c.color,pygame.Rect(point.x-4,point.y-4,8,8),1)
             else:
                 draw.circle(self.screen,c.color,point,2)
@@ -428,10 +433,10 @@ class NavigationMixin:
             point=self.map_view.project(c.pos)
             if not MAP_RECT.collidepoint(point):continue
             visible.append((c,point))
-            size=7 if c.kind in ('station','beacon') else 5
+            size=7 if c.kind in ('station','beacon','outpost') else 5
             if c.kind=='enemy':
                 draw.polygon(self.screen,RED,[point+(0,-7),point+(6,5),point+(-6,5)])
-            elif c.kind in ('station','beacon'):
+            elif c.kind in ('station','beacon','outpost'):
                 draw.rect(self.screen,c.color,pygame.Rect(point.x-size,point.y-size,size*2,size*2),2)
             else:
                 draw.circle(self.screen,c.color,point,size)
@@ -455,7 +460,7 @@ class NavigationMixin:
         def priority(item):
             c,point=item
             chosen=selected and c.kind==selected.kind and c.obj is selected.obj
-            return (0 if c is hovered else 1 if chosen else 2 if c.kind in ('station','beacon') else 3,point.distance_to(player))
+            return (0 if c is hovered else 1 if chosen else 2 if c.kind in ('station','beacon','outpost') else 3,point.distance_to(player))
         occupied=[pygame.Rect(point.x-9,point.y-9,18,18) for _,point in visible]
         occupied.append(pygame.Rect(player.x-9,player.y-9,18,18))
         bounds=MAP_RECT.inflate(-6,-6)
@@ -534,7 +539,7 @@ class NavigationMixin:
 
     def navigation_rows(self):
         contacts=self.contacts()
-        filters={'Sites':('station','beacon','poi'),'Hostiles':('enemy',),'Loot':('loot',)}
+        filters={'Sites':('station','beacon','outpost','poi'),'Hostiles':('enemy',),'Loot':('loot',)}
         if self.navigation_filter=='Resources':
             contacts=[c for c in contacts if c.kind=='poi' and c.obj.resource_id]
         elif self.navigation_filter=='Discoveries':

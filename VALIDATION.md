@@ -1,4 +1,23 @@
-# Starfall Frontier v3.52 — validation
+# Starfall Frontier v3.53 — validation
+
+## v3.53 your outpost (2026-12-22 UTC)
+
+- Compile, lint, 600 tests in 57 modules and the smoke test (31 menu views)
+  passed. The modules ran in parallel rather than through `check.sh`.
+- 15 new tests (`tests/test_outpost.py`) cover building, storage, modules,
+  repairs, refining, raids fought and missed, turrets, shelter, dismantling,
+  saving mid-raid, older saves, invalid saves and drawing.
+- A save made by v3.52 loaded in v3.53 and flew on. All 12 systems have the same
+  sites and hostiles as before.
+- Simulated raids, Standard, 2 to 4 raiders. With a pilot fighting (28 raids in
+  all six systems), every raid was won and the outpost kept 53% to 100% of its
+  hull. With nobody helping and no turrets, it lasted from about 30 seconds to
+  three minutes.
+- Simulation found two problems, both fixed: an outpost could fall in 12 seconds
+  at difficulty 5, and minelayers never ended a raid.
+- Refining gains 16 to 28 credits per 10 ore at base prices, at most 84 a jump.
+- Screens inspected at 100% and 130% text.
+- Not tested: hands-on play.
 
 ## v3.52 specialist hostiles (2026-12-22 UTC)
 

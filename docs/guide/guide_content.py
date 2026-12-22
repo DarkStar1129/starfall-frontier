@@ -424,6 +424,22 @@ def content(d):
             ('note', 'Bosses, battle waves and escort ambushes always notice you in a nebula. Flight commands do not steer '
                      'round rocks.')),
 
+        chapter('A base of your own', 'Your outpost',
+            ('p', 'Build one outpost in a system without a station. Bring 4,000 credits, 80 ore and 60 scrap, then open '
+                  'Travel &gt; Outpost &gt; Build outpost here. Fly up to it and press Interact to store materials, repair '
+                  'with scrap and save. It also shelters you from radiation.'),
+            ('image', 'outpost', 'An outpost with three turrets under attack. The bar above it is its hull.', 330),
+            ('table', ['Module', 'Each level (three at most)', 'Level 1 cost'], [
+                ('Storage', 'Holds 400, 800, then 1,600 units; 200 without it.', '800 credits, 30 scrap'),
+                ('Refinery', 'Every jump, 10 stored ore become 6 parts of your choice.', '1,500 credits, 40 ore, 8 engine parts'),
+                ('Turrets', 'One more turret, firing within 900 m.', '1,200 credits, 30 scrap, 8 weapon parts'),
+                ('Plating', '+400 hull; 800 without it.', '1,000 credits, 40 ore, 8 shield parts'),
+            ], [1, 2.6, 2.2]),
+            ('p', 'Level 2 costs twice as much and level 3 three times as much. Raiders head for the outpost about every 9-13 '
+                  'jumps, and you have 3 jumps to get there. If you do not, turrets hold them off 35%, 60% or 80% of the time '
+                  'by level. A lost raid costs half its hull and a fifth of its stock.'),
+            ('note', 'At zero hull it goes offline until you repair it with scrap. It is never destroyed and keeps its modules.')),
+
         chapter('Know what you are fighting', 'Specialist hostiles',
             ('p', 'Each hostile family has a specialist. They fly with ordinary ships beyond the starting systems, and drop '
                   'two extra pieces of loot. The first time you meet one, a message tells you how to deal with it.'),

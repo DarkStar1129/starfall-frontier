@@ -389,14 +389,14 @@ class WingmenMixin:
         return ships
 
     def enemy_target(self, enemy):
-        """Hostiles go after whichever is closest: you, an escorted freighter or a wingman."""
+        """Hostiles go after whichever is closest: you, an escorted freighter, a wingman or a raided outpost."""
         target = self.escort_target(enemy)
         best = enemy.pos.distance_to(target.pos)
         for _, ship in self.active_wingmen():
             gap = enemy.pos.distance_to(ship.pos)
             if gap < best and gap < 900:
                 target, best = ship, gap
-        return target
+        return self.raid_target(enemy, target)
 
     def wingman_pick_target(self, ship):
         if self.wing_order == 'form_up':
