@@ -1,3 +1,10 @@
+# v3.50 — repeating loot fix
+
+The version, save format and player's guide are unchanged.
+
+- Loot, enemy behavior and other chance events no longer repeat each time you
+  arrive in a system. System layouts and the standing missions stay the same.
+
 # v3.50 — weapon upgrades
 
 Save format 31 (adds weapon upgrades). v3.49 and older cannot read format-31
