@@ -8,8 +8,9 @@ from industry import initialize_resource
 from interface import PANEL, CARD, WHITE, DIM, CYAN, GREEN, YELLOW
 
 STORY_FIELDS = ('story_id',)
-# Site types that belong to a story, and the marker in their identity (see also long_echo.SITE_TYPES).
-STORY_TYPES = {'Forge Relay': ':forge:', 'Echo Buoy': ':echo:', 'Echo Array': ':echo:', 'Jamming Site': ':echo:'}
+# Site types that belong to a story, and the marker in their identity (see also long_echo.SITE_TYPES and faction_stories).
+STORY_TYPES = {'Forge Relay': ':forge:', 'Echo Buoy': ':echo:', 'Echo Array': ':echo:', 'Jamming Site': ':echo:',
+               'Story Site': ':story:'}
 KIT = {'forge_shield', 'forge_coupler'}
 TITLES = ('Contract available', 'The lost survey', 'Feed the forge', 'The broken relay',
           'Fit the breach kit', 'Trace the silent forge', 'Break the guardian', 'Bring the archive home', 'Expedition complete')
@@ -97,8 +98,8 @@ def validate_expedition(raw, decoded, systems, player, exploration):
     sites = {}; bosses = []
     for sid, state in decoded.items():
         for poi in state['pois']:
-            if ':echo:' in poi.story_id:
-                continue                    # Checked by long_echo.validate_operation.
+            if ':echo:' in poi.story_id or ':story:' in poi.story_id:
+                continue                    # Checked by long_echo and faction_stories.
             identity = poi.story_id or (poi.resource_id if ':forge:' in poi.resource_id else '')
             if identity:
                 if identity in sites or not identity.startswith(sid + ':forge:'): raise ValueError('Duplicate or misplaced expedition site.')
@@ -271,6 +272,7 @@ class ExpeditionMixin:
 
     def track_expedition(self):
         # Tracking launches the flight view, including when opened from a station.
+        self.follow_story('')
         self.docked = False
         stage = self.expedition['stage']
         sid = self.expedition['destination' if stage in (5, 6) else 'home']

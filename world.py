@@ -8,6 +8,7 @@ from typing import Any, Dict, Optional
 
 import pygame
 
+from faction_stories import site_art
 from game_data import CODES, CYAN, DIM, GREEN, ORANGE, PREFIXES, PURPLE, RED, TEAL, Vec2, WHITE
 from industry import resource_summary
 from objects import Assets
@@ -119,7 +120,7 @@ class POI:
             draw.circle(surf, (38, 64, 88), (int(screen.x), int(screen.y)), 13, 2)
             return
         color = GREEN if self.resolved else CYAN if self.discovery_id else (RED if self.boss_kind else ORANGE)
-        if not self.resolved and self.type in ("Nebula Anomaly", "Cult Signal Shrine", "Unusual Signal", "Ancient Ruin", "Ancient Defense Grid", "Forge Relay", "Echo Buoy", "Echo Array", "Jamming Site"):
+        if not self.resolved and self.type in ("Nebula Anomaly", "Cult Signal Shrine", "Unusual Signal", "Ancient Ruin", "Ancient Defense Grid", "Forge Relay", "Echo Buoy", "Echo Array", "Jamming Site", "Story Site"):
             pulse = 0.5 + 0.5 * math.sin(pygame.time.get_ticks() / 520 + self.pos.x)
             glow = PURPLE if self.type in ("Nebula Anomaly", "Cult Signal Shrine") else TEAL
             add_glow(surf, screen, 70, glow, 0.18 + 0.14 * pulse)
@@ -133,6 +134,10 @@ class POI:
                 draw.line(surf,color,(screen.x+dx,screen.y+dy),(screen.x+dx*0.75,screen.y+dy),2)
         elif self.type in ("Forge Relay", "Echo Buoy", "Echo Array", "Jamming Site"):
             surf.blit(assets.beacon, assets.beacon.get_rect(center=screen))
+        elif self.type == "Story Site":
+            name = site_art(self.story_id)
+            art = assets.ships.get(name) or getattr(assets, name)
+            surf.blit(art, art.get_rect(center=screen))
         elif self.type == "Abandoned Research Station":
             surf.blit(assets.station, assets.station.get_rect(center=screen))
         elif self.resource_id and ":lost:" in self.resource_id:

@@ -107,6 +107,19 @@ def capture(folder, save_dir):
     b.spawn_enemy('raider_gunship', rock.base + main.Vec2(230, -60), 1, elite=False)
     save(b, folder, 'hazard', shots)
 
+    # Guarding the decoy hauler (Faction stories chapter).
+    b = new_game(save_dir)
+    b.current_system = 4; b.generate_system_contents(b.systems[4]); b.enemies = []; b.docked = False
+    b.reputation['standings']['union'] = 60; b.begin_story_step('union', 3)
+    site = b.story_site('union'); site.discovered = True
+    b.player.pos = site.pos + main.Vec2(120, 60); b.player.angle = -150
+    b.advance_story('union')
+    for i, e in enumerate(b.enemies):
+        e.pos = site.pos + main.Vec2(270, 0).rotate(165 + i * 40); e.angle = 0
+    b.faction_stories['stories']['union'].update(hull=560.0, hold=17.0)
+    settle(b, 12)
+    save(b, folder, 'story', shots)
+
     # An outpost under attack (Your outpost chapter).
     b = new_game(save_dir)
     b.current_system = 2; b.generate_system_contents(b.systems[2]); b.enemies = []; b.pois = []

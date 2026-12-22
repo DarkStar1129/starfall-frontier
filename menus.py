@@ -128,6 +128,7 @@ class MenusMixin:
                 def mission_action(index=idx, mid=mission.mission_id):
                     self.accept_or_claim_mission(index)
                     self.tracked_mission = mid
+                    self.follow_story('')
                 tag = "Contract" if is_offer(mission) else "Standing"
                 hint = (" Click to hand in the cargo here." if mission.mission_type == "delivery" and mission.active and not mission.completed
                         else " Click to accept, track, or claim.")

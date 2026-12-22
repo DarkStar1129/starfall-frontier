@@ -6,6 +6,7 @@ from typing import List, Optional, Tuple
 
 from expedition import add_expedition_sites
 from exploration import add_discovery_sites
+from faction_stories import site_faction
 from game_data import (
     CYAN, DIM, ENEMY_STATS, GREEN, LOOT_TABLES, ORANGE, RED, SYSTEM_NAMES, Vec2, WORLD_H, WORLD_W,
     YELLOW, contract_pay)
@@ -77,6 +78,7 @@ class SectorMixin:
             add_expedition_sites(system, self.pois, self.systems, POI)
             add_varied_sites(system, self.pois, self.systems, POI)
             self.add_operation_sites(system, self.pois)
+            self.add_story_sites(system, self.pois)
             return
         self.pois = []
         margin = 450
@@ -99,6 +101,7 @@ class SectorMixin:
         add_expedition_sites(system, self.pois, self.systems, POI)
         add_varied_sites(system, self.pois, self.systems, POI)
         self.add_operation_sites(system, self.pois)
+        self.add_story_sites(system, self.pois)
         # Reveal starting area.
         for poi in self.pois:
             if poi.pos.distance_to(self.player.pos) < self.player.stats["scan_range"] * 1.25:
@@ -201,6 +204,9 @@ class SectorMixin:
             return
         if poi.story_id:
             if self.player.pos.distance_to(poi.pos) < poi.radius + 75:
+                if ':story:' in poi.story_id:
+                    self.open_faction_story(site_faction(poi.story_id))
+                    return
                 (self.open_operation if ":echo:" in poi.story_id else self.open_expedition)()
             return
         if poi.resource_id:
@@ -312,4 +318,5 @@ class SectorMixin:
             self.notify(f"Intel gathered on {len(intel)} sites. Check Contacts or the map before engaging.", 4, YELLOW)
         self.scan_expedition_relay()
         self.scan_operation_sites()
+        self.scan_story_sites()
         self.store_current_system_state()

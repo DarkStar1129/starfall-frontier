@@ -128,6 +128,7 @@ class ReputationMixin:
         return self.station_price(max(0, int((self.player.stats['hull_max'] - self.player.hull) * .65)))
 
     def change_reputation(self, faction, amount, reason):
+        from faction_stories import ACCEPT_STANDING
         old = self.reputation['standings'][faction]
         new = max(-100, min(100, old + amount))
         self.reputation['standings'][faction] = new
@@ -137,6 +138,8 @@ class ReputationMixin:
         del self.reputation['history'][12:]
         rank = tier(new)[1]
         self.notify(f'{FACTIONS[faction]["name"]} {new-old:+d} | {rank} ({new})', 4, GREEN if new > old else YELLOW)
+        if old < ACCEPT_STANDING <= new and self.faction_stories['stories'][faction]['stage'] == 0:
+            self.notify('A faction story is open: dock at its station, then Reputation [8] > Story.', 6, CYAN)
         if old < 50 <= new and faction not in self.reputation['claimed']:
             self.notify('Faction equipment available. Claim it at a matching station.', 5, CYAN)
 
@@ -223,6 +226,7 @@ class ReputationMixin:
         return True
 
     def menu_reputation(self):
+        from faction_stories import STORIES
         self.page_panel('Faction reputation', 'Station factions are separate from hostile forces. All stations remain open at every standing.')
         for i, (key, faction) in enumerate(FACTIONS.items()):
             self.button((76 + i*378, 130, 364, 44), faction['name'],
@@ -260,6 +264,7 @@ class ReputationMixin:
         problem = self.reputation_supply_problem(key)
         # Keep requirements inside the panel, clear of the notification footer.
         self.text(problem or 'Supply delivery available. Review cost before confirming.', 784, 536, 410, YELLOW if problem else GREEN, self.small, 2)
+        self.button((846, 45, 352, 40), 'Story: ' + STORIES[key]['title'], lambda: self.open_faction_story(key))
         self.button((76, 604, 210, 44), 'Back [Esc]', self.back)
         self.button((304, 604, 442, 44), 'Deliver supplies (+5)', self.request_faction_delivery,
                     problem or 'Repeatable supply contract; review the cost before delivery.', enabled=not problem)

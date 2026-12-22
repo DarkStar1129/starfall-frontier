@@ -874,6 +874,27 @@ def content(d):
             ('note', 'Every ending also gives 300 pilot XP and the Long echo achievement. Expect a fight about as hard as '
                      'Grim Voss or the Hollow Prophet: repair, and consider bringing wingmen.')),
 
+        chapter('Walkthrough - gameplay spoilers', 'Faction stories',
+            ('p', 'Open station Faction reputation [8] &gt; Story. Accept each story at a station its faction runs, at Trusted '
+                  'standing (20). The last two steps need Respected (50). Every step also gives 5 standing.'),
+            ('image', 'story', 'Guarding the decoy hauler: its hull and the time left show in the objective panel.', 250),
+            ('table', ['Story', 'Steps'], [
+                ('The Quiet Convoy (Union)', 'Scan the wreck in Delta Crown. Deliver 6 engine parts and 20 scrap. Guard the decoy at '
+                 'Axiom Gate. Destroy the Broker in Black-6.'),
+                ('The Ninth Sample (Helix)', "Scan the survey ship in Riftward. Guard the field lab at Mara's Wake. Deliver 12 "
+                 'research data and 6 shield parts. Destroy Sister Vael in Silent Halo.'),
+                ('Deep Claim (Belt)', 'Deliver 30 ore and 6 weapon parts. Scan the relay in Kharon Belt. Destroy Old Number Four in '
+                 'Helix Grave. Guard the drill rig in Kestrel Drift.'),
+            ], [1.3, 3.6]),
+            ('p', 'A defence lasts a minute, with attackers at the start and after 20 and 40 seconds. If the site is lost or you '
+                  'leave the system, approach it to start again. A named ship keeps its damage if you retreat.'),
+            ('table', ['Decision', 'Reward'], [
+                ('Back the faction', '1,500 credits, +15 standing, +2 hold at its stations, and a module: Convoy Bulwark (+90 hull, '
+                 '+45 shield), Sample Resonator (+14% energy damage, +5 energy/s) or Deep Claim Winch (+25% mining and salvage '
+                 'rate, +90 cargo).'),
+                ('Sell it out', '4,000 credits and +15 standing with a rival faction; 20 standing lost with this one.'),
+            ], [1.3, 3.6])),
+
         chapter('Civilian reputation', 'Faction standing and rewards',
             ('p', 'Open station Faction reputation [8] or Pause &gt; Faction reputation. The three civilian groups run '
                   'station services. Hostile Raiders, Drones, Cult, and Sentinels are separate from these standings.'),

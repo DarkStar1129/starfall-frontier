@@ -55,6 +55,8 @@ class StationMixin:
                     continue
                 if data.get("requires_discovery") and mid not in self.player.owned_modules:
                     continue
+                if data.get("requires_story") and mid not in self.player.owned_modules:
+                    continue
                 if data.get("requires_trophy") and mid not in self.player.owned_modules:
                     continue
                 req = data.get("requires")
@@ -192,6 +194,7 @@ class StationMixin:
         self.tick_offensive()
         self.tick_news()
         self.tick_outpost()
+        self.tick_stories()
         target.discovered = True
         # Reveal adjacent systems to create a sector progression feel.
         for sys in self.systems:

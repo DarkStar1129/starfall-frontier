@@ -503,6 +503,7 @@ class LongEchoMixin:
 
     def track_operation(self):
         """Fly the objective: set a waypoint here, or point at the system to jump to."""
+        self.follow_story('')
         self.docked = False
         stage, sid = self.operation['stage'], self.operation_system()
         if self.systems[self.current_system].system_id != sid:
