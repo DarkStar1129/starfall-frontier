@@ -28,6 +28,7 @@ import random
 
 import pygame
 
+from combat_log import vitality
 from game_data import Vec2
 from objects import FloatingText, Projectile
 from rendering import draw
@@ -164,6 +165,10 @@ class Wingman:
     @property
     def hull(self):
         return self.pilot['hull']
+
+    @property
+    def shield(self):
+        return self.pilot['shield']
 
     @property
     def name(self):
@@ -486,7 +491,9 @@ class WingmenMixin:
                 continue
             for _, ship in self.active_wingmen():
                 if proj.pos.distance_to(ship.pos) < 26 + proj.radius:
+                    before = vitality(ship)
                     ship.take_damage(proj.damage * scale)
+                    self.log_wing_hurt(ship, before - vitality(ship))
                     self.fx.impact(proj.pos, (90, 190, 255) if ship.pilot['shield'] > 0 else proj.color)
                     proj.life = 0
                     break
@@ -516,7 +523,9 @@ class WingmenMixin:
             for enemy in self.enemies:
                 if enemy.alive and shot.pos.distance_to(enemy.pos) < enemy.radius + shot.radius:
                     passed = enemy.damage_taken(shot.vel)
+                    before = vitality(enemy)
                     enemy.take_damage(shot.damage, shot.vel)
+                    self.log_wing_hit(enemy, before, pilot.get('name'))
                     self.fx.impact(shot.pos, shot.color, 0.8)
                     self.floaters.append(FloatingText(str(int(shot.damage * passed)), Vec2(enemy.pos), WHITE, 0.6))
                     shot.life = 0

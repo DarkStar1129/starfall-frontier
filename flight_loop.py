@@ -10,6 +10,7 @@ from typing import List
 import pygame
 
 from audio_system import WEAPON_SOUNDS
+from combat_log import vitality
 from elites import ELITE_LOOT_BONUS
 from hostile_roles import ROLE_LOOT_BONUS, ROLE_STATS
 from game_data import GREEN, HEIGHT, RED, Vec2, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW
@@ -55,6 +56,7 @@ class FlightLoopMixin:
         if self.player.hull <= 0:
             self.begin_destruction()
             return
+        self.tick_combat_log(dt)
         self.update_special_contracts(dt)
         self.update_offensive(dt)
         self.update_industry(dt, firing=firing)
@@ -114,6 +116,7 @@ class FlightLoopMixin:
             shot = self.player.fire()
             if shot:
                 self.projectiles.append(shot)
+                self.log_shot(shot)
                 self.fx.muzzle(shot.pos, self.player.angle, shot.color)
                 self.play_sound(WEAPON_SOUNDS.get(shot.weapon_id, "laser"), shot.pos)
         if self.scan_ring > 0:
@@ -145,8 +148,11 @@ class FlightLoopMixin:
         for enemy in self.enemies:
             old_charge = enemy.charge_time
             target = self.enemy_target(enemy)
+            before = vitality(target) if target is self.player or target in self.wing_ships.values() else None
             shot, summons, mines = enemy.update(dt, target, self.hostile_damage_scale(), self.hostile_lead(),
                                                 self.notice_factor(enemy, target))
+            if before is not None:             # Ramming hurts during the hostile's own update.
+                self.log_contact(enemy, target, before - vitality(target))
             if enemy.boss and enemy.charge_time > old_charge:
                 self.play_sound("boss_charge", enemy.pos)
             if shot:
@@ -162,7 +168,9 @@ class FlightLoopMixin:
         for mine in self.mines:
             mine.update(dt)
             if mine.armed <= 0 and self.player.pos.distance_to(mine.pos) < mine.radius:
-                self.show_player_damage(self.take_hostile_damage(mine.damage), 1.0)
+                actual = self.take_hostile_damage(mine.damage)
+                self.log_hurt('mines', actual)
+                self.show_player_damage(actual, 1.0)
                 mine.life = 0
         self.mines = [m for m in self.mines if m.life > 0]
 
@@ -173,6 +181,7 @@ class FlightLoopMixin:
                 self.hit_hostile(proj)
             elif proj.pos.distance_to(self.player.pos) < SHIP_HIT_RADIUS + proj.radius:
                 actual = self.take_hostile_damage(proj.damage)
+                self.log_hurt(proj.source, actual)
                 self.fx.impact(proj.pos, (90, 190, 255) if self.player.shield > 0 else proj.color)
                 self.show_player_damage(actual, 0.8)
                 proj.life = 0
@@ -184,7 +193,9 @@ class FlightLoopMixin:
         if enemy is None:
             return
         passed = enemy.damage_taken(proj.vel)
+        before = vitality(enemy)
         enemy.take_damage(proj.damage, proj.vel)
+        self.log_hit(enemy, before, proj)
         self.fx.impact(proj.pos, proj.color, 1.4 if proj.weapon_id in HEAVY_IMPACTS else 1.0)
         self.play_sound("impact", enemy.pos)
         self.floaters.append(FloatingText(str(int(proj.damage * passed)), Vec2(enemy.pos),

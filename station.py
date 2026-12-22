@@ -185,6 +185,7 @@ class StationMixin:
         self.stop_extraction()
         self.cancel_maneuver()
         self.player.credits -= fuel_cost
+        self.end_fight()
         self.note_sector_departure()
         self.reset_wingmen_flight()
         revisit = target.system_id in self.system_states

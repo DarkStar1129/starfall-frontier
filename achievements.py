@@ -191,11 +191,16 @@ class AchievementsMixin:
         subtitle = (f'This campaign: {campaign_label(self.campaign)}. ' if self.session_active else '') + \
             f'Achievements are kept across all campaigns: {unlocked} / {len(ACHIEVEMENTS)} unlocked.'
         self.page_panel('Statistics and achievements', subtitle)
-        self.button((76, 128, 300, 40), 'Campaign statistics', lambda: self.set_stats_tab('campaign'),
-                    enabled=self.session_active, accent=self.stats_tab == 'campaign')
-        self.button((392, 128, 300, 40), f'Achievements ({unlocked}/{len(ACHIEVEMENTS)})',
-                    lambda: self.set_stats_tab('achievements'), accent=self.stats_tab == 'achievements')
-        if self.stats_tab == 'campaign' and self.session_active:
+        tabs = {'campaign': 'Campaign statistics', 'combat': 'Weapons and ships', 'fights': 'Combat log',
+                'achievements': 'Achievements'}
+        for i, (tab, label) in enumerate(tabs.items()):
+            self.button((76 + i * 285, 128, 267, 40), label, lambda t=tab: self.set_stats_tab(t),
+                        enabled=self.session_active or tab == 'achievements', accent=self.stats_tab == tab)
+        if self.stats_tab == 'combat' and self.session_active:
+            self.draw_combat_tables()
+        elif self.stats_tab == 'fights' and self.session_active:
+            self.draw_fights()
+        elif self.stats_tab == 'campaign' and self.session_active:
             rows = self.campaign_rows()
             half = (len(rows) + 1) // 2
             for i, (label, value) in enumerate(rows):
@@ -216,7 +221,7 @@ class AchievementsMixin:
 
     def set_stats_tab(self, tab):
         self.stats_tab = tab
-        self.achievement_page = 0
+        self.achievement_page = self.fight_page = 0
 
     def draw_achievement_card(self, key, x, y):
         name, text = ACHIEVEMENTS[key][:2]

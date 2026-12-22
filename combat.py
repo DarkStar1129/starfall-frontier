@@ -2,7 +2,7 @@
 import uuid
 import pygame
 from rendering import draw
-from interface import PANEL, WHITE, DIM, CYAN, RED
+from interface import PANEL, WHITE, DIM, CYAN, RED, YELLOW
 
 DESTRUCTION_SECONDS = 2.5
 WRECK_SHARE = .5          # Standard share of unreserved trade cargo left in the wreck (see campaign_mode)
@@ -49,6 +49,7 @@ class CombatMixin:
         if getattr(self,'defeat_active',False):return
         self.defeat_active=True
         self.record_stat('ships_lost')
+        self.end_fight(lost=True)
         self.special_player_lost()
         self.player.hull=0
         self.player.shield=0
@@ -140,6 +141,7 @@ class CombatMixin:
             draw.rect(self.screen,PANEL,(260,224,760,240),border_radius=14)
             self.text('SHIP DESTROYED',294,250,692,RED,self.big)
             self.text(f'Emergency recovery in {max(0,self.player.dead_timer):.1f}s',294,298,692,WHITE)
+            self.text(self.destroyed_by_text(),660,264,340,YELLOW,self.small)
             share={.25:'A quarter of',.5:'Half',.75:'Three quarters of'}.get(self.difficulty()['wreck_share'],'Part of')
             self.text(f'Recovery fee: {min(self.recovery_fee(),max(0,self.player.credits))} credits and up to 10 surplus scrap. {share} your other unreserved cargo stays in a wreck here. Mission cargo, equipment, and station storage are protected.',294,341,692,DIM,self.small,3)
             self.text('Esc pauses recovery. Save / load remains available.',294,421,692,DIM,self.small)
