@@ -190,7 +190,7 @@ class FittingMixin:
 
     def fitting_choices(self):
         category=self.fitting_category()
-        if category=='weapon':return [(key,self.catalog['weapons'][key]) for key in self.available_weapons()]
+        if category=='weapon':return [(key,dict(self.catalog['weapons'][key],name=self.player.weapon_title(key))) for key in self.available_weapons()]
         items=[(key,data) for cat,key,data in self.available_module_items() if cat==category]
         if category in ('utility','rig'):items.insert(0,('',dict(name='Empty slot',desc='Remove the module; it stays in your owned equipment.',power=0,cpu=0,price=0)))
         return items
@@ -294,6 +294,7 @@ class FittingMixin:
                  ([self.player.modules['utility']]+self.player.extra_utilities)[index] if category=='utility' else
                  self.player.rigs[index] if category=='rig' else self.player.modules[category])
             item=self.catalog['weapons'].get(key,{}) if category=='weapon' else self.catalog['modules'][category].get(key,{})
+            if category=='weapon':item=dict(item,name=self.player.weapon_title(key))
             name=item.get('name','Empty') if enabled else 'Unavailable on this hull'
             rect=pygame.Rect(76,182+row*56,268,50)
             selected=(index==self.player.selected_weapon) if weapon_mode else (category,index)==self.fitting_slot
@@ -302,6 +303,7 @@ class FittingMixin:
             self.text(name,rect.x+10,rect.y+25,248,DIM,self.small)
         if weapon_mode:
             self.text('All three fitted weapons use power and CPU. Only the selected weapon fires.',86,388,245,DIM,self.small,5)
+            self.button((76,545,268,42),'Upgrades [U]',self.open_weapon_upgrades,'Raise a weapon to Mk V and give it a specialty.')
         choices=self.fitting_choices()
         self.fitting_page=max(0,min(self.fitting_page,max(0,(len(choices)-1)//4)))
         current=self.fitting_slot_value()
@@ -331,7 +333,7 @@ class FittingMixin:
         else:
             choices=dict(self.fitting_choices());item=choices.get(key,{})
             title=item.get('name','Equipment')
-            desc=item.get('desc') or f"Damage {item['damage']} | Range {item['range']} m | Cooldown {item['cooldown']}s"
+            desc=item.get('desc') or f"Damage {self.player.weapon_damage(key):.0f} | Range {self.player.weapon_range(key):.0f} m | Cooldown {self.player.weapon_cooldown(key):.2f}s"
         self.text(title,816,190,367,CYAN,self.small,2)
         self.text(desc,816,248,367,DIM,self.small,3)
         proposed=candidate or self.player

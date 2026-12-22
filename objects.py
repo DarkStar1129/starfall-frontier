@@ -5,7 +5,7 @@ import math
 import os
 import random
 from dataclasses import dataclass, field
-from typing import Optional, Tuple
+from typing import Any, Optional, Tuple
 
 import pygame
 
@@ -73,6 +73,8 @@ class Projectile:
     radius: int
     weapon_id: str
     pierce: int = 0
+    passes: int = 0          # Ships it can still fly on through (Overpenetrator).
+    passed: Any = None       # The last ship it flew through, which it no longer hits.
 
     def update(self, dt: float) -> None:
         self.pos += self.vel * dt

@@ -148,11 +148,11 @@ class Bot:
         return [e for e in self.g.enemies if e.alive and (radius is None or e.pos.distance_to(p) <= radius)]
 
     def fight_tick(self, enemy):
-        g, p = self.g, self.g.player
+        p = self.g.player
         wid = p.current_weapon()
-        weapon = g.catalog['weapons'][wid]
+        reach = p.weapon_range(wid)
         speed = p.projectile_speed(wid)
-        solution = intercept_aim(p.pos, p.vel, enemy.pos, enemy.vel, speed, weapon['range'] / speed)
+        solution = intercept_aim(p.pos, p.vel, enemy.pos, enemy.vel, speed, reach / speed)
         self.aim = Vec2(solution[0]) if solution else Vec2(enemy.pos)
         offset = p.pos - enemy.pos
         dist = offset.length() or 1
@@ -163,7 +163,7 @@ class Bot:
         sideways, throttle = STYLES[self.style]
         direction = tangent * sideways + radial * pull
         self.desired = direction.normalize() * p.stats['speed'] * throttle if direction.length_squared() > 1e-6 else Vec2()
-        self.firing = dist <= weapon['range'] * .95
+        self.firing = dist <= reach * .95
 
     def fly_to(self, target, arrive=60, fight=True, timeout=240):
         """Fly towards a point, fighting anything that engages. False if it timed out or the ship died."""

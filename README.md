@@ -1,10 +1,45 @@
-# Starfall Frontier v3.49 — Accessibility
+# Starfall Frontier v3.50 — Weapon upgrades
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.49 player’s guide](docs/Starfall_Frontier_v3.49_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.50 player’s guide](docs/Starfall_Frontier_v3.50_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Weapon upgrades
+
+Raise any weapon you own from Mk I to Mk V, then give it one specialty. Open
+**Weapon upgrades [U]** at a station, or press **U** in the equipment bay.
+
+Each mark adds 5% of the weapon's base damage (+20% at Mk V):
+
+| Mark | Credits | Weapon parts | Research data |
+|---|---|---|---|
+| II | 800 | 4 | |
+| III | 1,800 | 8 | |
+| IV | 3,500 | 12 | 10 |
+| V | 6,000 | 16 | 20 |
+
+A Mk V weapon can take one specialty for 3,000 credits, 6 weapon parts and 3
+alien fragments. Choosing another later costs the same again.
+
+| Specialty | Effect |
+|---|---|
+| Rapid cycling | 20% shorter cooldown |
+| Overpenetrator | +8% damage, and a shot flies on to hit one more ship behind the first |
+| Long barrel | +25% range, +15% shot speed |
+| Cold capacitors | +8% damage, 40% less energy a shot |
+
+Credit prices are for common weapons. Rarer ones cost more: uncommon +15%, rare
++30%, epic +50%, legendary +80%. Good standing with the station's faction lowers
+them. Upgrades stay with the weapon on every hull; New Game+ starts with new
+weapons. Mission reserves are never spent.
+
+The station's Journal / fabrication button is now **Journal [K]**; fabrication is
+still inside it.
+
+**Save format 31** (adds the upgrades): v3.49 and older cannot read it; format
+2–30 saves start with every weapon at Mk I.
 
 ## Accessibility
 
@@ -975,7 +1010,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.48 and v3.49 write save format 30 and import formats 2–30** (v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.50 writes save format 31 and imports formats 2–31** (v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -1985,6 +2020,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `save_manager.py` | Save / Load > Manage: slot names, copying saves into manual slots, deleting saves |
 | `new_game_plus.py` | New Game+: unlock, the carry-over screen, starting the next cycle and its hostile and pay scaling |
 | `offensives.py` | Faction offensives: starting them at contested stations, picking a side, the waves, rewards, the deadline and the Battle screen |
+| `weapon_upgrades.py` | Weapon marks and specialties: costs, effects, validation and the Weapon upgrades screen |
 | `pilot_skills.py` | Pilot skills: experience, levels, the eight skills and their stat bonuses, retraining and the Pilot screen |
 | `elites.py` | Elite hostiles: the chance of one appearing, the traits, regeneration, volatile blasts and bounties |
 | `sector_news.py` | Sector news: the station news feed, market shortages and their prices, and the news screen |

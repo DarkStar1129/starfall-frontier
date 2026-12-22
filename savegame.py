@@ -43,6 +43,7 @@ from offensives import empty_offensives, validate_offensives
 from sector_news import empty_news, validate_news
 from elites import ELITE_TRAITS
 from pilot_skills import empty_pilot, validate_pilot
+from weapon_upgrades import validate_upgrades
 from long_echo import empty_operation, validate_operation
 from scan_intel import INTEL_FIELD, validate_intel_field
 from ships import Enemy, Player
@@ -63,7 +64,7 @@ class SaveGameMixin:
             "enemies": [object_data(e, exclude=("guarded",)) for e in self.enemies if e.alive],
             "loot": [object_data(item) for item in self.loot if not item.picked],
             "mines": [object_data(m) for m in self.mines if m.life > 0],
-            "projectiles": [object_data(p) for p in self.projectiles if p.life > 0],
+            "projectiles": [object_data(p, exclude=("passed",)) for p in self.projectiles if p.life > 0],
         }
 
     def decode_system(self, data, complete=True, resources_required=True, stories_required=True, sites_required=True, elites_required=True):
@@ -104,7 +105,8 @@ class SaveGameMixin:
                     template = Mine(Vec2())
                 else:
                     template = Projectile(Vec2(), Vec2(), 1.0, "player", WHITE, 1.0, 4, "pulse_laser")
-                item = restore_object(template, record, exclude=("guarded",))
+                    record = {"passes": 0, **record}   # Saves before format 31 have no Overpenetrator.
+                item = restore_object(template, record, exclude=("guarded", "passed"))
                 if category in ("enemies", "projectiles") and item.weapon_id not in WEAPONS:
                     raise ValueError("Unknown weapon in encounter.")
                 if category == "loot" and (item.amount < 0 or item.rarity not in RARITY_COLORS):
@@ -239,7 +241,7 @@ class SaveGameMixin:
         current = data.get("current_system", 0)
         if type(current) is not int or not 0 <= current < len(systems):
             raise ValueError("Invalid current system.")
-        player = restore_object(Player(), data.get("player"), required=complete, exclude=("stats", "recovery_timer", "skills") if version >= 6 else ("stats", "recovery_timer", "skills", "extra_utilities", "rigs"))
+        player = restore_object(Player(), data.get("player"), required=complete, exclude=("stats", "recovery_timer", "skills") + (() if version >= 6 else ("extra_utilities", "rigs")) + (() if version >= 31 else ("weapon_upgrades",)))
         recovery = data['player'].get('recovery_timer', 0.0)
         if type(recovery) not in (int, float) or not math.isfinite(recovery) or not 0 <= recovery <= RECOVERY_SECONDS:
             raise ValueError('Invalid recovery shield timer.')
@@ -256,6 +258,7 @@ class SaveGameMixin:
         loadout_presets = validate_presets(data.get("loadout_presets", {} if version < 6 else None), player, MODULES, WEAPONS)
         if player.ship_id not in player.owned_ships or not player.owned_ships <= set(SHIP_HULLS) or not player.owned_weapons <= set(WEAPONS) or not player.unlocked_research <= set(RESEARCH_NODES):
             raise ValueError("Unknown unlocks in save.")
+        player.weapon_upgrades = validate_upgrades(player.weapon_upgrades, player.owned_weapons)
         if not 0 <= player.selected_weapon < len(player.weapons):
             raise ValueError("Invalid weapon slot.")
         for mapping in (player.inventory, player.weapon_cooldowns):
