@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pygame
 
-from interface import CARD, CYAN, DIM, GREEN, WHITE, YELLOW
+from interface import CARD, CYAN, DIM, EDGE, GREEN, WHITE, YELLOW
 from platform_support import write_save
 
 STAT_KEYS = ('kills', 'bosses', 'ships_lost', 'missions', 'special_missions', 'hard_missions',
@@ -221,7 +221,7 @@ class AchievementsMixin:
         done = key in self.achievements
         rect = pygame.Rect(x, y, 550, 74)
         pygame.draw.rect(self.screen, CARD, rect, border_radius=8)
-        pygame.draw.rect(self.screen, YELLOW if done else (56, 79, 104), rect, 2 if done else 1, border_radius=8)
+        pygame.draw.rect(self.screen, YELLOW if done else EDGE, rect, 2 if done else 1, border_radius=8)
         # A star (unlocked) or an empty ring (locked): the state never depends on color alone.
         centre = (x + 30, y + 37)
         if done:

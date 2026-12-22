@@ -58,6 +58,18 @@ def engine_color(kind):
     return next((color for prefix, color in FACTION_ENGINE.items() if kind.startswith(prefix)), (255, 160, 90))
 
 
+REDUCED = {'flashes': False}
+
+
+def set_reduced_flashes(on):
+    """Accessibility: draw explosions, hits and muzzles without their bright flash."""
+    REDUCED['flashes'] = bool(on)
+
+
+def flashes_reduced():
+    return REDUCED['flashes']
+
+
 def scaled(color, amount):
     return tuple(max(0, min(255, int(c * amount))) for c in color)
 
@@ -416,22 +428,29 @@ class ParticleField:
 
     def impact(self, pos, color, strength=1.0):
         rng = self.rng
-        self.add(pos[0], pos[1], 0, 0, .14, 16 * strength, color, 'glow', grow=.8)
+        if not flashes_reduced():
+            self.add(pos[0], pos[1], 0, 0, .14, 16 * strength, color, 'glow', grow=.8)
         for _ in range(self.count(7 * strength)):
             a = rng.uniform(0, math.tau)
             s = rng.uniform(140, 380)
             self.add(pos[0], pos[1], math.cos(a) * s, math.sin(a) * s, rng.uniform(.12, .3), 2, color, 'spark', drag=4)
 
     def muzzle(self, pos, angle, color):
+        if flashes_reduced():
+            return
         rad = math.radians(angle)
         self.add(pos[0], pos[1], math.cos(rad) * 60, math.sin(rad) * 60, .08, 13, color, 'glow', grow=.4)
 
     def explosion(self, pos, size, color):
         rng = self.rng
         x, y = pos
-        self.add(x, y, 0, 0, .22, size * 2.6, (255, 236, 200), 'glow', grow=.25)
+        calm, spark = flashes_reduced(), scaled(color, .6)
+        if calm:
+            color = scaled(color, .16)     # Puffs overlap and add up.
+        else:
+            self.add(x, y, 0, 0, .22, size * 2.6, (255, 236, 200), 'glow', grow=.25)
         self.add(x, y, 0, 0, .55, size * 1.7, color, 'glow', grow=.6)
-        self.add(x, y, 0, 0, .5, size * .6, (255, 220, 170), 'ring', grow=4.2)
+        self.add(x, y, 0, 0, .5, size * .6, (120, 105, 85) if calm else (255, 220, 170), 'ring', grow=4.2)
         for _ in range(self.count(10 + size / 4)):
             a = rng.uniform(0, math.tau)
             s = rng.uniform(20, 90) * size / 34
@@ -441,7 +460,7 @@ class ParticleField:
             a = rng.uniform(0, math.tau)
             s = rng.uniform(160, 520) * (.7 + size / 120)
             self.add(x, y, math.cos(a) * s, math.sin(a) * s, rng.uniform(.25, .7), 2,
-                     rng.choice(((255, 230, 170), color, (255, 180, 90))), 'spark', drag=2.2)
+                     spark if calm else rng.choice(((255, 230, 170), color, (255, 180, 90))), 'spark', drag=2.2)
         for _ in range(self.count(6 + size / 8)):
             a = rng.uniform(0, math.tau)
             s = rng.uniform(10, 45)

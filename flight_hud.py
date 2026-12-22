@@ -78,7 +78,7 @@ class FlightHudMixin:
             draw.rect(self.screen,(95,140,255) if ready<1 else (CYAN if i==self.player.selected_weapon else (52,96,112)),(rect.x+6,rect.bottom-5,int((rect.w-12)*ready),2))
             name={'pulse_laser':'Pulse laser','kinetic_cannon':'Cannon','missile_rack':'Missiles','plasma_launcher':'Plasma','railgun':'Railgun','void_lance':'Void lance'}.get(wid,wid)
             cd=self.player.weapon_cooldowns.get(wid,0)
-            self.text(f'{i+1} {name}'+(f' {cd:.1f}s' if cd>.05 else ''),rect.x+8,rect.y+8,174,WHITE,self.small)
+            self.text(f'{i+1} {name}'+(' ON' if self.fire_latched and i==self.player.selected_weapon else f' {cd:.1f}s' if cd>.05 else ''),rect.x+8,rect.y+8,174,WHITE,self.small)
 
     def draw_meter(self,rect,fraction,color):
         x,y,w,h=rect
@@ -122,7 +122,7 @@ class FlightHudMixin:
             self.text(f'Hull {max(0,int(obj.hull))} | Shield {max(0,int(obj.shield))}',rect.x+12,rect.y+69,294,DIM,self.small)
             self.text('In weapon range' if self.target_solution() else 'Outside firing solution',rect.x+12,rect.y+99,294,YELLOW,self.small)
         else:
-            self.text(contact.detail,rect.x+12,rect.y+69,294,DIM,self.small,2)
+            self.text(contact.detail,rect.x+12,rect.y+67,294,DIM,self.small,3)
 
     def draw_navigation(self):
         travel=pygame.key.name(self.settings['bindings']['Sector map']).upper()

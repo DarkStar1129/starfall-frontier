@@ -6,14 +6,15 @@ import pygame
 from rendering import draw, Font
 from preferences import DEFAULT_BINDINGS, rebind, save_settings
 from version import VERSION
-from palette import PALETTE_NAMES, PALETTE_ORDER
 
-BG = (8, 14, 24)
-PANEL = (16, 26, 41)
-CARD = (24, 38, 57)
-EDGE = (56, 79, 104)
+# Neutral colors are mutable too: accessibility.apply_contrast recolors them for high contrast.
+BG = pygame.Color(8, 14, 24)
+PANEL = pygame.Color(16, 26, 41)
+CARD = pygame.Color(24, 38, 57)
+EDGE = pygame.Color(56, 79, 104)
 WHITE = (231, 239, 248)
-DIM = (163, 182, 201)
+DIM = pygame.Color(163, 182, 201)
+DISABLED = pygame.Color(112, 134, 158)     # Labels of buttons that cannot be used now.
 # Semantic colors are mutable pygame.Color objects: palette.apply_palette recolors them in place.
 CYAN = pygame.Color(85, 220, 218)
 GREEN = pygame.Color(127, 227, 155)
@@ -22,7 +23,7 @@ RED = pygame.Color(255, 127, 119)
 HELP_LAUNCH_RECT = pygame.Rect(1140, 666, 124, 38)
 HELP_PAGE_SIZE = 16
 MENU_STATES = {"main_menu", "pause", "settings", "controls", "pad_buttons", "saves", "save_rename", "save_copy", "confirm", "navigation", "flight_help",
-               "new_campaign", "new_game_plus", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "reputation", "wingmen", "offensive", "news", "pilot", "video", "video_confirm", "audio"}
+               "new_campaign", "new_game_plus", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "reputation", "wingmen", "offensive", "news", "pilot", "video", "video_confirm", "audio", "accessibility"}
 CATALOGS = {"research", "equipment", "weapon_select", "missions", "shipyard", "builds"}
 
 
@@ -90,9 +91,9 @@ class InterfaceMixin:
                   (rect.x + 8, rect.y + 1, rect.w - 16, 1))
         if lit or accent:
             draw.rect(self.screen, CYAN if lit else (62, 150, 160), (rect.x + 3, rect.y + 8, 3, rect.h - 16), border_radius=2)
-        draw.rect(self.screen, CYAN if lit else EDGE, rect, 2 if focused else 1, border_radius=8)
+        draw.rect(self.screen, CYAN if lit else EDGE if enabled else CARD, rect, 2 if focused else 1, border_radius=8)
         self.text(label, rect.x + 14, rect.y + (rect.h - self.font.get_linesize()) // 2, rect.w - 28,
-                  WHITE if enabled else EDGE)
+                  WHITE if enabled else DISABLED)
         self.ui_buttons.append({"rect": rect, "action": action, "enabled": enabled, "label": label})
         if hover and help_text:
             self.hover_help = help_text
@@ -240,6 +241,7 @@ class InterfaceMixin:
         if key == "color_palette":
             from palette import apply_palette
             apply_palette(self.settings[key])
+        self.apply_accessibility()
         self.persist_preferences()
         self.ui_state = None
 
@@ -268,7 +270,7 @@ class InterfaceMixin:
             self.open_menu("settings")
         elif self.state == "settings":
             self.open_menu(self.settings_return)
-        elif self.state in ("controls", "gamepad"):
+        elif self.state in ("controls", "gamepad", "accessibility"):
             self.open_menu("settings")
         elif self.state == "pad_buttons":
             if self.pad_capture:
@@ -490,7 +492,7 @@ class InterfaceMixin:
     def menu_main_menu(self):
         from visual_fx import title_backdrop, engine_glow
         pygame.Surface.blit(self.screen, title_backdrop(self.screen.get_size(), getattr(self.screen, "density", 1)), (0, 0))
-        pulse = 0.8 + 0.2 * math.sin(pygame.time.get_ticks() / 90)
+        pulse = 0.9 if self.settings["reduce_flashes"] else 0.8 + 0.2 * math.sin(pygame.time.get_ticks() / 90)
         engine_glow(self.screen, (292, 340), -90, 34, 10, (110, 185, 255), 0.9, pulse)
         self.screen.blit(self.assets.ships["horizon"], (254, 302))
         self.text("STARFALL", 84, 105, 600, font=self.title_font)
@@ -548,17 +550,14 @@ class InterfaceMixin:
         self.page_panel("Settings", "Video changes require Keep. Other preferences save automatically.")
         actions = [("Video / resolution settings", self.open_video),
                    ("Sound / atmosphere", lambda: self.open_menu("audio")),
-                   (f"Text size: {round(self.settings['text_scale']*100)}%", lambda: self.setting("text_scale", [1.0, 1.15, 1.3])),
+                   ("Accessibility: text size, colors, captions...", lambda: self.open_menu("accessibility")),
                    ("Autosaves: " + ("On" if self.settings["autosave"] else "Off"), lambda: self.setting("autosave", [True, False])),
                    (f"Timed autosave: every {self.settings['autosave_minutes']} minutes", lambda: self.setting("autosave_minutes", [2, 5, 10])),
                    ("Flight controls / key bindings", lambda: self.open_menu("controls")),
                    ("Controller / gamepad", lambda: self.open_menu("gamepad")),
-                   ("Colors: " + PALETTE_NAMES[self.settings["color_palette"]],
-                    lambda: self.setting("color_palette", list(PALETTE_ORDER))),
                    ("Open flight help", self.toggle_help)]
         for i, (label, action) in enumerate(actions):
             self.button((225, 132+i*52, 830, 44), label, action)
-        self.draw_palette_swatches(1065, 132+7*52)
         self.button((76, 604, 210, 44), "Back", self.back)
         self.text("Mouse aiming uses your desktop pointer speed. Menus support Tab, arrows, Enter, clicks, and a controller.", 310, 606, 870, DIM, self.small, 2)
 
@@ -567,7 +566,7 @@ class InterfaceMixin:
         for i, (color, label) in enumerate(((GREEN, "OK"), (YELLOW, "!"), (RED, "X"), (CYAN, "i"))):
             rect = pygame.Rect(x + i * 38, y + 6, 32, 32)
             draw.rect(self.screen, color, rect, border_radius=6)
-            self.text(label, rect.x + 4, rect.y + 6, 26, PANEL, self.small)
+            self.text(label, rect.x + 3, rect.y + 5, 31, PANEL, self.small)
 
     def toggle_help(self):
         if self.state == 'flight_help':

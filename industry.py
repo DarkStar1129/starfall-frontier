@@ -294,8 +294,8 @@ class IndustryMixin(ExtractionFeedbackMixin):
         self.page_panel('Cargo exchange', f'Credits {self.player.credits} | Cargo {self.player.cargo_used:.0f}/{self.player.stats["cargo_max"]:.0f} | Mission reserves are protected.')
         for index, (source, label) in enumerate((('ship', 'Sell from ship'), ('hangar', 'Sell from hangar'), ('buy', 'Buy goods'))):
             selected = self.cargo_mode == 'buy' if source == 'buy' else self.cargo_mode == 'sell' and self.cargo_source == source
-            self.button((76+index*200, 130, 186, 36), label, lambda s=source: self.select_cargo_tab(s), accent=selected)
-        self.text(('Buy what this station has spare; sell where it is in demand. ' if self.cargo_mode == 'buy' else 'Sales use the selected source only. ') + self.market_summary() + '.', 680, 130, 510, DIM, self.small, 2)
+            self.button((76+index*250, 130, 240, 36), label, lambda s=source: self.select_cargo_tab(s), accent=selected)
+        self.text(self.market_summary() + '.', 832, 130, 364, DIM, self.small, 2)
         if self.cargo_mode == 'buy':
             self.menu_buy_goods()
         else:
@@ -324,10 +324,10 @@ class IndustryMixin(ExtractionFeedbackMixin):
             best, best_price = self.best_market(key)
             here = best.system_id == self.systems[self.current_system].system_id
             label = 'shortage' if self.shortage_at(key, self.systems[self.current_system].system_id) else demand_label(price, SELL_PRICES[key])
-            self.text(f'{price} cr/u ({label})', 240, y + 5, 225, GREEN if price > SELL_PRICES[key] else DIM, self.small)
+            self.text(f'{price} cr/u ({label})', 240, y + 5, 290, GREEN if price > SELL_PRICES[key] else DIM, self.small)
             self.text(f'{count:g} held | {reserved:g} reserved | ' + ('best known price' if here or best_price <= price else f'{best_price} at {best.name}'),
-                      92, y + 35, 375, YELLOW if reserved else DIM, self.small)
-            self.button((470, y + 13, 170, 40), f'Sell {min(10, surplus)}', lambda k=key, n=min(10, surplus), src=self.cargo_source: self.sell_cargo(k, n, src), enabled=surplus > 0 and self.at_fitting_station())
+                      92, y + 35, 440, YELLOW if reserved else DIM, self.small)
+            self.button((540, y + 13, 110, 40), f'Sell {min(10, surplus)}', lambda k=key, n=min(10, surplus), src=self.cargo_source: self.sell_cargo(k, n, src), enabled=surplus > 0 and self.at_fitting_station())
             label = ('Surplus' if reserved else 'Sell all') + f' / {surplus * price} cr'
             self.button((658, y + 13, 250, 40), label, lambda k=key, src=self.cargo_source: self.request_sell_all(k, src), enabled=surplus > 0 and self.at_fitting_station())
             self.button((927, y + 13, 250, 40), 'Sell reserved...', lambda k=key, src=self.cargo_source: self.request_sell_all(k, src, reserved=True), enabled=reserved > 0 and self.at_fitting_station())

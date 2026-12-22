@@ -109,7 +109,7 @@ class PaletteTests(unittest.TestCase):
                              {p: set(c) for p, c in PALETTES['standard'].items()})
 
     def test_settings_button_cycles_saves_and_applies_the_palette(self):
-        self.g.open_menu('settings'); self.g.draw()
+        self.g.open_menu('accessibility'); self.g.draw()
         button = next(b for b in self.g.ui_buttons if b['label'] == 'Colors: Standard')
         button['action'](); self.g.draw()
         self.assertEqual(self.g.settings['color_palette'], 'red_green')

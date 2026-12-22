@@ -1,4 +1,27 @@
-# Starfall Frontier v3.48 — validation
+# Starfall Frontier v3.49 — validation
+
+## v3.49 accessibility (2026-12-22 UTC)
+
+- Compile, lint, 544 tests in 51 modules and the smoke test passed. The test
+  modules ran in four parallel processes rather than through `check.sh`.
+- Accessibility: 9 new tests (`tests/test_accessibility.py`) cover:
+  - every option reached from Settings, saved and restored; damaged values
+    falling back to defaults;
+  - high contrast: secondary text at least 12:1 on panels, outlines, disabled
+    labels and every palette color at least 4.5:1 on cards, and switching back;
+  - reduced flashing: a rendered explosion, hit and muzzle flash at under 40%
+    of the normal brightness;
+  - captions: names, directions, repeats, distance, warnings first, expiry;
+  - message time, press-to-fire (stopped by menus) and slow motion that leaves
+    menus at full speed;
+  - no text cut off at 130% on the cargo exchange and Accessibility page.
+- An audit script drew the menus and flight displays at 130% text and listed
+  every shortened text: 6 places before this version, none after.
+- The Accessibility page and flight view were inspected with the new options
+  off (100% text) and on (130%); the cargo exchange, Settings and station menu
+  with them on. The guide was rebuilt (62 pages) and the new chapter checked.
+- Not tested with players who use these options.
+
 
 ## v3.48 Operation Long Echo (2026-12-22 UTC)
 

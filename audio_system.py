@@ -139,6 +139,7 @@ class AudioEngine:
 
 class AudioMixin:
     def play_sound(self, name, position=None):
+        self.caption_sound(name, position)
         audio = getattr(self, 'audio', None)
         if audio:
             try:

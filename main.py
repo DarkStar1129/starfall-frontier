@@ -65,6 +65,7 @@ from campaign_mode import CampaignModeMixin, default_campaign
 from combat import CombatMixin
 from contract_board import ContractBoardMixin, empty_board
 from contracts import ContractMixin
+from accessibility import SKY_DIM, AccessibilityMixin
 from expedition import ExpeditionMixin, empty_expedition
 from long_echo import LongEchoMixin, empty_operation
 from exploration import ExplorationMixin, empty_exploration
@@ -129,7 +130,7 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 
 
 
-class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin, SectorNewsMixin, EliteMixin, PilotSkillsMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, LongEchoMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin, SectorNewsMixin, EliteMixin, PilotSkillsMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, AccessibilityMixin, ExpeditionMixin, LongEchoMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)
     mission_factory = staticmethod(Mission)
@@ -224,6 +225,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
         self.distance_carry = 0.0
         from palette import apply_palette
         apply_palette(self.settings["color_palette"])
+        self.setup_accessibility()
         self.audio = AudioEngine(self.settings, pygame.display.get_driver() != "dummy" if audio_enabled is None else audio_enabled)
         if preference_warning:
             self.notify(preference_warning, 6, YELLOW)
@@ -259,7 +261,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
     # ------------------------------------------------------------------
 
     def notify(self, text: str, time: float = 3.2, color: Tuple[int, int, int] = WHITE) -> None:
-        self.notifications.insert(0, Notification(text, time, color))
+        self.notifications.insert(0, Notification(text, time * self.settings["notice_time"], color))
         self.notifications = self.notifications[:7]
 
     def run(self) -> None:
@@ -269,7 +271,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
             running = self.handle_events()
             if not running:
                 break
-            self.update(dt)
+            self.update(self.paced(dt))
             self.draw()
         self.audio.close()
         pygame.quit()
@@ -349,6 +351,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
         self.audio.update(self, dt)
         for n in self.notifications: n.time -= dt
         self.notifications = [n for n in self.notifications if n.time > 0]
+        self.tick_captions(dt)
         for ft in self.floaters: ft.update(dt)
         self.floaters = [f for f in self.floaters if f.time > 0]
         if self.state != "flight" or self.show_map:
@@ -379,10 +382,8 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
         if self.player.dash_cooldown > old_boost:
             self.play_sound("boost")
         self.apply_aim_assist()
-        firing = pygame.mouse.get_pressed()[0] or keys[pygame.K_SPACE]
-        if not firing:
-            self.suppress_fire = False
-        if firing and not self.suppress_fire and self.player.can_fire():
+        firing = self.fire_active(bool(pygame.mouse.get_pressed()[0] or keys[pygame.K_SPACE]))
+        if firing and self.player.can_fire():
             shot = self.player.fire()
             if shot:
                 self.projectiles.append(shot)
@@ -471,7 +472,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
             return
         self.update_special_contracts(dt)
         self.update_offensive(dt)
-        self.update_industry(dt, firing=firing and not self.suppress_fire)
+        self.update_industry(dt, firing=firing)
         # Loot pickup.
         magnet = self.player.has_module_trait("magnet")
         for item in self.loot:
@@ -543,7 +544,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
     def draw_station_lights(self, centre: Vec2) -> None:
         t = self.fx.time
         for i, (dx, dy) in enumerate(((-70, -58), (70, -58), (-70, 58), (70, 58))):
-            pulse = max(0.0, math.sin(t * 2.4 + i * 1.6))
+            pulse = 0.4 if self.settings["reduce_flashes"] else max(0.0, math.sin(t * 2.4 + i * 1.6))
             add_glow(self.screen, (centre.x + dx, centre.y + dy), 12, (255, 90, 70) if i < 2 else (90, 220, 255), 0.25 + 0.6 * pulse)
         add_glow(self.screen, centre, 120, (60, 140, 220), 0.12)
 
@@ -560,6 +561,8 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
         self.camera.y = clamp(self.camera.y, 0, WORLD_H - HEIGHT)
         sys = self.systems[self.current_system]
         self.starfield.draw(self.screen, self.camera, sys.hazard, sys.seed)
+        if self.settings["high_contrast"]:
+            self.screen.fill((SKY_DIM,) * 3, special_flags=pygame.BLEND_MULT)
         # station
         if sys.has_station:
             screen = self.station_pos - self.camera
@@ -591,7 +594,8 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
         self.draw_wingmen()
         self.draw_extraction_effects()
         if self.player.hull > 0:
-            self.player.draw(self.screen, self.camera, self.assets, 0.75 + 0.25 * math.sin(self.fx.time * 37))
+            self.player.draw(self.screen, self.camera, self.assets,
+                             0.85 if self.settings["reduce_flashes"] else 0.75 + 0.25 * math.sin(self.fx.time * 37))
         self.fx.draw(self.screen, self.camera, 1)
         if self.scan_ring > 0:
             draw.circle(self.screen, CYAN, (int(self.player.pos.x - self.camera.x), int(self.player.pos.y - self.camera.y)), int(self.player.stats["scan_range"] - self.scan_ring), 2)
@@ -608,6 +612,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
             self.draw_maneuvers()
             self.draw_help_launcher()
             self.draw_pad_reticle()
+            self.draw_captions()
         self.draw_interface()
         self.draw_notifications()
         self.draw_combat_status()
@@ -665,7 +670,7 @@ def main():
                 game.handle_events()
                 game.update(1 / FPS)
                 game.draw()
-            for state in ("main_menu", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "pause", "settings", "controls", "saves", "navigation", "journal", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "flight_help", "reputation", "video", "audio", "new_campaign", "gamepad", "statistics"):
+            for state in ("main_menu", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "pause", "settings", "controls", "saves", "navigation", "journal", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "flight_help", "reputation", "video", "audio", "new_campaign", "gamepad", "statistics", "accessibility"):
                 game.state = state
                 game.draw()
             game.open_route_planner()
@@ -679,7 +684,7 @@ def main():
             game.state = "flight"
             game.show_map = True
             game.draw()
-            print("PASS: 120 gameplay frames, 28 menu views (including exploration sites and route planner), and the tactical map rendered.")
+            print("PASS: 120 gameplay frames, 29 menu views (including exploration sites and route planner), and the tactical map rendered.")
             temporary.cleanup()
         else:
             game.run()

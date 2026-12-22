@@ -74,7 +74,7 @@ def content(d):
                  'pip, and venv support are required; initial setup needs internet. Open a terminal beside main.py, '
                  f'then run the two commands below. The launch screen should say v{v}.')]),
             ('code', 'bash setup_linux.sh\nbash run_linux.sh'),
-            ('p', '<b>2. Make the screen comfortable.</b> Open Settings, choose 115% or 130% text if useful, and select '
+            ('p', '<b>2. Make the screen comfortable.</b> Open Settings &gt; Accessibility, choose 115% or 130% text if useful, and select '
                   'a comfortable resolution. Keep the tested display mode within 15 seconds. Start New game; help '
                   'begins closed.'),
             ('p', '<b>3. Save a baseline.</b> Press Esc and use Save game to write a manual slot. Reserve separate '
@@ -942,15 +942,13 @@ def content(d):
 
         chapter('Preferences that fit your play', 'Settings and accessibility',
             ('table', ['Setting', 'Choices / behavior'], [
-                ('Text size', '100%, 115%, or 130%. Choose a size that is comfortable at your actual resolution.'),
+                ('Accessibility', 'Text size, colors, contrast, flashing, captions and more: see the next chapter.'),
                 ('Autosaves', 'On/off; timed interval 2, 5, or 10 minutes of active flight. Default: on, 5 minutes.'),
                 ('Controls', 'Select an action, press a key. Conflicts swap bindings; Esc cancels.'),
                 ('Flight help', 'Optional paused control pages. Close with Esc, the mapped Help key, or the mouse button.'),
                 ('Aim assist', 'L in flight; off by default; remembered in preferences.'),
                 ('Map layers', 'Labels, cleared sites, hostiles, loot; remembered.'),
                 ('Maneuver preferences', 'Z: orbit/range distance and orbit direction; remembered.'),
-                ('Colors', 'Standard, Red-green safe (protanopia, deuteranopia) or Blue-yellow safe (tritanopia). '
-                           'Takes effect at once; chips beside the button preview good, warning, danger and info.'),
             ], [1.3, 3.5]),
             ('p', 'Esc, F5, F9, F11, weapon keys 1-3, and arrow keys remain reserved. Arrow keys always provide movement '
                   'aliases. Flight bindings do not change fixed station and menu shortcuts. The Travel / sector map '
@@ -961,8 +959,28 @@ def content(d):
                      'keep frequently used actions on easy keys. There is no font-family selector or separate mouse '
                      'sensitivity slider; aiming uses desktop pointer speed.')),
 
+        chapter('See, hear and control', 'Accessibility options',
+            ('p', 'Open Settings &gt; Accessibility, from the main menu or while paused. Every option applies at once '
+                  'and is remembered for all campaigns.'),
+            ('table', ['Option', 'Choices / behavior'], [
+                ('Text size', '100%, 115%, or 130%. Choose a size that is comfortable at your actual resolution.'),
+                ('Colors', 'Standard, Red-green safe (protanopia, deuteranopia) or Blue-yellow safe (tritanopia). '
+                           'Chips beside the button preview good, warning, danger and info.'),
+                ('High contrast', 'Black panels, brighter secondary text and outlines, and a dimmer sky.'),
+                ('Reduce flashing', 'Explosions, hits and shots lose their bright flash; engines and station lights stay '
+                                    'steady. The glow of a boss charging a shot remains, because it is a warning.'),
+                ('Sound captions', 'Names combat sounds in flight and their direction, such as [Explosion, upper left]. '
+                                   'Warnings are red and listed first.'),
+                ('Messages stay', 'Notices and captions last 1, 1.5 or 2 times as long.'),
+                ('Fire', 'Hold, or press once to start firing and again to stop. The selected weapon shows ON. '
+                         'Opening a menu or clicking the flight display stops it.'),
+                ('Flight speed', '100%, 85%, 70% or 50%. Slows everything in flight; menus and rewards are unchanged.'),
+            ], [1.2, 3.6]),
+            ('note', 'Aim assist (L in flight) and the approach, orbit and range orders also reduce how much precise '
+                     'steering a fight needs. All flight keys and controller buttons can be changed in Settings.')),
+
         chapter('Color palettes', 'Colors you can tell apart',
-            ('p', 'Settings &gt; Colors switches between three palettes. Each changes the colors that carry meaning: '
+            ('p', 'Settings &gt; Accessibility &gt; Colors switches between three palettes. Each changes the colors that carry meaning: '
                   'good news and cleared sites, warnings and unresolved sites, danger and hostiles, information, '
                   'resource and rarity colors, and the hull bar.'),
             ('table', ['Palette', 'For', 'Good', 'Warning', 'Danger'], [

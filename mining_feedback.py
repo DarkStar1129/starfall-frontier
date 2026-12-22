@@ -103,7 +103,7 @@ class ExtractionFeedbackMixin:
                 draw.line(self.screen,color,start,end,2)
                 for t in (.25,.5,.75):
                     add_glow(self.screen,start.lerp(end,t),10,color,.35)
-                add_glow(self.screen,end,24,color,.65+.2*math.sin(self.industry_time*20))
+                add_glow(self.screen,end,24,color,.65 if self.settings["reduce_flashes"] else .65+.2*math.sin(self.industry_time*20))
                 add_glow(self.screen,start,12,color,.5)
                 # Moving packets and small contact sparks: no gameplay RNG or particles to save.
                 for i in range(3):
