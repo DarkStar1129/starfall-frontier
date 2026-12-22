@@ -38,6 +38,27 @@ class SectorMixin:
         return systems
 
     def generate_system_contents(self, system: SectorSystem) -> None:
+        """Enter a system: restore it, or lay it out the same way in every campaign.
+
+        The layout seeds the shared random numbers. They are put back afterwards, or loot and
+        every other chance event would repeat on each visit.
+        """
+        previous_rng = random.getstate()
+        try:
+            self.build_system_contents(system)
+        finally:
+            random.setstate(previous_rng)
+
+    def generate_campaign_start(self) -> None:
+        """The first system and the standing missions, which are the same in every campaign."""
+        previous_rng = random.getstate()
+        try:
+            self.build_system_contents(self.systems[0])
+            self.generate_missions()     # Continues the system's random numbers.
+        finally:
+            random.setstate(previous_rng)
+
+    def build_system_contents(self, system: SectorSystem) -> None:
         state = self.system_states.get(system.system_id)
         # Also restore the station before returning from the cached-state branch.
         self.station_pos = Vec2(WORLD_W/2, WORLD_H/2) if system.has_station else Vec2(-99999, -99999)

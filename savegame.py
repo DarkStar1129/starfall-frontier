@@ -501,8 +501,7 @@ class SaveGameMixin:
         self.reset_logistics_ui()
         self.reset_reputation_ui()
         self.reset_maneuvers()
-        self.generate_system_contents(self.systems[0])
-        self.generate_missions()
+        self.generate_campaign_start()
         keys = {action: pygame.key.name(self.settings["bindings"][action]).upper() for action in
                 ("Move up", "Move left", "Move down", "Move right", "Sector map", "Interact")}
         if self.ironman():

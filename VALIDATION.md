@@ -1,5 +1,17 @@
 # Starfall Frontier v3.50 — validation
 
+## v3.50 repeating loot fix (2026-12-22 UTC)
+
+- Compile, lint and the smoke test passed. All 558 tests in 54 modules passed
+  four times in a row, since some could have relied on the repeating numbers.
+- 3 new tests (`tests/test_system_random.py`): loot differs between visits;
+  layouts and missions stay the same; entering a system leaves the random
+  numbers alone, even if it fails.
+- The first-visit layout of all 12 systems and the standing missions were
+  compared before and after the fix: identical.
+- Economy simulation, Standard, 20 minutes, 10 runs each, before and after:
+  bounty hunting 17,761 and 18,039 cr/h, contracts 37,053 and 37,767 cr/h.
+
 ## v3.50 weapon upgrades (2026-12-22 UTC)
 
 - Compile, lint, 555 tests in 53 modules and the smoke test (30 menu views)

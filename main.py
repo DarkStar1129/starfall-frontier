@@ -218,8 +218,7 @@ class Game(
         self.state = "main_menu" if start_menu else "flight"
         self.scan_ring = 0.0
         self.rng = random.Random(1234)
-        self.generate_system_contents(self.systems[self.current_system])
-        self.generate_missions()
+        self.generate_campaign_start()
         self.setup_interface()
         self.setup_navigation()
         self.reset_exploration_ui()
