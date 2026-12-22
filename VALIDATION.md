@@ -11,8 +11,8 @@
   sites and hostiles as before.
 - Simulated raids, Standard, 2 to 4 raiders. With a pilot fighting (28 raids in
   all six systems), every raid was won and the outpost kept 53% to 100% of its
-  hull. With nobody helping and no turrets, it lasted from about 50 seconds to
-  over two minutes.
+  hull. With nobody helping and no turrets, it lasted from about 30 seconds to
+  three minutes.
 - Simulation found two problems, both fixed: an outpost could fall in 12 seconds
   at difficulty 5, and minelayers never ended a raid.
 - Refining gains 16 to 28 credits per 10 ore at base prices, at most 84 a jump.
