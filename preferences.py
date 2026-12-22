@@ -38,6 +38,8 @@ DEFAULT_SETTINGS = {
     "orbit_distance": 300, "keep_distance": 450, "orbit_clockwise": True,
     "gamepad": True, "stick_deadzone": 0.25, "pad_buttons": DEFAULT_PAD_BUTTONS,
     "color_palette": "standard",
+    "high_contrast": False, "reduce_flashes": False, "captions": False, "toggle_fire": False,
+    "notice_time": 1.0, "game_speed": 1.0,
 }
 # These controls remain available even after rebinding; arrow keys are movement aliases.
 RESERVED_KEYS = {pygame.K_ESCAPE, pygame.K_F5, pygame.K_F9, pygame.K_F11,
@@ -51,7 +53,8 @@ def load_settings(path):
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         if not isinstance(data, dict):
             raise ValueError("settings must be an object")
-        for key in ("audio_muted", "mute_unfocused", "fullscreen", "autosave", "aim_assist", "map_labels", "map_cleared", "map_hostiles", "map_loot", "orbit_clockwise", "gamepad"):
+        for key in ("audio_muted", "mute_unfocused", "fullscreen", "autosave", "aim_assist", "map_labels", "map_cleared", "map_hostiles", "map_loot", "orbit_clockwise", "gamepad",
+                    "high_contrast", "reduce_flashes", "captions", "toggle_fire"):
             if type(data.get(key)) is bool:
                 result[key] = data[key]
         if data.get("graphics_quality") in ("native", "balanced", "performance"):
@@ -65,6 +68,10 @@ def load_settings(path):
             result["stick_deadzone"] = data["stick_deadzone"]
         if data.get("text_scale") in (1.0, 1.15, 1.3):
             result["text_scale"] = data["text_scale"]
+        if data.get("notice_time") in (1.0, 1.5, 2.0):
+            result["notice_time"] = data["notice_time"]
+        if data.get("game_speed") in (1.0, 0.85, 0.7, 0.5):
+            result["game_speed"] = data["game_speed"]
         if data.get("autosave_minutes") in (2, 5, 10):
             result["autosave_minutes"] = data["autosave_minutes"]
         for key in ("orbit_distance", "keep_distance"):

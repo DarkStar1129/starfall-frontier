@@ -208,17 +208,17 @@ class MarketMixin:
             price = self.station_buy_price(key)
             held = math.floor(self.player.inventory.get(key, 0))
             if price is None:
-                self.text('Not sold here: this station is short of it and pays well instead.', 240, y + 5, 600, DIM, self.small)
+                self.text('Not sold here: this station is short of it and pays well instead.', 240, y + 5, 940, DIM, self.small)
                 self.text(f'{held} aboard', 92, y + 35, 375, DIM, self.small)
                 continue
             stock = self.market_stock(key)
             best, best_price = self.best_market(key)
-            self.text(f'{price} cr/u | {stock} in stock', 240, y + 5, 225, CYAN, self.small)
+            self.text(f'{price} cr/u | {stock} in stock', 240, y + 5, 290, CYAN, self.small)
             margin = best_price - price
             self.text(f'{held} aboard | ' + (f'{best.name} pays {best_price} (+{margin}/u)' if margin > 0 else 'no known station pays more'),
-                      92, y + 35, 375, GREEN if margin > 0 else DIM, self.small)
+                      92, y + 35, 440, GREEN if margin > 0 else DIM, self.small)
             ten = min(10, self.buy_limit(key))
-            self.button((470, y + 13, 250, 40), f'Buy {ten} / {ten * price} cr', lambda k=key, n=ten: self.buy_goods(k, n), enabled=ten > 0)
+            self.button((540, y + 13, 240, 40), f'Buy {ten} / {ten * price} cr', lambda k=key, n=ten: self.buy_goods(k, n), enabled=ten > 0)
             fill = self.buy_limit(key)
-            self.button((740, y + 13, 437, 40), f'Buy max: {fill} / {fill * price} cr', lambda k=key: self.request_buy_max(k), enabled=fill > 0)
+            self.button((792, y + 13, 385, 40), f'Buy max: {fill} / {fill * price} cr', lambda k=key: self.request_buy_max(k), enabled=fill > 0)
         self.text(f'Purchases go to your ship. Free cargo space: {space} units. Shelves refill as you travel.', 90, 571, 1100, DIM, self.small)

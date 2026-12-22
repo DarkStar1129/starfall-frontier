@@ -1,3 +1,20 @@
+# v3.49 — accessibility
+
+Saves are unchanged (format 30).
+
+- New Settings > Accessibility page. Text size and Colors moved there.
+- High contrast: black panels, brighter text and outlines, a dimmer sky.
+- Reduce flashing: explosions, hits and shots without the bright flash;
+  steady engines and lights. Boss charge warnings stay.
+- Sound captions: combat sounds named on screen with their direction.
+- Messages stay: notices and captions for 1, 1.5 or 2 times as long.
+- Fire: hold, or press once to start and again to stop.
+- Flight speed: 100%, 85%, 70% or 50%.
+- Labels of unavailable buttons are easier to read. Text that was cut off at
+  130% in the cargo exchange and target panel now fits.
+- Player's guide: now `docs/Starfall_Frontier_v3.49_Players_Guide.pdf`, with
+  a new Accessibility options chapter.
+
 # v3.48 — Operation Long Echo
 
 Save format 30 (adds the second story operation). v3.47 and older cannot read

@@ -10,12 +10,12 @@ import pygame
 from combat import DESTRUCTION_SECONDS, RECOVERY_SECONDS, enemy_fire_delay
 from fitting import calculate_stats, cargo_usage, fitted_items
 from game_data import (
-    CYAN, ENEMY_STATS, MODULES, PURPLE, SHIP_HULLS, Vec2, WEAPONS, WHITE, WORLD_H, WORLD_W, YELLOW)
+    CYAN, DIM, ENEMY_STATS, MODULES, PURPLE, SHIP_HULLS, Vec2, WEAPONS, WHITE, WORLD_H, WORLD_W, YELLOW)
 from maneuvers import limited
 from objects import Assets, Mine, Projectile
 from rendering import draw
 from utils import clamp, normalized, rotate_sprite
-from visual_fx import PLAYER_ENGINE, add_glow, engine_color, engine_glow
+from visual_fx import PLAYER_ENGINE, add_glow, engine_color, engine_glow, flashes_reduced
 
 
 class Player:
@@ -370,8 +370,9 @@ class Enemy:
         engine_glow(surf, screen, self.angle, self.radius * 0.78, 6 + self.radius * 0.1, engine_color(self.kind), 0.8)
         surf.blit(rotated, rotated.get_rect(center=(self.pos.x - camera.x, self.pos.y - camera.y)))
         if self.hit_flash > 0:
-            add_glow(surf, screen, self.radius + 14, (255, 235, 210), 0.35)
-            draw.circle(surf, WHITE, (int(screen.x), int(screen.y)), self.radius + 8, 2)
+            if not flashes_reduced():
+                add_glow(surf, screen, self.radius + 14, (255, 235, 210), 0.35)
+            draw.circle(surf, DIM if flashes_reduced() else WHITE, (int(screen.x), int(screen.y)), self.radius + 8, 2)
         if self.charge_time > 0:
             add_glow(surf, screen, self.radius + 30 * self.charge_time, PURPLE, 0.5)
             draw.circle(surf, PURPLE, (int(screen.x), int(screen.y)), self.radius + int(16 * self.charge_time), 2)

@@ -1,10 +1,30 @@
-# Starfall Frontier v3.48 — Operation Long Echo
+# Starfall Frontier v3.49 — Accessibility
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.48 player’s guide](docs/Starfall_Frontier_v3.48_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.49 player’s guide](docs/Starfall_Frontier_v3.49_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Accessibility
+
+**Settings > Accessibility** gathers these options on one page. Each applies at
+once and is remembered for every campaign. All the new ones are off by default.
+
+| Option | What it does |
+|---|---|
+| Text size | 100%, 115% or 130% (moved here) |
+| Colors | Standard and two color-blind friendly palettes (moved here) |
+| High contrast | Black panels, brighter secondary text and outlines, and a dimmer sky |
+| Reduce flashing | Explosions, hits and shots lose their bright flash; engines and station lights stop flickering. A boss charging a shot still glows as a warning |
+| Sound captions | Names combat sounds in flight and their direction: "[Explosion, upper left]". Covers bosses charging, explosions, weapons fire, hits and the hull alarm |
+| Messages stay | Notices and captions stay 1, 1.5 or 2 times as long |
+| Fire | Hold, or press once to start and again to stop. The weapon shows ON while firing; opening a menu stops it |
+| Flight speed | 100%, 85%, 70% or 50%. Slows everything in flight; menus and rewards are unchanged |
+
+Labels on buttons you cannot use yet are easier to read, and text that was cut
+off at 130% in the cargo exchange and target panel now fits. Saves are unchanged
+(format 30).
 
 ## Operation Long Echo
 
@@ -416,7 +436,7 @@ opens two tabs:
 
 ## Color-blind friendly palettes
 
-**Settings > Colors** cycles three palettes, applied at once and remembered:
+**Settings > Accessibility > Colors** cycles three palettes, applied at once and remembered:
 
 | Palette | For | Good | Warning | Danger |
 |---|---|---|---|---|
@@ -955,7 +975,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.48 writes save format 30 and imports formats 2–30** (v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.48 and v3.49 write save format 30 and import formats 2–30** (v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -1980,6 +2000,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `sector.py` | System generation, spawning, site encounters, scanner pulse |
 | `boss_gear.py` | Boss trophy equipment, defeat counts and their save checks |
 | `achievements.py` | Campaign statistics, profile achievements and the statistics screen |
+| `accessibility.py` | Accessibility page, high contrast, reduced flashing, sound captions, press-to-fire and flight speed |
 | `palette.py` | Standard and color-blind friendly palettes, applied in place to the shared colors |
 | `gamepad.py` | Controller events translated to key presses, analog sticks and triggers, the system map cursor, the controller and Remap buttons pages |
 | `pad_layout.py` | Controller button names, the default flight-button layout, and assigning and validating remapped buttons |

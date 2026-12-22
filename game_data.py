@@ -23,7 +23,7 @@ WORLD_W, WORLD_H = 5600, 5600
 ASSET_DIR = os.path.join(BASE_DIR, "assets")
 
 WHITE = (238, 245, 255)
-DIM = (145, 160, 184)
+DIM = pygame.Color(145, 160, 184)
 # Semantic colors are mutable pygame.Color objects: palette.apply_palette recolors them in place.
 CYAN = pygame.Color(75, 210, 255)
 BLUE = pygame.Color(76, 145, 255)
@@ -34,7 +34,7 @@ RED = pygame.Color(255, 76, 70)
 PURPLE = pygame.Color(176, 104, 255)
 TEAL = (84, 255, 214)
 BLACK = (5, 8, 14)
-PANEL = (13, 20, 34)
+PANEL = pygame.Color(13, 20, 34)
 PANEL_2 = (22, 32, 52)
 PANEL_3 = (31, 43, 68)
 
