@@ -79,6 +79,7 @@ from territory import TerritoryMixin, initial_territory
 from wingmen import WingmenMixin, empty_wingmen
 from offensives import OffensivesMixin, empty_offensives
 from sector_news import SectorNewsMixin, empty_news
+from elites import ELITE_LOOT_BONUS, EliteMixin
 from game_data import (
     BLACK, CYAN, DIM, FPS, GREEN, HEIGHT, MODULES, ORANGE, PANEL, RED, RESEARCH_NODES, SHIP_HULLS,
     Vec2, WEAPONS, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW)
@@ -126,7 +127,7 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 
 
 
-class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin, SectorNewsMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin, SectorNewsMixin, EliteMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)
     mission_factory = staticmethod(Mission)
@@ -180,6 +181,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
         self.wingmen = empty_wingmen()
         self.offensives = empty_offensives()
         self.news = empty_news()
+        self.elite_calm = {}
         self.wave_lull = 0.0
         self.wing_sprites = {}
         self.reset_wingmen_flight()
@@ -403,6 +405,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
             new_mines.extend(mines)
         self.enemies.extend(new_enemies)
         self.mines.extend(new_mines)
+        self.update_elites(dt)
         # Mines.
         for mine in self.mines:
             mine.update(dt)
@@ -440,7 +443,9 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
             self.fx.explosion(e.pos, e.radius * (1.4 if e.boss else 1.0), engine_color(e.kind))
             self.play_sound("explosion", e.pos)
             self.spawn_salvage_wreck(e)
-            self.spawn_loot_bundle(e.pos, e.loot_table, self.systems[self.current_system].difficulty, 2 if e.boss else 0)
+            self.spawn_loot_bundle(e.pos, e.loot_table, self.systems[self.current_system].difficulty,
+                                   2 if e.boss else ELITE_LOOT_BONUS if e.elite else 0)
+            self.elite_destroyed(e)
             self.player.score += e.score
             self.floaters.append(FloatingText(f"+{e.score}", Vec2(e.pos), GREEN, 1.2))
             self.progress_missions("kill", e.kind, 1, self.systems[self.current_system].system_id)

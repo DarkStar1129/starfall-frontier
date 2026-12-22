@@ -7,6 +7,7 @@ shot, caption); ('code', text); ('small', html); ('hulls',) hull gallery.
 from version import VERSION, SAVE_VERSION
 from gamepad import layout_rows
 from achievements import ACHIEVEMENTS
+from elites import ELITE_TRAITS
 
 STARTER_MODULES = {'ion_thruster', 'civilian_shield', 'basic_scanner'}
 
@@ -402,6 +403,20 @@ def content(d):
                   'sensor penalty.'),
             ('note', 'Do not activate several nearby encounters at once. Fight or disengage before opening another. '
                      'Higher difficulty and tougher hulls still matter despite the reduced hostile damage in recent builds.')),
+
+        chapter('Dangerous company', 'Elite hostiles',
+            ('p', 'Outside the starting systems (difficulty 2 and up), a hostile can arrive as an elite: about 5% of '
+                  'them at difficulty 2, rising by 2.5% per difficulty step. Only one elite is alive in a system at a '
+                  'time; bosses, summoned ships and offensive waves are never elite.'),
+            ('p', 'An elite has half as much hull and shield again as its kind, a trait in its name, and three times the '
+                  'score. It is announced when it appears, flies with a gold ring and its name over it, and shows as '
+                  'Elite on the contacts list and target panel.'),
+            ('table', ['Trait', 'Effect'], [(name, text) for name, text in ELITE_TRAITS.values()], [1.2, 3.4]),
+            ('p', 'Destroying one pays a bounty of 120 + 80 per difficulty credits and 2 or more research data, and '
+                  'drops two extra pieces of loot. It counts as an ordinary kill for missions and as an elite in your '
+                  'campaign statistics.'),
+            ('note', 'Keep your distance when a Volatile elite is nearly destroyed, and keep firing on a Regenerating '
+                     'one: it only repairs after a few seconds without a hit.')),
 
         chapter('Scan before you engage', 'Read a site with scan intel',
             ('image', 'intel', 'A scanned distress signal: the notification, the target panel and the label under the '
@@ -988,7 +1003,7 @@ def content(d):
         chapter('Statistics and achievements', 'Keep score',
             ('p', 'Pause &gt; Statistics / achievements shows two tabs. Main menu &gt; Achievements opens the second one '
                   'without a campaign loaded.'),
-            ('p', '<b>Campaign statistics</b> count this campaign: time played, score, hostiles and bosses destroyed, ships '
+            ('p', '<b>Campaign statistics</b> count this campaign: time played, score, hostiles, elites and bosses destroyed, ships '
                   'lost, contracts claimed, credits earned, cargo sold and goods bought, ore and salvage, scans, jumps, '
                   'distance flown, systems discovered, journal records, trophies and hulls. They are saved with the '
                   'campaign and start at zero for saves from older versions.'),

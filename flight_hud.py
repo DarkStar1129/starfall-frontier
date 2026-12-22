@@ -115,7 +115,8 @@ class FlightHudMixin:
         rect=COMPACT_TARGET
         draw.rect(self.screen,PANEL,rect,border_radius=8)
         self.text(contact.name,rect.x+12,rect.y+10,294,WHITE,self.small)
-        self.text(f'{contact.kind.title()} / {int(contact.pos.distance_to(self.player.pos))} m',rect.x+12,rect.y+39,294,contact.color,self.small)
+        kind='Elite enemy' if getattr(contact.obj,'elite','') else contact.kind.title()
+        self.text(f'{kind} / {int(contact.pos.distance_to(self.player.pos))} m',rect.x+12,rect.y+39,294,contact.color,self.small)
         if contact.kind=='enemy':
             obj=contact.obj
             self.text(f'Hull {max(0,int(obj.hull))} | Shield {max(0,int(obj.shield))}',rect.x+12,rect.y+69,294,DIM,self.small)

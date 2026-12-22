@@ -1,3 +1,23 @@
+# v3.46 — elite hostiles
+
+Save format 28 (adds elite hostiles and the elites-destroyed statistic).
+v3.45 and older cannot read format-28 saves; format 2-27 saves load with no
+elites.
+
+- Outside the starting systems, a new hostile has a 5% (difficulty 2) to
+  12.5% (difficulty 5) chance of being elite, one alive per system at most.
+  Bosses, summoned ships and offensive waves never are.
+- Elites have 1.5 times the hull and shields, triple score and one trait:
+  Armored, Swift, Deadeye, Regenerating or Volatile.
+- They are announced on arrival, marked with a gold ring and their name, and
+  shown as Elite on the contacts list and target panel.
+- Destroying one pays 120 + 80 per difficulty credits and research data, and
+  drops two extra pieces of loot.
+- Campaign statistics count elites destroyed; new achievement Elite hunter
+  (destroy 10).
+- Player's guide: now `docs/Starfall_Frontier_v3.46_Players_Guide.pdf`, with
+  a new Elite hostiles chapter.
+
 # v3.45 — sector news
 
 Save format 27 (adds the news feed and market shortages). v3.44 and older
