@@ -124,7 +124,7 @@ class EconomyTests(unittest.TestCase):
         enemy = Enemy('raider_scout', g.player.pos + Vec2(300, 0), 1)
         g.enemies = [enemy]
 
-        def capture(dt, target, damage_scale=1.0, lead=0.0):
+        def capture(dt, target, damage_scale=1.0, lead=0.0, notice=1.0):
             seen.append(lead)
             return None, [], []
         for key in DIFFICULTY_ORDER:

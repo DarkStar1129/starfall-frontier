@@ -99,6 +99,14 @@ def capture(folder, save_dir):
     g.open_weapon_upgrades(); g.upgrade_choice = 'pulse_laser'; save(g, folder, 'upgrades', shots, crop=(48, 28, 1184, 632))
     g.player.weapon_upgrades = {}; g.player.credits = kept[0]; g.player.inventory.clear(); g.player.inventory.update(kept[1])
 
+    # An asteroid belt (Hazards chapter), at the most crowded rock.
+    b = new_game(save_dir)
+    b.current_system = 1; b.generate_system_contents(b.systems[1]); b.enemies = []; b.rocks()
+    rock = max(b.rock_field, key=lambda r: sum(o.base.distance_to(r.base) < 420 for o in b.rock_field))
+    b.player.pos = main.Vec2(rock.base) + main.Vec2(-190, 60); b.player.angle = -20
+    b.spawn_enemy('raider_gunship', rock.base + main.Vec2(230, -60), 1, elite=False)
+    save(b, folder, 'hazard', shots)
+
     # Unrest on the sector map: one system left alone until Contested, another Overrun.
     u = new_game(save_dir)
     u.player.credits = 100000

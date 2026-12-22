@@ -402,11 +402,27 @@ def content(d):
             ('p', '<b>Enemy habits:</b> scouts flank; gunships kite; missile boats favor distance; cutters ram; '
                   'controllers summon reinforcements; cult beamships telegraph charged attacks; mine layers leave '
                   'hazards; Sentinels can reposition abruptly.'),
-            ('p', '<b>System labels:</b> difficulty affects threat and hostile damage. Radiation can chip hull when '
-                  'shields are nearly empty. Nebula adds atmospheric haze; do not assume every hazard label applies a '
-                  'sensor penalty.'),
+            ('p', '<b>System labels:</b> difficulty affects threat and hostile damage. The hazard is explained in the '
+                  'next chapter.'),
             ('note', 'Do not activate several nearby encounters at once. Fight or disengage before opening another. '
                      'Higher difficulty and tougher hulls still matter despite the reduced hostile damage in recent builds.')),
+
+        chapter('Let the system fight for you', 'Hazards',
+            ('p', 'Every system has a hazard, shown beside its name in flight and in Sector travel. The flight display '
+                  'counts down to anything about to happen.'),
+            ('image', 'hazard', 'An asteroid belt. Rocks stop shots from both sides, so keep one between you and a gunship.', 330),
+            ('table', ['Hazard', 'Systems', 'What it does'], [
+                ('Asteroid Belt', 'Kharon Belt, Kestrel Drift', 'Rocks stop every shot. Hitting one faster than 140 m/s hurts.'),
+                ('Nebula', 'Delta Crown, Axiom Gate, Helix Grave', 'Scans and sensors reach 25% less. Hostiles notice you at 605 m instead of 1,100 m, or when you hit them.'),
+                ('Radiation', 'Riftward, Black-6', 'A 6-second wave every 46 seconds drains shields, then 4 hull a second. Hostile shields drain too.'),
+                ('Ancient Signal', "Mara's Wake, Ardent Spur", 'A pulse every 40 seconds leaves you at most 35% energy and silences hostile guns nearby for 4 seconds.'),
+                ('Clear', 'Vesper-9, Ebon Reach, Silent Halo', 'Nothing.'),
+            ], [1.1, 1.6, 3]),
+            ('p', '<b>Radiation:</b> stay within 340 m of a station, inside the green ring, or start the wave with full '
+                  'shields. <b>Signals:</b> spend your energy before the pulse, then press the attack while their guns are '
+                  'silent. The kinetic cannon needs almost no energy.'),
+            ('note', 'Bosses, battle waves and escort ambushes always notice you in a nebula. Flight commands do not steer '
+                     'round rocks.')),
 
         chapter('Dangerous company', 'Elite hostiles',
             ('p', 'Outside the starting systems (difficulty 2 and up), a hostile can arrive as an elite: about 5% of '

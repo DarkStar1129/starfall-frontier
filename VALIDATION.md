@@ -1,4 +1,29 @@
-# Starfall Frontier v3.50 — validation
+# Starfall Frontier v3.51 — validation
+
+## v3.51 hazards (2026-12-22 UTC)
+
+- Compile, lint, 570 tests in 55 modules and the smoke test passed. The modules
+  ran in parallel rather than through `check.sh`.
+- 12 new tests (`tests/test_hazards.py`) cover each hazard, its warnings, saves
+  and drawing. Two older tests' stand-ins for hostiles take the new argument.
+- The sites, hostiles and missions of all 12 systems were compared before and
+  after: identical.
+- Screens inspected at 100% and 130% text.
+- Simulated income, Standard, 16 runs of 20 minutes each way, in credits an hour:
+  bounties 18,367 before and 16,958 after (a second set of 16: 18,363 with hazards
+  off, 17,668 with them on); contracts 36,432 before and 34,850 after, within
+  normal variation. Mining (10 runs, before the loot fix below): 21,561 and 21,563.
+- The first version cost bounties about 14%: loot was stuck inside rocks. Rocks
+  now push loot out, with a test.
+- Ships lost on simulated contracts are inconclusive: 53 before and 47 after in 24
+  runs, but 20 and 32 in the 16 runs above. Earlier settings lost more at Mara's
+  Wake and Riftward, so pulses and waves were softened. The simulated pilot
+  ignores warnings and rocks.
+- `test_docking_posts_one_offer_of_each_kind_first_on_the_board` failed about 1
+  time in 30, on v3.50 too, when a random campaign dropped a repeated offer. It
+  now uses a fixed campaign.
+- With 20 hostiles and 95 rocks, a frame's update took 0.3 ms.
+- Not tested: hands-on play, and battles or escorts played through in a nebula.
 
 ## v3.50 repeating loot fix (2026-12-22 UTC)
 

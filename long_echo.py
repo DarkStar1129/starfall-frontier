@@ -312,7 +312,7 @@ class LongEchoMixin:
             return
         for key in ('buoy', 'array', 'hush'):
             site = self.operation_site(key)
-            if site is None or site.resolved or site.pos.distance_to(self.player.pos) > self.player.stats['scan_range']:
+            if site is None or site.resolved or site.pos.distance_to(self.player.pos) > self.scan_reach():
                 continue
             site.discovered = True
             if key == 'buoy' and stage == 1:

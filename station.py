@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Tuple
 
 from contract_board import MAX_OPEN_OFFERS, is_offer
 from game_data import CYAN, DIM, GREEN, MODULES, RED, RESEARCH_NODES, Vec2, WEAPONS, WORLD_H, WORLD_W, YELLOW
+from hazards import HAZARD_TEXT
 from reputation import mission_faction
 from route_planner import JUMP_REACH, REVEAL_RADIUS
 
@@ -215,5 +216,7 @@ class StationMixin:
         self.advance_route()
         self.autosave("system travel")
         self.notify(f"Jumped to {target.name}. Difficulty {target.difficulty}, Faction {target.faction}, Hazard {target.hazard}.", 4, CYAN)
+        if target.hazard != "Clear":
+            self.notify(f"{target.hazard}: {HAZARD_TEXT[target.hazard]}", 7, YELLOW)
         if tow:
             self.notify(f"Emergency tow to {target.name}: no charge. Sell cargo or take a contract to refuel.", 5, YELLOW)
