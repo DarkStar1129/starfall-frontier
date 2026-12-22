@@ -83,6 +83,7 @@ from offensives import OffensivesMixin, empty_offensives
 from sector_news import SectorNewsMixin, empty_news
 from elites import EliteMixin
 from hazards import HazardsMixin
+from hostile_roles import HostileRolesMixin
 from pilot_skills import PilotSkillsMixin, empty_pilot
 from weapon_upgrades import WeaponUpgradesMixin
 from game_data import (
@@ -135,7 +136,7 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 
 class Game(
         FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin,
-        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, HazardsMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
+        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, HazardsMixin, HostileRolesMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
         BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin,
         ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin,
         CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin,
@@ -406,6 +407,7 @@ class Game(
             proj.draw(self.screen, self.camera, self.assets)
         for enemy in self.enemies:
             enemy.draw(self.screen, self.camera, self.assets, self.small)
+        self.draw_roles()
         self.draw_operation_effects()
         self.draw_freighter()
         self.draw_wingmen()

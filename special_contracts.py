@@ -333,7 +333,7 @@ class SpecialContractsMixin:
         for i in range(count):
             spot = pos + heading.rotate(rng.uniform(-50, 50)) * rng.uniform(550, 750)
             spot.x = max(60, min(WORLD_W - 60, spot.x)); spot.y = max(60, min(WORLD_H - 60, spot.y))
-            self.spawn_enemy(self.enemy_for_system(system, rng), spot, max(1, system.difficulty))
+            self.spawn_enemy(self.vary_patrol(self.enemy_for_system(system, rng), spot), spot, max(1, system.difficulty))
         terms['waves'] += 1
         self.notify('Ambush! Hostiles are closing on the freighter.', 4, RED)
 

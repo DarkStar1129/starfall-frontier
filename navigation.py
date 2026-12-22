@@ -139,7 +139,7 @@ class NavigationMixin:
         from scan_intel import is_encounter_site
         contacts=[self.home_contact()]
         contacts += [Contact('poi',p,p.pos,p.name,resource_summary(p) if p.resource_id else site_status(p) if p.survey_site else self.encounter_status(p) if is_encounter_site(p) else (('Archived' if p.resolved else 'Surveyed' if p.surveyed else 'Scan to decode') if p.discovery_id else ('Cleared' if p.resolved else f'Threat {p.threat}'))+' | '+p.reward_hint,GREEN if p.resolved else YELLOW,38) for p in self.pois if p.discovered]
-        contacts += [Contact('enemy',e,e.pos,e.name,('Elite / ' if e.elite else 'Hostile / ')+e.behavior.replace('_',' '),RED,e.radius+10) for e in self.enemies if e.alive and e.pos.distance_to(self.player.pos)<=self.sensor_range()]
+        contacts += [Contact('enemy',e,e.pos,e.name,('Elite / ' if e.elite else 'Hostile / ')+e.behavior.replace('_',' '),RED,e.radius+10) for e in self.enemies if e.alive and not e.cloaked and e.pos.distance_to(self.player.pos)<=self.sensor_range()]
         contacts += [Contact('loot',item,item.pos,item.kind.replace('_',' ').title(),f'{item.amount} units | {item.rarity}',GREEN,18) for item in self.loot if not item.picked and item.pos.distance_to(self.player.pos)<=self.sensor_range()]
         return contacts
 
@@ -222,7 +222,7 @@ class NavigationMixin:
     def update_navigation(self):
         if self.target is not None and self.selected_contact() is None:
             kind,obj=self.target
-            message='Target destroyed.' if kind=='enemy' and not obj.alive else 'Target lost or outside sensor range.'
+            message='Target destroyed.' if kind=='enemy' and not obj.alive else 'Target cloaked. A scan reveals it.' if kind=='enemy' and obj.cloaked else 'Target lost or outside sensor range.'
             self.cancel_maneuver(brake=True)
             self.target=None
             self.notify(message,2,DIM)

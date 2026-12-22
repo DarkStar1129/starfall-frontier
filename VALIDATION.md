@@ -1,4 +1,24 @@
-# Starfall Frontier v3.51 — validation
+# Starfall Frontier v3.52 — validation
+
+## v3.52 specialist hostiles (2026-12-22 UTC)
+
+- Compile, lint, 585 tests in 56 modules and the smoke test passed. The modules
+  ran in parallel rather than through `check.sh`.
+- 15 new tests (`tests/test_hostile_roles.py`) cover each ship, where they appear,
+  loot, drawing, saving and loading a format 31 save. Two older tests changed: one
+  expected hostile list now has a stalker, and one stand-in takes a new argument.
+- Compared with v3.51, all 12 systems have the same sites, and the same hostiles
+  in the same places apart from the 15 that became specialists.
+- Simulated income, Standard, 14 runs of 20 minutes, credits an hour: contracts
+  33,931 before and 34,406 after; bounties about 17,900 (16 runs) and 17,562;
+  bounties by a pilot who rarely dodges 17,249 and 14,887, about 14% less.
+- Ships lost in those runs: contracts 29 and 20; the pilot who rarely dodges 5
+  and 7.
+- Simulation found two problems, both fixed: a siphoner could hold energy at zero
+  for good, and ships pinned at the edge of a system could not be hit with aim
+  assist. The Aegis was also softened.
+- Screens inspected at 100% and 130% text.
+- Not tested: hands-on play, and specialists in battles and escorts.
 
 ## v3.51 hazards (2026-12-22 UTC)
 

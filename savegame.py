@@ -62,7 +62,7 @@ class SaveGameMixin:
         return {
             "pois": [object_data(p) for p in self.pois],
             "player_entry": list(self.player.pos),
-            "enemies": [object_data(e, exclude=("guarded",)) for e in self.enemies if e.alive],
+            "enemies": [object_data(e, exclude=("guarded", "goal")) for e in self.enemies if e.alive],
             "loot": [object_data(item) for item in self.loot if not item.picked],
             "mines": [object_data(m) for m in self.mines if m.life > 0],
             "projectiles": [object_data(p, exclude=("passed",)) for p in self.projectiles if p.life > 0],
@@ -107,7 +107,7 @@ class SaveGameMixin:
                 else:
                     template = Projectile(Vec2(), Vec2(), 1.0, "player", WHITE, 1.0, 4, "pulse_laser")
                     record = {"passes": 0, **record}   # Saves before format 31 have no Overpenetrator.
-                item = restore_object(template, record, exclude=("guarded", "passed"))
+                item = restore_object(template, record, exclude=("guarded", "goal", "passed"))
                 if category in ("enemies", "projectiles") and item.weapon_id not in WEAPONS:
                     raise ValueError("Unknown weapon in encounter.")
                 if category == "loot" and (item.amount < 0 or item.rarity not in RARITY_COLORS):
@@ -314,7 +314,7 @@ class SaveGameMixin:
         hangars = validate_hangars(data.get("hangars", empty_hangars(systems) if version < 9 else None), systems)
         # Normalize legacy snapshots to the new shape. Old saves cannot recover
         # encounters that their original format never stored.
-        states = {sid: {**{k: [object_data(obj, exclude=("guarded",)) for obj in value] for k, value in state.items() if k != "player_entry"},
+        states = {sid: {**{k: [object_data(obj, exclude=("guarded", "goal")) for obj in value] for k, value in state.items() if k != "player_entry"},
                         "player_entry": list(state["player_entry"])} for sid, state in decoded.items()}
         rng_state = random.getstate()
         if complete:

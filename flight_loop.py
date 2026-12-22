@@ -11,6 +11,7 @@ import pygame
 
 from audio_system import WEAPON_SOUNDS
 from elites import ELITE_LOOT_BONUS
+from hostile_roles import ROLE_LOOT_BONUS, ROLE_STATS
 from game_data import GREEN, HEIGHT, RED, Vec2, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW
 from gamepad import PadPressed
 from objects import FloatingText, Mine
@@ -40,6 +41,7 @@ class FlightLoopMixin:
         shield, hull = self.player.shield, self.player.hull
         firing = self.update_player_ship(dt)
         self.update_hazard(dt)
+        self.update_roles(dt)
         self.update_hostiles(dt)
         self.update_elites(dt)
         self.update_operation(dt)
@@ -179,10 +181,11 @@ class FlightLoopMixin:
         enemy = next((e for e in self.enemies if e.alive and e is not proj.passed and proj.pos.distance_to(e.pos) < e.radius + proj.radius), None)
         if enemy is None:
             return
-        enemy.take_damage(proj.damage)
+        passed = enemy.damage_taken(proj.vel)
+        enemy.take_damage(proj.damage, proj.vel)
         self.fx.impact(proj.pos, proj.color, 1.4 if proj.weapon_id in HEAVY_IMPACTS else 1.0)
         self.play_sound("impact", enemy.pos)
-        self.floaters.append(FloatingText(str(int(proj.damage * enemy.damage_taken())), Vec2(enemy.pos),
+        self.floaters.append(FloatingText(str(int(proj.damage * passed)), Vec2(enemy.pos),
                                           YELLOW if proj.weapon_id in PIERCING else WHITE, 0.75))
         if proj.pierce > 0:
             proj.pierce -= 1
@@ -204,7 +207,8 @@ class FlightLoopMixin:
             self.fx.explosion(e.pos, e.radius * (1.4 if e.boss else 1.0), engine_color(e.kind))
             self.play_sound("explosion", e.pos)
             self.spawn_salvage_wreck(e)
-            self.spawn_loot_bundle(e.pos, e.loot_table, system.difficulty, 2 if e.boss else ELITE_LOOT_BONUS if e.elite else 0)
+            bonus = 2 if e.boss else (ELITE_LOOT_BONUS if e.elite else 0) + (ROLE_LOOT_BONUS if e.kind in ROLE_STATS else 0)
+            self.spawn_loot_bundle(e.pos, e.loot_table, system.difficulty, bonus)
             self.elite_destroyed(e)
             self.player.score += e.score
             self.floaters.append(FloatingText(f"+{e.score}", Vec2(e.pos), GREEN, 1.2))

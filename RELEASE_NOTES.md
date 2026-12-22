@@ -1,3 +1,17 @@
+# v3.52 — specialist hostiles
+
+Save format 32. Older saves load; v3.51 cannot open saves made here.
+
+- Four new hostiles: the Raider Stalker cloaks, the Repair Tender repairs other
+  ships, the Cult Siphoner drains your energy, and the Sentinel Aegis blocks
+  shots from the front.
+- They replace some ordinary hostiles beyond the starting systems and drop two
+  extra pieces of loot. Contracts never ask for them.
+- Scans break a stalker's cloak.
+- Fixed: aim assist and wingmen missed ships pinned against the edge of a system.
+- Player's guide: now `docs/Starfall_Frontier_v3.52_Players_Guide.pdf`, with a
+  new Specialist hostiles chapter.
+
 # v3.51 — hazards
 
 Saves are unchanged (format 31).

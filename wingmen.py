@@ -407,7 +407,7 @@ class WingmenMixin:
             reach, centre = pilot_stats(ship.pilot)['range'], ship.pos
         else:
             reach, centre = STANCES[self.wingmen['stance']][1], self.player.pos
-        hostiles = [e for e in self.enemies if e.alive and e.pos.distance_to(centre) <= reach]
+        hostiles = [e for e in self.enemies if e.alive and not e.cloaked and e.pos.distance_to(centre) <= reach]
         return min(hostiles, key=lambda e: e.pos.distance_to(ship.pos), default=None)
 
     def check_attack_order(self):
@@ -514,9 +514,10 @@ class WingmenMixin:
             shot.update(dt)
             for enemy in self.enemies:
                 if enemy.alive and shot.pos.distance_to(enemy.pos) < enemy.radius + shot.radius:
-                    enemy.take_damage(shot.damage)
+                    passed = enemy.damage_taken(shot.vel)
+                    enemy.take_damage(shot.damage, shot.vel)
                     self.fx.impact(shot.pos, shot.color, 0.8)
-                    self.floaters.append(FloatingText(str(int(shot.damage)), Vec2(enemy.pos), WHITE, 0.6))
+                    self.floaters.append(FloatingText(str(int(shot.damage * passed)), Vec2(enemy.pos), WHITE, 0.6))
                     shot.life = 0
                     if not enemy.alive and pilot in self.wingmen['pilots']:
                         before, old = rank_index(pilot['kills']), pilot_stats(pilot)

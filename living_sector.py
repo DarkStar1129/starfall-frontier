@@ -156,7 +156,7 @@ class LivingSectorMixin:
             leader = self.living_spawn_point(rng)
             for _ in range(min(count - spawned, rng.choice((1, 2, 2, 3)))):
                 offset = Vec2(rng.randint(-120, 120), rng.randint(-120, 120))
-                self.spawn_enemy(self.enemy_for_system(system, rng), leader + offset, threat)
+                self.spawn_enemy(self.vary_patrol(self.enemy_for_system(system, rng), leader + offset), leader + offset, threat)
                 spawned += 1
         return spawned
 
