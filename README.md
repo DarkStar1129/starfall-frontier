@@ -1991,7 +1991,8 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `wingmen.py` | Hired wingmen: station rosters, hiring and wages, flight and combat AI, ranks, repairs and the Wingmen screen |
 | `territory.py` | Faction territory: station owners and holds, contract and unrest shifts, takeovers, contested prices and the owner's extra contract |
 | `tools/economy_sim.py` | Headless economy simulation and exploit checks (not used by the game) |
-| `main.py` | `Game` class: startup, main loop, input, per-frame update and drawing; command-line options |
+| `main.py` | `Game` class: startup, main loop, flight keys and drawing; command-line options |
+| `flight_loop.py` | One frame of the game as named steps: timers, your ship, hostiles, mines, shots, losses, loot, autosave clock |
 | `game_data.py` | Window/world size, colors, and the weapon, module, hull, enemy, research and loot tables |
 | `utils.py` | Small math, drawing and formatting helpers |
 | `objects.py` | Art loading, notifications, projectiles, mines, loot, starfield |
@@ -2011,7 +2012,10 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `savegame.py` | Snapshots, validated save/load staging, autosaves, new game |
 | `version.py` | Shared release identity for menu, window, launcher output, and saves |
 | `video.py` | Resolution presets/detection, display previews, Keep/Revert, timeout and startup recovery |
-| `interface.py` | Menus, confirmations, settings UI, help, click targets |
+| `interface.py` | Interface core: colors, text, buttons, panels, moving between screens and where Back leads, preferences, notices |
+| `menu_input.py` | Mouse and keyboard input for menus, station shortcuts and the keys that work everywhere |
+| `session_menus.py` | Main menu, pause, save list and confirmations; starting, saving, loading and quitting |
+| `menus.py` | Settings, key bindings, flight help, station menu and catalog screens |
 | `fleet_data.py` | Ten hull roles, five new hulls, specialist rigs, and complete build recipes |
 | `reputation.py` | Faction standings, station prices, rank equipment, deliveries, history, and migration |
 | `fleet.py` | Shipyard/build previews, cost and unlock checks, atomic assembly |

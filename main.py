@@ -59,7 +59,7 @@ except ImportError:
     print("On Linux run: bash setup_linux.sh, then bash run_linux.sh")
     sys.exit(1)
 
-from audio_system import AudioEngine, AudioMixin, WEAPON_SOUNDS
+from audio_system import AudioEngine, AudioMixin
 from boss_gear import BossGearMixin, empty_trophies
 from campaign_mode import CampaignModeMixin, default_campaign
 from combat import CombatMixin
@@ -72,7 +72,7 @@ from exploration import ExplorationMixin, empty_exploration
 from fitting import FittingMixin
 from fleet import FleetMixin
 from flight_hud import FlightHudMixin
-from gamepad import GamepadMixin, PadPressed
+from gamepad import GamepadMixin
 from achievements import AchievementsMixin
 from first_flight import FirstFlightMixin, empty_first_flight
 from save_manager import SaveManagerMixin
@@ -81,13 +81,17 @@ from territory import TerritoryMixin, initial_territory
 from wingmen import WingmenMixin, empty_wingmen
 from offensives import OffensivesMixin, empty_offensives
 from sector_news import SectorNewsMixin, empty_news
-from elites import ELITE_LOOT_BONUS, EliteMixin
+from elites import EliteMixin
 from pilot_skills import PilotSkillsMixin, empty_pilot
 from game_data import (
-    BLACK, CYAN, DIM, FPS, GREEN, HEIGHT, MODULES, ORANGE, PANEL, RED, RESEARCH_NODES, SHIP_HULLS,
+    BLACK, CYAN, DIM, FPS, HEIGHT, MODULES, PANEL, RESEARCH_NODES, SHIP_HULLS,
     Vec2, WEAPONS, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW)
 from industry import IndustryMixin
+from flight_loop import FlightLoopMixin
 from interface import InterfaceMixin
+from menu_input import MenuInputMixin
+from menus import MenusMixin
+from session_menus import SessionMenusMixin
 from living_sector import LivingSectorMixin, empty_activity
 from logistics import LogisticsMixin, empty_hangars
 from maneuvers import ManeuverMixin
@@ -95,7 +99,7 @@ from market import MarketMixin, empty_market_stock
 from navigation import NavigationMixin
 from objects import Assets, FloatingText, Loot, Mine, Notification, Projectile, Starfield
 from persistence import SLOTS
-from preferences import FlightKeys, load_settings
+from preferences import load_settings
 from rendering import Canvas, draw, render_size
 from reputation import ReputationMixin, empty_reputation
 from route_planner import RoutePlannerMixin, empty_route
@@ -106,11 +110,10 @@ from sector import SectorMixin
 from ships import Enemy, Player
 from station import StationMixin
 from travel import TravelMixin
-from utils import clamp, resource_label
 from varied_sites import VariedSitesMixin
 from version import APP_TITLE
 from video import VideoMixin
-from visual_fx import PLAYER_ENGINE, ParticleField, add_glow, effects_level, engine_color
+from visual_fx import ParticleField, add_glow
 from world import Mission, POI
 
 # Re-exported for code and tests that use main.<name>.
@@ -128,12 +131,19 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 # -----------------------------------------------------------------------------
 
 
-
-
-class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin, SectorNewsMixin, EliteMixin, PilotSkillsMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, AccessibilityMixin, ExpeditionMixin, LongEchoMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(
+        FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin,
+        SectorNewsMixin, EliteMixin, PilotSkillsMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
+        BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin,
+        ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin,
+        CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin,
+        ManeuverMixin, LogisticsMixin, AccessibilityMixin, ExpeditionMixin, LongEchoMixin, IndustryMixin,
+        FittingMixin, ExplorationMixin, NavigationMixin, FlightLoopMixin, SessionMenusMixin, MenusMixin,
+        MenuInputMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)
     mission_factory = staticmethod(Mission)
+
     def __init__(self, window_size=None, data_dir=None, start_menu=True, safe_video=False, audio_enabled=None) -> None:
         pygame.display.init()
         pygame.font.init()
@@ -344,202 +354,9 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
         elif key == pygame.K_4:
             self.cycle_wing_order()
 
-    def update(self, dt: float) -> None:
-        self.tick_interface(dt)
-        self.tick_gamepad(dt)
-        self.tick_first_flight()
-        self.audio.update(self, dt)
-        for n in self.notifications: n.time -= dt
-        self.notifications = [n for n in self.notifications if n.time > 0]
-        self.tick_captions(dt)
-        for ft in self.floaters: ft.update(dt)
-        self.floaters = [f for f in self.floaters if f.time > 0]
-        if self.state != "flight" or self.show_map:
-            return
-        self.tick_extraction_feedback(dt)
-        self.fx.level = effects_level(self.settings["graphics_quality"])
-        self.fx.update(dt)
-        if self.player.hull <= 0:
-            self.update_destruction(dt)
-            return
-        mouse_screen = self.mouse_position()
-        self.camera = self.player.pos - Vec2(WIDTH/2, HEIGHT/2)
-        self.camera.x = clamp(self.camera.x, 0, WORLD_W - WIDTH)
-        self.camera.y = clamp(self.camera.y, 0, WORLD_H - HEIGHT)
-        mouse_world = self.pad_aim_point() or mouse_screen + self.camera
-        keys = FlightKeys(PadPressed(pygame.key.get_pressed(), self.pad_held_keys()), self.settings["bindings"])
-        desired_velocity = self.maneuver_velocity(dt, keys)
-        old_boost = self.player.dash_cooldown
-        old_health = (self.player.shield, self.player.hull)
-        self.player.update(dt, keys, mouse_world, in_combat=bool(self.enemies), desired_velocity=desired_velocity,
-                           analog_move=self.pad_move())
-        self.distance_carry += self.player.vel.length() * dt
-        if self.distance_carry >= 1:
-            whole = int(self.distance_carry)
-            self.distance_carry -= whole
-            self.record_stat("distance", whole, check=False)
-        self.emit_engine_trail(dt)
-        if self.player.dash_cooldown > old_boost:
-            self.play_sound("boost")
-        self.apply_aim_assist()
-        firing = self.fire_active(bool(pygame.mouse.get_pressed()[0] or keys[pygame.K_SPACE]))
-        if firing and self.player.can_fire():
-            shot = self.player.fire()
-            if shot:
-                self.projectiles.append(shot)
-                self.fx.muzzle(shot.pos, self.player.angle, shot.color)
-                self.play_sound(WEAPON_SOUNDS.get(shot.weapon_id, "laser"), shot.pos)
-        if self.scan_ring > 0:
-            self.scan_ring -= self.player.stats["scan_range"] * dt * 1.4
-            if self.scan_ring < 0: self.scan_ring = 0
-        # Hazard effects.
-        sys = self.systems[self.current_system]
-        if sys.hazard == "Radiation" and self.player.shield <= 1 and random.random() < 0.01:
-            self.player.take_damage(4)
-            self.floaters.append(FloatingText("radiation", Vec2(self.player.pos), ORANGE, 0.8))
-        # Enemies.
-        new_enemies: List[Enemy] = []
-        new_mines: List[Mine] = []
-        for enemy in self.enemies:
-            old_charge = enemy.charge_time
-            shot, summons, mines = enemy.update(dt, self.enemy_target(enemy), self.hostile_damage_scale(), self.hostile_lead())
-            if enemy.boss and enemy.charge_time > old_charge:
-                self.play_sound("boss_charge", enemy.pos)
-            if shot:
-                self.projectiles.append(shot)
-                self.play_sound(WEAPON_SOUNDS.get(shot.weapon_id, "laser"), shot.pos)
-            new_enemies.extend(self.scale_hostile(s) for s in summons[:max(0, 24-len(self.enemies)-len(new_enemies))])
-            new_mines.extend(mines)
-        self.enemies.extend(new_enemies)
-        self.mines.extend(new_mines)
-        self.update_elites(dt)
-        self.update_operation(dt)
-        # Mines.
-        for mine in self.mines:
-            mine.update(dt)
-            if mine.armed <= 0 and self.player.pos.distance_to(mine.pos) < mine.radius:
-                actual = self.take_hostile_damage(mine.damage)
-                if actual: self.floaters.append(FloatingText(f"-{int(actual)}", Vec2(self.player.pos), RED, 1.0))
-                mine.life = 0
-        self.mines = [m for m in self.mines if m.life > 0]
-        # Projectiles.
-        for proj in self.projectiles:
-            proj.update(dt)
-            if proj.owner == "player":
-                for enemy in self.enemies:
-                    if enemy.alive and proj.pos.distance_to(enemy.pos) < enemy.radius + proj.radius:
-                        enemy.take_damage(proj.damage)
-                        self.fx.impact(proj.pos, proj.color, 1.4 if proj.weapon_id in ("railgun", "void_lance", "missile_rack") else 1.0)
-                        self.play_sound("impact", enemy.pos)
-                        self.floaters.append(FloatingText(str(int(proj.damage * enemy.damage_taken())), Vec2(enemy.pos), YELLOW if proj.weapon_id in ("railgun", "void_lance") else WHITE, 0.75))
-                        if proj.pierce > 0:
-                            proj.pierce -= 1
-                        else:
-                            proj.life = 0
-                        break
-            else:
-                if proj.pos.distance_to(self.player.pos) < 34 + proj.radius:
-                    actual = self.take_hostile_damage(proj.damage)
-                    self.fx.impact(proj.pos, (90, 190, 255) if self.player.shield > 0 else proj.color)
-                    if actual: self.floaters.append(FloatingText(f"-{int(actual)}", Vec2(self.player.pos), RED, 0.8))
-                    proj.life = 0
-        self.projectiles = [p for p in self.projectiles if p.life > 0 and -100 <= p.pos.x <= WORLD_W + 100 and -100 <= p.pos.y <= WORLD_H + 100]
-        self.update_wingmen(dt)
-        # Enemy death.
-        dead = [e for e in self.enemies if not e.alive]
-        for e in dead:
-            self.fx.explosion(e.pos, e.radius * (1.4 if e.boss else 1.0), engine_color(e.kind))
-            self.play_sound("explosion", e.pos)
-            self.spawn_salvage_wreck(e)
-            self.spawn_loot_bundle(e.pos, e.loot_table, self.systems[self.current_system].difficulty,
-                                   2 if e.boss else ELITE_LOOT_BONUS if e.elite else 0)
-            self.elite_destroyed(e)
-            self.player.score += e.score
-            self.floaters.append(FloatingText(f"+{e.score}", Vec2(e.pos), GREEN, 1.2))
-            self.progress_missions("kill", e.kind, 1, self.systems[self.current_system].system_id)
-            self.ease_unrest(1)
-            self.unlock_blueprint_from_boss(e.kind)
-            self.expedition_enemy_defeated(e)
-            self.operation_enemy_defeated(e)
-            self.record_stat("kills", check=False)
-            if e.boss:
-                self.record_stat("bosses", check=False)
-        if dead:
-            self.check_achievements()
-        self.enemies = [e for e in self.enemies if e.alive]
-        if self.player.hull <= 0:
-            self.begin_destruction()
-            return
-        self.update_special_contracts(dt)
-        self.update_offensive(dt)
-        self.update_industry(dt, firing=firing)
-        # Loot pickup.
-        magnet = self.player.has_module_trait("magnet")
-        for item in self.loot:
-            item.update(dt, self.player.pos, magnet)
-            if item.pos.distance_to(self.player.pos) < 42:
-                if item.cargo_cost() == 0 or self.player.cargo_used + item.cargo_cost() <= self.player.stats["cargo_max"]:
-                    item.picked = True
-                    self.play_sound("pickup", item.pos)
-                    if item.kind == "credits":
-                        self.player.credits += item.amount
-                        self.record_stat("credits_earned", item.amount)
-                    elif item.kind.endswith("blueprint"):
-                        self.apply_blueprint(item.kind)
-                    else:
-                        self.player.inventory[item.kind] = self.player.inventory.get(item.kind, 0) + item.amount
-                    self.player.cargo_used += item.cargo_cost()
-                    self.floaters.append(FloatingText(f"+{item.amount} {resource_label(item.kind)}", Vec2(item.pos), item.color(), 0.9))
-                else:
-                    self.notify("Cargo hold full. Return to station or research Expanded Cargo.", 2.2, RED)
-        self.loot = [l for l in self.loot if not l.picked]
-        if self.player.hull < old_health[1]:
-            self.play_sound("hull_hit")
-        elif self.player.shield < old_health[0]:
-            self.play_sound("shield_hit")
-        self.update_navigation()
-        self.play_seconds += dt
-        self.autosave_elapsed += dt
-        if self.autosave_elapsed >= self.settings["autosave_minutes"] * 60:
-            self.autosave("timed checkpoint")
-
-    def unlock_blueprint_from_boss(self, kind: str) -> None:
-        if kind == "grim_voss":
-            self.player.owned_weapons.add("railgun")
-            self.notify("Boss defeated: Railgun prototype added to your weapon inventory.", 4, YELLOW)
-        elif kind == "excavator_prime":
-            self.player.unlocked_research.add("salvage_drone")
-            self.notify("Boss defeated: Salvage Drone research unlocked.", 4, YELLOW)
-        elif kind == "hollow_prophet":
-            self.player.unlocked_research.add("phase_shield")
-            self.notify("Boss defeated: Phase Shield research unlocked.", 4, YELLOW)
-        elif kind == "warden_axiom":
-            self.player.unlocked_research.add("void_lance_research")
-            self.player.owned_weapons.add("void_lance")
-            self.notify("Final guardian defeated: Void Lance unlocked.", 5, YELLOW)
-        self.award_boss_trophy(kind)
-        if kind == "warden_axiom":
-            self.announce_new_game_plus()
-
-    def apply_blueprint(self, kind: str) -> None:
-        if kind == "reaver_blueprint": self.player.owned_weapons.add("railgun")
-        elif kind == "salvage_blueprint": self.player.unlocked_research.add("salvage_drone")
-        elif kind == "phase_blueprint": self.player.unlocked_research.add("phase_shield")
-        elif kind == "void_blueprint": self.player.owned_weapons.add("void_lance"); self.player.unlocked_research.add("void_lance_research")
-        self.notify(f"Blueprint recovered: {resource_label(kind)}", 3.5, YELLOW)
-
     # ------------------------------------------------------------------
     # Drawing
     # ------------------------------------------------------------------
-
-    def emit_engine_trail(self, dt: float) -> None:
-        speed = self.player.vel.length()
-        if speed < 40:
-            return
-        self._trail_debt = getattr(self, "_trail_debt", 0.0) + dt * (70 if self.fx.level >= 2 else 35) * min(1.0, speed / 300)
-        while self._trail_debt >= 1:
-            self._trail_debt -= 1
-            self.fx.exhaust(self.player.pos, self.player.angle, 32, PLAYER_ENGINE)
 
     def draw_station_lights(self, centre: Vec2) -> None:
         t = self.fx.time
@@ -556,9 +373,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
 
     def draw(self) -> None:
         self.prepare_renderer()
-        self.camera = self.player.pos - Vec2(WIDTH/2, HEIGHT/2)
-        self.camera.x = clamp(self.camera.x, 0, WORLD_W - WIDTH)
-        self.camera.y = clamp(self.camera.y, 0, WORLD_H - HEIGHT)
+        self.aim_camera()
         sys = self.systems[self.current_system]
         self.starfield.draw(self.screen, self.camera, sys.hazard, sys.seed)
         if self.settings["high_contrast"]:
