@@ -43,6 +43,7 @@ from offensives import empty_offensives, validate_offensives
 from sector_news import empty_news, validate_news
 from elites import ELITE_TRAITS
 from pilot_skills import empty_pilot, validate_pilot
+from long_echo import empty_operation, validate_operation
 from scan_intel import INTEL_FIELD, validate_intel_field
 from ships import Enemy, Player
 from varied_sites import SITE_FIELDS, add_varied_sites, validate_site_fields, validate_site_systems
@@ -59,7 +60,7 @@ class SaveGameMixin:
         return {
             "pois": [object_data(p) for p in self.pois],
             "player_entry": list(self.player.pos),
-            "enemies": [object_data(e) for e in self.enemies if e.alive],
+            "enemies": [object_data(e, exclude=("guarded",)) for e in self.enemies if e.alive],
             "loot": [object_data(item) for item in self.loot if not item.picked],
             "mines": [object_data(m) for m in self.mines if m.life > 0],
             "projectiles": [object_data(p) for p in self.projectiles if p.life > 0],
@@ -103,7 +104,7 @@ class SaveGameMixin:
                     template = Mine(Vec2())
                 else:
                     template = Projectile(Vec2(), Vec2(), 1.0, "player", WHITE, 1.0, 4, "pulse_laser")
-                item = restore_object(template, record)
+                item = restore_object(template, record, exclude=("guarded",))
                 if category in ("enemies", "projectiles") and item.weapon_id not in WEAPONS:
                     raise ValueError("Unknown weapon in encounter.")
                 if category == "loot" and (item.amount < 0 or item.rarity not in RARITY_COLORS):
@@ -147,6 +148,7 @@ class SaveGameMixin:
             "reputation": self.reputation,
             "loadout_presets": self.loadout_presets,
             "expedition": self.expedition,
+            "operation": self.operation,
             "hangars": self.hangars,
             "maneuver": self.maneuver_record(),
             "travel_route": self.travel_route,
@@ -295,6 +297,7 @@ class SaveGameMixin:
                 if system.system_id in decoded:
                     add_expedition_sites(system, decoded[system.system_id]["pois"], systems, POI)
         expedition = validate_expedition(data.get("expedition", empty_expedition(systems) if version < 8 else None), decoded, systems, player, exploration)
+        operation = validate_operation(data.get("operation", empty_operation() if version < 30 else None), decoded, player, expedition)
         if version < 13:
             for system in systems:
                 if system.system_id in decoded:
@@ -305,7 +308,7 @@ class SaveGameMixin:
         hangars = validate_hangars(data.get("hangars", empty_hangars(systems) if version < 9 else None), systems)
         # Normalize legacy snapshots to the new shape. Old saves cannot recover
         # encounters that their original format never stored.
-        states = {sid: {**{k: [object_data(obj) for obj in value] for k, value in state.items() if k != "player_entry"},
+        states = {sid: {**{k: [object_data(obj, exclude=("guarded",)) for obj in value] for k, value in state.items() if k != "player_entry"},
                         "player_entry": list(state["player_entry"])} for sid, state in decoded.items()}
         rng_state = random.getstate()
         if complete:
@@ -363,7 +366,7 @@ class SaveGameMixin:
         return dict(systems=systems, current_system=current, player=player, missions=missions,
                     system_states=states, entities=decoded[systems[current].system_id],
                     rng_state=rng_state, waypoint=waypoint, play_seconds=play_seconds,
-                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, first_flight=first_flight)
+                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, operation=operation, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, first_flight=first_flight)
 
     def load_game(self, path=None):
         if path is None:
@@ -406,6 +409,7 @@ class SaveGameMixin:
         self.reset_fitting_ui()
         self.reset_industry()
         self.reset_expedition_ui()
+        self.reset_operation_ui()
         self.reset_logistics_ui()
         self.reset_reputation_ui()
         self.reset_maneuvers()
@@ -461,6 +465,7 @@ class SaveGameMixin:
         self.reset_wingmen_flight()
         self.exploration = empty_exploration()
         self.expedition = empty_expedition(self.systems)
+        self.operation = empty_operation()
         self.hangars = empty_hangars(self.systems)
         self.loadout_presets = {}
         self.enemies, self.loot, self.mines, self.projectiles, self.floaters, self.pois = [], [], [], [], [], []
@@ -489,6 +494,7 @@ class SaveGameMixin:
         self.reset_fitting_ui()
         self.reset_industry()
         self.reset_expedition_ui()
+        self.reset_operation_ui()
         self.reset_logistics_ui()
         self.reset_reputation_ui()
         self.reset_maneuvers()

@@ -200,6 +200,7 @@ class Player:
 
 
 ELITE_GOLD = (255, 196, 80)
+GUARDED_DAMAGE = 0.2
 
 class Enemy:
     def __init__(self, kind: str, pos: Vec2, threat: int = 1) -> None:
@@ -231,6 +232,7 @@ class Enemy:
         self.charge_time = 0.0
         self.alive = True
         self.hit_flash = 0.0
+        self.guarded = False   # Protected by live Hush nodes (long_echo); recomputed in flight, never saved.
         self.elite = ""   # An elites.ELITE_TRAITS key for elite hostiles.
 
     def update(self, dt: float, player: Player, damage_scale=1.0, lead=0.0) -> Tuple[Optional[Projectile], List["Enemy"], List[Mine]]:
@@ -346,6 +348,7 @@ class Enemy:
 
     def take_damage(self, amount: float) -> float:
         self.hit_flash = 0.11
+        amount *= self.damage_taken()
         if self.shield > 0:
             absorbed = min(self.shield, amount)
             self.shield -= absorbed
@@ -355,6 +358,10 @@ class Enemy:
         if self.hull <= 0:
             self.alive = False
         return amount
+
+    def damage_taken(self) -> float:
+        """Share of incoming damage that gets through."""
+        return GUARDED_DAMAGE if self.guarded else 1.0
 
     def draw(self, surf: pygame.Surface, camera: Vec2, assets: Assets, font: pygame.font.Font) -> None:
         img = assets.enemies.get(self.kind)

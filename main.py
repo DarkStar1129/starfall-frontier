@@ -15,7 +15,7 @@ Flight:
   G                       Travel / sector map (jump near station or beacon)
   J                       Local contacts / waypoints
   K                       Exploration journal and blueprints
-  O                       Operation Silent Forge mission journal
+  O                       Story journal: Silent Forge, then Long Echo
   B / N / I               Approach / orbit / keep at range
   X / Z                   Stop ship / flight command options
   F                       Start / stop mining or salvaging
@@ -31,7 +31,7 @@ Flight:
 
 Station:
   R Repair, 1 Research, 2 Equipment, 3 Mission Board, 4 Shipyard, 5 Sector Map
-  6 Cargo exchange, 7 Station hangar, O Silent Forge, S Save, L Load, Esc Back/Undock
+  6 Cargo exchange, 7 Station hangar, O Story operation, S Save, L Load, Esc Back/Undock
 
 Install:
   bash setup_linux.sh
@@ -66,6 +66,7 @@ from combat import CombatMixin
 from contract_board import ContractBoardMixin, empty_board
 from contracts import ContractMixin
 from expedition import ExpeditionMixin, empty_expedition
+from long_echo import LongEchoMixin, empty_operation
 from exploration import ExplorationMixin, empty_exploration
 from fitting import FittingMixin
 from fleet import FleetMixin
@@ -128,7 +129,7 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 
 
 
-class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin, SectorNewsMixin, EliteMixin, PilotSkillsMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
+class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin, SectorNewsMixin, EliteMixin, PilotSkillsMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin, BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin, ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin, CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin, ManeuverMixin, LogisticsMixin, ExpeditionMixin, LongEchoMixin, IndustryMixin, FittingMixin, ExplorationMixin, NavigationMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)
     mission_factory = staticmethod(Mission)
@@ -190,6 +191,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
         self.reset_wingmen_flight()
         self.exploration = empty_exploration()
         self.expedition = empty_expedition(self.systems)
+        self.operation = empty_operation()
         self.hangars = empty_hangars(self.systems)
         self.loadout_presets = {}
         self.enemies: List[Enemy] = []
@@ -212,6 +214,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
         self.reset_fitting_ui()
         self.reset_industry()
         self.reset_expedition_ui()
+        self.reset_operation_ui()
         self.reset_logistics_ui()
         self.reset_reputation_ui()
         self.reset_maneuvers()
@@ -296,7 +299,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
             elif action == "Help":
                 self.toggle_help()
             elif action == "Expedition":
-                self.open_expedition()
+                self.open_story()
             elif action == "Mine / salvage":
                 self.toggle_extraction()
             elif action == "Discovery journal":
@@ -409,6 +412,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
         self.enemies.extend(new_enemies)
         self.mines.extend(new_mines)
         self.update_elites(dt)
+        self.update_operation(dt)
         # Mines.
         for mine in self.mines:
             mine.update(dt)
@@ -426,7 +430,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
                         enemy.take_damage(proj.damage)
                         self.fx.impact(proj.pos, proj.color, 1.4 if proj.weapon_id in ("railgun", "void_lance", "missile_rack") else 1.0)
                         self.play_sound("impact", enemy.pos)
-                        self.floaters.append(FloatingText(str(int(proj.damage)), Vec2(enemy.pos), YELLOW if proj.weapon_id in ("railgun", "void_lance") else WHITE, 0.75))
+                        self.floaters.append(FloatingText(str(int(proj.damage * enemy.damage_taken())), Vec2(enemy.pos), YELLOW if proj.weapon_id in ("railgun", "void_lance") else WHITE, 0.75))
                         if proj.pierce > 0:
                             proj.pierce -= 1
                         else:
@@ -455,6 +459,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
             self.ease_unrest(1)
             self.unlock_blueprint_from_boss(e.kind)
             self.expedition_enemy_defeated(e)
+            self.operation_enemy_defeated(e)
             self.record_stat("kills", check=False)
             if e.boss:
                 self.record_stat("bosses", check=False)
@@ -581,6 +586,7 @@ class Game(FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin,
             proj.draw(self.screen, self.camera, self.assets)
         for enemy in self.enemies:
             enemy.draw(self.screen, self.camera, self.assets, self.small)
+        self.draw_operation_effects()
         self.draw_freighter()
         self.draw_wingmen()
         self.draw_extraction_effects()
@@ -659,7 +665,7 @@ def main():
                 game.handle_events()
                 game.update(1 / FPS)
                 game.draw()
-            for state in ("main_menu", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "pause", "settings", "controls", "saves", "navigation", "journal", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "flight_help", "reputation", "video", "audio", "new_campaign", "gamepad", "statistics"):
+            for state in ("main_menu", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "pause", "settings", "controls", "saves", "navigation", "journal", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "flight_help", "reputation", "video", "audio", "new_campaign", "gamepad", "statistics"):
                 game.state = state
                 game.draw()
             game.open_route_planner()
@@ -673,7 +679,7 @@ def main():
             game.state = "flight"
             game.show_map = True
             game.draw()
-            print("PASS: 120 gameplay frames, 27 menu views (including exploration sites and route planner), and the tactical map rendered.")
+            print("PASS: 120 gameplay frames, 28 menu views (including exploration sites and route planner), and the tactical map rendered.")
             temporary.cleanup()
         else:
             game.run()

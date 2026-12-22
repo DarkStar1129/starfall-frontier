@@ -1,10 +1,41 @@
-# Starfall Frontier v3.47 — Pilot skills
+# Starfall Frontier v3.48 — Operation Long Echo
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.47 player’s guide](docs/Starfall_Frontier_v3.47_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.48 player’s guide](docs/Starfall_Frontier_v3.48_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Operation Long Echo
+
+A second story operation opens when Silent Forge is complete. The survey crew's
+evacuation ship, Tern, never reached a port; you go looking for her. Press **O**
+or use **Story contract** on the mission board, both of which now open whichever
+operation is current. *This section contains spoilers.*
+
+| Step | Where | What to do |
+|---|---|---|
+| Accept | Home station (Vesper-9) | Pays 300 cr |
+| 1. Follow the echo | Kharon Belt, Ebon Reach, Delta Crown | Scan a relay buoy in each, in any order |
+| 2. Build a receiver | Home station | Deliver 6 shield parts and 4 engine parts (reserved for you, like Silent Forge materials); pays 400 cr |
+| 3. Hold the array | Mara's Wake | Scan the array, power it up and stay within 450 m for 60 s while three groups attack. Leaving pauses it; progress is kept |
+| 4. Find the silence | Silent Halo | Scan the source, approach and engage |
+| 5. Break the Hush | Silent Halo | A new boss that takes only a fifth of all damage while any of its three nodes stands. It rebuilds two nodes once, at half hull. You can retreat and return |
+| 6. What the crew left | Home station | Decide what becomes of the platform's core |
+
+The decision is permanent for the campaign:
+
+| Choice | You receive |
+|---|---|
+| Open the channel | 1,000 cr, +15 standing with every faction, **Echo Lens** (utility: +65% scan range, 30% shorter scan cooldown) |
+| Keep the core | 1,000 cr, **Quiet Core** (rig: +7 shield/s, +7 energy/s) |
+| Sell the core | 4,000 cr |
+
+Each ending also gives 300 pilot XP and the new **Long echo** achievement. The
+fight is about as hard as Grim Voss or the Hollow Prophet.
+
+**Save format 30** (adds the operation): v3.47 and older cannot read it; format
+2–29 saves start with it not begun.
 
 ## Pilot skills
 
@@ -380,6 +411,7 @@ opens two tabs:
 | Trader / Merchant | Earn 25,000 credits / buy 200 units of goods |
 | Shipwright | Own four hulls at once |
 | Silent Forge | Complete Operation Silent Forge |
+| Long echo | Complete Operation Long Echo |
 | Iron will | Play an ironman campaign for an hour |
 
 ## Color-blind friendly palettes
@@ -923,7 +955,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.47 writes save format 29 and imports formats 2–29** (v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.48 writes save format 30 and imports formats 2–30** (v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -1290,7 +1322,7 @@ Hover a button or card for contextual help along the bottom.
 | J | Contact list, with discovery / resource / site / hostile / loot filters |
 | F | Start / stop mining or salvaging |
 | K | Exploration journal: records, blueprints, and rare samples |
-| O | Operation Silent Forge mission journal |
+| O | Story journal: Operation Silent Forge, then Operation Long Echo |
 | R | Set a waypoint to the station or jump beacon |
 | V / C | Waypoint to selected target / clear waypoint |
 | G | Open sector travel anywhere; depart near a station or beacon |
@@ -1301,7 +1333,7 @@ Hover a button or card for contextual help along the bottom.
 
 At the station: **R** repair, **1** research, **2** equipment, **3** missions,
 **4** shipyard, **5** travel, **6** cargo exchange, **7** station hangar, **S** save browser, **L** load browser, **K** journal
-and fabrication, **O** Silent Forge, **Esc** undock.
+and fabrication, **O** story operation, **Esc** undock.
 
 On research, mission, and shipyard lists, **1–4** select a card. In equipment and
 weapon fitting, **1–4** preview a card; choose **Apply fitting** to commit it.
@@ -1964,6 +1996,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `fleet.py` | Shipyard/build previews, cost and unlock checks, atomic assembly |
 | `fitting.py` | Hull fitting limits, rig/utility tradeoffs, stat previews, saved loadouts |
 | `logistics.py` | Station hangars, transfers, mission reservations, shared research costs, save validation |
+| `long_echo.py` | Operation Long Echo: stages, story sites, the array hold, the Hush and its nodes, the endings, screen, save validation |
 | `expedition.py` | Silent Forge objectives, rewards, mission sites, boss definition, journal, save validation |
 | `industry.py` | Mining, salvage wrecks, resource validation, extraction HUD, cargo exchange |
 | `navigation.py` | Targeting, intercept prediction, maps, waypoints, jump beacons |

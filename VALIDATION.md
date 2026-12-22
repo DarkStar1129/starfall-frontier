@@ -1,4 +1,37 @@
-# Starfall Frontier v3.47 — validation
+# Starfall Frontier v3.48 — validation
+
+## v3.48 Operation Long Echo (2026-12-22 UTC)
+
+- Compile, lint, 535 tests in 50 modules and the smoke test passed. The test
+  modules ran in four parallel processes rather than through `check.sh`.
+- Long Echo: 14 new tests (`tests/test_long_echo.py`) cover:
+  - staying locked until Silent Forge is complete, and the two story screens
+    linking to each other;
+  - acceptance, receiver delivery and each ending paying once; receiver parts
+    protected from sale;
+  - buoys needing a scan in range; the array pausing out of range, surviving a
+    reload and sending each group once;
+  - the nodes' guard, the single rebuild, retreating mid-fight, and the whole
+    boss fight won with real shots;
+  - saves at every stage, format-29 saves, and damaged records refused.
+- A separate probe carried a campaign that ended with the Quiet Core fitted
+  into New Game+: the operation restarts and the rig is not kept.
+- Difficulty, from the economy simulation's bot in the starting hull with the
+  Silent Forge kit (standard, 2 seeds, circling and slow flight). It won every
+  run without hull damage; damage taken, shields included:
+
+  | Fight | Time | Damage taken |
+  |---|---|---|
+  | Echo Array hold | 60 s | 394-599 |
+  | The Hush | 37-38 s | 219-331 |
+  | Forge Warden | 12 s | 26-77 |
+  | Grim Voss (threat 3) | 30-32 s | 409-525 |
+  | Hollow Prophet (threat 4) | 41 s | 62-369 |
+
+- The Long Echo and Silent Forge screens, station menu, mission board, array
+  and boss fight were inspected; menus at 130% text, flight mainly at 100%.
+  The guide was rebuilt (61 pages) and the new chapter checked.
+
 
 ## v3.47 pilot skills (2026-12-22 UTC)
 

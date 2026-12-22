@@ -8,6 +8,8 @@ from industry import initialize_resource
 from interface import PANEL, CARD, WHITE, DIM, CYAN, GREEN, YELLOW
 
 STORY_FIELDS = ('story_id',)
+# Site types that belong to a story, and the marker in their identity (see also long_echo.SITE_TYPES).
+STORY_TYPES = {'Forge Relay': ':forge:', 'Echo Buoy': ':echo:', 'Echo Array': ':echo:', 'Jamming Site': ':echo:'}
 KIT = {'forge_shield', 'forge_coupler'}
 TITLES = ('Contract available', 'The lost survey', 'Feed the forge', 'The broken relay',
           'Fit the breach kit', 'Trace the silent forge', 'Break the guardian', 'Bring the archive home', 'Expedition complete')
@@ -78,7 +80,8 @@ def validate_story_fields(poi, record, required=False):
     value = record.get('story_id', '')
     if not isinstance(value, str) or len(value) > 150: raise ValueError('Invalid story-site identity.')
     poi.story_id = value
-    if bool(value) != (poi.type == 'Forge Relay') or (value and (poi.resource_id or poi.discovery_id or poi.boss_kind)):
+    marker = STORY_TYPES.get(poi.type)
+    if bool(value) != bool(marker) or (value and marker not in value) or (value and (poi.resource_id or poi.discovery_id or poi.boss_kind)):
         raise ValueError('Invalid story relay.')
 
 
@@ -94,6 +97,8 @@ def validate_expedition(raw, decoded, systems, player, exploration):
     sites = {}; bosses = []
     for sid, state in decoded.items():
         for poi in state['pois']:
+            if ':echo:' in poi.story_id:
+                continue                    # Checked by long_echo.validate_operation.
             identity = poi.story_id or (poi.resource_id if ':forge:' in poi.resource_id else '')
             if identity:
                 if identity in sites or not identity.startswith(sid + ':forge:'): raise ValueError('Duplicate or misplaced expedition site.')
@@ -227,6 +232,8 @@ class ExpeditionMixin:
         self.player.recalculate_stats()
         self.autosave('Silent Forge milestone')
         self.notify('Silent Forge: ' + TITLES[self.expedition['stage']] + '.', 5, GREEN)
+        if self.expedition['stage'] == 8:
+            self.notify('The archive names a missing ship. New story: Operation Long Echo.', 7, CYAN)
         return True
 
     def scan_expedition_relay(self):
@@ -313,7 +320,10 @@ class ExpeditionMixin:
         labels = {0: 'Accept contract', 2: 'Deliver 20 ore', 3: 'Deliver salvage / build kit', 4: 'Service ship / continue', 5: 'Deploy code / fight Warden', 7: 'Submit archive / claim reward'}
         self.button((76, 604, 205, 44), 'Back', self.back)
         self.button((297, 604, 320, 44), 'Track objective', self.track_expedition, enabled=stage < 8)
-        self.button((634, 604, 564, 44), labels.get(stage, 'Objective in progress' if stage < 8 else 'Contract complete'), self.advance_expedition, enabled=stage in labels and not self.expedition_problem(), accent=True)
+        if stage == 8:
+            self.button((634, 604, 564, 44), 'Next: Operation Long Echo', self.open_operation, accent=True)
+            return
+        self.button((634, 604, 564, 44), labels.get(stage, 'Objective in progress'), self.advance_expedition, enabled=stage in labels and not self.expedition_problem(), accent=True)
 
     def draw_expedition_tracker(self):
         stage = self.expedition['stage']

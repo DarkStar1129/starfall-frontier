@@ -22,7 +22,7 @@ RED = pygame.Color(255, 127, 119)
 HELP_LAUNCH_RECT = pygame.Rect(1140, 666, 124, 38)
 HELP_PAGE_SIZE = 16
 MENU_STATES = {"main_menu", "pause", "settings", "controls", "pad_buttons", "saves", "save_rename", "save_copy", "confirm", "navigation", "flight_help",
-               "new_campaign", "new_game_plus", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "hangar", "flight_commands", "builds", "reputation", "wingmen", "offensive", "news", "pilot", "video", "video_confirm", "audio"}
+               "new_campaign", "new_game_plus", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "reputation", "wingmen", "offensive", "news", "pilot", "video", "video_confirm", "audio"}
 CATALOGS = {"research", "equipment", "weapon_select", "missions", "shipyard", "builds"}
 
 
@@ -295,6 +295,8 @@ class InterfaceMixin:
             self.open_menu(self.stats_return)
         elif self.state == "expedition":
             self.open_menu(self.expedition_return)
+        elif self.state == "operation":
+            self.open_menu(self.operation_return)
         elif self.state == "reputation":
             self.open_menu(self.reputation_return)
         elif self.state in ("wingmen", "offensive", "news"):
@@ -413,7 +415,7 @@ class InterfaceMixin:
                            pygame.K_2: lambda: self.open_menu("equipment"), pygame.K_3: lambda: self.open_menu("missions"),
                            pygame.K_4: lambda: self.open_menu("shipyard"), pygame.K_5: lambda: self.open_menu("sector"),
                            pygame.K_s: lambda: self.open_saves("save"), pygame.K_l: lambda: self.open_saves("load"),
-                           pygame.K_k: self.open_journal, pygame.K_o: self.open_expedition, pygame.K_6: lambda: self.open_menu("cargo"), pygame.K_7: self.open_hangar, pygame.K_8: self.open_reputation, pygame.K_9: self.open_wingmen, pygame.K_0: self.open_offensive, pygame.K_n: self.open_news, pygame.K_p: self.open_pilot}
+                           pygame.K_k: self.open_journal, pygame.K_o: self.open_story, pygame.K_6: lambda: self.open_menu("cargo"), pygame.K_7: self.open_hangar, pygame.K_8: self.open_reputation, pygame.K_9: self.open_wingmen, pygame.K_0: self.open_offensive, pygame.K_n: self.open_news, pygame.K_p: self.open_pilot}
                 if event.key in actions:
                     actions[event.key]()
             elif self.state in ("equipment", "weapon_select") and pygame.K_1 <= event.key <= pygame.K_4:
@@ -676,7 +678,7 @@ class InterfaceMixin:
             self.button((76+(i%2)*572, 140+(i//2)*69, 550, 59), label, action, help_text)
         self.button((76, 566, 360, 62), "Undock  [Esc]", self.back, accent=True)
         self.button((454, 566, 360, 62), "Journal / fabrication [K]", self.open_journal)
-        self.button((832, 566, 366, 62), "Silent Forge [O]", self.open_expedition)
+        self.button((832, 566, 366, 62), f"{self.story_label()} [O]", self.open_story)
 
     def catalog_items(self):
         if self.state in ("shipyard", "builds"):
@@ -736,7 +738,7 @@ class InterfaceMixin:
             for slot in range(3):
                 self.button((76+slot*378, 124, 364, 42), f"Fit into weapon slot {slot+1}", lambda i=slot: setattr(self.player, "selected_weapon", i), accent=self.player.selected_weapon==slot)
         elif self.state == "missions":
-            self.button((76, 124, 720, 42), "Story contract: Operation Silent Forge", self.open_expedition)
+            self.button((76, 124, 720, 42), f"Story contract: Operation {self.story_label()}", self.open_story)
             active = next((m for m in self.missions if m.mission_id == self.tracked_mission), None)
             self.button((814, 124, 384, 42), "Abandon tracked (-5 rep)", self.request_abandon_mission,
                         "Track an unfinished active mission, then abandon it with confirmation.",

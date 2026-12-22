@@ -130,7 +130,7 @@ def content(d):
                 ('M / J', 'Paused system map / contacts and navigation.'),
                 ('G', 'Open Travel / sector map from anywhere.'),
                 ('R / V / C', 'Waypoint home / waypoint to target / clear waypoint.'),
-                ('K / O', 'Exploration journal / Silent Forge journal.'),
+                ('K / O', 'Exploration journal / story journal (Silent Forge, then Long Echo).'),
                 ('H', 'Open or close paused flight help.'),
                 ('P or Esc', 'Pause flight; Esc backs out of menus.'),
                 ('F5 / F9', 'Quicksave / load Quicksave.'),
@@ -170,7 +170,7 @@ def content(d):
                 ('R', 'Repair hull and shields; review the displayed cost.'),
                 ('1', 'Research lab: spend materials on permanent upgrades or unlocks.'),
                 ('2', 'Equipment bay: engines, shields, utilities, rigs, and weapons.'),
-                ('3', 'Mission board: station contracts, standing missions, and Silent Forge.'),
+                ('3', 'Mission board: station contracts, standing missions, and the current story operation.'),
                 ('4', 'Shipyard: buy or board hulls; open Specialist builds.'),
                 ('5', 'Sector travel.'),
                 ('6 / 7', "Cargo exchange (this station's prices) / local station hangar."),
@@ -179,7 +179,7 @@ def content(d):
                 ('N', 'Sector news: battles, takeovers, unrest and market shortages.'),
                 ('P', 'Pilot skills: spend skill points; retrain for credits.'),
                 ('S / L', 'Save browser / load browser.'),
-                ('K / O', 'Journal and fabrication / Silent Forge.'),
+                ('K / O', 'Journal and fabrication / story operation.'),
                 ('Esc', 'Undock or go back.'),
             ], [1, 3.6]),
             ('p', 'Menus can be used with the mouse, Tab / Shift+Tab, Up / Down, and Enter. Esc cancels or returns. '
@@ -708,6 +708,7 @@ def content(d):
                 ('The Hollow Prophet', 'Phase Shield research unlock.', 'Hollow Veil (shield): +110/150 shield, +10/14 shield/s, +10/15% energy damage.'),
                 ('Warden of Axiom', 'Void Lance research and owned weapon.', 'Axiom Lattice (rig): +110/160 hull, +10/16% damage, -4% speed.'),
                 ('Forge Warden', 'Silent Forge story progress.', 'None; return home for the final contract reward.'),
+                ('The Hush', 'Long Echo story progress.', 'None; the ending you choose at home decides the reward.'),
             ], [1.3, 1.5, 2.6]),
             ('p', 'Trophies are free to fit and marked <b>Boss trophy</b> in the equipment bay. Later defeats pay a '
                   '400-credit bounty. Bosses return as <b>warlords</b>: an Overrun system can be taken over by its '
@@ -788,6 +789,30 @@ def content(d):
             ('note', 'The archive occupies no cargo space and survives ship loss. Final payment is awarded once. If a '
                      'specialist build removed your mission fittings before the relay stage, reinstall them from owned '
                      'gear rather than buying replacements.')),
+
+        chapter('Walkthrough - gameplay spoilers', 'Operation Long Echo',
+            ('p', 'Long Echo opens when Silent Forge is complete. O and the mission board then open it instead; the '
+                  'Silent Forge record stays one button away. Accept it at the Vesper-9 home station for 300 credits.'),
+            ('steps', [
+                ('Follow the echo.', 'Scan a relay buoy in Kharon Belt, Ebon Reach and Delta Crown, in any order. Track '
+                 'objective in the O journal marks the buoy once you are in its system.'),
+                ('Build a receiver.', 'Bring 6 shield parts and 4 engine parts home. They are kept back from sales and '
+                 'research while this step is active. Delivery pays 400 credits.'),
+                ('Hold the array.', "In Mara's Wake, scan the array, approach it and choose Power up the array. Stay "
+                 'inside the marked circle (450 m) for 60 seconds. Groups of hostiles arrive at the start and '
+                 'after 20 and 40 seconds of listening. Leaving the circle pauses the count without losing it.'),
+                ('Break the Hush.', 'In Silent Halo, scan the source, approach and engage. While any node stands, the '
+                 'Hush takes a fifth of all damage: follow the beams and destroy the nodes first. At half hull it '
+                 'rebuilds two nodes, once. You can retreat to repair; the fight stays as you left it.'),
+                ('Decide.', 'Return to Vesper-9, open O and choose an ending. It cannot be changed later.')]),
+            ('table', ['Ending', 'Reward'], [
+                ('Open the channel', '1,000 credits, +15 standing with every faction, and the Echo Lens (utility): +65% '
+                 'scan range, 30% shorter scan cooldown.'),
+                ('Keep the core', '1,000 credits and the Quiet Core (rig): +7 shield and +7 energy a second.'),
+                ('Sell the core', '4,000 credits.'),
+            ], [1.2, 3.6]),
+            ('note', 'Every ending also gives 300 pilot XP and the Long echo achievement. Expect a fight about as hard as '
+                     'Grim Voss or the Hollow Prophet: repair, and consider bringing wingmen.')),
 
         chapter('Civilian reputation', 'Faction standing and rewards',
             ('p', 'Open station Faction reputation [8] or Pause &gt; Faction reputation. The three civilian groups run '
@@ -1108,7 +1133,7 @@ def content(d):
                 ('Establish income', 'Fit miner and salvager. Work finite local resources. Store parts; sell surplus where the price is best. Keep a travel reserve.'),
                 ('Build capability', 'Choose cargo, shield, energy, or scanner improvements for your activity. Preview a specialist hull before buying.'),
                 ('Explore farther', 'Scan sites before engaging, take station contracts, fabricate discovery gear, and compare a return route.'),
-                ('Complete challenges', 'Finish Silent Forge, claim faction gear, and prepare for higher-threat bosses.'),
+                ('Complete challenges', 'Finish Silent Forge and Long Echo, claim faction gear, and prepare for higher-threat bosses.'),
             ], [1.3, 3.5]),
             ('p', '<b>Before undocking:</b> correct hull and fitted tools; usable power/CPU; enough free cargo; mission '
                   'materials protected; ship serviced; destination and return funds checked; recent save.'),
