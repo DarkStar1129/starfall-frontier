@@ -1,4 +1,4 @@
-"""Builds the specialist hostiles' sprites (hostile_roles.py) by recoloring ships already in assets/ships.
+"""Builds the specialist hostiles' sprites (hostile_roles.py) and your outpost's by recoloring art already in assets.
 
     python tools/make_hostile_art.py
 """
@@ -43,6 +43,10 @@ def main():
         sprite.blit(recolor(small, *colors), small.get_rect(center=(75, 75)))
         pygame.image.save(sprite, ROOT / 'enemies' / f'{name}.png')
         print('Wrote', name)
+    station = pygame.image.load(ROOT / 'environment' / 'station.png').convert_alpha()
+    station = pygame.transform.smoothscale(station, (200, 200))
+    pygame.image.save(recolor(station, (150, 168, 190), (255, 205, 110), 2.1), ROOT / 'environment' / 'outpost.png')
+    print('Wrote outpost')
 
 
 if __name__ == '__main__':

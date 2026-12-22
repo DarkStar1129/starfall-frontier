@@ -1,10 +1,41 @@
-# Starfall Frontier v3.52 — Specialist hostiles
+# Starfall Frontier v3.53 — Your outpost
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.52 player’s guide](docs/Starfall_Frontier_v3.52_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.53 player’s guide](docs/Starfall_Frontier_v3.53_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Your outpost
+
+Build one base of your own in a system without a station: Ebon Reach, Axiom
+Gate, Kestrel Drift, Mara's Wake, Black-6 or Silent Halo.
+
+- **Build:** fly to the system with 4,000 credits, 80 ore and 60 scrap aboard,
+  then open Travel [G] > Outpost > Build outpost here. It appears a short flight
+  from the jump beacon.
+- **Use:** fly up to it and press Interact [E] to store materials, repair your
+  ship with scrap (4 hull each), and save. It also shelters you from radiation.
+- **Upgrade:** each module has three levels. Level 2 costs twice as much as level
+  1, and level 3 three times as much.
+
+| Module | Each level | Level 1 cost |
+|---|---|---|
+| Storage | Holds 400, 800, then 1,600 units (200 without it) | 800 credits, 30 scrap |
+| Refinery | Turns 10 stored ore into 6 parts of your choice on every jump | 1,500 credits, 40 ore, 8 engine parts |
+| Turrets | One more turret, firing at hostiles within 900 m | 1,200 credits, 30 scrap, 8 weapon parts |
+| Plating | +400 hull (800 without it) | 1,000 credits, 40 ore, 8 shield parts |
+
+- **Defend:** raiders head for it about every 9–13 jumps. You have 3 jumps to get
+  there; they attack 6 seconds after you arrive. Beating them pays 120 credits
+  plus 80 per difficulty step.
+- If you miss a raid or leave during one, the turrets decide it: they hold 35%,
+  60% or 80% of the time at levels 1, 2 and 3. A held raid costs 20% of the hull.
+  A lost one costs 50% of the hull and a fifth of the stock.
+- At zero hull the outpost is offline: no turrets, refinery or new raids until you
+  repair it with scrap (10 hull each). It is never destroyed and keeps its modules.
+- Dismantling an empty outpost returns 2,000 credits, so you can build elsewhere.
+  New Game+ starts without one.
 
 ## Specialist hostiles
 
@@ -1053,7 +1084,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.52 writes save format 32 and imports formats 2–31** (v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.53 writes save format 33 and imports formats 2–32** (v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -2063,6 +2094,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `save_manager.py` | Save / Load > Manage: slot names, copying saves into manual slots, deleting saves |
 | `new_game_plus.py` | New Game+: unlock, the carry-over screen, starting the next cycle and its hostile and pay scaling |
 | `offensives.py` | Faction offensives: starting them at contested stations, picking a side, the waves, rewards, the deadline and the Battle screen |
+| `outpost.py` | Your outpost: building, storage, modules, refining, raids, turrets and its screen |
 | `hostile_roles.py` | Specialist hostiles: where they appear, cloaks, repairs, energy drain and beams |
 | `tools/make_hostile_art.py` | Builds the specialists' sprites from existing ship art |
 | `hazards.py` | System hazards: asteroid rocks, nebula stealth, radiation waves, signal pulses, their warnings and drawing |

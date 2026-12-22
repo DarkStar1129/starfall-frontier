@@ -25,6 +25,7 @@ class Assets:
                               else pygame.transform.smoothscale(image, (64, 64))
                               for sid, image in self.ships.items()}
         self.enemies = {eid: safe_load(os.path.join(ASSET_DIR, "enemies", data["sprite"]), (98 if data.get("boss") else 68, 98 if data.get("boss") else 68), RED) for eid, data in ENEMY_STATS.items()}
+        self.outpost = safe_load(os.path.join(ASSET_DIR, "environment", "outpost.png"), (150, 150), CYAN)
         self.station = safe_load(os.path.join(ASSET_DIR, "environment", "station.png"), (190, 190), CYAN)
         self.asteroid = safe_load(os.path.join(ASSET_DIR, "environment", "asteroid.png"), (82, 82), (135, 120, 105))
         self.rocks = {r: safe_load(os.path.join(ASSET_DIR, "environment", "asteroid.png"), (round(r * ROCK_SPRITE),) * 2, (135, 120, 105)) for r in ROCK_SIZES}

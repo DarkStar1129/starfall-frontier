@@ -154,9 +154,11 @@ class HazardsMixin:
         return NEBULA_NOTICE
 
     def expected_here(self):
-        """Battle waves and escort ambushes come for you, so a nebula does not hide you from them."""
+        """Battle waves, raiders and escort ambushes come for you, so a nebula does not hide you from them."""
         record = self.offensive()
         if record and record['wave_active'] and record['station'] == self.systems[self.current_system].system_id:
+            return True
+        if self.raid_active():
             return True
         _, terms = self.active_freighter()
         return terms is not None and terms['state'] == 'moving'
@@ -179,7 +181,12 @@ class HazardsMixin:
         return 'wave', WAVE_CALM + WAVE_WARNING + WAVE_LENGTH - at
 
     def sheltered(self, pos=None):
-        return self.systems[self.current_system].has_station and self.station_pos.distance_to(pos or self.player.pos) <= SHELTER
+        return any(s.distance_to(pos or self.player.pos) <= SHELTER for s in self.shelters())
+
+    def shelters(self):
+        """The station, and your outpost if it is here."""
+        post = self.outpost_here()
+        return ([self.station_pos] if self.systems[self.current_system].has_station else []) + ([Vec2(post['pos'])] if post else [])
 
     def update_radiation(self, before, dt):
         from game_data import ORANGE
@@ -240,7 +247,7 @@ class HazardsMixin:
             return []
         if self.rock_field is None:
             from game_data import WORLD_H, WORLD_W
-            clear = [(Vec2(WORLD_W / 2, WORLD_H / 2), 420), *((poi.pos, 150) for poi in self.pois)]
+            clear = [(Vec2(WORLD_W / 2, WORLD_H / 2), 420), *((poi.pos, 150) for poi in self.pois), *((s, 300) for s in self.shelters())]
             self.rock_field = place_rocks(self.systems[self.current_system], clear)
         near = [r for r in self.rock_field if r.base.distance_to(self.player.pos) <= ROCK_ACTIVE]
         for rock in near:
@@ -300,8 +307,8 @@ class HazardsMixin:
             veil = pygame.Surface((1280, 720), pygame.SRCALPHA)
             veil.fill((150, 190, 40, 26))
             self.screen.blit(veil, (0, 0))
-            if self.systems[self.current_system].has_station:
-                draw.circle(self.screen, (150, 190, 40), self.station_pos - self.camera, SHELTER, 2)
+            for shelter in self.shelters():
+                draw.circle(self.screen, (150, 190, 40), shelter - self.camera, SHELTER, 2)
         elif hazard == 'Ancient Signal' and self.hazard_time > PULSE_EVERY and self.hazard_time % PULSE_EVERY < .9:
             draw.circle(self.screen, TEAL, self.player.pos - self.camera, int(self.hazard_time % PULSE_EVERY / .9 * 760) + 1, 3)
 
@@ -314,7 +321,7 @@ class HazardsMixin:
         if hazard == 'Radiation':
             phase, left = self.wave_phase()
             if phase != 'calm' and self.sheltered():
-                return 'Radiation: sheltered by the station', GREEN
+                return 'Radiation: you are sheltered', GREEN
             if phase == 'warning':
                 return f'Radiation wave in {math.ceil(left)} s', YELLOW
             if phase == 'wave':

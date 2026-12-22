@@ -138,14 +138,21 @@ class FlightHudMixin:
                 draw.polygon(self.screen,CYAN,[marker+d*20,marker-d*4+side*6,marker-d*4-side*6])
             closing=self.player.vel.dot(delta.normalize()) if delta.length_squared()>1 else 0
             eta=f' / {math.ceil(delta.length()/closing)}s' if closing>5 else ''
-            self.text(f'{self.waypoint["label"]} / {int(delta.length())} m'+eta,274,78,650,CYAN,self.small)
+            raid=self.raid_active()
+            self.text(self.outpost_line() if raid else f'{self.waypoint["label"]} / {int(delta.length())} m'+eta,274,78,650,RED if raid else CYAN,self.small)
+        elif self.raid_active():
+            self.text(self.outpost_line(),274,78,650,RED,self.small)
         else:
             poi,station=self.nearest_interactable()
             interact=pygame.key.name(self.settings['bindings']['Interact']).upper()
             if station or self.near_beacon():
                 self.text(f'[{interact}] '+('Dock' if station else 'Jump beacon')+f' | [{travel}] Travel to another system',274,78,650,GREEN,self.small)
+            elif self.near_outpost():
+                self.text(f'[{interact}] Open your outpost',274,78,650,GREEN,self.small)
             elif poi:
                 self.text(f'[{interact}] Interact: '+(poi.name if poi.discovered else 'unidentified signal'),274,78,650,GREEN,self.small)
+            elif self.outpost_line():
+                self.text(self.outpost_line(),274,78,650,YELLOW,self.small)
             elif self.offensive_line():
                 self.text(self.offensive_line(),274,78,650,ORANGE,self.small)
             else:

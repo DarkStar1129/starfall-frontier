@@ -1,3 +1,17 @@
+# v3.53 — your outpost
+
+Save format 33. Older saves load, without an outpost; v3.52 cannot open saves
+made here.
+
+- Build one outpost in a system without a station, for 4,000 credits, 80 ore and
+  60 scrap: Travel > Outpost.
+- Store materials there, repair with scrap and save.
+- Add storage, a refinery that turns ore into parts, turrets and plating.
+- Raiders attack it now and then, with a warning. Losing costs hull and some
+  stock, never the outpost or its modules.
+- Player's guide: now `docs/Starfall_Frontier_v3.53_Players_Guide.pdf`, with a
+  new Your outpost chapter.
+
 # v3.52 — specialist hostiles
 
 Save format 32. Older saves load; v3.51 cannot open saves made here.

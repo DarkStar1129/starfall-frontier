@@ -191,6 +191,7 @@ class StationMixin:
         self.note_contract_jump()
         self.tick_offensive()
         self.tick_news()
+        self.tick_outpost()
         target.discovered = True
         # Reveal adjacent systems to create a sector progression feel.
         for sys in self.systems:

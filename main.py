@@ -83,6 +83,7 @@ from offensives import OffensivesMixin, empty_offensives
 from sector_news import SectorNewsMixin, empty_news
 from elites import EliteMixin
 from hazards import HazardsMixin
+from outpost import OutpostMixin
 from hostile_roles import HostileRolesMixin
 from pilot_skills import PilotSkillsMixin, empty_pilot
 from weapon_upgrades import WeaponUpgradesMixin
@@ -136,7 +137,7 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 
 class Game(
         FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin,
-        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, HazardsMixin, HostileRolesMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
+        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, HazardsMixin, HostileRolesMixin, OutpostMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
         BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin,
         ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin,
         CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin,
@@ -197,6 +198,7 @@ class Game(
         self.wingmen = empty_wingmen()
         self.offensives = empty_offensives()
         self.news = empty_news()
+        self.outpost = None
         self.pilot = empty_pilot()
         self.player.skills = self.pilot['skills']
         self.elite_calm = {}
@@ -347,6 +349,8 @@ class Game(
                 self.wingmen_docked()
                 self.autosave("docked at station")
                 self.notify("Docked at station. Repair, research, fit modules, accept missions, or jump systems.", 3.5, CYAN)
+            elif self.near_outpost():
+                self.open_outpost()
             elif poi:
                 self.activate_poi(poi)
             else:
@@ -391,6 +395,7 @@ class Game(
             self.screen.blit(label, (int(screen.x - label.get_width()/2), int(screen.y + 105)))
         self.draw_jump_beacon()
         self.draw_rocks()
+        self.draw_outpost()
         # POIs and objects
         selected = self.selected_contact()
         nearest, _ = self.nearest_interactable()
@@ -490,7 +495,7 @@ def main():
                 game.handle_events()
                 game.update(1 / FPS)
                 game.draw()
-            for state in ("main_menu", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "pause", "settings", "controls", "saves", "navigation", "journal", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "flight_help", "reputation", "video", "audio", "new_campaign", "gamepad", "statistics", "accessibility", "weapon_upgrades"):
+            for state in ("main_menu", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "pause", "settings", "controls", "saves", "navigation", "journal", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "flight_help", "reputation", "video", "audio", "new_campaign", "gamepad", "statistics", "accessibility", "weapon_upgrades", "outpost"):
                 game.state = state
                 game.draw()
             game.open_route_planner()
@@ -504,7 +509,7 @@ def main():
             game.state = "flight"
             game.show_map = True
             game.draw()
-            print("PASS: 120 gameplay frames, 30 menu views (including exploration sites and route planner), and the tactical map rendered.")
+            print("PASS: 120 gameplay frames, 31 menu views (including exploration sites and route planner), and the tactical map rendered.")
             temporary.cleanup()
         else:
             game.run()
