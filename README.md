@@ -1,10 +1,36 @@
-# Starfall Frontier v3.55 — Smarter wingmen
+# Starfall Frontier v3.56 — Combat log
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.55 player’s guide](docs/Starfall_Frontier_v3.55_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.56 player’s guide](docs/Starfall_Frontier_v3.56_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Combat log
+
+**Pause > Statistics / achievements** has two new tabs.
+
+**Weapons and ships** adds up the whole campaign:
+
+| Table | Shows |
+|---|---|
+| Your weapons | Shots, share that hit, damage dealt and kills for each weapon |
+| Your ships | Time flown, damage dealt and taken, kills and losses for each hull (the six flown longest) |
+| What hurts you | The five hostiles or dangers that did the most damage, and how many ships they cost you |
+| Your wing | Damage dealt and taken, kills and times downed for each wingman, plus your outpost's turrets |
+
+**Combat log** lists your last 24 fights: where, how long ago, how long it lasted,
+damage dealt and taken, what hurt you most, and what was destroyed. A fight ends
+after 3 seconds without damage once no hostile is within 1,400 m, or 8 seconds if
+one is. Docking, jumping or losing your ship also ends it.
+
+- Damage is what the target really lost, so a heavy shot into a nearly dead ship
+  counts only what was left.
+- When your ship is destroyed, the recovery screen says what finished it.
+- The figures are saved with the campaign (**save format 35**). Older saves load
+  with an empty log, and v3.55 cannot open saves made here.
+- A fight still going when you save is not listed, but its damage and kills are
+  counted. New Game+ starts a fresh log.
 
 ## Smarter wingmen
 
@@ -575,7 +601,8 @@ they were posted with.
 ## Statistics and achievements
 
 **Pause > Statistics / achievements** (or **Achievements** on the main menu)
-opens two tabs:
+opens the statistics screen. Its *Weapons and ships* and *Combat log* tabs are
+described under [Combat log](#combat-log); the other two are:
 
 - **Campaign statistics**: time played, score, hostiles and bosses destroyed,
   ships lost, contracts claimed (and how many were escorts, rushes or strikes),
@@ -1144,7 +1171,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.55 writes save format 34 and imports formats 2–33** (v3.54 wrote 34 too; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.56 writes save format 35 and imports formats 2–34** (v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -2163,6 +2190,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `pilot_skills.py` | Pilot skills: experience, levels, the eight skills and their stat bonuses, retraining and the Pilot screen |
 | `elites.py` | Elite hostiles: the chance of one appearing, the traits, regeneration, volatile blasts and bounties |
 | `sector_news.py` | Sector news: the station news feed, market shortages and their prices, and the news screen |
+| `combat_log.py` | Combat log: weapon, ship, wingman and damage figures, recent fights and their two screens |
 | `wingmen.py` | Hired wingmen: station rosters, hiring and wages, orders, flight, ranks, repairs and the Wingmen screen |
 | `wing_tactics.py` | How wingmen decide: targets, falling back, guarding, steering around rocks, aiming, fetching loot |
 | `territory.py` | Faction territory: station owners and holds, contract and unrest shifts, takeovers, contested prices and the owner's extra contract |

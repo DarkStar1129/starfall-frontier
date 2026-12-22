@@ -113,6 +113,7 @@ class EliteMixin:
             self.fx.explosion(enemy.pos, BLAST_RADIUS * 0.45, (255, 150, 70))
             if self.player.hull > 0 and self.player.pos.distance_to(enemy.pos) <= BLAST_RADIUS:
                 actual = self.take_hostile_damage(BLAST_DAMAGE)
+                self.log_hurt('blast', actual)
                 if actual:
                     self.floaters.append(FloatingText(f'-{int(actual)}', self.player.pos.copy(), RED, 1.0))
         bounty = elite_bounty(difficulty)

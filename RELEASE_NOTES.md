@@ -1,3 +1,17 @@
+# v3.56 — combat log
+
+Save format 35. Older saves load with an empty log; v3.55 cannot open saves made
+here.
+
+- Two new tabs in Pause > Statistics / achievements.
+- Weapons and ships: accuracy, damage and kills for each weapon, how each hull and
+  wingman does, and what hurts you most.
+- Combat log: your last 24 fights, with damage dealt and taken and what was
+  destroyed.
+- The recovery screen says what finished your ship.
+- Player's guide: now `docs/Starfall_Frontier_v3.56_Players_Guide.pdf`, with a new
+  Combat log chapter.
+
 # v3.55 — smarter wingmen
 
 Saves are unchanged (format 34).

@@ -398,7 +398,7 @@ class Enemy:
         spd = self.projectile_speed()
         life = data["range"] / max(1, spd)
         radius = 6 if self.weapon_id in ("missile_rack", "plasma_launcher") else 4
-        return Projectile(self.pos + aim * (self.radius + 6), aim * spd, dmg, "enemy", data["color"], life, radius, self.weapon_id)
+        return Projectile(self.pos + aim * (self.radius + 6), aim * spd, dmg, "enemy", data["color"], life, radius, self.weapon_id, source=self.kind)
 
     def take_damage(self, amount: float, heading: Optional[Vec2] = None) -> float:
         """`heading` is the direction the shot flies in, for ships that block shots from the front."""

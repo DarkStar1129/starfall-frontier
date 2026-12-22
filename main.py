@@ -84,6 +84,7 @@ from sector_news import SectorNewsMixin, empty_news
 from elites import EliteMixin
 from hazards import HazardsMixin
 from outpost import OutpostMixin
+from combat_log import CombatLogMixin
 from wing_tactics import WingTacticsMixin
 from faction_stories import FactionStoriesMixin, empty_stories
 from hostile_roles import HostileRolesMixin
@@ -139,7 +140,7 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 
 class Game(
         FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin,
-        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, HazardsMixin, HostileRolesMixin, OutpostMixin, WingTacticsMixin, FactionStoriesMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
+        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, HazardsMixin, HostileRolesMixin, OutpostMixin, CombatLogMixin, WingTacticsMixin, FactionStoriesMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
         BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin,
         ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin,
         CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin,
@@ -240,6 +241,7 @@ class Game(
         self.defeat_active = False
         self.setup_gamepad()
         self.setup_achievements()
+        self.setup_combat_log()
         self.distance_carry = 0.0
         from palette import apply_palette
         apply_palette(self.settings["color_palette"])
@@ -348,6 +350,7 @@ class Game(
                 self.stop_extraction()
                 self.cancel_maneuver()
                 self.docked = True
+                self.end_fight()
                 self.player.vel = Vec2()
                 self.refresh_contract_board()
                 self.wingmen_docked()

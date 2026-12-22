@@ -1,4 +1,19 @@
-# Starfall Frontier v3.55 — validation
+# Starfall Frontier v3.56 — validation
+
+## v3.56 combat log (2026-12-22 UTC)
+
+- Compile, lint, 634 tests in 60 modules and the smoke test (32 menu views)
+  passed. The modules ran in parallel rather than through `check.sh`.
+- 12 new tests (`tests/test_combat_log.py`) cover damage, accuracy and kills,
+  piercing shots, every source of damage to your ship, fights won, broken off and
+  lost, wingmen, turrets, full tables, saving, older saves and invalid saves.
+- A save made by v3.55 loaded in v3.56 and flew on. All 12 systems have the same
+  sites and hostiles as before.
+- The log changes nothing in a fight: with the clock and random ids fixed, three
+  simulated 15-minute runs gave the same income, kills, losses and distance in v3.55
+  and v3.56. The kills it recorded matched the campaign's count (180 in all).
+- Screens inspected at 100% and 130% text.
+- Not tested: hands-on play.
 
 ## v3.55 smarter wingmen (2026-12-22 UTC)
 

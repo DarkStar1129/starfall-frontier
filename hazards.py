@@ -202,6 +202,7 @@ class HazardsMixin:
             # Hull burns once a second rather than every frame, so sounds and numbers stay readable.
             if player.shield <= 0 and math.floor(left) != math.floor(left + dt):
                 burned = player.take_damage(WAVE_HULL)
+                self.log_hurt('radiation', burned)
                 if burned:
                     self.floaters.append(FloatingText(f'radiation -{WAVE_HULL:.0f}', Vec2(player.pos), ORANGE, .8))
         for enemy in self.enemies:
@@ -285,6 +286,7 @@ class HazardsMixin:
             return
         self.crash_pause = CRASH_PAUSE
         actual = self.player.take_damage((speed - CRASH_SPEED) * CRASH_DAMAGE)
+        self.log_hurt('collision', actual)
         self.fx.impact(self.player.pos, (190, 165, 135), 1.4)
         self.play_sound('impact', self.player.pos)
         self.show_player_damage(actual, .9)

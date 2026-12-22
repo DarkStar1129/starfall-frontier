@@ -87,6 +87,10 @@ def capture(folder, save_dir):
     g.open_statistics('achievements'); save(g, folder, 'achievements', shots, crop=(48, 28, 1184, 632))
     from achievements import empty_statistics
     g.statistics = empty_statistics()
+    example_combat_stats(g)
+    g.open_statistics('combat'); save(g, folder, 'combat_stats', shots, crop=(48, 28, 1184, 550))
+    g.open_statistics('fights'); save(g, folder, 'combat_fights', shots, crop=(48, 28, 1184, 510))
+    g.setup_combat_log(); g.wingmen['pilots'] = []; g.play_seconds = 0.0
     g.open_menu('flight')
 
     # Sector travel and the equipment bay.
@@ -233,6 +237,33 @@ def capture(folder, save_dir):
     g.notifications = []
     save(g, folder, 'combat', shots)
     return shots, collect_data(g, intel_example)
+
+
+def example_combat_stats(g):
+    """A campaign's worth of figures for the Combat log chapter."""
+    from wingmen import new_pilot
+    g.wingmen['pilots'] = [new_pilot('Mara Okoye', 'gunner', 1), new_pilot('Teo Sato', 'support', 0)]
+    g.play_seconds = 14400.0
+    weapon = lambda *v: dict(zip(('shots', 'hits', 'damage', 'kills'), v))
+    hull = lambda *v: dict(zip(('seconds', 'damage', 'taken', 'kills', 'lost'), v))
+    pilot = lambda *v: dict(zip(('damage', 'taken', 'kills', 'downs'), v))
+    fight = lambda at, sec, dealt, wing, taken, system, outcome, worst, **kills: dict(
+        at=14400.0 - at, seconds=sec, dealt=dealt, wing=wing, taken=taken, system=g.systems[system].system_id,
+        outcome=outcome, worst=worst, kills=kills)
+    g.combat_stats = {
+        'weapons': {'pulse_laser': weapon(2140, 1476, 15890., 71), 'kinetic_cannon': weapon(822, 501, 11240., 48),
+                    'missile_rack': weapon(96, 71, 4310., 19)},
+        'hulls': {'rustwing': hull(5400., 9120., 3180., 44, 3), 'viper': hull(9000., 22320., 5460., 94, 2)},
+        'sources': {'raider_gunship': {'damage': 2870., 'losses': 2}, 'missile_boat': {'damage': 2115., 'losses': 2},
+                    'raider_scout': {'damage': 1640., 'losses': 0}, 'mines': {'damage': 940., 'losses': 1},
+                    'radiation': {'damage': 220., 'losses': 0}},
+        'wingmen': {'Mara Okoye': pilot(4980., 1105., 23, 1), 'Teo Sato': pilot(2210., 640., 9, 0)},
+        'turrets': {'damage': 860., 'kills': 4},
+        'fights': [fight(5200, 21., 196., 0., 34., 0, 'won', 'raider_scout', raider_scout=3),
+                   fight(3900, 48., 210., 0., 190., 3, 'lost', 'missile_boat', raider_scout=1),
+                   fight(2700, 37., 402., 120., 61., 3, 'won', 'missile_boat', missile_boat=2, raider_gunship=1),
+                   fight(1500, 29., 88., 45., 97., 5, 'left', 'sentinel_probe'),
+                   fight(640, 44., 385., 210., 52., 1, 'won', 'raider_gunship', raider_gunship=2, raider_scout=2)]}
 
 
 def collect_data(g, intel_example):

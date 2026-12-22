@@ -1152,8 +1152,21 @@ def content(d):
                 ('Mission credits', '+25% bonus when claimed, on top of Hard'),
             ], [2, 3])),
 
+        chapter('Combat log', 'What works, and what hurts',
+            ('p', 'Pause &gt; Statistics / achievements &gt; <b>Weapons and ships</b> adds up the whole campaign: how '
+                  'often each weapon hits, its damage and kills, how each hull and wingman does, and what hurts you most.'),
+            ('image', 'combat_stats', 'Weapons and ships: the same four tables in every campaign.'),
+            ('p', '<b>Combat log</b> lists your last 24 fights: where, how long, damage dealt and taken, what hurt you '
+                  'most and what was destroyed.'),
+            ('image', 'combat_fights', 'Combat log: the newest fight first.'),
+            ('p', 'Damage is what the target really lost: a heavy shot into a nearly dead ship counts only what was left. '
+                  'A fight ends when it goes quiet, when you dock or jump, or when your ship is destroyed. The '
+                  'recovery screen then says what finished it.'),
+            ('note', 'The figures belong to the campaign and are saved with it. Older saves start with an empty log, and '
+                     'New Game+ starts a fresh one.')),
+
         chapter('Statistics and achievements', 'Keep score',
-            ('p', 'Pause &gt; Statistics / achievements shows two tabs. Main menu &gt; Achievements opens the second one '
+            ('p', 'Pause &gt; Statistics / achievements shows four tabs. Main menu &gt; Achievements opens the last one '
                   'without a campaign loaded.'),
             ('p', '<b>Campaign statistics</b> count this campaign: time played, score, hostiles, elites and bosses destroyed, ships '
                   'lost, contracts claimed, credits earned, cargo sold and goods bought, ore and salvage, scans, jumps, '
