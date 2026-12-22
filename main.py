@@ -84,6 +84,7 @@ from sector_news import SectorNewsMixin, empty_news
 from elites import EliteMixin
 from hazards import HazardsMixin
 from outpost import OutpostMixin
+from faction_stories import FactionStoriesMixin, empty_stories
 from hostile_roles import HostileRolesMixin
 from pilot_skills import PilotSkillsMixin, empty_pilot
 from weapon_upgrades import WeaponUpgradesMixin
@@ -137,7 +138,7 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 
 class Game(
         FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin,
-        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, HazardsMixin, HostileRolesMixin, OutpostMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
+        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, HazardsMixin, HostileRolesMixin, OutpostMixin, FactionStoriesMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
         BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin,
         ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin,
         CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin,
@@ -199,6 +200,7 @@ class Game(
         self.offensives = empty_offensives()
         self.news = empty_news()
         self.outpost = None
+        self.faction_stories = empty_stories()
         self.pilot = empty_pilot()
         self.player.skills = self.pilot['skills']
         self.elite_calm = {}
@@ -230,6 +232,7 @@ class Game(
         self.reset_industry()
         self.reset_expedition_ui()
         self.reset_operation_ui()
+        self.reset_story_ui()
         self.reset_logistics_ui()
         self.reset_reputation_ui()
         self.reset_maneuvers()
@@ -348,6 +351,7 @@ class Game(
                 self.refresh_contract_board()
                 self.wingmen_docked()
                 self.autosave("docked at station")
+                self.tell_of_stories()
                 self.notify("Docked at station. Repair, research, fit modules, accept missions, or jump systems.", 3.5, CYAN)
             elif self.near_outpost():
                 self.open_outpost()
@@ -414,6 +418,7 @@ class Game(
             enemy.draw(self.screen, self.camera, self.assets, self.small)
         self.draw_roles()
         self.draw_operation_effects()
+        self.draw_story_effects()
         self.draw_freighter()
         self.draw_wingmen()
         self.draw_extraction_effects()
@@ -495,7 +500,7 @@ def main():
                 game.handle_events()
                 game.update(1 / FPS)
                 game.draw()
-            for state in ("main_menu", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "pause", "settings", "controls", "saves", "navigation", "journal", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "flight_help", "reputation", "video", "audio", "new_campaign", "gamepad", "statistics", "accessibility", "weapon_upgrades", "outpost"):
+            for state in ("main_menu", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "pause", "settings", "controls", "saves", "navigation", "journal", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "flight_help", "reputation", "video", "audio", "new_campaign", "gamepad", "statistics", "accessibility", "weapon_upgrades", "outpost", "faction_story"):
                 game.state = state
                 game.draw()
             game.open_route_planner()
@@ -509,7 +514,7 @@ def main():
             game.state = "flight"
             game.show_map = True
             game.draw()
-            print("PASS: 120 gameplay frames, 31 menu views (including exploration sites and route planner), and the tactical map rendered.")
+            print("PASS: 120 gameplay frames, 32 menu views (including exploration sites and route planner), and the tactical map rendered.")
             temporary.cleanup()
         else:
             game.run()

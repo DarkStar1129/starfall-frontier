@@ -100,7 +100,7 @@ class OutpostTests(unittest.TestCase):
         self.fly(.1); self.assertIsNone(record['raid']); self.assertGreater(g.player.credits, credits); self.assertGreater(record['next_raid'], g.sector_activity['jumps'] + 5)
 
     def test_raiders_shoot_the_outpost_and_can_knock_it_offline(self):
-        g = self.g; self.build(); g.player.pos += Vec2(0, 1500); record = self.start_raid(); raider = g.raiders()[0]
+        g = self.g; self.build(); g.player.pos = Vec2(150, 150); record = self.start_raid(); raider = g.raiders()[0]
         self.assertEqual(g.enemy_target(raider).pos, Vec2(record['pos'])); g.player.pos = raider.pos + Vec2(50, 0); self.assertIs(g.enemy_target(raider), g.player)
         g.player.pos = Vec2(300, 300); record['stock']['ore'] = 100
         g.projectiles = [Projectile(Vec2(record['pos']), Vec2(1, 0), 30, 'enemy', (9, 9, 9), 5, 4, 'pulse_laser')]; g.update_outpost(DT); self.assertEqual(record['hull'], HULL - 30 * ARMOUR)

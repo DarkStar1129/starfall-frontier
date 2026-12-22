@@ -2,6 +2,7 @@
 import math
 import pygame
 from rendering import draw
+from faction_stories import STORIES
 from interface import PANEL, CARD, EDGE, WHITE, DIM, CYAN, GREEN, YELLOW, RED
 from visual_fx import add_glow
 from navigation import edge_indicator
@@ -175,6 +176,9 @@ class FlightHudMixin:
         stage=self.expedition['stage']
         if self.draw_first_flight():
             pass
+        elif self.faction_stories['followed']:
+            faction=self.faction_stories['followed']
+            self.draw_objective(STORIES[faction]['title'],self.story_progress(faction))
         elif 0<stage<8:
             from expedition import TITLES
             self.draw_objective('Silent Forge / '+TITLES[stage],self.expedition_progress())

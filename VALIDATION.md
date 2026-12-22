@@ -1,4 +1,26 @@
-# Starfall Frontier v3.53 — validation
+# Starfall Frontier v3.54 — validation
+
+## v3.54 faction stories (2026-12-22 UTC)
+
+- Compile, lint, 613 tests in 58 modules and the smoke test (32 menu views)
+  passed. The modules ran in parallel rather than through `check.sh`.
+- 13 new tests (`tests/test_faction_stories.py`) play each story through, saving
+  and loading at every step, and cover both decisions, standing, defences won,
+  lost and abandoned, named ships, tracking, older and invalid saves, and drawing.
+- A save made by v3.53 loaded in v3.54 and flew on. All 12 systems have the same
+  sites and hostiles as before until a story adds its own.
+- Simulated defences, Standard, starter ship: all 12 held, with 12% to 79% of the
+  site's hull left. Left alone, the sites fell in 51 to 53 seconds.
+- Simulated fights, Standard, 4 each with the starter ship and the Bastion: Old
+  Number Four 8 of 8 won, Sister Vael 6 of 8, the Broker 4 of 8 (all lost in the
+  Bastion). The same pilot lost all 12 fights against Grim Voss, the Hush and the
+  Hollow Prophet, so these are easier than the existing bosses.
+- Simulation found two problems, both fixed: attackers in a nebula ignored the site
+  they came for, and fights began at point-blank range.
+- An outpost test from v3.53 failed at random because it placed the pilot too close
+  to the raiders. Fixed, then run 12 times.
+- Screens inspected at 100% and 130% text.
+- Not tested: hands-on play.
 
 ## v3.53 your outpost (2026-12-22 UTC)
 

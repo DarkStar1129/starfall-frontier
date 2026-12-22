@@ -48,6 +48,7 @@ class FlightLoopMixin:
         self.update_mines(dt)
         self.update_rocks(dt)
         self.update_outpost(dt)
+        self.update_stories(dt)
         self.update_projectiles(dt)
         self.update_wingmen(dt)
         self.resolve_destroyed_hostiles()
@@ -218,6 +219,7 @@ class FlightLoopMixin:
             self.unlock_blueprint_from_boss(e.kind)
             self.expedition_enemy_defeated(e)
             self.operation_enemy_defeated(e)
+            self.story_enemy_defeated(e)
             self.record_stat("kills", check=False)
             if e.boss:
                 self.record_stat("bosses", check=False)

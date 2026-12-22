@@ -1,3 +1,17 @@
+# v3.54 — faction stories
+
+Save format 34. Older saves load with the stories unstarted; v3.53 cannot open
+saves made here.
+
+- Three new stories, one for each civilian faction: The Quiet Convoy, The Ninth
+  Sample and Deep Claim. Open them from Faction reputation > Story.
+- They start at Trusted standing (20) and need Respected (50) for the last steps.
+- Each ends in a decision: back the faction for a new module and stronger
+  stations, or sell it out to a rival for more credits.
+- New achievement: Three banners.
+- Player's guide: now `docs/Starfall_Frontier_v3.54_Players_Guide.pdf`, with a
+  new Faction stories chapter.
+
 # v3.53 — your outpost
 
 Save format 33. Older saves load, without an outpost; v3.52 cannot open saves

@@ -160,7 +160,7 @@ class AchievementTests(unittest.TestCase):
         labels[f'Achievements (0/{len(ACHIEVEMENTS)})']['action']()
         self.assertTrue(self.labels()['Next page']['enabled'])
         self.g.change_page(1); self.assertEqual(self.g.achievement_page, 1)
-        self.g.change_page(5); self.assertEqual(self.g.achievement_page, 1)
+        self.g.change_page(5); self.assertEqual(self.g.achievement_page, (len(ACHIEVEMENTS) - 1) // 10)
         self.g.draw()
         self.g.back(); self.assertEqual(self.g.state, 'pause')
         # From the main menu with no campaign: achievements only.
@@ -176,7 +176,7 @@ class AchievementTests(unittest.TestCase):
         for key, (name, text, progress, goal) in ACHIEVEMENTS.items():
             self.assertTrue(name and text.endswith('.'), key)
             self.assertIsInstance(progress(self.g), int, key)
-        self.assertEqual(len(ACHIEVEMENTS), 20)
+        self.assertEqual(len(ACHIEVEMENTS), 21)
 
 
 if __name__ == '__main__':

@@ -1,10 +1,43 @@
-# Starfall Frontier v3.53 — Your outpost
+# Starfall Frontier v3.54 — Faction stories
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.53 player’s guide](docs/Starfall_Frontier_v3.53_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.54 player’s guide](docs/Starfall_Frontier_v3.54_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Faction stories
+
+Each civilian faction has a story of its own: four steps, then a decision that
+cannot be undone. Open them from **Faction reputation [8] > Story**.
+
+| Faction | Story | What it is about |
+|---|---|---|
+| Frontier Union | The Quiet Convoy | Somebody is selling the Union's convoy routes |
+| Helix Research | The Ninth Sample | A missing scientist, and a sample that nobody listed |
+| Belt Cooperative | Deep Claim | Mining drones that will not let their crew back in |
+
+- You need Trusted standing (20) to accept a story at one of the faction's
+  stations, and Respected (50) for its last two steps.
+- Steps are scans, deliveries, a one-minute defence and a fight with a named ship.
+  Each pays 400–1,300 credits and 5 standing.
+- **Defence:** attackers come at the start and after 20 and 40 seconds. If the site
+  is lost, or you leave the system, approach it again to restart.
+- **Fight:** the ship keeps its damage if you retreat. It is still there when you
+  return.
+- **Decision:** back the faction for 1,500 credits, +15 standing, +2 hold at its
+  stations and a module you cannot buy. Or sell it out for 4,000 credits and +15
+  standing with a rival, at the cost of 20 standing.
+
+| Module | Slot | Effect |
+|---|---|---|
+| Convoy Bulwark (Union) | Rig | +90 hull, +45 shield |
+| Sample Resonator (Helix) | Utility | +14% energy weapon damage, +5 energy/s |
+| Deep Claim Winch (Belt) | Utility | +25% mining and salvage rate, +90 cargo |
+
+- You can have all three stories open at once. **Track objective** chooses which one
+  shows in flight; tracking a mission or operation replaces it.
+- Finishing all three earns the new **Three banners** achievement.
 
 ## Your outpost
 
@@ -541,6 +574,7 @@ opens two tabs:
 | Shipwright | Own four hulls at once |
 | Silent Forge | Complete Operation Silent Forge |
 | Long echo | Complete Operation Long Echo |
+| Three banners | Finish the story of every faction |
 | Iron will | Play an ironman campaign for an hour |
 
 ## Color-blind friendly palettes
@@ -1084,7 +1118,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.53 writes save format 33 and imports formats 2–32** (v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.54 writes save format 34 and imports formats 2–33** (v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -2094,6 +2128,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `save_manager.py` | Save / Load > Manage: slot names, copying saves into manual slots, deleting saves |
 | `new_game_plus.py` | New Game+: unlock, the carry-over screen, starting the next cycle and its hostile and pay scaling |
 | `offensives.py` | Faction offensives: starting them at contested stations, picking a side, the waves, rewards, the deadline and the Battle screen |
+| `faction_stories.py` | Faction stories: their text, steps, sites, defences, named ships, decisions, screen and save validation |
 | `outpost.py` | Your outpost: building, storage, modules, refining, raids, turrets and its screen |
 | `hostile_roles.py` | Specialist hostiles: where they appear, cloaks, repairs, energy drain and beams |
 | `tools/make_hostile_art.py` | Builds the specialists' sprites from existing ship art |

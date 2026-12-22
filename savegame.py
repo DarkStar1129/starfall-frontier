@@ -43,6 +43,7 @@ from offensives import empty_offensives, validate_offensives
 from sector_news import empty_news, validate_news
 from elites import ELITE_TRAITS
 from hazards import SYSTEM_HAZARDS
+from faction_stories import empty_stories, validate_stories
 from outpost import validate_outpost
 from pilot_skills import empty_pilot, validate_pilot
 from weapon_upgrades import validate_upgrades
@@ -164,6 +165,7 @@ class SaveGameMixin:
             "offensives": self.offensives,
             "news": self.news,
             "outpost": self.outpost,
+            "faction_stories": self.faction_stories,
             "pilot": self.pilot,
             "trophies": self.trophies,
             "campaign": self.campaign,
@@ -366,6 +368,7 @@ class SaveGameMixin:
         offensives = validate_offensives(data.get("offensives", empty_offensives() if version < 26 else None), systems)
         # Saves older than format 27 hold no news (and their jump counter may predate any report).
         news = empty_news() if version < 27 else validate_news(data.get("news"), systems, sector_activity["jumps"])
+        stories = validate_stories(data.get("faction_stories", empty_stories() if version < 34 else None), decoded, player)
         if version >= 33 and "outpost" not in data:
             raise ValueError("Missing outpost.")
         outpost = validate_outpost(data.get("outpost") if version >= 33 else None, systems)
@@ -379,7 +382,7 @@ class SaveGameMixin:
         return dict(systems=systems, current_system=current, player=player, missions=missions,
                     system_states=states, entities=decoded[systems[current].system_id],
                     rng_state=rng_state, waypoint=waypoint, play_seconds=play_seconds,
-                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, operation=operation, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, outpost=outpost, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, first_flight=first_flight)
+                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, operation=operation, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, outpost=outpost, faction_stories=stories, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, first_flight=first_flight)
 
     def load_game(self, path=None):
         if path is None:
@@ -424,6 +427,7 @@ class SaveGameMixin:
         self.reset_industry()
         self.reset_expedition_ui()
         self.reset_operation_ui()
+        self.reset_story_ui()
         self.reset_logistics_ui()
         self.reset_reputation_ui()
         self.reset_maneuvers()
@@ -474,6 +478,7 @@ class SaveGameMixin:
         self.offensives = empty_offensives()
         self.news = empty_news()
         self.outpost = None
+        self.faction_stories = empty_stories()
         self.pilot = empty_pilot()
         self.player.skills = self.pilot['skills']
         self.wave_lull = 0.0
@@ -510,6 +515,7 @@ class SaveGameMixin:
         self.reset_industry()
         self.reset_expedition_ui()
         self.reset_operation_ui()
+        self.reset_story_ui()
         self.reset_logistics_ui()
         self.reset_reputation_ui()
         self.reset_maneuvers()

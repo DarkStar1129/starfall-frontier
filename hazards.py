@@ -154,11 +154,11 @@ class HazardsMixin:
         return NEBULA_NOTICE
 
     def expected_here(self):
-        """Battle waves, raiders and escort ambushes come for you, so a nebula does not hide you from them."""
+        """Battle waves, raiders, story hostiles and escort ambushes come for you, so a nebula does not hide you from them."""
         record = self.offensive()
         if record and record['wave_active'] and record['station'] == self.systems[self.current_system].system_id:
             return True
-        if self.raid_active():
+        if self.raid_active() or self.story_encounter():
             return True
         _, terms = self.active_freighter()
         return terms is not None and terms['state'] == 'moving'
