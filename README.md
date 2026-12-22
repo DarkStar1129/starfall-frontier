@@ -1,10 +1,38 @@
-# Starfall Frontier v3.45 — Sector news
+# Starfall Frontier v3.46 — Elite hostiles
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.45 player’s guide](docs/Starfall_Frontier_v3.45_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.46 player’s guide](docs/Starfall_Frontier_v3.46_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Elite hostiles
+
+Outside the starting systems, a hostile can now arrive as an **elite**: 5% of
+new hostiles at difficulty 2, rising 2.5% per step (12.5% at difficulty 5), and
+only one alive per system. Bosses, summoned ships and offensive waves are never
+elite.
+
+An elite has 1.5 times the hull and shields of its kind, three times the score
+and one trait, shown in its name:
+
+| Trait | Effect |
+|---|---|
+| Armored | Twice the hull, half as much shield again |
+| Swift | 40% faster and fires a third more often |
+| Deadeye | 40% more damage and 20% more range |
+| Regenerating | Repairs 3% of its hull a second after 3 s without a hit |
+| Volatile | Explodes when destroyed: 30 damage within 200 m |
+
+Elites are announced when they appear and fly with a gold ring and their name
+over them; the contacts list and target panel call them Elite. Destroying one
+pays a bounty of 120 + 80 × difficulty credits and 2 + difficulty ÷ 2 research
+data, and drops two extra pieces of loot. Campaign statistics count elites
+destroyed, and the new **Elite hunter** achievement asks for ten. In the economy
+simulation, a 30-minute bounty patrol now earns 20,790 cr/h (16,440 before).
+
+**Save format 28** (adds elites and their statistic): v3.45 and older cannot
+read it; format 2–27 saves have no elites until new hostiles appear.
 
 ## Sector news
 
@@ -857,7 +885,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.45 writes save format 27 and imports formats 2–27** (v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.46 writes save format 28 and imports formats 2–28** (v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -1867,6 +1895,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `save_manager.py` | Save / Load > Manage: slot names, copying saves into manual slots, deleting saves |
 | `new_game_plus.py` | New Game+: unlock, the carry-over screen, starting the next cycle and its hostile and pay scaling |
 | `offensives.py` | Faction offensives: starting them at contested stations, picking a side, the waves, rewards, the deadline and the Battle screen |
+| `elites.py` | Elite hostiles: the chance of one appearing, the traits, regeneration, volatile blasts and bounties |
 | `sector_news.py` | Sector news: the station news feed, market shortages and their prices, and the news screen |
 | `wingmen.py` | Hired wingmen: station rosters, hiring and wages, flight and combat AI, ranks, repairs and the Wingmen screen |
 | `territory.py` | Faction territory: station owners and holds, contract and unrest shifts, takeovers, contested prices and the owner's extra contract |

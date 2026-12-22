@@ -205,7 +205,7 @@ class OffensivesMixin:
             spot = self.station_pos + heading.rotate(rng.uniform(-40, 40)) * rng.uniform(650, 850)
             spot.x = max(60, min(WORLD_W - 60, spot.x)); spot.y = max(60, min(WORLD_H - 60, spot.y))
             kind = rng.choice(MERCENARIES)
-            self.spawn_enemy(kind, spot, max(1, system.difficulty))
+            self.spawn_enemy(kind, spot, max(1, system.difficulty), elite=False)
             self.enemies[-1].name = tag + ENEMY_STATS[kind]['name']
         record['wave_active'] = True
         self.notify(f'Battle for {system.name}: wave {record["waves_done"] + 1} of {WAVES} incoming '

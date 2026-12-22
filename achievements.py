@@ -22,7 +22,7 @@ from platform_support import write_save
 
 STAT_KEYS = ('kills', 'bosses', 'ships_lost', 'missions', 'special_missions', 'hard_missions',
              'credits_earned', 'cargo_sold', 'goods_bought', 'ore_mined', 'salvage_recovered',
-             'scans', 'jumps', 'distance')
+             'scans', 'jumps', 'distance', 'elites')
 STAT_LIMIT = 10**11
 ACHIEVEMENTS_FILE = 'achievements.json'
 PAGE_SIZE = 10
@@ -49,6 +49,7 @@ ACHIEVEMENTS = {
     'first_blood': ('First blood', 'Destroy a hostile ship.', _stat('kills'), 1),
     'ace': ('Ace', 'Destroy 100 hostile ships in one campaign.', _stat('kills'), 100),
     'boss_hunter': ('Boss hunter', 'Defeat a boss.', _stat('bosses'), 1),
+    'elite_hunter': ('Elite hunter', 'Destroy 10 elite hostiles.', _stat('elites'), 10),
     'trophy_case': ('Trophy case', 'Earn a trophy from each of the four warlords.',
                     lambda g: sum(1 for n in g.trophies.values() if n), 4),
     'contractor': ('Contractor', 'Claim 10 contracts.', _stat('missions'), 10),
@@ -164,7 +165,8 @@ class AchievementsMixin:
         return [
             ('Time played', f'{minutes // 60} h {minutes % 60:02d} min'),
             ('Score', f'{self.player.score:,}'),
-            ('Hostiles destroyed', f"{s['kills']:,}"), ('Bosses defeated', f"{s['bosses']:,}"),
+            ('Hostiles destroyed', f"{s['kills']:,}"), ('Elites destroyed', f"{s['elites']:,}"),
+            ('Bosses defeated', f"{s['bosses']:,}"),
             ('Ships lost', f"{s['ships_lost']:,}"),
             ('Contracts claimed', f"{s['missions']:,}"),
             ('Escorts, rushes, strikes', f"{s['special_missions']:,}"),

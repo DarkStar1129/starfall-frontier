@@ -41,6 +41,7 @@ from territory import initial_territory, validate_territory
 from wingmen import empty_wingmen, validate_wingmen
 from offensives import empty_offensives, validate_offensives
 from sector_news import empty_news, validate_news
+from elites import ELITE_TRAITS
 from scan_intel import INTEL_FIELD, validate_intel_field
 from ships import Enemy, Player
 from varied_sites import SITE_FIELDS, add_varied_sites, validate_site_fields, validate_site_systems
@@ -63,7 +64,7 @@ class SaveGameMixin:
             "projectiles": [object_data(p) for p in self.projectiles if p.life > 0],
         }
 
-    def decode_system(self, data, complete=True, resources_required=True, stories_required=True, sites_required=True):
+    def decode_system(self, data, complete=True, resources_required=True, stories_required=True, sites_required=True, elites_required=True):
         if not isinstance(data, dict) or not isinstance(data.get("pois"), list):
             raise ValueError("Invalid system snapshot.")
         result = {"pois": []}
@@ -93,6 +94,8 @@ class SaveGameMixin:
                     if record.get("kind") not in ENEMY_STATS:
                         raise ValueError("Unknown enemy type.")
                     template = Enemy(record["kind"], Vec2())
+                    if not elites_required:
+                        record = {"elite": "", **record}   # Saves before format 28 have no elites.
                 elif category == "loot":
                     template = Loot("scrap", 1, Vec2())
                 elif category == "mines":
@@ -104,6 +107,8 @@ class SaveGameMixin:
                     raise ValueError("Unknown weapon in encounter.")
                 if category == "loot" and (item.amount < 0 or item.rarity not in RARITY_COLORS):
                     raise ValueError("Invalid loot data.")
+                if category == "enemies" and item.elite and (item.elite not in ELITE_TRAITS or item.boss):
+                    raise ValueError("Invalid elite hostile.")
                 if category == "enemies" and (item.hull_max <= 0 or item.radius <= 0):
                     raise ValueError("Invalid enemy statistics.")
                 if category == "projectiles" and item.owner not in ("player", "enemy"):
@@ -270,7 +275,7 @@ class SaveGameMixin:
         raw_states = data.get("system_states", {})
         if not isinstance(raw_states, dict) or any(sid not in ids for sid in raw_states):
             raise ValueError("Invalid system history.")
-        decoded = {sid: self.decode_system(state, complete=complete, resources_required=version >= 7, stories_required=version >= 8, sites_required=version >= 13) for sid, state in raw_states.items()}
+        decoded = {sid: self.decode_system(state, complete=complete, resources_required=version >= 7, stories_required=version >= 8, sites_required=version >= 13, elites_required=version >= 28) for sid, state in raw_states.items()}
         if systems[current].system_id not in decoded:
             raise ValueError("The current system has no snapshot.")
         if version < 5:
@@ -337,7 +342,10 @@ class SaveGameMixin:
         sector_activity = validate_activity(data.get("sector_activity", empty_activity() if version < 16 else None), systems)
         campaign = data.get("campaign", default_campaign() if version < 20 else None)
         campaign = validate_campaign(upgrade_campaign(campaign) if version < 23 else campaign)
-        statistics = validate_statistics(data.get("statistics", empty_statistics() if version < 21 else None))
+        raw_statistics = data.get("statistics", empty_statistics() if version < 21 else None)
+        if version < 28 and isinstance(raw_statistics, dict):
+            raw_statistics = {"elites": 0, **raw_statistics}      # Elites arrived with format 28.
+        statistics = validate_statistics(raw_statistics)
         first_flight = validate_first_flight(data.get("first_flight", empty_first_flight() if version < 22 else None))
         trophies = validate_trophies(data.get("trophies", empty_trophies() if version < 19 else None), player)
         territory = validate_territory(data.get("territory", initial_territory(systems) if version < 24 else None), systems)

@@ -1,4 +1,28 @@
-# Starfall Frontier v3.45 — validation
+# Starfall Frontier v3.46 — validation
+
+## v3.46 elite hostiles (2026-12-22 UTC)
+
+- `bash check.sh`: compile, lint, 517 tests and the smoke test passed.
+- Elites: 6 new tests (`tests/test_elites.py`) cover:
+  - who becomes elite: never in difficulty-1 systems, at most one alive,
+    never a boss or an offensive wave; the stat changes for each trait; the
+    arrival notice;
+  - 400 real spawns at difficulty 3 making a plausible share of elites;
+  - Regenerating repairing only after 3 s without a hit, and Volatile
+    damaging you inside its blast radius but not outside it;
+  - the bounty, research data, extra loot, the elites statistic and Elite
+    hunter progress, with ordinary kills paying nothing extra;
+  - the contacts list and target panel, and the statistics screen;
+  - saves: a round trip with an elite, format-27 saves without elite fields
+    or the statistic, and bad, missing or boss elites refused in format 28.
+- The achievements test now expects 19 achievements.
+- Economy simulation (standard, 30 minutes, 3 seeds; main for comparison):
+  - bounty: 20,790 cr/h (main 16,440), deaths 0 on both;
+  - contracts: 35,560 cr/h (main 37,389), within the spread between seeds.
+- An elite in flight with its notice and target panel, and the statistics
+  screen, were inspected at 130% text. The guide was rebuilt (58 pages) and
+  the new chapter checked.
+
 
 ## v3.45 sector news (2026-12-20 UTC)
 

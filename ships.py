@@ -197,6 +197,9 @@ class Player:
             draw.circle(surf, CYAN, (int(centre[0]), int(centre[1])), 44, 2)
 
 
+
+ELITE_GOLD = (255, 196, 80)
+
 class Enemy:
     def __init__(self, kind: str, pos: Vec2, threat: int = 1) -> None:
         self.kind = kind
@@ -227,6 +230,7 @@ class Enemy:
         self.charge_time = 0.0
         self.alive = True
         self.hit_flash = 0.0
+        self.elite = ""   # An elites.ELITE_TRAITS key for elite hostiles.
 
     def update(self, dt: float, player: Player, damage_scale=1.0, lead=0.0) -> Tuple[Optional[Projectile], List["Enemy"], List[Mine]]:
         """Move, act and maybe fire. `lead` (0-1) is how far ahead of a moving target shots are aimed."""
@@ -377,6 +381,11 @@ class Enemy:
             shield = int(w * clamp(self.shield / self.shield_max, 0, 1))
             if shield:
                 draw.rect(surf, CYAN, (sx, sy - 7, shield, 4), border_radius=2)
+        if self.elite:
+            # Elites: a gold ring and their name, so the mark never depends on color alone.
+            draw.circle(surf, ELITE_GOLD, (int(screen.x), int(screen.y)), self.radius + 12, 2)
+            label = font.render("Elite " + self.name, True, ELITE_GOLD)
+            surf.blit(label, (int(screen.x - label.get_width()/2), sy - 25))
         if self.boss:
             label = font.render(self.name, True, YELLOW)
             surf.blit(label, (int(screen.x - label.get_width()/2), sy - 25))
