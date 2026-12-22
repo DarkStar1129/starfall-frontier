@@ -17,7 +17,7 @@ leaves.
 Orders (Wingman orders key, default 4, or Flight commands) change what the wing
 does until you jump, dock or load: Escort (the default: fight hostiles near
 you under the stance set at the station), Attack target (everyone on your
-selected hostile), Hold position (stay put and fight what comes in range) and
+selected hostile), Guard (stay with a freighter, site or outpost), Hold position (stay put and fight what comes in range) and
 Form up (stay in formation and hold fire).
 
 Saved state lives in ``self.wingmen`` (``validate_wingmen``); ships in flight,
@@ -33,6 +33,7 @@ from objects import FloatingText, Projectile
 from rendering import draw
 from reputation import FACTIONS, tier
 from utils import clamp, rotate_sprite
+from wing_tactics import GUARD_REACH
 from visual_fx import engine_glow
 
 MAX_WINGMEN = 2
@@ -44,7 +45,6 @@ RANK_FEE = (1.0, 1.8, 3.0)
 RANK_WAGE = (1.0, 1.5, 2.2)
 RECOVERY_SHARE = 0.3             # Of the current hire fee.
 STANCES = {'engage': ('Engage', 700), 'defend': ('Defend', 380)}
-COMBAT_RADIUS = 330             # Wingmen manoeuvre within this distance of you.
 LEASH = 900                      # Wingmen break off when this far from you.
 REGROUP = 1400                   # ...and jump back into formation from further.
 SHIELD_DELAY = 3.0
@@ -53,9 +53,10 @@ SUPPORT_RANGE = 450
 SALVAGE_RANGE = 450
 MAX_KILLS = 100000
 WAGE_PERIOD = 60.0               # Seconds of flight per wage payment.
-ORDERS = {'escort': 'Escort', 'attack': 'Attack target', 'hold': 'Hold position', 'form_up': 'Form up'}
+ORDERS = {'escort': 'Escort', 'attack': 'Attack target', 'guard': 'Guard', 'hold': 'Hold position', 'form_up': 'Form up'}
 ORDER_HELP = {'escort': 'Fight hostiles near you (the stance set at a station decides how near).',
               'attack': 'Everyone attacks your selected hostile, then returns to escort.',
+              'guard': 'Stay with a freighter, site or outpost within 1000 m of you and protect it.',
               'hold': 'Stay where you are now and fight whatever comes within weapon range.',
               'form_up': 'Keep formation and hold fire: slip away from a fight or save the wing.'}
 ATTACK_REACH = 1300              # How far from you the wing will chase an attack target.
@@ -66,7 +67,7 @@ ROLES = {
                    desc='Twice the firepower of other pilots.'),
     'support': dict(name='Support', faction='helix', hull_id='horizon', hull=150, shield=110, damage=5, cooldown=0.5,
                     range=560, speed=270, fee=450, wage=5,
-                    desc=f'Recharges your shields by 3 a second within {SUPPORT_RANGE} m.'),
+                    desc=f'Recharges your shields (3/s, {SUPPORT_RANGE} m), then the wing.'),
     'salvager': dict(name='Salvager', faction='belt', hull_id='mule', hull=180, shield=70, damage=5, cooldown=0.5,
                      range=540, speed=260, fee=350, wage=3,
                      desc=f'Tows loot within {SALVAGE_RANGE} m of it over to you.'),
@@ -156,6 +157,9 @@ class Wingman:
         self.cooldown = random.uniform(0.2, 0.6)
         self.time_since_hit = 99.0
         self.target = None
+        self.state = ''              # What they are doing (wing_tactics.STATE_TEXT).
+        self.falling_back = False
+        self.turn, self.turn_left = 1, random.uniform(1, 4)
 
     @property
     def hull(self):
@@ -330,6 +334,8 @@ class WingmenMixin:
             return 'No wingmen flying with you. Hire pilots at a station (Wingmen [9]).'
         if order == 'attack' and self.selected_hostile() is None:
             return 'Select a hostile first (right-click it or use Nearest hostile).'
+        if order == 'guard':
+            return self.guard_problem()
         return ''
 
     def give_wing_order(self, order, quiet=False):
@@ -345,7 +351,7 @@ class WingmenMixin:
         if order == 'hold':
             self.wing_holds = {ship.name: Vec2(ship.pos) for _, ship in self.active_wingmen()}
         if not quiet:
-            detail = f': {self.wing_attack.name}' if order == 'attack' else ''
+            detail = f': {self.wing_attack.name}' if order == 'attack' else f' {self.wing_ward()[0]}' if order == 'guard' else ''
             self.notify(f'Wing order: {ORDERS[order]}{detail}.', 2.5, CYAN)
         return True
 
@@ -354,7 +360,8 @@ class WingmenMixin:
             self.open_menu('flight')
 
     def cycle_wing_order(self):
-        """The Wingman orders key: Escort, Attack target (when a hostile is selected), Hold position, Form up."""
+        """The Wingman orders key: Escort, Attack target (when a hostile is selected), Guard (when
+        there is something to guard), Hold position, Form up."""
         order = list(ORDERS)
         start = order.index(self.wing_order)
         for step in range(1, len(order) + 1):
@@ -389,7 +396,7 @@ class WingmenMixin:
         return ships
 
     def enemy_target(self, enemy):
-        """Hostiles go after whichever is closest: you, an escorted freighter, a wingman a raided outpost or a guarded site."""
+        """Hostiles go after whichever is closest: you, an escorted freighter, a wingman, a raided outpost or a guarded site."""
         target = self.escort_target(enemy)
         best = enemy.pos.distance_to(target.pos)
         for _, ship in self.active_wingmen():
@@ -405,14 +412,18 @@ class WingmenMixin:
             return self.wing_attack
         if self.wing_order == 'hold':
             reach, centre = pilot_stats(ship.pilot)['range'], ship.pos
+        elif self.wing_order == 'guard' and self.wing_ward():
+            reach, centre = GUARD_REACH, self.wing_ward()[1]
         else:
             reach, centre = STANCES[self.wingmen['stance']][1], self.player.pos
-        hostiles = [e for e in self.enemies if e.alive and not e.cloaked and e.pos.distance_to(centre) <= reach]
-        return min(hostiles, key=lambda e: e.pos.distance_to(ship.pos), default=None)
+        return self.pick_wing_target(ship, reach, centre)
 
     def check_attack_order(self):
-        """An attack order ends when its target is destroyed, lost or too far away."""
+        """An attack order ends when its target is destroyed, lost or too far away; a guard order when there is nothing to guard."""
         from game_data import CYAN
+        if self.wing_order == 'guard' and self.guard_problem():
+            self.wing_order = 'escort'
+            self.notify(f'Wing: {"too far from it to guard" if self.wing_ward() else "nothing left to guard"}. Back to escort.', 2.5, CYAN)
         if self.wing_order != 'attack':
             return
         target = self.wing_attack
@@ -433,26 +444,13 @@ class WingmenMixin:
             pilot, stats = ship.pilot, pilot_stats(ship.pilot)
             ship.time_since_hit += dt
             ship.cooldown = max(0.0, ship.cooldown - dt)
-            hold = self.wing_holds.get(ship.name) if order == 'hold' else None
-            if order == 'hold' and hold is None:
-                hold = self.wing_holds[ship.name] = Vec2(ship.pos)
-            if hold is None and ship.pos.distance_to(self.player.pos) > REGROUP:
+            if order not in ('hold', 'guard') and ship.pos.distance_to(self.player.pos) > REGROUP:
                 ship.pos, ship.vel = self.formation_point(slot), Vec2()
             target = self.wingman_pick_target(ship) if alive else None
-            if target is not None and order == 'escort' and ship.pos.distance_to(self.player.pos) > LEASH:
+            if target is not None and order == 'escort' and ship.pos.distance_to(self.escort_ward() or self.player.pos) > LEASH:
                 target = None
             ship.target = target
-            if target is not None and order != 'hold':
-                away = ship.pos - target.pos
-                away = away.normalize() if away.length_squared() else Vec2(1, 0)
-                goal = target.pos + away.rotate(20) * stats['range'] * 0.5
-                # Escorts fight close to you rather than chase hostiles across the system.
-                if order == 'escort' and goal.distance_to(self.player.pos) > COMBAT_RADIUS:
-                    goal = self.player.pos + (goal - self.player.pos).normalize() * COMBAT_RADIUS
-            elif hold is not None:
-                goal = hold
-            else:
-                goal = self.formation_point(slot)
+            goal = self.steer_clear(ship, self.wing_goal(ship, slot, stats, target, dt))
             speed = max(stats['speed'], self.player.stats['speed'] * (1.3 if order == 'form_up' else 1.15))
             gap = goal - ship.pos
             desired = gap.normalize() * min(speed, gap.length() * 2.5) if gap.length() > 6 else Vec2()
@@ -463,6 +461,8 @@ class WingmenMixin:
             facing = (target.pos - ship.pos) if target is not None else ship.vel
             if facing.length_squared() > 1:
                 ship.angle = math.degrees(math.atan2(facing.y, facing.x))
+            if target is not None and ship.falling_back and ship.pos.distance_to(target.pos) > stats['range']:
+                ship.target = None
             if ship.time_since_hit > SHIELD_DELAY:
                 pilot['shield'] = min(stats['shield_max'], pilot['shield'] + 5 * dt)
             if target is not None and ship.cooldown <= 0 and ship.pos.distance_to(target.pos) <= stats['range']:
@@ -471,6 +471,8 @@ class WingmenMixin:
             if alive and role == 'support' and ship.pos.distance_to(self.player.pos) <= SUPPORT_RANGE:
                 self.player.shield = min(self.player.stats['shield_max'],
                                          self.player.shield + 3 * dt * RANK_POWER[rank_index(pilot['kills'])])
+            if alive and role == 'support':
+                self.mend_wing(ship, RANK_POWER[rank_index(pilot['kills'])], dt)
             if alive and role == 'salvager':
                 for item in self.loot:
                     to_player = self.player.pos - item.pos
@@ -498,10 +500,9 @@ class WingmenMixin:
                 self.notify(f'{ship.name} is disabled and limping back to the station. Dock to pay for repairs.', 5, ORANGE)
 
     def wingman_fire(self, ship, target, stats):
-        offset = target.pos - ship.pos
-        flight = offset.length() / 780
-        aim = offset + Vec2(target.vel) * flight * 0.6
-        aim = aim.normalize().rotate(random.uniform(-3, 3)) if aim.length_squared() else Vec2(1, 0)
+        aim = self.wing_aim(ship, target, stats, rank_index(ship.pilot['kills']))
+        if aim is None:
+            return
         life = stats['range'] / 780
         self.wing_shots.append([Projectile(ship.pos + aim * 30, aim * 780, stats['damage'], 'wingman', SHOT_COLOR,
                                            life, 3, 'pulse_laser'), ship.pilot])
@@ -580,9 +581,10 @@ class WingmenMixin:
                 continue
             stats = pilot_stats(pilot)
             ratio = (pilot['hull'] + pilot['shield']) / max(1, stats['hull_max'] + stats['shield_max'])
-            self.text(pilot['name'].split()[0], 26, y, 140, GREEN, self.small)
-            draw.rect(self.screen, CARD, (170, y + 9, 74, 6), border_radius=3)
-            draw.rect(self.screen, GREEN if ratio > .5 else YELLOW, (170, y + 9, int(74 * ratio), 6), border_radius=3)
+            state = self.wing_state_text(pilot['name'])
+            self.text(pilot['name'].split()[0] + (f': {state}' if state else ''), 26, y, 168, YELLOW if state == 'retreating' else GREEN, self.small)
+            draw.rect(self.screen, CARD, (200, y + 9, 44, 6), border_radius=3)
+            draw.rect(self.screen, GREEN if ratio > .5 else YELLOW, (200, y + 9, int(44 * ratio), 6), border_radius=3)
 
     def draw_wing_orders(self, y):
         """The Wingmen row of the Flight commands screen."""
@@ -594,7 +596,7 @@ class WingmenMixin:
         self.text(self.wing_order_label() if flying else 'None flying', 92, y + 38, 300, DIM, self.small)
         for i, order in enumerate(ORDERS):
             problem = self.order_problem(order)
-            self.button((330 + i * 218, y + 14, 206, 44), ORDERS[order], lambda o=order: self.order_from_menu(o),
+            self.button((330 + i * 174, y + 14, 166, 44), ORDERS[order].split(' target')[0].split(' position')[0], lambda o=order: self.order_from_menu(o),
                         problem or ORDER_HELP[order], enabled=not problem, accent=flying and self.wing_order == order)
 
     # ------------------------------------------------------------------

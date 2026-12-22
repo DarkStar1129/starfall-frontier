@@ -84,6 +84,7 @@ from sector_news import SectorNewsMixin, empty_news
 from elites import EliteMixin
 from hazards import HazardsMixin
 from outpost import OutpostMixin
+from wing_tactics import WingTacticsMixin
 from faction_stories import FactionStoriesMixin, empty_stories
 from hostile_roles import HostileRolesMixin
 from pilot_skills import PilotSkillsMixin, empty_pilot
@@ -138,7 +139,7 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 
 class Game(
         FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin,
-        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, HazardsMixin, HostileRolesMixin, OutpostMixin, FactionStoriesMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
+        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, HazardsMixin, HostileRolesMixin, OutpostMixin, WingTacticsMixin, FactionStoriesMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
         BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin,
         ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin,
         CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin,

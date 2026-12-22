@@ -1,4 +1,35 @@
-# Starfall Frontier v3.54 — validation
+# Starfall Frontier v3.55 — validation
+
+## v3.55 smarter wingmen (2026-12-22 UTC)
+
+- Compile, lint, 622 tests in 59 modules and the smoke test (32 menu views)
+  passed. The modules ran in parallel rather than through `check.sh`.
+- 9 new tests (`tests/test_wing_tactics.py`) cover target choice, falling back,
+  the Guard order, covering things under attack, rocks, getting behind a Sentinel
+  Aegis, support and salvage. The existing wingmen tests pass unchanged.
+- A save made by v3.54 loaded in v3.55 and flew on. All 12 systems have the same
+  sites and hostiles as before.
+- Simulated fights, a gunner and a support pilot beside a pilot who never shoots,
+  10 of each, rookies then aces, v3.54 to v3.55. Every fight was won in v3.55:
+
+  | Hostiles | Rookies | Aces |
+  |---|---|---|
+  | 3 scouts | 9.7 to 9.3 s | 6.4 to 6.0 s |
+  | 2 gunships | 14.8 to 13.4 s | 9.3 to 8.8 s |
+  | Missile boat, gunship, scout | 22.7 to 15.9 s | 14.1 to 10.4 s |
+  | Sentinel Aegis and probe | 43.0 to 29.0 s | 26.5 to 17.7 s |
+  | Siphoner, 2 interceptors | 23.5 to 28.7 s | 15.0 to 15.2 s |
+  | Repair Tender, 3 drones | never to 17.9 s | never to 11.7 s |
+
+- Simulated income, 14 runs of 20 minutes each, credits an hour: bounties with two
+  gunners 13,990 to 13,659 (no real change); contracts with a gunner and support
+  31,076 to 35,800. One v3.54 run got stuck losing 54 ships; without it v3.54 made
+  33,600. Ships lost in the other 13 seeds fell from 14 to 8.
+- An early Guard order let two rookies win every outpost raid and story defence
+  while the player stayed in a far corner. The order now needs you within 1,000 m,
+  and the same runs lose the site again.
+- Screens inspected at 100% and 130% text.
+- Not tested: hands-on play.
 
 ## v3.54 faction stories (2026-12-22 UTC)
 
