@@ -2,6 +2,7 @@
 import copy
 
 import pygame
+from pilot_skills import apply_skills
 from rendering import draw
 from fleet_data import HULL_ROLES, NEW_HULL_FITTING, BUILDS
 from interface import PANEL, CARD, WHITE, DIM, CYAN, GREEN, YELLOW, RED
@@ -91,7 +92,7 @@ def calculate_stats(player,ships,modules):
     for key in ('energy_damage_mult','kinetic_damage_mult','missile_damage_mult','missile_speed_mult',
                 'mining_rate_mult','salvage_rate_mult','mining_energy_mult','salvage_energy_mult','scan_cooldown_mult'):
         stats[key]=factor(key)
-    return stats
+    return apply_skills(stats,getattr(player,'skills',{}))
 
 
 def fitting_budget(player,modules,weapons):

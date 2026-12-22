@@ -42,6 +42,7 @@ from wingmen import empty_wingmen, validate_wingmen
 from offensives import empty_offensives, validate_offensives
 from sector_news import empty_news, validate_news
 from elites import ELITE_TRAITS
+from pilot_skills import empty_pilot, validate_pilot
 from scan_intel import INTEL_FIELD, validate_intel_field
 from ships import Enemy, Player
 from varied_sites import SITE_FIELDS, add_varied_sites, validate_site_fields, validate_site_systems
@@ -138,7 +139,7 @@ class SaveGameMixin:
             "reason": reason, "session_id": self.session_id, "play_seconds": self.play_seconds,
             "current_system": self.current_system, "systems": [object_data(s) for s in self.systems],
             "system_states": self.system_states, "missions": [object_data(m) for m in self.missions],
-            "player": object_data(self.player, exclude=("stats",)),
+            "player": object_data(self.player, exclude=("stats", "skills")),
             "rng_state": encode(random.getstate()), "waypoint": self.waypoint,
             "tracked_mission": self.tracked_mission, "docked": self.docked,
             "target_ref": self.target_record(),
@@ -156,6 +157,7 @@ class SaveGameMixin:
             "wingmen": self.wingmen,
             "offensives": self.offensives,
             "news": self.news,
+            "pilot": self.pilot,
             "trophies": self.trophies,
             "campaign": self.campaign,
             "statistics": self.statistics,
@@ -235,7 +237,7 @@ class SaveGameMixin:
         current = data.get("current_system", 0)
         if type(current) is not int or not 0 <= current < len(systems):
             raise ValueError("Invalid current system.")
-        player = restore_object(Player(), data.get("player"), required=complete, exclude=("stats", "recovery_timer") if version >= 6 else ("stats", "recovery_timer", "extra_utilities", "rigs"))
+        player = restore_object(Player(), data.get("player"), required=complete, exclude=("stats", "recovery_timer", "skills") if version >= 6 else ("stats", "recovery_timer", "skills", "extra_utilities", "rigs"))
         recovery = data['player'].get('recovery_timer', 0.0)
         if type(recovery) not in (int, float) or not math.isfinite(recovery) or not 0 <= recovery <= RECOVERY_SECONDS:
             raise ValueError('Invalid recovery shield timer.')
@@ -353,6 +355,7 @@ class SaveGameMixin:
         offensives = validate_offensives(data.get("offensives", empty_offensives() if version < 26 else None), systems)
         # Saves older than format 27 hold no news (and their jump counter may predate any report).
         news = empty_news() if version < 27 else validate_news(data.get("news"), systems, sector_activity["jumps"])
+        pilot = validate_pilot(data.get("pilot", empty_pilot() if version < 29 else None))
         market_stock = validate_market_stock(data.get("market_stock", empty_market_stock() if version < 17 else None), systems, sector_activity["jumps"])
         session = data.get("session_id", str(uuid.uuid4()))
         if not isinstance(session, str):
@@ -360,7 +363,7 @@ class SaveGameMixin:
         return dict(systems=systems, current_system=current, player=player, missions=missions,
                     system_states=states, entities=decoded[systems[current].system_id],
                     rng_state=rng_state, waypoint=waypoint, play_seconds=play_seconds,
-                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, trophies=trophies, campaign=campaign, statistics=statistics, first_flight=first_flight)
+                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, first_flight=first_flight)
 
     def load_game(self, path=None):
         if path is None:
@@ -393,6 +396,7 @@ class SaveGameMixin:
             setattr(self, key, value)
         for key in ("pois", "enemies", "loot", "mines", "projectiles"):
             setattr(self, key, entities[key])
+        self.link_pilot()
         self.fx.clear()
         self.reset_wingmen_flight()
         self.station_pos = Vec2(WORLD_W/2, WORLD_H/2) if self.systems[self.current_system].has_station else Vec2(-99999, -99999)
@@ -451,6 +455,8 @@ class SaveGameMixin:
         self.wingmen = empty_wingmen()
         self.offensives = empty_offensives()
         self.news = empty_news()
+        self.pilot = empty_pilot()
+        self.player.skills = self.pilot['skills']
         self.wave_lull = 0.0
         self.reset_wingmen_flight()
         self.exploration = empty_exploration()

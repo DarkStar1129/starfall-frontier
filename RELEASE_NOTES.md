@@ -1,3 +1,20 @@
+# v3.47 — pilot skills
+
+Save format 29 (adds the pilot record). v3.46 and older cannot read
+format-29 saves; format 2-28 saves start a level-1 pilot.
+
+- Experience from kills (more for elites and bosses), contracts, battles for
+  stations, discoveries, jumps, mining, salvage and cargo sales. Each level
+  needs 250 XP more than the last, up to level 25; each level after the first
+  gives a skill point.
+- Pilot [P] at stations and Pause > Pilot skills: eight skills with three
+  ranks each (gunnery, shields, hull, piloting, capacitor, scanning,
+  prospecting, hauling).
+- Skills apply to every hull, appear in fitting previews and carry into New
+  Game+. Retraining at a station costs 150 credits a rank.
+- Player's guide: now `docs/Starfall_Frontier_v3.47_Players_Guide.pdf`, with
+  a new Pilot skills chapter.
+
 # v3.46 — elite hostiles
 
 Save format 28 (adds elite hostiles and the elites-destroyed statistic).

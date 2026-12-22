@@ -93,6 +93,7 @@ class FleetMixin:
         # Replacing a fit preserves all owned gear, stock, damage, cooldowns and
         # custom presets. recalculate_stats only caps current health/energy.
         self.player = candidate
+        self.link_pilot()
         self.cancel_maneuver()
         self.stop_extraction()
         self.reset_fitting_ui(keep_fleet=True)

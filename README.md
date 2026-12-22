@@ -1,10 +1,48 @@
-# Starfall Frontier v3.46 — Elite hostiles
+# Starfall Frontier v3.47 — Pilot skills
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.46 player’s guide](docs/Starfall_Frontier_v3.46_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.47 player’s guide](docs/Starfall_Frontier_v3.47_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Pilot skills
+
+Your pilot now earns experience (XP) and levels up. Each level needs 250 XP
+more than the last (level 25 at most), and every level after the first gives a
+skill point.
+
+| Activity | XP |
+|---|---|
+| Destroy a hostile / elite / boss | 12 / +40 / +150 |
+| Claim a contract (escort, rush or strike) | 50 (+30) |
+| Win a battle for a station | 120 |
+| Record a discovery | 25 |
+| Jump to another system | 4 |
+| Mine or salvage / sell cargo | 0.5 / 0.4 a unit |
+
+Spend points from **Pilot [P]** at a station (highlighted while points are
+waiting) or **Pause > Pilot skills**. Eight skills have three ranks each:
+
+| Skill | Each rank |
+|---|---|
+| Gunnery | +4% weapon damage |
+| Shield tuning | +6% shield capacity and recharge |
+| Hull engineering | +6% hull |
+| Piloting | +4% top speed |
+| Capacitor management | +6% energy capacity and recharge |
+| Scanning | +10% scan range, 8% shorter scanner cooldown |
+| Prospecting | +10% mining and salvage rate |
+| Hauling | +8% cargo capacity |
+
+Skills apply to every hull you fly, show in fitting previews and carry into
+New Game+. Retraining at a station refunds every rank for 150 credits a rank.
+In the economy simulation an hour of play reaches about level 7 doing
+contracts, 5 hunting bounties, 4 trading and 3 mining; all 24 ranks need level
+25.
+
+**Save format 29** (adds the pilot record): v3.46 and older cannot read it;
+format 2–28 saves start a level-1 pilot.
 
 ## Elite hostiles
 
@@ -885,7 +923,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.46 writes save format 28 and imports formats 2–28** (v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.47 writes save format 29 and imports formats 2–29** (v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -1895,6 +1933,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `save_manager.py` | Save / Load > Manage: slot names, copying saves into manual slots, deleting saves |
 | `new_game_plus.py` | New Game+: unlock, the carry-over screen, starting the next cycle and its hostile and pay scaling |
 | `offensives.py` | Faction offensives: starting them at contested stations, picking a side, the waves, rewards, the deadline and the Battle screen |
+| `pilot_skills.py` | Pilot skills: experience, levels, the eight skills and their stat bonuses, retraining and the Pilot screen |
 | `elites.py` | Elite hostiles: the chance of one appearing, the traits, regeneration, volatile blasts and bounties |
 | `sector_news.py` | Sector news: the station news feed, market shortages and their prices, and the news screen |
 | `wingmen.py` | Hired wingmen: station rosters, hiring and wages, flight and combat AI, ranks, repairs and the Wingmen screen |
