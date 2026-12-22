@@ -73,7 +73,7 @@ class FlightHudMixin:
             rect=pygame.Rect(16+i*198,666,190,38)
             draw.rect(self.screen,CARD if i==self.player.selected_weapon else PANEL,rect,border_radius=6)
             draw.rect(self.screen,CYAN if i==self.player.selected_weapon else EDGE,rect,1,border_radius=6)
-            cooldown=self.player.weapon_cooldowns.get(wid,0)/max(.01,self.catalog['weapons'][wid]['cooldown']) if wid in self.catalog['weapons'] else 0
+            cooldown=self.player.weapon_cooldowns.get(wid,0)/max(.01,self.player.weapon_cooldown(wid)) if wid in self.catalog['weapons'] else 0
             ready=1-max(0,min(1,cooldown))
             draw.rect(self.screen,(95,140,255) if ready<1 else (CYAN if i==self.player.selected_weapon else (52,96,112)),(rect.x+6,rect.bottom-5,int((rect.w-12)*ready),2))
             name={'pulse_laser':'Pulse laser','kinetic_cannon':'Cannon','missile_rack':'Missiles','plasma_launcher':'Plasma','railgun':'Railgun','void_lance':'Void lance'}.get(wid,wid)

@@ -1,3 +1,18 @@
+# v3.50 — weapon upgrades
+
+Save format 31 (adds weapon upgrades). v3.49 and older cannot read format-31
+saves; format 2-30 saves start with every weapon at Mk I.
+
+- Weapon upgrades [U] at a station: raise a weapon you own to Mk V for credits,
+  weapon parts and research data. Each mark adds 5% of its base damage.
+- At Mk V, one specialty: Rapid cycling, Overpenetrator, Long barrel or Cold
+  capacitors. It can be replaced for the same price.
+- Ship fitting shows each weapon's mark, and its previews now show the damage,
+  range and cooldown you really get, including research and modules.
+- The station's Journal / fabrication button is now Journal [K].
+- Player's guide: now `docs/Starfall_Frontier_v3.50_Players_Guide.pdf`, with a
+  new Weapon upgrades chapter.
+
 # v3.49 — code cleanup (no gameplay change)
 
 The version, saves and player's guide are unchanged.

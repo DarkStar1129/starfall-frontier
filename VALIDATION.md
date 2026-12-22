@@ -1,4 +1,21 @@
-# Starfall Frontier v3.49 — validation
+# Starfall Frontier v3.50 — validation
+
+## v3.50 weapon upgrades (2026-12-22 UTC)
+
+- Compile, lint, 555 tests in 53 modules and the smoke test (30 menu views)
+  passed. The modules ran in parallel rather than through `check.sh`.
+- 9 new tests (`tests/test_weapon_upgrades.py`): costs, refusals that spend
+  nothing, each specialty's numbers, Overpenetrator hits, replacing a specialty,
+  the screen and keys, fitting and saves, older saves and bad records.
+- Screens inspected at 100% and 130% text; no new text is cut off.
+- Bounty simulation, Standard, 20 minutes, 12 runs each, with the starting
+  weapons: damage taken fell from 1,450 to 1,089 at Mk V and 1,071-1,193 with a
+  specialty; kills stayed at 76-79. Income moved between 15,700 and 19,000 cr/h
+  with no pattern, against 17,100 without upgrades.
+- The simulation was changed for these runs: arriving in a system resets the
+  random numbers, so loot repeats on every visit and between runs. The runs
+  above used fresh random numbers after each jump. The game is unchanged.
+- Not tested: upgraded weapons against bosses, and hands-on play.
 
 ## v3.49 code cleanup (2026-12-22 UTC)
 

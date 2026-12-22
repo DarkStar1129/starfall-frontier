@@ -93,6 +93,11 @@ def capture(folder, save_dir):
     g = new_game(save_dir)
     dock(g); g.open_menu('sector'); save(g, folder, 'travel', shots)
     dock(g); g.open_menu('equipment'); save(g, folder, 'equipment', shots)
+    kept = g.player.credits, dict(g.player.inventory)
+    g.player.credits = 9400; g.player.inventory.update(weapon_parts=21, research_data=26, alien_fragments=5)
+    g.player.weapon_upgrades = {'pulse_laser': {'mark': 3, 'specialty': ''}}
+    g.open_weapon_upgrades(); g.upgrade_choice = 'pulse_laser'; save(g, folder, 'upgrades', shots, crop=(48, 28, 1184, 632))
+    g.player.weapon_upgrades = {}; g.player.credits = kept[0]; g.player.inventory.clear(); g.player.inventory.update(kept[1])
 
     # Unrest on the sector map: one system left alone until Contested, another Overrun.
     u = new_game(save_dir)

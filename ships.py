@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 import random
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import pygame
 
@@ -15,6 +15,7 @@ from maneuvers import limited
 from objects import Assets, Mine, Projectile
 from rendering import draw
 from utils import clamp, normalized, rotate_sprite
+from weapon_upgrades import extra_passes, upgrade_factor, weapon_title
 from visual_fx import PLAYER_ENGINE, add_glow, engine_color, engine_glow, flashes_reduced
 
 
@@ -48,6 +49,7 @@ class Player:
         self.time_since_hit = 999.0
         self.stats: Dict[str, float] = {}
         self.skills: Dict[str, int] = {}   # Pilot skill ranks (pilot_skills); saved with the pilot, not the ship.
+        self.weapon_upgrades: Dict[str, Dict[str, Any]] = {}   # Marks and specialties (weapon_upgrades).
         self.recalculate_stats(reset=True)
 
     def recalculate_stats(self, reset: bool = False) -> None:
@@ -124,16 +126,25 @@ class Player:
         if wid == "pulse_laser" and "improved_laser" in self.unlocked_research: dmg *= 1.35
         if wid == "kinetic_cannon" and "kinetic_barrels" in self.unlocked_research: dmg *= 1.30
         if wid == "missile_rack" and "missile_guidance" in self.unlocked_research: dmg *= 1.25
-        return dmg
+        return dmg * upgrade_factor(self, wid, "damage")
 
     def projectile_speed(self, wid: str) -> float:
         spd = WEAPONS[wid]["speed"]
         if wid == "missile_rack": spd *= self.stats["missile_speed_mult"]
         if wid == "missile_rack" and "missile_guidance" in self.unlocked_research: spd *= 1.2
-        return spd
+        return spd * upgrade_factor(self, wid, "speed")
+
+    def weapon_title(self, wid: str) -> str:
+        return weapon_title(self, wid)
+
+    def weapon_cooldown(self, wid: str) -> float:
+        return WEAPONS[wid]["cooldown"] * upgrade_factor(self, wid, "cooldown")
+
+    def weapon_range(self, wid: str) -> float:
+        return WEAPONS[wid]["range"] * upgrade_factor(self, wid, "range")
 
     def weapon_energy_cost(self, wid: str) -> float:
-        return WEAPONS[wid]["energy"] * self.stats.get("weapon_energy_mult", 1.0)
+        return WEAPONS[wid]["energy"] * self.stats.get("weapon_energy_mult", 1.0) * upgrade_factor(self, wid, "energy")
 
     def can_fire(self) -> bool:
         wid = self.current_weapon()
@@ -144,15 +155,15 @@ class Player:
         wid = self.current_weapon()
         data = WEAPONS[wid]
         self.energy -= self.weapon_energy_cost(wid)
-        self.weapon_cooldowns[wid] = data["cooldown"]
+        self.weapon_cooldowns[wid] = self.weapon_cooldown(wid)
         angle_rad = math.radians(self.angle)
         direction = Vec2(math.cos(angle_rad), math.sin(angle_rad))
         spd = self.projectile_speed(wid)
-        life = data["range"] / max(1, spd)
+        life = self.weapon_range(wid) / max(1, spd)
         radius = 4
         if wid == "missile_rack": radius = 6
         if wid in ("railgun", "void_lance"): radius = 5
-        return Projectile(self.pos + direction * 44, direction * spd + self.vel * 0.25, self.weapon_damage(wid), "player", data["color"], life, radius, wid, pierce=1 if wid in ("railgun", "void_lance") else 0)
+        return Projectile(self.pos + direction * 44, direction * spd + self.vel * 0.25, self.weapon_damage(wid), "player", data["color"], life, radius, wid, pierce=1 if wid in ("railgun", "void_lance") else 0, passes=extra_passes(self, wid))
 
     def take_damage(self, amount: float) -> float:
         if self.hull <= 0:

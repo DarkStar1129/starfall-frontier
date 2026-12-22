@@ -9,6 +9,7 @@ from gamepad import layout_rows
 from achievements import ACHIEVEMENTS
 from elites import ELITE_TRAITS
 from pilot_skills import BATTLE_XP, DISCOVERY_XP, SKILLS
+from weapon_upgrades import MARK_COSTS, MARKS, SPECIALTIES, SPECIALTY_COST
 
 STARTER_MODULES = {'ion_thruster', 'civilian_shield', 'basic_scanner'}
 
@@ -178,6 +179,7 @@ def content(d):
                 ('0', 'Battle: pick a side when this station is under attack.'),
                 ('N', 'Sector news: battles, takeovers, unrest and market shortages.'),
                 ('P', 'Pilot skills: spend skill points; retrain for credits.'),
+                ('U', 'Weapon upgrades: raise a weapon to Mk V and give it a specialty.'),
                 ('S / L', 'Save browser / load browser.'),
                 ('K / O', 'Journal and fabrication / story operation.'),
                 ('Esc', 'Undock or go back.'),
@@ -670,6 +672,19 @@ def content(d):
             ('note', 'Fly back with a <b>salvage tool</b> for the wreck and a <b>mining tool</b> for the ore pod, then '
                      'extract with F as usual. Materials with fewer than 2 units to leave behind stay aboard; each '
                      'material is capped at 1,000 units. Wrecks stay in that system until you strip them.')),
+
+        chapter('Make your guns your own', 'Weapon upgrades',
+            ('p', 'Open <b>Weapon upgrades [U]</b> at a station to raise a weapon you own from Mk I to Mk V. Each mark '
+                  'adds 5% of its base damage. A Mk V weapon can then take one specialty.'),
+            ('image', 'upgrades', 'Pick a weapon on the left. Squares show its mark; the green numbers show what the next '
+                                  'mark brings.', 330),
+            ('table', ['Mark', 'Price for a common weapon'], [
+                (MARKS[mark], ', '.join(f"{n:,} {k.replace('_', ' ')}" for k, n in cost.items())) for mark, cost in MARK_COSTS.items()
+            ] + [('Specialty', ', '.join(f"{n:,} {k.replace('_', ' ')}" for k, n in SPECIALTY_COST.items()))], [1, 3.6]),
+            ('table', ['Specialty', 'Effect'], [(name, effect) for name, effect, _, _ in SPECIALTIES.values()], [1.5, 3]),
+            ('p', 'Rarer weapons cost up to 80% more credits, and good standing with the station lowers the price. '
+                  'Replacing a specialty costs the full price again. Upgrades work on every hull, but New Game+ starts '
+                  'with new weapons.')),
 
         chapter('Grow as a pilot', 'Pilot skills',
             ('p', 'You earn experience (XP) as you play. Each pilot level needs 250 XP more than the last, and every '

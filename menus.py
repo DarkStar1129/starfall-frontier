@@ -89,9 +89,10 @@ class MenusMixin:
                     "Battles, takeovers, unrest and market shortages across the frontier.")]
         for i, (label, action, help_text) in enumerate(entries):
             self.button((76+(i%2)*572, 140+(i//2)*69, 550, 59), label, action, help_text)
-        self.button((76, 566, 360, 62), "Undock  [Esc]", self.back, accent=True)
-        self.button((454, 566, 360, 62), "Journal / fabrication [K]", self.open_journal)
-        self.button((832, 566, 366, 62), f"{self.story_label()} [O]", self.open_story)
+        self.button((76, 566, 216, 62), "Undock  [Esc]", self.back, accent=True)
+        self.button((304, 566, 306, 62), "Weapon upgrades [U]", self.open_weapon_upgrades, "Raise a weapon to Mk V and give it a specialty.")
+        self.button((622, 566, 270, 62), "Journal [K]", self.open_journal, "Exploration journal, discoveries and equipment fabrication.")
+        self.button((904, 566, 294, 62), f"{self.story_label()} [O]", self.open_story)
 
     def catalog_items(self):
         if self.state in ("shipyard", "builds"):

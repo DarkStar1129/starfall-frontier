@@ -180,7 +180,7 @@ class FlightLoopMixin:
 
     def hit_hostile(self, proj) -> None:
         """Damage the first hostile this shot of yours touches."""
-        enemy = next((e for e in self.enemies if e.alive and proj.pos.distance_to(e.pos) < e.radius + proj.radius), None)
+        enemy = next((e for e in self.enemies if e.alive and e is not proj.passed and proj.pos.distance_to(e.pos) < e.radius + proj.radius), None)
         if enemy is None:
             return
         enemy.take_damage(proj.damage)
@@ -190,6 +190,9 @@ class FlightLoopMixin:
                                           YELLOW if proj.weapon_id in PIERCING else WHITE, 0.75))
         if proj.pierce > 0:
             proj.pierce -= 1
+        elif proj.passes > 0:
+            proj.passes -= 1
+            proj.passed = enemy
         else:
             proj.life = 0
 

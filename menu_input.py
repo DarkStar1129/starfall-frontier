@@ -118,6 +118,8 @@ class MenuInputMixin:
             action = self.station_keys().get(key)
             if action:
                 action()
+        elif self.state in ("equipment", "weapon_select") and key == pygame.K_u:
+            self.open_weapon_upgrades()
         elif self.state in ("equipment", "weapon_select") and 0 <= number < 4:
             self.select_fitting_choice(self.fitting_page * 4 + number)
         elif self.state in CATALOGS and 0 <= number < 4:
@@ -145,7 +147,7 @@ class MenuInputMixin:
                 pygame.K_7: self.open_hangar, pygame.K_8: self.open_reputation, pygame.K_9: self.open_wingmen,
                 pygame.K_0: self.open_offensive, pygame.K_s: lambda: self.open_saves("save"),
                 pygame.K_l: lambda: self.open_saves("load"), pygame.K_k: self.open_journal, pygame.K_o: self.open_story,
-                pygame.K_n: self.open_news, pygame.K_p: self.open_pilot}
+                pygame.K_n: self.open_news, pygame.K_p: self.open_pilot, pygame.K_u: self.open_weapon_upgrades}
 
     def change_page(self, step):
         if self.state == 'video':

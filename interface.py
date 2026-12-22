@@ -23,7 +23,7 @@ RED = pygame.Color(255, 127, 119)
 HELP_LAUNCH_RECT = pygame.Rect(1140, 666, 124, 38)
 HELP_PAGE_SIZE = 16
 MENU_STATES = {"main_menu", "pause", "settings", "controls", "pad_buttons", "saves", "save_rename", "save_copy", "confirm", "navigation", "flight_help",
-               "new_campaign", "new_game_plus", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "reputation", "wingmen", "offensive", "news", "pilot", "video", "video_confirm", "audio", "accessibility"}
+               "new_campaign", "new_game_plus", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "reputation", "wingmen", "offensive", "news", "pilot", "weapon_upgrades", "video", "video_confirm", "audio", "accessibility"}
 CATALOGS = {"research", "equipment", "weapon_select", "missions", "shipyard", "builds"}
 
 # Where Back leads from each screen; screens not listed return to the station or to flight.
@@ -34,7 +34,7 @@ BACK_TO = {"audio": "settings", "controls": "settings", "gamepad": "settings", "
 # Screens that return to wherever they were opened from: the attribute that remembers it.
 BACK_TO_CALLER = {"pause": "pause_return", "settings": "settings_return", "video": "video_return", "saves": "modal_return",
                   "statistics": "stats_return", "expedition": "expedition_return", "operation": "operation_return",
-                  "reputation": "reputation_return", "pilot": "pilot_return", "builds": "fleet_return",
+                  "reputation": "reputation_return", "pilot": "pilot_return", "weapon_upgrades": "upgrade_return", "builds": "fleet_return",
                   "loadouts": "fitting_return", "journal": "journal_return", "survey_site": "survey_return",
                   "discovery": "discovery_return"}
 # Screens where leaving does something more: the method to call.
@@ -60,6 +60,8 @@ class InterfaceMixin:
         self.modal_return = "main_menu"
         self.pause_return = "flight"
         self.pilot_return = "station"
+        self.upgrade_return = "station"
+        self.upgrade_choice = None
         self.settings_return = "main_menu"
         self.suppress_fire = True
         self.quit_requested = False

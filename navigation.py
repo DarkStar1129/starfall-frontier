@@ -207,9 +207,9 @@ class NavigationMixin:
         contact=self.selected_contact()
         if not contact or contact.kind!='enemy':
             return None
-        weapon=self.catalog['weapons'][self.player.current_weapon()]
+        reach=self.player.weapon_range(self.player.current_weapon())
         speed=self.player.projectile_speed(self.player.current_weapon())
-        return intercept_aim(self.player.pos,self.player.vel,contact.pos,contact.obj.vel,speed,weapon['range']/speed)
+        return intercept_aim(self.player.pos,self.player.vel,contact.pos,contact.obj.vel,speed,reach/speed)
 
     def apply_aim_assist(self):
         if self.settings['aim_assist']:
@@ -499,9 +499,8 @@ class NavigationMixin:
                 draw.rect(self.screen,EDGE,(x,y+23,width,5))
                 draw.rect(self.screen,color,(x,y+23,max(0,min(width,round(width*value/max(1,max_value)))),5))
                 self.text(f'{label}: {max(0,int(value))}/{int(max_value)}',x,y,width,color,self.small);y+=36
-            weapon=self.catalog['weapons'][self.player.current_weapon()]
             solution=self.target_solution()
-            self.text(f"Weapon range: {weapon['range']} m",x,y,width,DIM,self.small);y+=28
+            self.text(f"Weapon range: {self.player.weapon_range(self.player.current_weapon()):.0f} m",x,y,width,DIM,self.small);y+=28
             ready=('READY' if self.player.can_fire() else
                    'COOLDOWN' if self.player.weapon_cooldowns[self.player.current_weapon()]>0 else
                    'LOW ENERGY' if self.player.energy<self.player.weapon_energy_cost(self.player.current_weapon()) else 'DISABLED')
