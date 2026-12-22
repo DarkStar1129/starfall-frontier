@@ -107,6 +107,15 @@ def capture(folder, save_dir):
     b.spawn_enemy('raider_gunship', rock.base + main.Vec2(230, -60), 1, elite=False)
     save(b, folder, 'hazard', shots)
 
+    # A Repair Tender at work (Specialist hostiles chapter).
+    b = new_game(save_dir)
+    b.current_system = 3; b.generate_system_contents(b.systems[3]); b.enemies = []; b.pois = []
+    b.player.pos = main.Vec2(1300, 1300)
+    for kind, offset in (('drone_tender', (330, -40)), ('mining_drone', (150, -120)), ('cutter_drone', (170, 90))):
+        b.spawn_enemy(kind, b.player.pos + main.Vec2(offset), 1, elite=False)
+    b.enemies[1].hull *= .4; b.enemies[0].angle = b.enemies[1].angle = b.enemies[2].angle = 180
+    save(b, folder, 'specialists', shots)
+
     # Unrest on the sector map: one system left alone until Contested, another Overrun.
     u = new_game(save_dir)
     u.player.credits = 100000

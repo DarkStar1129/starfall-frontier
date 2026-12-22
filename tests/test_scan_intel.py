@@ -41,7 +41,7 @@ class ScanIntelTests(unittest.TestCase):
         self.assertTrue(near.intel)
         self.assertFalse(far.intel)
         status = self.g.encounter_status(near)
-        self.assertIn('Threat 3 | Intel: 7 hostiles (5 Raider Scout, 1 Raider Gunship, 1 Raider Missile Boat) | weapon parts', status)
+        self.assertIn('Threat 3 | Intel: 7 hostiles (5 Raider Scout, 1 Raider Stalker, 1 Raider Missile Boat) | weapon parts', status)
         self.assertTrue(any('Intel:' in n.text for n in self.g.notifications))
         self.assertEqual(self.g.encounter_status(near, brief=True), 'Threat 3 | Intel: 7 hostiles')
         detail = next(c.detail for c in self.g.contacts() if c.obj is near)

@@ -106,7 +106,7 @@ class SectorMixin:
         for _ in range(4 + system.difficulty * 2):
             pos = random_point_away_from(self.station_pos if system.has_station else Vec2(WORLD_W/2, WORLD_H/2), 800 if system.has_station else 350)
             if random.random() < 0.62:
-                self.spawn_enemy(self.enemy_for_system(system), pos, max(1, system.difficulty - 1))
+                self.spawn_enemy(self.vary_patrol(self.enemy_for_system(system), pos), pos, max(1, system.difficulty - 1))
         # Accepted contracts always have a target in their system (see contracts.py).
         self.supply_system_contracts(system, self.pois, self.enemies)
         self.store_current_system_state()
@@ -294,6 +294,7 @@ class SectorMixin:
                 if not poi.hidden or hidden_allowed or random.random() < 0.35:
                     poi.discovered = True
                     found += 1
+        self.reveal_cloaked(self.scan_reach())
         intel = self.gather_intel(self.scan_reach())
         for loot in self.loot:
             if loot.pos.distance_to(self.player.pos) <= self.scan_reach() * 0.8:

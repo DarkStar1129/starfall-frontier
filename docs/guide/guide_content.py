@@ -424,6 +424,19 @@ def content(d):
             ('note', 'Bosses, battle waves and escort ambushes always notice you in a nebula. Flight commands do not steer '
                      'round rocks.')),
 
+        chapter('Know what you are fighting', 'Specialist hostiles',
+            ('p', 'Each hostile family has a specialist. They fly with ordinary ships beyond the starting systems, and drop '
+                  'two extra pieces of loot. The first time you meet one, a message tells you how to deal with it.'),
+            ('image', 'specialists', 'A Repair Tender mends a damaged drone. The beam\'s dots move towards the ship that gains.', 330),
+            ('table', ['Ship', 'What it does', 'What to do'], [
+                ('Raider Stalker', 'Cloaks for 5.5 seconds between attacks, off your maps and impossible to target.', 'Scan, or hit it, to break the cloak.'),
+                ('Repair Tender', 'Repairs the most damaged ship within 420 m, but not bosses.', 'Destroy it first.'),
+                ('Cult Siphoner', 'Within 380 m, drains your energy down to 35% and feeds its shields.', 'Break away, or use the kinetic cannon.'),
+                ('Sentinel Aegis', 'A front shield stops 60% of every shot. It turns slowly.', 'Get round behind it.'),
+            ], [1.2, 2.6, 2]),
+            ('note', 'A cloaked stalker is a faint shimmer. In an asteroid belt it hides behind rocks. If you had it selected, it '
+                     'is selected again when it appears.')),
+
         chapter('Dangerous company', 'Elite hostiles',
             ('p', 'Outside the starting systems (difficulty 2 and up), a hostile can arrive as an elite: about 5% of '
                   'them at difficulty 2, rising by 2.5% per difficulty step. Only one elite is alive in a system at a '

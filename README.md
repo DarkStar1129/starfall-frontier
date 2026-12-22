@@ -1,10 +1,29 @@
-# Starfall Frontier v3.51 — Hazards
+# Starfall Frontier v3.52 — Specialist hostiles
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.51 player’s guide](docs/Starfall_Frontier_v3.51_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.52 player’s guide](docs/Starfall_Frontier_v3.52_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Specialist hostiles
+
+Each hostile family has a specialist that calls for a different answer. The
+first time you meet one, a message tells you how to deal with it.
+
+| Ship | What it does | What to do |
+|---|---|---|
+| Raider Stalker | Cloaks for 5.5 seconds between attacks and slips closer, behind rocks in an asteroid belt. While cloaked it is off your maps and cannot be targeted | Scan, or hit it, to break the cloak |
+| Repair Tender | Stays back and repairs the most damaged ship within 420 m by 5% a second, but not bosses | Destroy it first |
+| Cult Siphoner | Within 380 m it drains your energy down to 35% and feeds its own shields | Break away, use the kinetic cannon, or destroy it |
+| Sentinel Aegis | Its front shield stops 60% of every shot. It turns slowly | Get round behind it |
+
+- They replace some ordinary hostiles in systems of difficulty 2 and up, and one
+  ship at some sites of threat 2 and up. There are as many hostiles as before,
+  and Vesper-9 and Ebon Reach patrols have none.
+- They drop two extra pieces of loot. Contracts never ask for them.
+- A target that cloaks is selected again when it shows itself.
+- Aim assist now hits ships that are pinned against the edge of a system.
 
 ## Hazards
 
@@ -1034,7 +1053,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.50 and v3.51 write save format 31 and import formats 2–31** (v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.52 writes save format 32 and imports formats 2–31** (v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -2044,6 +2063,8 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `save_manager.py` | Save / Load > Manage: slot names, copying saves into manual slots, deleting saves |
 | `new_game_plus.py` | New Game+: unlock, the carry-over screen, starting the next cycle and its hostile and pay scaling |
 | `offensives.py` | Faction offensives: starting them at contested stations, picking a side, the waves, rewards, the deadline and the Battle screen |
+| `hostile_roles.py` | Specialist hostiles: where they appear, cloaks, repairs, energy drain and beams |
+| `tools/make_hostile_art.py` | Builds the specialists' sprites from existing ship art |
 | `hazards.py` | System hazards: asteroid rocks, nebula stealth, radiation waves, signal pulses, their warnings and drawing |
 | `weapon_upgrades.py` | Weapon marks and specialties: costs, effects, validation and the Weapon upgrades screen |
 | `pilot_skills.py` | Pilot skills: experience, levels, the eight skills and their stat bonuses, retraining and the Pilot screen |

@@ -14,6 +14,8 @@ feature simply load with no intel gathered.
 import random
 from collections import Counter
 
+from hostile_roles import vary_site
+
 INTEL_FIELD = 'intel'
 
 EVENT_TEXT = {
@@ -66,6 +68,7 @@ def plan_encounter(poi, system, enemy_for_system):
             hostiles += ['missile_boat'] if threat >= 3 else []
     else:
         hostiles = [enemy_for_system(system, rng) for _ in range(1 + threat)]
+    hostiles = vary_site(hostiles, threat, f'{system.seed}:{poi.name}:{round(poi.pos.x)}:{round(poi.pos.y)}')
     return {'hostiles': hostiles, 'event': event}
 
 

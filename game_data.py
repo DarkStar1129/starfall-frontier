@@ -12,6 +12,7 @@ from expedition import install_expedition_data
 from long_echo import install_operation_data
 from fitting import install_fitting_data
 from fleet_data import install_fleet_data
+from hostile_roles import install_role_data
 from industry import install_industry_data
 from platform_support import BASE_DIR
 from reputation import install_reputation_data
@@ -172,6 +173,7 @@ ENEMY_STATS: Dict[str, Dict[str, Any]] = {
 
 install_expedition_data(MODULES, ENEMY_STATS)
 install_operation_data(MODULES, ENEMY_STATS)
+install_role_data(ENEMY_STATS)
 install_reputation_data(MODULES)
 
 # Board contracts and sector missions pay their base credits times this (travel bonuses excluded).

@@ -9,6 +9,7 @@ import pygame
 
 from combat import DESTRUCTION_SECONDS, RECOVERY_SECONDS, enemy_fire_delay
 from fitting import calculate_stats, cargo_usage, fitted_items
+from hostile_roles import AEGIS_ARC, AEGIS_PASS, AEGIS_TURN, CLOAK_TIME, SIPHON_RANGE, STRIKE_TIME
 from game_data import (
     CYAN, DIM, ENEMY_STATS, MODULES, PURPLE, SHIP_HULLS, Vec2, WEAPONS, WHITE, WORLD_H, WORLD_W, YELLOW)
 from maneuvers import limited
@@ -244,7 +245,12 @@ class Enemy:
         self.alive = True
         self.hit_flash = 0.0
         self.guarded = False   # Protected by live Hush nodes (long_echo); recomputed in flight, never saved.
+        self.goal = None       # Where a tender or cloaked stalker is heading (hostile_roles); never saved.
         self.elite = ""   # An elites.ELITE_TRAITS key for elite hostiles.
+
+    @property
+    def cloaked(self) -> bool:
+        return self.behavior == "stalker" and self.special_cd > 0
 
     def update(self, dt: float, player: Player, damage_scale=1.0, lead=0.0, notice=1.0) -> Tuple[Optional[Projectile], List["Enemy"], List[Mine]]:
         """Move, act and maybe fire. `lead` (0-1) is how far ahead of a moving target shots are aimed;
@@ -257,6 +263,8 @@ class Enemy:
             self.vel = Vec2()
             self.cooldown = max(0, self.cooldown-dt)
             self.charge_time = 0
+            if self.behavior == "stalker":
+                self.special_cd = -STRIKE_TIME     # In plain sight until it engages, then it cloaks.
             return None, [], []
         direction = normalized(to_player)
         desired = Vec2(0, 0)
@@ -294,6 +302,26 @@ class Enemy:
                     summon_kind = "missile_boat"
                 summons.append(Enemy(summon_kind, self.pos + Vec2(random.randint(-90, 90), random.randint(-90, 90)), 2 if self.boss else 1))
                 self.special_cd = random.uniform(10.0, 15.0)
+        elif self.behavior == "stalker":
+            self.special_cd -= dt
+            if self.special_cd <= -STRIKE_TIME:
+                self.special_cd = CLOAK_TIME
+            side = direction.rotate(90)
+            if side.dot(Vec2(WORLD_W / 2, WORLD_H / 2) - self.pos) < 0:
+                side = -side      # Circle towards the middle of the system, not into its edge.
+            if self.cloaked:
+                desired = normalized(self.goal - self.pos) * self.speed if self.goal else direction.rotate(50) * self.speed if dist > 330 else side * self.speed * 0.7
+            else:
+                desired = direction * self.speed * 0.8 if dist > self.fire_range * 0.7 else side * self.speed * 0.7
+        elif self.behavior == "tender":
+            if dist < 450:
+                desired = -direction * self.speed
+            elif self.goal and self.goal.distance_to(self.pos) > 40:
+                desired = normalized(self.goal - self.pos) * self.speed
+        elif self.behavior == "siphoner":
+            desired = direction * self.speed if dist > SIPHON_RANGE * 0.75 else direction.rotate(90) * self.speed * 0.5
+        elif self.behavior == "aegis":
+            desired = direction * self.speed if dist > self.fire_range * 0.55 else Vec2(0, 0)
         elif self.behavior == "minelayer":
             desired = direction.rotate(90) * self.speed * 0.45
             self.special_cd -= dt
@@ -308,10 +336,20 @@ class Enemy:
             self.special_cd = 0.0
         self.vel = self.vel.lerp(desired, min(1, dt * 1.8))
         self.pos += self.vel * dt
-        self.pos.x = clamp(self.pos.x, 40, WORLD_W - 40)
-        self.pos.y = clamp(self.pos.y, 40, WORLD_H - 40)
+        inside = Vec2(clamp(self.pos.x, 40, WORLD_W - 40), clamp(self.pos.y, 40, WORLD_H - 40))
+        # A ship held at the edge is not moving that way; aim assist and wingmen lead by its velocity.
+        if inside.x != self.pos.x:
+            self.vel.x = 0.0
+        if inside.y != self.pos.y:
+            self.vel.y = 0.0
+        self.pos = inside
         if direction.length_squared():
-            self.angle = math.degrees(math.atan2(direction.y, direction.x))
+            bearing = math.degrees(math.atan2(direction.y, direction.x))
+            if self.behavior == "aegis":
+                turn = (bearing - self.angle + 180) % 360 - 180
+                self.angle += clamp(turn, -AEGIS_TURN * dt, AEGIS_TURN * dt)
+            else:
+                self.angle = bearing
 
         self.shield = min(self.shield_max, self.shield + (3 if self.kind == "forge_warden" else 4 if not self.boss else 7) * dt)
         self.cooldown = max(0, self.cooldown - dt)
@@ -329,13 +367,17 @@ class Enemy:
                     self.cooldown = enemy_fire_delay(base_delay, self.boss)
             elif self.cooldown <= 0:
                 self.charge_time = (1.1 if self.hull > self.hull_max*.5 else .7) if self.kind == "forge_warden" else .75 if not self.boss else .55
-        elif dist < self.fire_range and self.cooldown <= 0:
+        elif dist < self.fire_range and self.cooldown <= 0 and not self.cloaked and self.faces(direction):
             shot = self.make_projectile(aim)
             self.cooldown = enemy_fire_delay(WEAPONS[self.weapon_id]["cooldown"] * self.cooldown_mult, self.boss)
             if self.boss and random.random() < 0.38:
                 # Boss spread shot: return one now, spawn extras by special summons not here.
                 pass
         return shot, summons, mines
+
+    def faces(self, direction: Vec2) -> bool:
+        """Whether something in this direction is in front. Only an Aegis cares: every other ship turns at once."""
+        return self.behavior != "aegis" or abs((Vec2(1, 0).rotate(self.angle).angle_to(direction) + 180) % 360 - 180) <= AEGIS_ARC
 
     def aim_direction(self, target, offset: Vec2, lead: float) -> Vec2:
         """Unit vector to fire along: straight at the target, or `lead` of the way to where it will be."""
@@ -358,9 +400,12 @@ class Enemy:
         radius = 6 if self.weapon_id in ("missile_rack", "plasma_launcher") else 4
         return Projectile(self.pos + aim * (self.radius + 6), aim * spd, dmg, "enemy", data["color"], life, radius, self.weapon_id)
 
-    def take_damage(self, amount: float) -> float:
+    def take_damage(self, amount: float, heading: Optional[Vec2] = None) -> float:
+        """`heading` is the direction the shot flies in, for ships that block shots from the front."""
         self.hit_flash = 0.11
-        amount *= self.damage_taken()
+        amount *= self.damage_taken(heading)
+        if self.cloaked:
+            self.special_cd = 0.0
         if self.shield > 0:
             absorbed = min(self.shield, amount)
             self.shield -= absorbed
@@ -371,14 +416,25 @@ class Enemy:
             self.alive = False
         return amount
 
-    def damage_taken(self) -> float:
+    def damage_taken(self, heading: Optional[Vec2] = None) -> float:
         """Share of incoming damage that gets through."""
+        if self.behavior == "aegis" and heading and self.faces(-heading):
+            return AEGIS_PASS
         return GUARDED_DAMAGE if self.guarded else 1.0
 
     def draw(self, surf: pygame.Surface, camera: Vec2, assets: Assets, font: pygame.font.Font) -> None:
         img = assets.enemies.get(self.kind)
         rotated = rotate_sprite(img, self.angle)
         screen = self.pos - camera
+        if self.cloaked:
+            ghost = rotated.copy()
+            ghost.set_alpha(38)
+            surf.blit(ghost, ghost.get_rect(center=screen))
+            return
+        if self.behavior == "aegis":
+            points = [screen + Vec2(self.radius + 14, 0).rotate(self.angle + a) for a in range(-AEGIS_ARC, AEGIS_ARC + 1, 12)]
+            for start, end in zip(points, points[1:]):
+                draw.line(surf, (110, 255, 240), start, end, 4)
         engine_glow(surf, screen, self.angle, self.radius * 0.78, 6 + self.radius * 0.1, engine_color(self.kind), 0.8)
         surf.blit(rotated, rotated.get_rect(center=(self.pos.x - camera.x, self.pos.y - camera.y)))
         if self.hit_flash > 0:

@@ -163,7 +163,7 @@ class Bot:
         sideways, throttle = STYLES[self.style]
         direction = tangent * sideways + radial * pull
         self.desired = direction.normalize() * p.stats['speed'] * throttle if direction.length_squared() > 1e-6 else Vec2()
-        self.firing = dist <= reach * .95
+        self.firing = dist <= reach * .95 and not getattr(enemy, 'cloaked', False)
 
     def fly_to(self, target, arrive=60, fight=True, timeout=240):
         """Fly towards a point, fighting anything that engages. False if it timed out or the ship died."""

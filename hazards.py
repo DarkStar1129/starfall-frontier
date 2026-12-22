@@ -113,6 +113,7 @@ class HazardsMixin:
         self.crash_pause = 0.0
         self.rock_field = None
         self.alerted = WeakSet()
+        self.reset_roles()
 
     def hazard(self):
         return self.systems[self.current_system].hazard

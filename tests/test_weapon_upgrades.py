@@ -91,7 +91,7 @@ class WeaponUpgradeTests(unittest.TestCase):
             g.enemies = [Enemy('raider_scout', g.player.pos + Vec2(d, 0), 1) for d in (150, 260)]
             counts = {id(e): 0 for e in g.enemies}
             for e in g.enemies:
-                e.take_damage = lambda amount, e=e: counts.__setitem__(id(e), counts[id(e)] + 1)
+                e.take_damage = lambda amount, heading=None, e=e: counts.__setitem__(id(e), counts[id(e)] + 1)
             g.projectiles.append(g.player.fire())
             for _ in range(90): g.update_projectiles(1 / 60)
             self.assertEqual(list(counts.values()), hits, special)
