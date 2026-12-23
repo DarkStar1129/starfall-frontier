@@ -102,14 +102,14 @@ class EliteMixin:
         for key in [k for k in calm if k not in alive]:
             del calm[key]
 
-    def elite_destroyed(self, enemy):
-        """Called for every destroyed hostile: pays an elite's bounty and sets off a volatile one."""
+    def elite_destroyed(self, enemy, blast=True):
+        """Called for every destroyed hostile: pays an elite's bounty and sets off a volatile one, unless you disabled it."""
         from game_data import GREEN, RED
         from objects import FloatingText
         if not enemy.elite:
             return None
         difficulty = self.systems[self.current_system].difficulty
-        if enemy.elite == 'volatile':
+        if enemy.elite == 'volatile' and blast:
             self.fx.explosion(enemy.pos, BLAST_RADIUS * 0.45, (255, 150, 70))
             if self.player.hull > 0 and self.player.pos.distance_to(enemy.pos) <= BLAST_RADIUS:
                 actual = self.take_hostile_damage(BLAST_DAMAGE)
@@ -121,6 +121,6 @@ class EliteMixin:
         self.record_stat('credits_earned', bounty['credits'], check=False)
         self.player.inventory['research_data'] = self.player.inventory.get('research_data', 0) + bounty['research_data']
         self.record_stat('elites', check=False)
-        self.notify(f'Elite {enemy.name} destroyed: bounty of {bounty["credits"]} credits and '
+        self.notify(f'Elite {enemy.name} {"destroyed" if blast else "disabled"}: bounty of {bounty["credits"]} credits and '
                     f'{bounty["research_data"]} research data.', 5, GREEN)
         return bounty

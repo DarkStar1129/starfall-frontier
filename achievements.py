@@ -22,7 +22,7 @@ from platform_support import write_save
 
 STAT_KEYS = ('kills', 'bosses', 'ships_lost', 'missions', 'special_missions', 'hard_missions',
              'credits_earned', 'cargo_sold', 'goods_bought', 'ore_mined', 'salvage_recovered',
-             'scans', 'jumps', 'distance', 'elites', 'rescues', 'robberies', 'smuggled')
+             'scans', 'jumps', 'distance', 'elites', 'rescues', 'robberies', 'smuggled', 'boarded')
 STAT_LIMIT = 10**11
 ACHIEVEMENTS_FILE = 'achievements.json'
 PAGE_SIZE = 10
@@ -55,6 +55,7 @@ ACHIEVEMENTS = {
     'guardian': ('Guardian', 'Save 10 ships from ambushes.', _stat('rescues'), 10),
     'pirate': ('Pirate', 'Demand the cargo of 5 ships.', _stat('robberies'), 5),
     'smuggler': ('Smuggler', 'Sell 100 units of contraband.', _stat('smuggled'), 100),
+    'boarder': ('Boarding party', 'Board 10 disabled ships.', _stat('boarded'), 10),
     'contractor': ('Contractor', 'Claim 10 contracts.', _stat('missions'), 10),
     'special_ops': ('Special operations', 'Claim 5 escort, rush or strike contracts.', _stat('special_missions'), 5),
     'hard_bargain': ('Hard bargain', 'Claim 10 contracts on Hard difficulty.', _stat('hard_missions'), 10),
@@ -179,6 +180,7 @@ class AchievementsMixin:
             ('Bosses defeated', f"{s['bosses']:,}"),
             ('Ships lost', f"{s['ships_lost']:,}"),
             ('Ships saved / robbed', f"{s['rescues']:,} / {s['robberies']:,}"),
+            ('Ships boarded', f"{s['boarded']:,}"),
             ('Contracts claimed', f"{s['missions']:,}"),
             ('Escorts, rushes, strikes', f"{s['special_missions']:,}"),
             ('Credits earned', f"{s['credits_earned']:,}"),

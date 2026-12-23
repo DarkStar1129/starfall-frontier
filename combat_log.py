@@ -24,7 +24,7 @@ NEAR = 1400
 LIMIT = 10**11
 MAX_WINGMEN_KEPT = 30
 OUTCOMES = {'won': 'Won', 'left': 'Broke off', 'lost': 'Ship lost'}
-DANGERS = {'mines': 'Mines', 'blast': 'Volatile explosions', 'radiation': 'Radiation', 'collision': 'Collisions',
+DANGERS = {'mines': 'Mines', 'blast': 'Explosions', 'radiation': 'Radiation', 'collision': 'Collisions',
            'other': 'Other'}
 WEAPON_KEYS = {'shots': int, 'hits': int, 'damage': float, 'kills': int}
 HULL_KEYS = {'seconds': float, 'damage': float, 'taken': float, 'kills': int, 'lost': int}
@@ -297,7 +297,7 @@ class CombatLogMixin:
             worst = f', mostly {source_name(fight["worst"])}' if fight['worst'] else ''
             self.text(f'Dealt {short(fight["dealt"])}{wing} | took {short(fight["taken"])}{worst}', 448, y + 6, 738, WHITE, self.small)
             kills = ', '.join(source_name(k) + (f' x{n}' if n > 1 else '') for k, n in fight['kills'].items())
-            self.text(f'Destroyed: {kills or "none"}', 448, y + 34, 738, DIM, self.small)
+            self.text(f'Defeated: {kills or "none"}', 448, y + 34, 738, DIM, self.small)
         pages = self.fight_pages()
         self.text(f'Page {self.fight_page + 1} / {pages}', 550, 615, 180, DIM, self.small)
         self.button((770, 604, 195, 44), 'Newer', lambda: self.fight_page_step(-1), enabled=self.fight_page > 0)

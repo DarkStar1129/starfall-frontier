@@ -440,6 +440,54 @@ def run_trade(bot, seconds, capital=3000):
     return bot.result()
 
 
+def with_boarding(run):
+    """The same activity, but board the last ship of each fight."""
+    def play(bot, seconds):
+        g, fight = bot.g, bot.fight_tick
+
+        def board():
+            hulk = g.hulks[0]
+            while hulk in g.hulks:
+                near = g.hulk_in_reach()
+                if near and not near.job:
+                    g.start_job(near, g.open_jobs(near)[0])
+                    bot.wait(OVERHEAD['trade'], 'boarding')
+                offset = hulk.pos - g.player.pos
+                leave = not g.open_jobs(hulk) or hulk.fuse < 2.5
+                if leave and offset.length() > 240:
+                    break
+                foes = bot.hostiles(ENGAGE_RANGE)
+                bot.firing = False
+                if foes:
+                    fight(min(foes, key=lambda e: e.pos.distance_to(g.player.pos)))
+                speed = g.player.stats['speed'] * .96
+                bot.desired = (-offset.normalize() * speed if offset.length() > 1 else Vec2(speed, 0)) if leave else \
+                    offset.normalize() * min(speed, offset.length()) if offset.length() > 70 else Vec2()
+                bot.step()
+            bot.events['boarded'] = g.statistics['boarded']
+
+        def tick(enemy):
+            weak = g.ship_to_disable()
+            if weak and len(bot.hostiles(1000)) == 1 and g.disable_ship(weak):      # The last one: nobody shoots at you.
+                board()
+                bot.fight_tick = fight
+                bot.collect_loot()
+                bot.fight_tick = tick
+            else:
+                fight(enemy)
+        bot.fight_tick = tick
+        docked = bot.dock
+
+        def dock():
+            result, before = docked(), g.player.credits
+            g.hand_over_captives()
+            bot.ledger['captives'] += g.player.credits - before
+            return result
+        bot.dock = dock
+        return run(bot, seconds)
+    return play
+
+
 def run_smuggling(bot, seconds, capital=3000, hidden_hold=True):
     """Haul contraband from maker to buyer, answering inspections by paying the fine or, with a fast ship, by outrunning them."""
     from smuggling import PURSUIT_SPEED
@@ -714,6 +762,7 @@ ACTIVITIES = {
     'mining': (lambda bot, s: run_mining_with_tool(bot, s, 'mining_laser', 'mining'), 'casual', 'Mining Laser, sell ore'),
     'salvage': (lambda bot, s: run_mining_with_tool(bot, s, 'salvage_cutter', 'salvage'), 'casual', 'Salvage Cutter, sell salvage'),
     'trade': (run_trade, 'casual', 'greedy hauler with 3000 cr of stock money'),
+    'boarding': (with_boarding(lambda bot, s: run_bounty(bot, s, 5)), 'strafe', 'bounty, boarding the last ship of each fight'),
     'smuggling': (run_smuggling, 'casual', "contraband hauler with 3000 cr of stock money and a Smuggler's Hold"),
     'smuggling-open': (lambda bot, s: run_smuggling(bot, s, hidden_hold=False), 'casual', 'same without the hidden hold'),
 }

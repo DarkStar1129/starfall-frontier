@@ -234,7 +234,7 @@ class SmugglingMixin:
 
     def start_inspection(self, ship):
         self.smuggling['inspection'] = {'ship': ship.number, 'scan': 0.0, 'time': 0.0, 'found': False}
-        self.play_sound('hazard')
+        self.play_sound('scan')
         self.notify(f'{FACTIONS[ship.faction]["short"]} patrol {ship.name}: "Hold for a cargo inspection." Stay to be scanned, or outrun it.', 6, ALARM_COLOR)
 
     def end_inspection(self, text='', color=CYAN, seconds=5):
@@ -294,7 +294,7 @@ class SmugglingMixin:
         self.smuggling['inspection']['found'] = True
         self.stop_extraction()
         self.cancel_maneuver()
-        self.play_sound('hazard')
+        self.play_sound('alarm')
         self.open_menu('inspection')
 
     def get_away(self, ship):

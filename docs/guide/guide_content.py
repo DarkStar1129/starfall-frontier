@@ -461,6 +461,23 @@ def content(d):
             ], [1.2, 3.4]),
             ('note', 'You cannot dock during an inspection. If you lose your ship, the contraband is gone.')),
 
+        chapter('Take it alive', 'Boarding',
+            ('p', 'Shoot a hostile\'s shields down and its hull to 45% or less, get within 340 m and press Interact to disable '
+                  'it. This takes 25 energy. It counts as destroyed for contracts, score and bounties, but drops nothing yet. '
+                  'Bosses and faction ships cannot be disabled.'),
+            ('p', 'It explodes 32 seconds later. Fly within 170 m, press Interact and choose a job. Do as many as time allows.'),
+            ('table', ['Job', 'Time', 'What you get'], [
+                ('Empty the hold', '7 s', 'Its loot, more than it would have dropped. Raiders sometimes carry contraband.'),
+                ('Copy the computer', '6 s', 'Research data, and the place of a site or system you have not found.'),
+                ('Capture the crew', '9 s', '2-4 captives from raiders and cultists. Your ship holds 6.'),
+            ], [1.3, .6, 3.2]),
+            ('image', 'boarding', 'Working aboard a disabled gunship. Stay inside the ring.', 290),
+            ('p', '<b>Captives:</b> any station you dock at pays 40-100 credits for each, by the difficulty of the system where '
+                  'you caught them. They escape if you lose your ship. The Boarding Bay (utility, 1,100 credits) makes jobs '
+                  '60% faster and holds 6 more.'),
+            ('note', 'Finish the other hostiles first: they keep shooting while you work. Be 230 m away when it explodes. It '
+                     'leaves its usual wreck.')),
+
         chapter('A base of your own', 'Your outpost',
             ('p', 'Build one outpost in a system without a station. Bring 4,000 credits, 80 ore and 60 scrap, then open '
                   'Travel &gt; Outpost &gt; Build outpost here. Fly up to it and press Interact to store materials, repair '

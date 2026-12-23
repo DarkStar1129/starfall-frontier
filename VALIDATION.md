@@ -1,4 +1,23 @@
-# Starfall Frontier v3.60 — validation
+# Starfall Frontier v3.61 — validation
+
+## v3.61 boarding (2026-12-23 UTC)
+
+- Compile, lint, 724 tests in 65 modules and the smoke test (39 menu views)
+  passed. The modules ran in parallel rather than through `check.sh`.
+- 16 new tests (`tests/test_boarding.py`) cover disabling, each job, captives, the
+  explosion, the Boarding Bay, saving, older saves and invalid records. One older test
+  changed: the number of achievements.
+- A save made by v3.60 loaded in v3.61 and flew on. All 12 systems have the same sites
+  and hostiles.
+- Three simulated trips of 16 jumps disabled 211 ships and boarded 78, doing random jobs:
+  every save made on the way was valid and loaded.
+- Contract and bounty income is exactly the same as in v3.60. A simulated bounty hunter
+  who also boards the last ship of each fight earned 23,000 credits an hour instead of
+  16,600 (four 15-minute runs each). One who boarded in the middle of fights lost one to
+  three ships in 15 minutes.
+- Time to draw a busy 1080p frame did not change (4 to 5 ms on the cloud test machine).
+- New and changed screens inspected at 100% and 130% text.
+- Not tested: hands-on play.
 
 ## v3.60 smuggling (2026-12-23 UTC)
 

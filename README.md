@@ -1,10 +1,37 @@
-# Starfall Frontier v3.60 — Smuggling
+# Starfall Frontier v3.61 — Boarding
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.60 player’s guide](docs/Starfall_Frontier_v3.60_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.61 player’s guide](docs/Starfall_Frontier_v3.61_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Boarding
+
+You can knock out a hostile's engines instead of destroying it, then take what is aboard.
+
+**Disabling.** Shoot a ship's shields down (to 10%) and its hull to 45% or less, get within
+340 m and press **Interact**. It takes 25 energy and never misses. It works on ordinary
+raiders, drones, cultists and sentinels, elites included, but not on bosses or faction
+ships. A disabled ship counts as destroyed for contracts, score and bounties, but drops
+nothing yet.
+
+**Boarding.** The ship explodes 32 seconds later. Fly within 170 m, press Interact and
+choose a job. The boarding screen stops the clock; the work itself does not:
+
+| Job | Time | What you get |
+|---|---|---|
+| Empty the hold | 7 s | Its loot, more than it would have dropped. Raiders sometimes carry contraband |
+| Copy the computer | 6 s | Research data and the place of a site you have not found, or a new system |
+| Capture the crew | 9 s | 2 to 4 captives (raiders and cultists only), 6 at most aboard |
+
+Do as many as time allows, in any order. Work stops while you are out of range and goes
+on when you return. Other hostiles keep shooting, so finish them first. When the ship
+explodes, be 230 m away; it then leaves its usual wreck.
+
+Captives are handed over when you dock at any station: 40 to 100 credits each by system
+difficulty, and some standing. They escape if you lose your ship. The **Boarding Bay**
+(utility module, 1,100 credits) makes jobs 60% faster and holds 6 more captives.
 
 ## Smuggling
 
@@ -744,7 +771,7 @@ described under [Combat log](#combat-log); the other two are:
   scanner pulses, jumps, distance flown, systems discovered, journal records,
   boss trophies and hulls owned. These are saved with the campaign; saves from
   before v3.35 start counting from zero.
-- **Achievements**: 26 goals kept across every campaign in your profile
+- **Achievements**: 27 goals kept across every campaign in your profile
   (`achievements.json` beside `settings.json`), shown with a star and unlock
   date, or a progress bar while the current campaign works toward them. A
   notice announces each unlock. Loading an older campaign that already meets a
@@ -1306,7 +1333,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.60 writes save format 38 and imports formats 2–37** (v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.61 writes save format 39 and imports formats 2–38** (v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -2321,6 +2348,8 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `traffic.py` | Civilian traffic: routes, patrols, ambushes, hailing, trade, piracy and fines |
 | `traffic_data.py` | The civilian ships' numbers, shared with the hostile tables |
 | `smuggling.py` | Contraband: the black market, inspections, fines, bribes and their screens |
+| `boarding.py` | Boarding: disabling ships, the jobs aboard, captives, the explosion and its screen |
+| `boarding_data.py` | The Boarding Bay |
 | `smuggling_data.py` | The contraband goods and the Smuggler's Hold |
 | `hostile_roles.py` | Specialist hostiles: where they appear, cloaks, repairs, energy drain and beams |
 | `tools/extract_art.py` | Cuts the sprites out of `assets/source_sheets` at full resolution |

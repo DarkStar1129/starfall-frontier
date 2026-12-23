@@ -629,15 +629,21 @@ class TrafficMixin:
         if ship.role != 'patrol' or ship.spoken or self.hail_problem(ship):
             return False
         ship.spoken = True
-        hidden = [p for p in self.pois if not p.discovered and not p.boss_kind and not p.story_id]
         self.open_menu('flight')
-        if not hidden:
+        poi = self.mark_hidden_site()
+        if poi is None:
             self.notify('Patrol: "Nothing out there that you have not found already."', 4, CYAN)
             return True
-        poi = min(hidden, key=lambda p: p.pos.distance_to(self.player.pos))
-        poi.discovered = True
         self.notify(f'Patrol: "We passed {poi.name}, {self.bearing_to(poi.pos)}. It is on your map now."', 5, GREEN)
         return True
+
+    def mark_hidden_site(self):
+        """Put the nearest site you have not found on your map. Returns it, or None."""
+        hidden = [p for p in self.pois if not p.discovered and not p.boss_kind and not p.story_id]
+        poi = min(hidden, key=lambda p: p.pos.distance_to(self.player.pos), default=None)
+        if poi:
+            poi.discovered = True
+        return poi
 
     # ------------------------------------------------------------------
     # Piracy

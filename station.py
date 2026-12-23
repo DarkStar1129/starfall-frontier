@@ -183,6 +183,7 @@ class StationMixin:
             self.notify(f"Need {fuel_cost} credits for fuel and docking fees.", 2.5, RED); return
         self.leave_during_inspection()
         self.leave_traffic()
+        self.hulks = []
         self.store_current_system_state()
         self.stop_extraction()
         self.cancel_maneuver()

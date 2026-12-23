@@ -130,7 +130,7 @@ class FlightHudMixin:
         travel=pygame.key.name(self.settings['bindings']['Sector map']).upper()
         origin=self.player.pos-self.camera
         safe=pygame.Rect(28,145,890,394)
-        inspected=self.inspection_line()
+        urgent=self.inspection_line() or self.boarding_line()
         if self.waypoint and self.waypoint['system_id']==self.systems[self.current_system].system_id:
             delta=pygame.Vector2(self.waypoint['x'],self.waypoint['y'])-self.player.pos
             marker,offscreen=edge_indicator(origin+delta,origin,safe)
@@ -141,9 +141,9 @@ class FlightHudMixin:
             closing=self.player.vel.dot(delta.normalize()) if delta.length_squared()>1 else 0
             eta=f' / {math.ceil(delta.length()/closing)}s' if closing>5 else ''
             raid=self.raid_active()
-            self.text(inspected or self.outpost_line() if inspected or raid else f'{self.waypoint["label"]} / {int(delta.length())} m'+eta,274,78,650,YELLOW if inspected else RED if raid else CYAN,self.small)
-        elif inspected:
-            self.text(inspected,274,78,650,YELLOW,self.small)
+            self.text(urgent or self.outpost_line() if urgent or raid else f'{self.waypoint["label"]} / {int(delta.length())} m'+eta,274,78,650,YELLOW if urgent else RED if raid else CYAN,self.small)
+        elif urgent:
+            self.text(urgent,274,78,650,YELLOW,self.small)
         elif self.raid_active():
             self.text(self.outpost_line(),274,78,650,RED,self.small)
         else:
@@ -155,6 +155,8 @@ class FlightHudMixin:
                 self.text(f'[{interact}] '+('Dock' if station else 'Jump beacon')+f' | [{travel}] Travel to another system',274,78,650,GREEN,self.small)
             elif self.near_outpost():
                 self.text(f'[{interact}] Open your outpost',274,78,650,GREEN,self.small)
+            elif self.ship_to_disable():
+                self.text(self.disable_line(self.ship_to_disable()),274,78,650,GREEN,self.small)
             elif poi:
                 self.text(f'[{interact}] Interact: '+(poi.name if poi.discovered else 'unidentified signal'),274,78,650,GREEN,self.small)
             elif self.traffic_line():

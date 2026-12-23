@@ -231,10 +231,13 @@ class IndustryMixin(ExtractionFeedbackMixin):
                 self.stop_extraction('Cargo full. Return to a station to store or sell surplus.')
 
     def spawn_salvage_wreck(self, enemy):
-        component = 'shield_parts' if 'cult' in enemy.loot_table else 'engine_parts' if 'drone' in enemy.loot_table else 'weapon_parts'
+        self.salvage_wreck(enemy.pos, enemy.name, enemy.loot_table, enemy.boss)
+
+    def salvage_wreck(self, pos, name, table, boss=False):
+        component = 'shield_parts' if 'cult' in table else 'engine_parts' if 'drone' in table else 'weapon_parts'
         difficulty = self.systems[self.current_system].difficulty
-        stock = {'scrap': 6 + difficulty * 2 + (12 if enemy.boss else 0), component: 2 + (4 if enemy.boss else 0)}
-        self.create_resource('salvage', enemy.pos, enemy.name + ' wreck', stock)
+        stock = {'scrap': 6 + difficulty * 2 + (12 if boss else 0), component: 2 + (4 if boss else 0)}
+        self.create_resource('salvage', pos, name + ' wreck', stock)
 
     def create_resource(self, kind, pos, name, stock, identity=None):
         system = self.systems[self.current_system]
