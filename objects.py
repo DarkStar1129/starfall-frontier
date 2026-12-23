@@ -5,7 +5,7 @@ import math
 import os
 import random
 from dataclasses import dataclass, field
-from typing import Any, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 import pygame
 
@@ -14,15 +14,14 @@ from game_data import (
     SHIP_HULLS, TEAL, Vec2, WEAPONS, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW)
 from rendering import Artwork, draw, rotate_artwork
 from hazards import ROCK_SIZES, ROCK_SPRITE
-from utils import safe_load
+from utils import resized, safe_load
 from visual_fx import Backdrop, STAR_TINTS, add_glow, scaled
 
 
 class Assets:
     def __init__(self) -> None:
         self.ships = {sid: safe_load(os.path.join(ASSET_DIR, "ships", data["sprite"]), (76, 76), BLUE) for sid, data in SHIP_HULLS.items()}
-        self.ship_portraits = {sid: Artwork(image.original, (64, 64)) if isinstance(image, Artwork)
-                              else pygame.transform.smoothscale(image, (64, 64))
+        self.ship_portraits = {sid: resized(image, (64, 64))
                               for sid, image in self.ships.items()}
         self.enemies = {eid: safe_load(os.path.join(ASSET_DIR, "enemies", data["sprite"]), (98 if data.get("boss") else 68, 98 if data.get("boss") else 68), RED) for eid, data in ENEMY_STATS.items()}
         self.outpost = safe_load(os.path.join(ASSET_DIR, "environment", "outpost.png"), (150, 150), CYAN)
@@ -34,16 +33,36 @@ class Assets:
         self.cache = safe_load(os.path.join(ASSET_DIR, "environment", "cache.png"), (64, 64), YELLOW)
         self.ruin = safe_load(os.path.join(ASSET_DIR, "environment", "alien_ruin.png"), (112, 112), PURPLE)
         self.beacon = safe_load(os.path.join(ASSET_DIR, "environment", "beacon.png"), (78, 78), TEAL)
-        self.nebula = safe_load(os.path.join(ASSET_DIR, "environment", "nebula.png"), (190, 150), PURPLE)
+        self.nebula = safe_load(os.path.join(ASSET_DIR, "environment", "nebula.png"), (190, 180), PURPLE)
+        self.nebulae = [self.nebula] + [safe_load(os.path.join(ASSET_DIR, "environment", f"nebula_{name}.png"), (190, 180), PURPLE)
+                                        for name in ("teal", "red", "green")]
+        self.derelict = safe_load(os.path.join(ASSET_DIR, "environment", "derelict.png"), (190, 190), DIM)
+        self.containers = [self.cache] + [safe_load(os.path.join(ASSET_DIR, "environment", f"{name}.png"), (64, 64), YELLOW)
+                                          for name in ("cargo_pod", "capsule")]
+        self.mine = safe_load(os.path.join(ASSET_DIR, "projectiles", "mine.png"), (30, 30), PURPLE)
+        self.gem = safe_load(os.path.join(ASSET_DIR, "projectiles", "gem.png"), (22, 22), WHITE)
+        self.gems: Dict[Tuple[Tuple[int, ...], int], pygame.Surface] = {}
         self.projectiles = {
-            "laser": safe_load(os.path.join(ASSET_DIR, "projectiles", "laser.png"), (64, 24), CYAN),
-            "kinetic": safe_load(os.path.join(ASSET_DIR, "projectiles", "kinetic.png"), (52, 26), ORANGE),
-            "missile": safe_load(os.path.join(ASSET_DIR, "projectiles", "missile.png"), (70, 32), RED),
-            "plasma": safe_load(os.path.join(ASSET_DIR, "projectiles", "plasma.png"), (70, 28), PURPLE),
+            "laser": safe_load(os.path.join(ASSET_DIR, "projectiles", "laser_blue.png"), (62, 18), CYAN),
+            "hostile_laser": safe_load(os.path.join(ASSET_DIR, "projectiles", "laser.png"), (62, 18), RED),
+            "kinetic": safe_load(os.path.join(ASSET_DIR, "projectiles", "kinetic.png"), (52, 16), ORANGE),
+            "missile": safe_load(os.path.join(ASSET_DIR, "projectiles", "missile.png"), (66, 23), RED),
+            "plasma": safe_load(os.path.join(ASSET_DIR, "projectiles", "plasma.png"), (68, 24), PURPLE),
             "rail": safe_load(os.path.join(ASSET_DIR, "projectiles", "rail.png"), (90, 18), YELLOW),
-            "void": safe_load(os.path.join(ASSET_DIR, "projectiles", "void.png"), (118, 28), TEAL),
+            "void": safe_load(os.path.join(ASSET_DIR, "projectiles", "void.png"), (118, 25), TEAL),
         }
         self.ui = {name: safe_load(os.path.join(ASSET_DIR, "ui", f"{name}.png"), (28, 28), CYAN) for name in ("hull", "shield", "energy", "cargo", "credits", "research")}
+
+    def crystal(self, color, turn: int) -> pygame.Surface:
+        """A loot crystal in a color, at one of 16 steps of its spin."""
+        color = tuple(color)[:3]
+        turn = min(turn % 16, -turn % 16)
+        image = self.gems.get((color, turn))
+        if image is None:
+            source = getattr(self.gem, "original", self.gem).copy()
+            source.fill(tuple(min(255, c + 40) for c in color) + (255,), special_flags=pygame.BLEND_RGBA_MULT)
+            image = self.gems[color, turn] = Artwork(source, (max(4, round(22 * abs(math.cos(turn * math.pi / 16)))), 22))
+        return image
 
 
 @dataclass
@@ -88,6 +107,8 @@ class Projectile:
     def draw(self, surf: pygame.Surface, camera: Vec2, assets: Optional[Assets] = None) -> None:
         screen = self.pos - camera
         projectile_key = WEAPONS.get(self.weapon_id, {}).get("projectile", self.weapon_id)
+        if self.owner == "enemy" and projectile_key == "laser":
+            projectile_key = "hostile_laser"
         if assets is not None and projectile_key in getattr(assets, "projectiles", {}):
             sprite = assets.projectiles[projectile_key]
             if self.vel.length_squared():
@@ -113,7 +134,7 @@ class Projectile:
 
     def draw_glow(self, surf: pygame.Surface, screen: Vec2) -> None:
         heavy = self.weapon_id in ("railgun", "void_lance", "missile_rack", "plasma_launcher")
-        add_glow(surf, screen, self.radius * (6 if heavy else 4.5), self.color, .85 if heavy else .7)
+        add_glow(surf, screen, self.radius * (6 if heavy else 4.5), RED if self.owner == "enemy" and self.weapon_id == "pulse_laser" else self.color, .85 if heavy else .7)
 
 
 @dataclass
@@ -128,12 +149,15 @@ class Mine:
         self.armed -= dt
         self.life -= dt
 
-    def draw(self, surf: pygame.Surface, camera: Vec2) -> None:
+    def draw(self, surf: pygame.Surface, camera: Vec2, assets: Optional[Assets] = None) -> None:
         screen = self.pos - camera
         color = PURPLE if self.armed <= 0 else DIM
         if self.armed <= 0:
             add_glow(surf, screen, 26, PURPLE, .45 + .25 * math.sin(self.life * 9))
-        draw.circle(surf, color, (int(screen.x), int(screen.y)), 10)
+        if assets is None:
+            draw.circle(surf, color, (int(screen.x), int(screen.y)), 10)
+        else:
+            surf.blit(assets.mine, assets.mine.get_rect(center=(int(screen.x), int(screen.y))))
         draw.circle(surf, color, (int(screen.x), int(screen.y)), int(self.radius), 1)
 
 
@@ -168,17 +192,13 @@ class Loot:
             "alien_fragments": TEAL,
         }.get(self.kind, WHITE)
 
-    def draw(self, surf: pygame.Surface, camera: Vec2, font: pygame.font.Font) -> None:
+    def draw(self, surf: pygame.Surface, camera: Vec2, font: pygame.font.Font, assets: Assets) -> None:
         screen = self.pos - camera
         color = self.color()
         spin = pygame.time.get_ticks() / 700 + (self.pos.x + self.pos.y) * 0.01
         add_glow(surf, screen, 26 if self.rarity in ("rare", "epic", "legendary") else 20, color, .75)
-        # A small spinning crystal instead of a flat disc.
-        points = [(screen.x + math.cos(spin + k * math.pi / 2) * (9 if k % 2 == 0 else 6),
-                   screen.y + math.sin(spin + k * math.pi / 2) * (9 if k % 2 == 0 else 6)) for k in range(4)]
-        draw.polygon(surf, color, points)
-        draw.polygon(surf, tuple(min(255, c + 90) for c in color), [points[0], points[1], (screen.x, screen.y)])
-        draw.polygon(surf, WHITE, points, 1)
+        crystal = assets.crystal(color, int(spin * 5))
+        surf.blit(crystal, crystal.get_rect(center=(round(screen.x), round(screen.y))))
         if self.rarity in ("rare", "epic", "legendary"):
             draw.circle(surf, self.color(), (int(screen.x), int(screen.y)), 17, 1)
         if self.kind in ("research_data", "alien_fragments") or self.kind.endswith("blueprint"):

@@ -207,7 +207,8 @@ class Player:
         if self.shield > 0 and self.time_since_hit < 0.25:
             fade = 1 - self.time_since_hit / 0.25
             add_glow(surf, centre, 58, (60, 170, 255), 0.35 * fade, 0.8)
-            draw.circle(surf, CYAN, (int(centre[0]), int(centre[1])), 44, 2)
+            if flashes_reduced():     # Otherwise the shield's own picture shows the hit.
+                draw.circle(surf, CYAN, (int(centre[0]), int(centre[1])), 44, 2)
 
 
 

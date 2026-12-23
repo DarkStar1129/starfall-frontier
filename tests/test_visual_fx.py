@@ -51,8 +51,10 @@ class VisualEffectsTests(unittest.TestCase):
     def test_travel_and_loading_clear_effects(self):
         self.g.fx.explosion(self.g.player.pos, 40, (255, 120, 50))
         self.g.player.credits = 10000
+        old = list(self.g.fx.items)
         self.g.jump_to_system(1)
-        self.assertEqual(self.g.fx.items, [])
+        self.assertFalse(set(old) & set(self.g.fx.items))      # Only the arrival flash is left.
+        self.assertEqual([p.color for p in self.g.fx.items if p.kind == 'art'], ['warp_burst'])
         self.assertTrue(self.g.save_game())
         self.g.fx.explosion(self.g.player.pos, 40, (255, 120, 50))
         self.assertTrue(self.g.load_game())

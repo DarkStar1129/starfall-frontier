@@ -1,4 +1,21 @@
-# Starfall Frontier v3.57 — validation
+# Starfall Frontier v3.58 — validation
+
+## v3.58 sharper graphics (2026-12-23 UTC)
+
+- Compile, lint, 654 tests in 62 modules and the smoke test (35 menu views)
+  passed. The modules ran in parallel rather than through `check.sh`.
+- 7 new tests (`tests/test_sprite_art.py`) check that every ship sprite is one whole,
+  centred, uncut body of at least 300 pixels, unlike any other, and cover laser colors,
+  shield hits, bloom, loot crystals and Reduce flashes. Two older tests that expected
+  the old sprite sizes and an empty effects list after a jump were updated.
+- A save made by v3.57 loaded in v3.58 and flew on. All 12 systems have the same sites
+  and hostiles. Three simulated 15-minute runs gave the same income, kills, losses and
+  distance in both versions.
+- Average time to draw a frame in four busy scenes, on the cloud test machine without a
+  graphics card, v3.57 to v3.58: 1080p 4.6 to 7.0 ms, 1440p 6.5 to 9.5 ms, 4K (no
+  bloom) 15.0 to 14.8 ms. A frame at 60 a second has 16.7 ms.
+- All sprites inspected on a bright background, and flight scenes compared side by side.
+- Not tested: hands-on play, or a real display.
 
 ## v3.57 challenge runs (2026-12-23 UTC)
 

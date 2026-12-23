@@ -147,12 +147,16 @@ class Draw:
     def circle(surface, color, center, radius, width=0):
         if isinstance(surface, Canvas):
             center, radius, width = surface.point(center), max(0, round(radius*surface.density)), surface.width(width)
+        if width and hasattr(pygame.draw, 'aacircle'):     # Smooth rings; filled discs are cheaper without.
+            return pygame.draw.aacircle(surface, color, center, radius, width)
         return pygame.draw.circle(surface, color, center, radius, width)
 
     @staticmethod
     def line(surface, color, start, end, width=1):
         if isinstance(surface, Canvas):
             start, end, width = surface.point(start), surface.point(end), surface.width(width)
+        if isinstance(surface, Canvas) and start[0] != end[0] and start[1] != end[1]:
+            return pygame.draw.aaline(surface, color, start, end, width)
         return pygame.draw.line(surface, color, start, end, width)
 
     @staticmethod

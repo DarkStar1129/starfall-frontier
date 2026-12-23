@@ -203,6 +203,7 @@ class StationMixin:
                 sys.discovered = True
         self.player.pos = Vec2(WORLD_W/2, WORLD_H/2 + 210)
         self.fx.clear()
+        self.fx.arrival(self.player.pos)
         self.generate_system_contents(target)
         if revisit:
             self.revive_system(index)

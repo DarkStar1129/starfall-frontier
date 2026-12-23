@@ -12,6 +12,7 @@ but halves particle counts.
 import math
 import random
 from collections import OrderedDict
+from pathlib import Path
 
 import pygame
 
@@ -19,6 +20,13 @@ LOGICAL_W, LOGICAL_H = 1280, 720
 BACKDROP_MARGIN = 1.12        # backdrop is larger than the view so it can drift (parallax)
 GLOW_CACHE_BYTES = 64 * 1024 * 1024
 MAX_PARTICLES = 900
+EFFECT_ART = Path(__file__).resolve().parent / 'assets' / 'projectiles'
+DOME_SCALE = 190 / 87          # The shield picture's half-width over the dome's own radius.
+BLOOM_CUT = 172               # Brightness (0-255) above which light spills over.
+BLOOM_STRENGTH = 235
+BLOOM_SCALE = 8               # The blur is worked out at an eighth of the size,
+BLOOM_TILE = 20               # and added in tiles of this many of those pixels.
+BLOOM_MAX_WIDTH = 2560        # At 4K it would cost too much of a frame.
 
 # (primary cloud, secondary cloud, starlight) per system hazard.
 HAZARD_PALETTES = {
@@ -160,6 +168,80 @@ def add_smoke(surface, pos, radius, alpha):
     image = SPRITES.get(('smoke', r), lambda: build_smoke(r))
     image.set_alpha(max(0, min(255, int(alpha))))
     pygame.Surface.blit(surface, image, (round(pos[0] * d - r - 1), round(pos[1] * d - r - 1)))
+
+
+def light_art(name, radius, angle, level):
+    """Painted light from assets/projectiles on black, for BLEND_ADD: turned, scaled and dimmed."""
+    source = SPRITES.get(('art', name), lambda: pygame.image.load(EFFECT_ART / f'{name}.png').convert_alpha())
+    scale = radius * 2 / max(source.get_size())
+    image = pygame.transform.rotozoom(source, angle, scale)
+    result = pygame.Surface(image.get_size())
+    result.blit(image, (0, 0))
+    if level < 1:
+        result.fill((round(255 * level),) * 3, special_flags=pygame.BLEND_RGB_MULT)
+    return result
+
+
+def add_art(surface, pos, name, radius, angle=0.0, intensity=1.0):
+    """Painted light at a logical position. ``angle`` is in screen degrees, like a ship's."""
+    d = density_of(surface)
+    r = quantize_radius(max(4, round(radius * d)))
+    level = round(max(0.0, min(1.0, intensity)) * 12) / 12
+    if not level:
+        return
+    turn = round(-angle / 6) * 6 % 360
+    image = SPRITES.get(('art', name, r, turn, level), lambda: light_art(name, r, turn, level))
+    pygame.Surface.blit(surface, image, (round(pos[0] * d - image.get_width() / 2), round(pos[1] * d - image.get_height() / 2)),
+                        special_flags=pygame.BLEND_ADD)
+
+
+def build_spark(dx, dy, width, color):
+    image = pygame.Surface((abs(dx) + width * 2, abs(dy) + width * 2))
+    start = (width if dx >= 0 else width - dx, width if dy >= 0 else width - dy)
+    pygame.draw.aaline(image, color, start, (start[0] + dx, start[1] + dy), width)
+    return image
+
+
+def add_spark(surface, head, tail, color, intensity):
+    """A short streak of light, added to what is behind it."""
+    d = density_of(surface)
+    width = max(1, round(d * 1.2))
+    dx, dy = (round((b - a) * d / 3) * 3 for a, b in zip(head, tail))
+    col = tuple(int(c * intensity) // 16 * 16 for c in tuple(color)[:3])
+    image = SPRITES.get(('spark', dx, dy, width, col), lambda: build_spark(dx, dy, width, col))
+    pygame.Surface.blit(surface, image, (round(head[0] * d + min(0, dx) - width), round(head[1] * d + min(0, dy) - width)),
+                        special_flags=pygame.BLEND_ADD)
+
+
+def bloom(surface, quality='native'):
+    """Bright lights spill over: a blurred copy of what is brighter than BLOOM_CUT is added to the picture.
+
+    Only the parts of the screen that have such lights are worked on, which in space is usually less than half.
+    """
+    columns, rows = (n // BLOOM_SCALE for n in surface.get_size())
+    if quality == 'performance' or surface.get_width() > BLOOM_MAX_WIDTH:
+        return
+    whole = surface.subsurface((0, 0, columns * BLOOM_SCALE, rows * BLOOM_SCALE))
+    small = pygame.transform.smoothscale(whole, (columns, rows))
+    small.fill((BLOOM_CUT,) * 3, special_flags=pygame.BLEND_RGB_SUB)
+    wide = pygame.transform.smoothscale(pygame.transform.smoothscale(small, (columns // 4, rows // 4)), (columns, rows))
+    small.blit(wide, (0, 0), special_flags=pygame.BLEND_RGB_ADD)
+    small.fill((BLOOM_STRENGTH,) * 3, special_flags=pygame.BLEND_RGB_MULT)
+    light = pygame.Surface((columns + 4, rows + 4))      # A dark border, so that every tile has surroundings.
+    light.blit(small, (2, 2))
+    light.set_colorkey((0, 0, 0))
+    edge = 2 * BLOOM_SCALE        # Lined up so that light spreads evenly to both sides.
+    for y in range(0, rows, BLOOM_TILE):
+        for x in range(0, columns, BLOOM_TILE):
+            width, height = min(BLOOM_TILE, columns - x), min(BLOOM_TILE, rows - y)
+            source = light.subsurface((x, y, width + 4, height + 4))
+            if not source.get_bounding_rect().w:
+                continue
+            # smoothscale steps through one pixel fewer than the source has; at this size that is exactly
+            # BLOOM_SCALE a pixel, so neighbouring tiles meet without a seam.
+            image = pygame.transform.smoothscale(source, ((width + 3) * BLOOM_SCALE, (height + 3) * BLOOM_SCALE))
+            pygame.Surface.blit(surface, image, (x * BLOOM_SCALE, y * BLOOM_SCALE),
+                                (edge, edge, width * BLOOM_SCALE, height * BLOOM_SCALE), pygame.BLEND_RGB_ADD)
 
 
 def engine_glow(surface, centre, angle, offset, size, color, intensity, flicker=1.0):
@@ -373,12 +455,13 @@ def vignette(size, strength=.5):
 # Particles
 # ----------------------------------------------------------------------
 class Particle:
-    __slots__ = ('x', 'y', 'vx', 'vy', 'life', 'max_life', 'size', 'grow', 'color', 'kind', 'drag', 'layer')
+    __slots__ = ('x', 'y', 'vx', 'vy', 'life', 'max_life', 'size', 'grow', 'color', 'kind', 'drag', 'layer', 'angle')
 
-    def __init__(self, x, y, vx, vy, life, size, color, kind, grow=0.0, drag=0.0, layer=1):
+    def __init__(self, x, y, vx, vy, life, size, color, kind, grow=0.0, drag=0.0, layer=1, angle=0.0):
         self.x, self.y, self.vx, self.vy = x, y, vx, vy
         self.life = self.max_life = life
         self.size, self.grow, self.color, self.kind, self.drag, self.layer = size, grow, color, kind, drag, layer
+        self.angle = angle
 
 
 class ParticleField:
@@ -441,6 +524,19 @@ class ParticleField:
         rad = math.radians(angle)
         self.add(pos[0], pos[1], math.cos(rad) * 60, math.sin(rad) * 60, .08, 13, color, 'glow', grow=.4)
 
+    def shield_hit(self, centre, hit, radius, velocity=(0, 0)):
+        """The shield lights up on the side of the ship that was hit, and moves with it."""
+        if flashes_reduced():
+            return
+        angle = math.degrees(math.atan2(hit[1] - centre[1], hit[0] - centre[0]))
+        self.add(centre[0], centre[1], velocity[0], velocity[1], .24, radius * DOME_SCALE, 'shield_hit', 'art', angle=angle)
+
+    def arrival(self, pos):
+        """Coming out of a jump."""
+        if not flashes_reduced():
+            self.add(pos[0], pos[1], 0, 0, .8, 120, 'warp_burst', 'art', grow=.9)
+            self.add(pos[0], pos[1], 0, 0, .3, 90, (150, 190, 255), 'glow', grow=.5)
+
     def explosion(self, pos, size, color):
         rng = self.rng
         x, y = pos
@@ -448,14 +544,16 @@ class ParticleField:
         if calm:
             color = scaled(color, .16)     # Puffs overlap and add up.
         else:
-            self.add(x, y, 0, 0, .22, size * 2.6, (255, 236, 200), 'glow', grow=.25)
-        self.add(x, y, 0, 0, .55, size * 1.7, color, 'glow', grow=.6)
+            self.add(x, y, 0, 0, .16, size * 2.2, (255, 236, 200), 'glow', grow=.25)
+            self.add(x, y, 0, 0, .55, size * 1.5, 'explosion_large' if size > 26 else 'explosion_small', 'art', grow=.7,
+                     angle=rng.uniform(0, 360))
+        self.add(x, y, 0, 0, .55, size * 1.7, color if calm else scaled(color, .5), 'glow', grow=.6)
         self.add(x, y, 0, 0, .5, size * .6, (120, 105, 85) if calm else (255, 220, 170), 'ring', grow=4.2)
         for _ in range(self.count(10 + size / 4)):
             a = rng.uniform(0, math.tau)
             s = rng.uniform(20, 90) * size / 34
             self.add(x + math.cos(a) * size * .3, y + math.sin(a) * size * .3, math.cos(a) * s, math.sin(a) * s,
-                     rng.uniform(.35, .75), rng.uniform(.4, .75) * size, color, 'glow', grow=.9, drag=1.6)
+                     rng.uniform(.35, .75), rng.uniform(.4, .75) * size, color if calm else scaled(color, .4), 'glow', grow=.9, drag=1.6)
         for _ in range(self.count(18 + size / 2)):
             a = rng.uniform(0, math.tau)
             s = rng.uniform(160, 520) * (.7 + size / 120)
@@ -480,13 +578,13 @@ class ParticleField:
             radius = p.size * (1 + p.grow * (1 - t))
             if p.kind == 'glow':
                 add_glow(surface, (sx, sy), radius, p.color, t ** 1.3)
+            elif p.kind == 'art':
+                add_art(surface, (sx, sy), p.color, radius, p.angle, t ** .8)
             elif p.kind == 'smoke':
                 add_smoke(surface, (sx, sy), radius, 120 * t)
             elif p.kind == 'spark':
                 tail = (sx - p.vx * .035, sy - p.vy * .035)
-                d = density_of(surface)
-                pygame.draw.line(surface, scaled(p.color, t), (sx * d, sy * d), (tail[0] * d, tail[1] * d),
-                                 max(1, round(d * 1.2)))
-            elif p.kind == 'ring':
+                add_spark(surface, (sx, sy), tail, p.color, t)
+            elif p.kind == 'ring' and t > .2:     # Any later it would be darker than the sky.
                 d = density_of(surface)
                 pygame.draw.circle(surface, scaled(p.color, t * .8), (sx * d, sy * d), radius * d, max(1, round(d * 2 * t)))

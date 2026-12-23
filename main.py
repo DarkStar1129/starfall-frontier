@@ -121,7 +121,7 @@ from travel import TravelMixin
 from varied_sites import VariedSitesMixin
 from version import APP_TITLE
 from video import VideoMixin
-from visual_fx import ParticleField, add_glow
+from visual_fx import ParticleField, add_glow, bloom
 from world import Mission, POI
 
 # Re-exported for code and tests that use main.<name>.
@@ -414,9 +414,9 @@ class Game(
             status = self.encounter_status(poi, brief=True) if details and is_encounter_site(poi) else None
             poi.draw(self.screen, self.camera, self.assets, self.small, show_details=details, status=status)
         for mine in self.mines:
-            mine.draw(self.screen, self.camera)
+            mine.draw(self.screen, self.camera, self.assets)
         for loot in self.loot:
-            loot.draw(self.screen, self.camera, self.small)
+            loot.draw(self.screen, self.camera, self.small, self.assets)
         self.fx.draw(self.screen, self.camera, 0)
         for proj in self.projectiles:
             proj.draw(self.screen, self.camera, self.assets)
@@ -434,6 +434,8 @@ class Game(
         self.fx.draw(self.screen, self.camera, 1)
         if self.scan_ring > 0:
             draw.circle(self.screen, CYAN, (int(self.player.pos.x - self.camera.x), int(self.player.pos.y - self.camera.y)), int(self.scan_reach() - self.scan_ring), 2)
+        if not self.settings['reduce_flashes']:
+            bloom(self.screen, self.settings['graphics_quality'])
         for ft in self.floaters:
             text = self.small.render(ft.text, True, ft.color)
             self.screen.blit(text, (int(ft.pos.x - self.camera.x), int(ft.pos.y - self.camera.y)))
