@@ -1,3 +1,13 @@
+# v3.63 — ship paint
+
+Save format 41. Older saves load; v3.62 cannot open saves made here.
+
+- Shipyard > Paint shop: a hull color, a marking, an engine color and a trail for every
+  ship you own. It is free and changes nothing but looks.
+- Your paint is kept in New Game+.
+- Player's guide: now `docs/Starfall_Frontier_v3.63_Players_Guide.pdf`, with a new Paint
+  shop chapter.
+
 # v3.62 — the Ashfall
 
 Save format 40. Older saves load; v3.61 cannot open saves made here.

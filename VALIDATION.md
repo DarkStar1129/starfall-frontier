@@ -1,4 +1,21 @@
-# Starfall Frontier v3.62 — validation
+# Starfall Frontier v3.63 — validation
+
+## v3.63 ship paint (2026-12-23 UTC)
+
+- Compile, lint, 753 tests in 67 modules and the smoke test (41 menu views)
+  passed. The modules ran in parallel rather than through `check.sh`.
+- 10 new tests (`tests/test_paint.py`) cover every color on every hull, markings, engine
+  colors, the unchanged outline, windows, trails, the Paint shop, saving, New Game+, older
+  saves and invalid records. Two older tests changed, because the player's ship and the hull
+  thumbnails are now drawn through the paint code.
+- A save made by v3.62 loaded in v3.63 and flew on. All 12 systems of the old frontier
+  have the same sites and hostiles, and contract and bounty income is the same (two
+  15-minute runs each).
+- Unpainted ships are drawn from exactly the same art as before.
+- Painting a hull takes 25 to 75 ms the first time and about 5 ms after that. In flight, a
+  painted ship and the busiest trail added 0.3 to 1.2 ms to a 3.3 ms frame.
+- All ten hulls and the new screen inspected, the screen at 100% and 130% text.
+- Not tested: hands-on play.
 
 ## v3.62 the Ashfall (2026-12-23 UTC)
 

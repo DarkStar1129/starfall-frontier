@@ -685,6 +685,19 @@ def content(d):
             ('small', 'Artwork is shown from the source sprites. Flight orientation follows your aim; shots leave the '
                       'nose. In flight your engines also show a glowing plume and a short exhaust trail.')),
 
+        chapter('Make it yours', 'Paint shop',
+            ('p', 'Dock and open Shipyard &gt; Paint shop. Paint is free and changes nothing but looks. Every ship you own '
+                  'keeps its own finish, and your paint comes along into New Game+.'),
+            ('image', 'paint', 'A Viper Interceptor in black with orange arrows.', 290),
+            ('table', ['Part', 'Choices'], [
+                ('Hull', 'The factory finish or 11 colors.'),
+                ('Marking', 'Stripes, wings, nose, bands or arrows, in any of the 11 colors.'),
+                ('Engine', '9 colors for the flame, its glow and the trail.'),
+                ('Trail', 'Normal, long, twin or sparks.'),
+            ], [1, 3.6]),
+            ('p', '<b>Use on every ship I own</b> copies a finish to the rest of your fleet. <b>Factory finish</b> brings '
+                  'back the original. Wingmen and other ships are not repainted.')),
+
         chapter('Complete fits to preview', 'Specialist builds',
             ('p', 'Open Shipyard &gt; Specialist builds, or reach it from Saved loadouts. Role and stats compares the '
                   'result; Equipment and cost lists every included item, ownership, missing unlocks, and the total invoice.'),

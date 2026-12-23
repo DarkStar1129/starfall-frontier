@@ -12,18 +12,18 @@ import pygame
 from game_data import (
     ASSET_DIR, BLACK, BLUE, CYAN, DIM, ENEMY_STATS, HEIGHT, ORANGE, PURPLE, RARITY_COLORS, RED,
     SHIP_HULLS, TEAL, Vec2, WEAPONS, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW)
+from paint import Livery
 from rendering import Artwork, draw, rotate_artwork
 from gravity import WELL_ART, well_art
 from hazards import ROCK_SIZES, ROCK_SPRITE
-from utils import resized, safe_load
+from utils import safe_load
 from visual_fx import Backdrop, STAR_TINTS, add_glow, scaled
 
 
 class Assets:
     def __init__(self) -> None:
         self.ships = {sid: safe_load(os.path.join(ASSET_DIR, "ships", data["sprite"]), (76, 76), BLUE) for sid, data in SHIP_HULLS.items()}
-        self.ship_portraits = {sid: resized(image, (64, 64))
-                              for sid, image in self.ships.items()}
+        self.livery = Livery(self.ships)      # The player's ships as they are painted; `ships` is the factory art.
         self.enemies = {eid: safe_load(os.path.join(ASSET_DIR, "enemies", data["sprite"]), (98 if data.get("boss") else 68, 98 if data.get("boss") else 68), RED) for eid, data in ENEMY_STATS.items()}
         self.outpost = safe_load(os.path.join(ASSET_DIR, "environment", "outpost.png"), (150, 150), CYAN)
         self.station = safe_load(os.path.join(ASSET_DIR, "environment", "station.png"), (190, 190), CYAN)

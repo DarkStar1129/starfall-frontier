@@ -6,6 +6,7 @@ from collections import defaultdict
 from types import SimpleNamespace
 import pygame
 import main
+from paint import Livery
 
 class OrientationTests(unittest.TestCase):
     def setUp(self):
@@ -27,7 +28,7 @@ class OrientationTests(unittest.TestCase):
             with self.subTest(heading=heading):
                 p=main.Player();p.pos=self.center.copy();p.angle=heading
                 self.screen.fill((0,0,0,0))
-                p.draw(self.screen,pygame.Vector2(),SimpleNamespace(ships={p.ship_id:self.marker}))
+                p.draw(self.screen,pygame.Vector2(),SimpleNamespace(livery=Livery({p.ship_id:self.marker})))
                 shot=p.fire();forward=(shot.pos-p.pos).normalize()
                 nose=self.centroid((255,0,0))-p.pos
                 tail=self.centroid((0,255,0))-p.pos
@@ -43,7 +44,7 @@ class OrientationTests(unittest.TestCase):
                     p=main.Player();p.ship_id=sid;p.pos=self.center.copy()
                     p.update(0,defaultdict(bool),aim,False)
                     self.screen.fill((0,0,0,0))
-                    p.draw(self.screen,pygame.Vector2(),SimpleNamespace(ships={sid:self.marker}))
+                    p.draw(self.screen,pygame.Vector2(),SimpleNamespace(livery=Livery({sid:self.marker})))
                     self.assertGreater((self.centroid((255,0,0))-p.pos).normalize().dot((aim-p.pos).normalize()),.995)
                     shot=p.fire()
                     self.assertGreater((shot.pos-p.pos).normalize().dot((aim-p.pos).normalize()),.999)

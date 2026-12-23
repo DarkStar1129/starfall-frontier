@@ -150,6 +150,13 @@ def capture(folder, save_dir):
     settle(b, 100)
     save(b, folder, 'smuggling', shots)
 
+    # The Paint shop.
+    b = new_game(save_dir)
+    b.player.owned_ships.add('viper'); b.docked = True; b.player.pos = main.Vec2(b.station_pos)
+    b.set_paint('viper', hull='black', pattern='arrows', mark='orange', engine='orange', trail='sparks')
+    b.notifications = []; b.open_paint('viper')
+    save(b, folder, 'paint', shots)
+
     # An Anchor's tether beside a gravity well (The Ashfall chapter).
     b = new_game(save_dir)
     b.ashfall['stage'] = 2; b.open_ashfall_region(); b.current_system = 13; b.generate_system_contents(b.systems[13])
