@@ -53,6 +53,7 @@ class FlightLoopMixin:
         self.update_projectiles(dt)
         self.update_wingmen(dt)
         self.update_traffic(dt)
+        self.update_boarding(dt)
         self.resolve_destroyed_hostiles()
         if self.player.hull <= 0:
             self.begin_destruction()
@@ -221,18 +222,20 @@ class FlightLoopMixin:
         if amount:
             self.floaters.append(FloatingText(f"-{int(amount)}", Vec2(self.player.pos), RED, seconds))
 
-    def resolve_destroyed_hostiles(self) -> None:
-        """Wrecks, loot, score and progress for every hostile destroyed this frame."""
+    def resolve_destroyed_hostiles(self, disabled=None) -> None:
+        """Wrecks, loot, score and progress for every hostile destroyed this frame. `disabled` is one that you have just
+        disabled instead (boarding.py): it counts the same, but does not explode or drop anything yet."""
         dead = [e for e in self.enemies if not e.alive]
         for e in dead:
             system = self.systems[self.current_system]
-            self.fx.explosion(e.pos, e.radius * (1.4 if e.boss else 1.0), engine_color(e.kind))
-            self.play_sound("explosion", e.pos)
+            if e is not disabled:
+                self.fx.explosion(e.pos, e.radius * (1.4 if e.boss else 1.0), engine_color(e.kind))
+                self.play_sound("explosion", e.pos)
             if self.civilian_destroyed(e):
                 continue
             yours = e not in self.patrol_kills
             if yours:
-                self.reward_kill(e, system)
+                self.reward_kill(e, system, drops=e is not disabled)
             self.progress_missions("kill", e.kind, 1, system.system_id)
             self.ease_unrest(1)
             self.unlock_blueprint_from_boss(e.kind)
@@ -247,12 +250,13 @@ class FlightLoopMixin:
             self.check_achievements()
         self.enemies = [e for e in self.enemies if e.alive]
 
-    def reward_kill(self, e, system) -> None:
+    def reward_kill(self, e, system, drops=True) -> None:
         """Wreck, loot and score, except for hostiles a patrol destroyed on its own."""
-        self.spawn_salvage_wreck(e)
-        bonus = 2 if e.boss else (ELITE_LOOT_BONUS if e.elite else 0) + (ROLE_LOOT_BONUS if e.kind in ROLE_STATS else 0)
-        self.spawn_loot_bundle(e.pos, e.loot_table, system.difficulty, bonus)
-        self.elite_destroyed(e)
+        if drops:
+            self.spawn_salvage_wreck(e)
+            bonus = 2 if e.boss else (ELITE_LOOT_BONUS if e.elite else 0) + (ROLE_LOOT_BONUS if e.kind in ROLE_STATS else 0)
+            self.spawn_loot_bundle(e.pos, e.loot_table, system.difficulty, bonus)
+        self.elite_destroyed(e, blast=drops)
         self.player.score += e.score
         self.floaters.append(FloatingText(f"+{e.score}", Vec2(e.pos), GREEN, 1.2))
 

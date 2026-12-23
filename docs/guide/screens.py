@@ -150,6 +150,16 @@ def capture(folder, save_dir):
     settle(b, 100)
     save(b, folder, 'smuggling', shots)
 
+    # Work aboard a disabled gunship (Boarding chapter).
+    b = new_game(save_dir)
+    b.enemies = []; b.pois = []; b.player.pos = main.Vec2(1300, 1300); b.player.angle = -20
+    b.clear_traffic(); b.traffic.update(arrivals=600.0, clock=600.0)
+    b.spawn_enemy('raider_gunship', b.player.pos + main.Vec2(125, -55), 1, elite=False)
+    b.enemies[0].hull *= .3; b.enemies[0].shield = 0.0; b.first_flight_active = lambda: False
+    b.disable_ship(b.enemies[0]); b.start_job(b.hulks[0], 'cargo'); b.notifications = []
+    settle(b, 130)
+    save(b, folder, 'boarding', shots)
+
     # An outpost under attack (Your outpost chapter).
     b = new_game(save_dir)
     b.current_system = 2; b.generate_system_contents(b.systems[2]); b.enemies = []; b.pois = []

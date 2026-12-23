@@ -1,3 +1,16 @@
+# v3.61 — boarding
+
+Save format 39. Older saves load; v3.60 cannot open saves made here.
+
+- Press Interact near a badly damaged hostile to disable it instead of destroying it.
+- Board it before it explodes: empty its hold, copy its computer or capture its crew.
+- Stations pay for captives.
+- New module: the Boarding Bay, for faster work and more captives.
+- New statistic and achievement: Boarding party.
+- Smuggling: patrols now make a sound when they stop you and when they find something.
+- Player's guide: now `docs/Starfall_Frontier_v3.61_Players_Guide.pdf`, with a new
+  Boarding chapter.
+
 # v3.60 — smuggling
 
 Save format 38. Older saves load; v3.59 cannot open saves made here.

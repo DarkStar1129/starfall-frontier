@@ -84,6 +84,7 @@ from sector_news import SectorNewsMixin, empty_news
 from elites import EliteMixin
 from hazards import HazardsMixin
 from outpost import OutpostMixin
+from boarding import BoardingMixin
 from smuggling import SmugglingMixin, empty_smuggling
 from traffic import TrafficMixin, empty_traffic
 from challenges import ChallengesMixin
@@ -143,7 +144,7 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 
 class Game(
         FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin,
-        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, HazardsMixin, HostileRolesMixin, OutpostMixin, ChallengesMixin, CombatLogMixin, WingTacticsMixin, FactionStoriesMixin, SmugglingMixin, TrafficMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
+        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, HazardsMixin, HostileRolesMixin, OutpostMixin, ChallengesMixin, CombatLogMixin, WingTacticsMixin, FactionStoriesMixin, SmugglingMixin, BoardingMixin, TrafficMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
         BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin,
         ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin,
         CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin,
@@ -207,6 +208,7 @@ class Game(
         self.outpost = None
         self.traffic = empty_traffic()
         self.smuggling = empty_smuggling()
+        self.reset_boarding()
         self.clear_traffic()
         self.faction_stories = empty_stories()
         self.pilot = empty_pilot()
@@ -357,6 +359,10 @@ class Game(
             if self.inspector():
                 self.stop_extraction()
                 self.open_menu("inspection")
+            elif self.hulk_in_reach():
+                self.open_boarding(self.hulk_in_reach())
+            elif self.ship_to_disable(chosen=True):
+                self.disable_ship(self.ship_to_disable(chosen=True))
             elif self.ship_in_reach(chosen=True):
                 self.open_hail(ship)
             elif station:
@@ -368,11 +374,14 @@ class Game(
                 self.player.vel = Vec2()
                 self.refresh_contract_board()
                 self.wingmen_docked()
+                self.hand_over_captives()
                 self.autosave("docked at station")
                 self.tell_of_stories()
                 self.notify("Docked at station. Repair, research, fit modules, accept missions, or jump systems.", 3.5, CYAN)
             elif self.near_outpost():
                 self.open_outpost()
+            elif self.ship_to_disable():
+                self.disable_ship(self.ship_to_disable())
             elif poi:
                 self.activate_poi(poi)
             elif ship:
@@ -440,6 +449,7 @@ class Game(
         self.draw_operation_effects()
         self.draw_story_effects()
         self.draw_freighter()
+        self.draw_hulks()
         self.draw_inspection()
         self.draw_traffic()
         self.draw_wingmen()
@@ -524,7 +534,7 @@ def main():
                 game.handle_events()
                 game.update(1 / FPS)
                 game.draw()
-            for state in ("main_menu", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "pause", "settings", "controls", "saves", "navigation", "journal", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "flight_help", "reputation", "video", "audio", "new_campaign", "gamepad", "statistics", "accessibility", "weapon_upgrades", "outpost", "faction_story", "challenge_setup", "challenge_runs", "challenge", "hail", "inspection", "black_market"):
+            for state in ("main_menu", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "pause", "settings", "controls", "saves", "navigation", "journal", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "flight_help", "reputation", "video", "audio", "new_campaign", "gamepad", "statistics", "accessibility", "weapon_upgrades", "outpost", "faction_story", "challenge_setup", "challenge_runs", "challenge", "hail", "inspection", "black_market", "board"):
                 game.state = state
                 game.draw()
             game.open_route_planner()
@@ -538,7 +548,7 @@ def main():
             game.state = "flight"
             game.show_map = True
             game.draw()
-            print("PASS: 120 gameplay frames, 38 menu views (including exploration sites and route planner), and the tactical map rendered.")
+            print("PASS: 120 gameplay frames, 39 menu views (including exploration sites and route planner), and the tactical map rendered.")
             temporary.cleanup()
         else:
             game.run()

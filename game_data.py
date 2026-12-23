@@ -17,6 +17,7 @@ from hostile_roles import install_role_data
 from industry import install_industry_data
 from platform_support import BASE_DIR
 from reputation import install_reputation_data
+from boarding_data import install_boarding_data
 from smuggling_data import install_smuggling_data
 from traffic_data import install_traffic_data
 
@@ -134,6 +135,7 @@ install_industry_data(MODULES)
 install_fleet_data(SHIP_HULLS, MODULES)
 install_boss_gear(MODULES)
 install_smuggling_data(MODULES)
+install_boarding_data(MODULES)
 
 RESEARCH_NODES: Dict[str, Dict[str, Any]] = {
     "improved_laser": {"name": "Improved Laser Focusing", "cost": {"research_data": 8, "weapon_parts": 3}, "desc": "+35% pulse laser damage."},
