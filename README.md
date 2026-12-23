@@ -1,10 +1,47 @@
-# Starfall Frontier v3.59 — Living traffic
+# Starfall Frontier v3.60 — Smuggling
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.59 player’s guide](docs/Starfall_Frontier_v3.59_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.60 player’s guide](docs/Starfall_Frontier_v3.60_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Smuggling
+
+Each station faction makes something that the other two ban:
+
+| Good | Made and sold by | Price | Sells elsewhere for |
+|---|---|---|---|
+| Combat stims | Helix Research | 34 | 78 to 97 |
+| Military codes | Frontier Union | 42 | 97 to 120 |
+| Raw isotopes | Belt Cooperative | 26 | 60 to 74 |
+
+Buy it at its maker's stations and sell it anywhere else, under Cargo exchange [6] >
+**Black market**. A station has 14 units of a good, or wants 14, and 2 come back with each
+jump you make. Contraband uses cargo space, and Smuggler Caches hold 4 to 8 units.
+
+**Inspections.** Patrols stop ships that carry goods their faction bans. One often meets
+you as you arrive, less often where there is no station or more unrest, and any patrol you
+pass within 650 m may stop you too. It follows you and scans you for 6 seconds, counted
+while you are within 420 m. You can:
+
+- **Outrun it.** Stay out of its reach for 18 seconds, or get 950 m away. It flies at
+  225 m/s. Getting away, or jumping, costs 2 standing.
+- **Hide the goods.** A **Smuggler's Hold** (utility module, 900 credits) hides 10 units,
+  the most valuable first. If the scan finds nothing, you are free to go.
+- **Hand them over** before the scan ends (press Interact). That costs nothing else.
+
+If the scan finds contraband, choose:
+
+| Answer | What happens |
+|---|---|
+| Hand it over | You lose what it found, pay half its value (100 credits at least) and lose 4 standing |
+| Offer a bribe | About a third of its value. Works half the time, more often with good standing; if not, you lose the bribe and pay the fine as well |
+| Break away | You keep everything, lose 8 standing and are wanted: the patrol attacks |
+
+You cannot dock during an inspection. A nebula shortens the patrol's reach, and a patrol
+that has to fight lets you go. Patrols of a faction that already wants you attack instead.
+If you lose your ship, the contraband is gone.
 
 ## Living traffic
 
@@ -707,7 +744,7 @@ described under [Combat log](#combat-log); the other two are:
   scanner pulses, jumps, distance flown, systems discovered, journal records,
   boss trophies and hulls owned. These are saved with the campaign; saves from
   before v3.35 start counting from zero.
-- **Achievements**: 25 goals kept across every campaign in your profile
+- **Achievements**: 26 goals kept across every campaign in your profile
   (`achievements.json` beside `settings.json`), shown with a star and unlock
   date, or a progress bar while the current campaign works toward them. A
   notice announces each unlock. Loading an older campaign that already meets a
@@ -1269,7 +1306,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.59 writes save format 37 and imports formats 2–36** (v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.60 writes save format 38 and imports formats 2–37** (v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -2283,6 +2320,8 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `outpost.py` | Your outpost: building, storage, modules, refining, raids, turrets and its screen |
 | `traffic.py` | Civilian traffic: routes, patrols, ambushes, hailing, trade, piracy and fines |
 | `traffic_data.py` | The civilian ships' numbers, shared with the hostile tables |
+| `smuggling.py` | Contraband: the black market, inspections, fines, bribes and their screens |
+| `smuggling_data.py` | The contraband goods and the Smuggler's Hold |
 | `hostile_roles.py` | Specialist hostiles: where they appear, cloaks, repairs, energy drain and beams |
 | `tools/extract_art.py` | Cuts the sprites out of `assets/source_sheets` at full resolution |
 | `tools/make_hostile_art.py` | Builds the specialists', civilian ships', minelayer's, drone controller's and probe's sprites from existing art |

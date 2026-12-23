@@ -181,6 +181,7 @@ class StationMixin:
         fuel_cost = self.jump_fare(index)
         if self.player.credits < fuel_cost:
             self.notify(f"Need {fuel_cost} credits for fuel and docking fees.", 2.5, RED); return
+        self.leave_during_inspection()
         self.leave_traffic()
         self.store_current_system_state()
         self.stop_extraction()
@@ -227,5 +228,6 @@ class StationMixin:
         self.notify(f"Jumped to {target.name}. Difficulty {target.difficulty}, Faction {target.faction}, Hazard {target.hazard}.", 4, CYAN)
         if target.hazard != "Clear":
             self.notify(f"{target.hazard}: {HAZARD_TEXT[target.hazard]}", 7, YELLOW)
+        self.meet_customs()
         if tow:
             self.notify(f"Emergency tow to {target.name}: no charge. Sell cargo or take a contract to refuel.", 5, YELLOW)

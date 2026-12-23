@@ -300,9 +300,10 @@ class IndustryMixin(ExtractionFeedbackMixin):
             self.menu_buy_goods()
         else:
             self.menu_sell_rows()
-        self.button((76, 613, 260, 40), 'Back to station', self.back)
-        self.button((358, 613, 360, 40), 'Equipment bay', lambda: self.open_menu('equipment'))
-        self.button((740, 613, 458, 40), 'Station hangar', self.open_hangar)
+        self.button((76, 613, 264, 40), 'Back to station', self.back)
+        self.button((362, 613, 264, 40), 'Equipment bay', lambda: self.open_menu('equipment'))
+        self.button((648, 613, 264, 40), 'Station hangar', self.open_hangar)
+        self.button((934, 613, 264, 40), 'Black market', self.open_black_market)
 
     def select_cargo_tab(self, tab):
         if tab == 'buy':

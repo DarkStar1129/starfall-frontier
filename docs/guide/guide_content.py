@@ -442,6 +442,25 @@ def content(d):
                   'station, or until you lose your ship.'),
             ('note', 'The fine is 250 credits a robbery, and 150 more for each patrol you destroy. Stations stay open to you.')),
 
+        chapter('Goods they do not want to see', 'Smuggling',
+            ('p', 'Each station faction makes something that the other two ban. Buy it at its maker\'s stations and sell it at '
+                  'any other, under Cargo exchange &gt; Black market. Smuggler Caches hold some too.'),
+            ('table', ['Good', 'Made and sold by', 'Price', 'Sells elsewhere for'], [
+                ('Combat stims', 'Helix Research', 34, '78 to 97'),
+                ('Military codes', 'Frontier Union', 42, '97 to 120'),
+                ('Raw isotopes', 'Belt Cooperative', 26, '60 to 74'),
+            ], [1.2, 1.4, .7, 1.3]),
+            ('image', 'smuggling', 'An inspection: the bar under your ship shows how far the scan is.', 290),
+            ('p', '<b>Inspections:</b> patrols stop ships that carry goods banned in their area, most often on arrival. A scan '
+                  'takes 6 seconds within 420 m. Outrun the patrol for 18 seconds, or get 950 m away, and you lose only 2 '
+                  'standing. A Smuggler\'s Hold (utility, 900 credits) hides 10 units from the scan.'),
+            ('table', ['If the scan finds goods', 'What happens'], [
+                ('Hand them over', 'You lose them, pay half their value and lose 4 standing.'),
+                ('Offer a bribe', 'Works half the time, more often with good standing. If not, you pay the bribe and the fine.'),
+                ('Break away', 'You keep everything, lose 8 standing and are wanted. The patrol attacks.'),
+            ], [1.2, 3.4]),
+            ('note', 'You cannot dock during an inspection. If you lose your ship, the contraband is gone.')),
+
         chapter('A base of your own', 'Your outpost',
             ('p', 'Build one outpost in a system without a station. Bring 4,000 credits, 80 ore and 60 scrap, then open '
                   'Travel &gt; Outpost &gt; Build outpost here. Fly up to it and press Interact to store materials, repair '

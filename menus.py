@@ -82,7 +82,7 @@ class MenusMixin:
                    ("Sector travel  [5]", lambda: self.open_menu("sector"), "Choose a destination and review the fuel cost."),
                    ("Save game  [S]", lambda: self.open_saves("save"), "Choose a manual save slot."),
                    ("Load game  [L]", lambda: self.open_saves("load"), "Open a save or recover its backup."),
-                   ("Cargo exchange [6]", lambda: self.open_menu("cargo"), "Sell surplus from ship or local storage. Mission materials are reserved."),
+                   ("Cargo exchange [6]", lambda: self.open_menu("cargo"), "Buy and sell goods, or visit the black market. Mission materials are reserved."),
                    ("Station hangar [7]", self.open_hangar, "Store materials locally, retrieve cargo, and inspect other station stocks."),
                    ("Wingmen [9]", self.open_wingmen, "Hire pilots to fly beside you."),
                    ("Sector news [N]" + (f"  /  {unread} new" if (unread := self.unread_news()) else ""), self.open_news,
