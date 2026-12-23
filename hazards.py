@@ -5,7 +5,9 @@
 * Radiation       waves after a warning: shields drain, then hull. Stations shelter ships near them.
 * Ancient Signal  pulses after a warning: your energy is drained and every gun nearby falls silent.
 
-SYSTEM_HAZARDS says which system has which; it also corrects older saves when they load. Nothing
+* Gravity Wells   see gravity.py: the hazard of the Ashfall.
+
+SYSTEM_HAZARDS says which of the old frontier's systems has which; it also corrects older saves when they load. Nothing
 here is saved. Waves and pulses run on ``hazard_time``, which starts again whenever you arrive or
 load, so the first one always comes with its full calm and warning. Rocks are placed from the
 system's seed and drift with ``play_seconds``, so a loaded game finds them where they were.
@@ -35,6 +37,7 @@ HAZARD_TEXT = {
     'Nebula': 'Your scans and sensors reach 25% less, and hostiles notice you at about half the distance.',
     'Radiation': 'Waves drain shields, then hull. Stations shelter you; hostile shields drain too.',
     'Ancient Signal': 'Pulses drain your energy and silence hostile guns for a moment.',
+    'Gravity Wells': 'Dead stars pull ships in, bend shots and crush whatever reaches the middle, hostiles too.',
 }
 
 # Nebula
@@ -113,6 +116,7 @@ class HazardsMixin:
         self.hazard_time = 0.0
         self.crash_pause = 0.0
         self.rock_field = None
+        self.reset_gravity()
         self.alerted = WeakSet()
         self.reset_roles()
 
@@ -319,6 +323,9 @@ class HazardsMixin:
         """(text, color) for the flight display: the label, or what is happening now."""
         from interface import CYAN, GREEN, RED, YELLOW
         hazard = self.hazard()
+        pulled = self.gravity_status()
+        if pulled:
+            return pulled
         if hazard == 'Nebula' and self.unnoticed():
             return 'Nebula: hostiles have not noticed you', GREEN
         if hazard == 'Radiation':

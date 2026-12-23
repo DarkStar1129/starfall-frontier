@@ -253,7 +253,7 @@ def content(d):
                  'budget for the return trip and repairs.')]),
             ('p', 'Known systems can be reached directly. An undiscovered destination must be within 310 chart-distance '
                   'units; arrival reveals nearby systems within 330. Accepting a mission can reveal its destination. '
-                  'Number keys 1-9, 0, -, = select the twelve system entries.'),
+                  'Number keys 1-9, 0, -, = select the systems shown.'),
             ('p', 'Jump fees depend on chart distance and destination difficulty, so a return trip can cost a '
                   'different amount. Travel clears the local target, waypoint, and flight command. Visited systems '
                   'retain their encounters, resource stocks, scan intel, and any wreck you left. They do not stay '
@@ -317,7 +317,7 @@ def content(d):
                      'patrols count toward kill contracts. Reloading a save does not change what happens on arrival.')),
 
         chapter('Exploration progression', 'Discoveries and the journal',
-            ('p', 'Each of the twelve systems contains a four-part discovery chain: ship log, abandoned research '
+            ('p', 'Each system contains a four-part discovery chain: ship log, abandoned research '
                   'station, unusual signal, and rare material deposit. Four authored stories recur across the sector, '
                   'with separate locations, rewards, and completion records.'),
             ('steps', [
@@ -413,6 +413,7 @@ def content(d):
             ('image', 'hazard', 'An asteroid belt. Rocks stop shots from both sides, so keep one between you and a gunship.', 330),
             ('table', ['Hazard', 'Systems', 'What it does'], [
                 ('Asteroid Belt', 'Kharon Belt, Kestrel Drift', 'Rocks stop every shot. Hitting one faster than 140 m/s hurts.'),
+                ('Gravity Wells', 'The Ashfall', 'Dead stars pull ships in and bend shots. See The Ashfall.'),
                 ('Nebula', 'Delta Crown, Axiom Gate, Helix Grave', 'Scans and sensors reach 25% less. Hostiles notice you at 605 m instead of 1,100 m, or when you hit them.'),
                 ('Radiation', 'Riftward, Black-6', 'A 6-second wave every 46 seconds drains shields, then 4 hull a second. Hostile shields drain too.'),
                 ('Ancient Signal', "Mara's Wake, Ardent Spur", 'A pulse every 40 seconds leaves you at most 35% energy and silences hostile guns nearby for 4 seconds.'),
@@ -460,6 +461,23 @@ def content(d):
                 ('Break away', 'You keep everything, lose 8 standing and are wanted. The patrol attacks.'),
             ], [1.2, 3.4]),
             ('note', 'You cannot dock during an inspection. If you lose your ship, the contraband is gone.')),
+
+        chapter('Beyond the chart', 'The Ashfall',
+            ('p', 'Five more systems lie beyond Silent Halo. Beat any warlord, dock at a station and open Travel &gt; '
+                  'Uncharted to start <b>The Last Lantern</b>, the story that finds the way in. Track objective shows each '
+                  'step in flight. If a fight goes badly, leave and start it again.'),
+            ('p', '<b>Gravity wells</b> pull in ships, loot and hostiles within 360 m. Your engines are always stronger. '
+                  'Shots bend near a well, and the dark middle does 16 damage a second. Orange rings mark them on the map.'),
+            ('image', 'ashfall', 'An Ashen Anchor drags you towards it beside a gravity well.', 290),
+            ('table', ['The Ashen', 'What to do'], [
+                ('Raker', 'A fast flanker. Keep turning.'),
+                ('Anchor', 'Its tether drags you in. Get 390 m away or destroy it first.'),
+                ('The Stoker', 'Throws wells: a ring, a pull, then a burst. Be 130 m from the middle by then.'),
+            ], [1, 3.6]),
+            ('p', '<b>The ending:</b> light the star for 1,500 credits, +15 standing with every faction and the Captured '
+                  'Star rig, or sell the furnace for 5,000 credits.'),
+            ('note', 'Sector travel and the route planner show one region at a time. Use the Frontier and Ashfall buttons; '
+                     'the number keys follow.')),
 
         chapter('Take it alive', 'Boarding',
             ('p', 'Shoot a hostile\'s shields down and its hull to 45% or less, get within 340 m and press Interact to disable '
@@ -822,6 +840,7 @@ def content(d):
                 ('Excavator Prime', 'Salvage Drone research unlock.', 'Excavator Drive Core (engine): +15/22% speed, +6/9 energy/s, +20/30% mining and salvage.'),
                 ('The Hollow Prophet', 'Phase Shield research unlock.', 'Hollow Veil (shield): +110/150 shield, +10/14 shield/s, +10/15% energy damage.'),
                 ('Warden of Axiom', 'Void Lance research and owned weapon.', 'Axiom Lattice (rig): +110/160 hull, +10/16% damage, -4% speed.'),
+                ('The Stoker', 'The Last Lantern story progress.', 'Stoker\'s Ballast (utility): immune to gravity wells and tethers, -12/18% shot energy.'),
                 ('Forge Warden', 'Silent Forge story progress.', 'None; return home for the final contract reward.'),
                 ('The Hush', 'Long Echo story progress.', 'None; the ending you choose at home decides the reward.'),
             ], [1.3, 1.5, 2.6]),

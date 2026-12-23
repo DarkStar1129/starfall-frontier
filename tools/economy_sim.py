@@ -488,6 +488,17 @@ def with_boarding(run):
     return play
 
 
+def run_ashfall(bot, seconds):
+    """Contracts, starting from Lantern Rest in the Ashfall."""
+    g = bot.g
+    g.ashfall['stage'] = 2
+    g.open_ashfall_region()
+    g.finish_ashfall_step()
+    reveal_all(g)
+    bot.jump('sys_12')
+    return run_contracts(bot, seconds)
+
+
 def run_smuggling(bot, seconds, capital=3000, hidden_hold=True):
     """Haul contraband from maker to buyer, answering inspections by paying the fine or, with a fast ship, by outrunning them."""
     from smuggling import PURSUIT_SPEED
@@ -763,6 +774,7 @@ ACTIVITIES = {
     'salvage': (lambda bot, s: run_mining_with_tool(bot, s, 'salvage_cutter', 'salvage'), 'casual', 'Salvage Cutter, sell salvage'),
     'trade': (run_trade, 'casual', 'greedy hauler with 3000 cr of stock money'),
     'boarding': (with_boarding(lambda bot, s: run_bounty(bot, s, 5)), 'strafe', 'bounty, boarding the last ship of each fight'),
+    'ashfall': (run_ashfall, 'strafe', 'contracts in the Ashfall'),
     'smuggling': (run_smuggling, 'casual', "contraband hauler with 3000 cr of stock money and a Smuggler's Hold"),
     'smuggling-open': (lambda bot, s: run_smuggling(bot, s, hidden_hold=False), 'casual', 'same without the hidden hold'),
 }

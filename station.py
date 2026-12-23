@@ -184,6 +184,7 @@ class StationMixin:
         self.leave_during_inspection()
         self.leave_traffic()
         self.hulks = []
+        self.leave_ashfall_fight()
         self.store_current_system_state()
         self.stop_extraction()
         self.cancel_maneuver()

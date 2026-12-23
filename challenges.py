@@ -14,6 +14,7 @@ import math
 from datetime import datetime, timezone
 from pathlib import Path
 
+from boss_gear import FRONTIER_WARLORDS
 from platform_support import write_save
 from rendering import draw
 
@@ -144,7 +145,7 @@ class ChallengesMixin:
     # Progress
     # ------------------------------------------------------------------
     def warlords_beaten(self):
-        return sum(1 for n in self.trophies.values() if n)
+        return sum(1 for kind in FRONTIER_WARLORDS if self.trophies[kind])
 
     def challenge_time_left(self):
         return max(0.0, TIME_LIMIT - self.play_seconds)
@@ -159,7 +160,7 @@ class ChallengesMixin:
                 self.open_challenge()
         if not self.challenge_on():
             return
-        if self.warlords_beaten() == len(self.trophies):
+        if self.warlords_beaten() == len(FRONTIER_WARLORDS):
             self.finish_challenge()
         elif self.rule_on('clock'):
             left = self.challenge_time_left()
@@ -276,7 +277,7 @@ class ChallengesMixin:
         rows = [('Flight time', flight_time(now['seconds']))]
         if self.rule_on('clock'):
             rows.append(('Time left', flight_time(self.challenge_time_left())))
-        rows += [('Warlords beaten', f'{self.warlords_beaten()} / {len(self.trophies)}'),
+        rows += [('Warlords beaten', f'{self.warlords_beaten()} / {len(FRONTIER_WARLORDS)}'),
                  ('Difficulty', self.difficulty()['name'] + (' / Ironman' if self.ironman() else '')),
                  ('Hostiles destroyed', short(now['kills'])), ('Ships lost', short(now['ships_lost'])),
                  ('Shots that hit', f"{100 * now['hits'] // now['shots']}%" if now['shots'] else '-'),

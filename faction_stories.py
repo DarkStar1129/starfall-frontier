@@ -575,6 +575,7 @@ class FactionStoriesMixin:
     def follow_story(self, faction):
         """Show this story as the objective in flight ('' for none)."""
         self.faction_stories['followed'] = faction
+        self.ashfall['followed'] = False
 
     def open_faction_story(self, faction):
         self.story_faction = faction

@@ -1,10 +1,51 @@
-# Starfall Frontier v3.61 — Boarding
+# Starfall Frontier v3.62 — The Ashfall
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.61 player’s guide](docs/Starfall_Frontier_v3.61_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.62 player’s guide](docs/Starfall_Frontier_v3.62_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## The Ashfall
+
+A second region: five systems beyond Silent Halo, with their own hazard, raiders and
+warlord. It is not on the chart until you follow the story that leads there.
+
+**The Last Lantern.** Beat any warlord (a new game+ campaign that kept a trophy counts),
+dock at any station and open **Travel [5] > Uncharted**. The story sends you to a dead
+beacon in Silent Halo; its log holds the way in. From there you light a station's beacon,
+close three star taps, fight the region's warlord and decide what becomes of its furnace.
+**Track objective** shows each step in flight. You can leave a fight and start it again.
+
+| Ending | You receive |
+|---|---|
+| Light the star | 1,500 credits, +15 standing with every faction and the **Captured Star** (rig: +60 energy, +10 energy/s, +8% energy weapon damage) |
+| Sell the furnace | 5,000 credits |
+
+| System | Difficulty | Hazard | Station |
+|---|---|---|---|
+| Lantern Rest | 3 | Clear | Yes |
+| Cinder Drift | 4 | Gravity Wells | |
+| Kilnmouth | 4 | Radiation | Yes |
+| Pale Anchor | 5 | Gravity Wells | |
+| The Grate | 5 | Gravity Wells | |
+
+Both stations trade, offer contracts and change hands like any other. **Sector travel**
+and the route planner show one region at a time: use the Frontier and Ashfall buttons
+above the list. The number keys follow the region shown.
+
+**Gravity wells.** A dead star pulls in ships, loot and hostiles within 360 m. Your
+engines are always stronger, even at the edge of the dark middle, but shots bend as they
+pass and the middle swallows them. Anything in the middle takes 16 damage a second. Wells
+show as orange rings on the tactical map and keep clear of sites and stations.
+
+**The Ashen.** *Rakers* are fast flankers. *Anchors* hold you on a tether within 390 m and
+drag you towards them: get out of range or destroy them first. Their warlord, the
+**Stoker**, throws gravity wells. Each shows a ring first, pulls, then bursts: be 130 m
+from its middle by then. Its trophy, the **Stoker's Ballast**, makes you immune to wells
+and tethers.
+
+The old frontier is unchanged, and challenge runs still ask for its four warlords only.
 
 ## Boarding
 
@@ -311,6 +352,7 @@ you jump.
 | Asteroid Belt | Kharon Belt, Kestrel Drift | Drifting rocks stop every shot, yours and theirs, so use them as cover. Hitting one faster than 140 m/s hurts |
 | Nebula | Delta Crown, Axiom Gate, Helix Grave | Scans and sensors reach 25% less, but hostiles notice you at 605 m instead of 1,100 m. Firing on one wakes it |
 | Radiation | Riftward, Black-6 | Every 46 seconds, after a 6-second warning, a 6-second wave drains shields, yours and theirs. Without shields you lose 4 hull a second. Stations shelter you within 340 m |
+| Gravity Wells | The Ashfall | See The Ashfall |
 | Ancient Signal | Mara's Wake, Ardent Spur | Every 40 seconds, after a 5-second warning, a pulse leaves you at most 35% energy and silences hostile guns nearby for 4 seconds |
 | Clear | Vesper-9, Ebon Reach, Silent Halo | Nothing |
 
@@ -771,7 +813,7 @@ described under [Combat log](#combat-log); the other two are:
   scanner pulses, jumps, distance flown, systems discovered, journal records,
   boss trophies and hulls owned. These are saved with the campaign; saves from
   before v3.35 start counting from zero.
-- **Achievements**: 27 goals kept across every campaign in your profile
+- **Achievements**: 28 goals kept across every campaign in your profile
   (`achievements.json` beside `settings.json`), shown with a star and unlock
   date, or a progress bar while the current campaign works toward them. A
   notice announces each unlock. Loading an older campaign that already meets a
@@ -780,7 +822,7 @@ described under [Combat log](#combat-log); the other two are:
 | Achievement | Goal |
 |---|---|
 | First blood / Ace | Destroy 1 / 100 hostile ships |
-| Boss hunter / Trophy case | Defeat a boss / earn a trophy from all four warlords |
+| Boss hunter / Trophy case | Defeat a boss / earn the trophies of four different warlords |
 | Contractor / Special operations / Hard bargain | Claim 10 contracts / 5 escorts, rushes or strikes / 10 contracts on Hard |
 | Wanderer / Cartographer / Archivist | 25 jumps / every system discovered / 20 journal records |
 | Prospector / Scrapper | Mine 300 ore / recover 300 salvage |
@@ -872,12 +914,14 @@ Shield, Void Lance) still happens. Later defeats pay a 400-credit bounty.
 | Excavator Prime | Excavator Drive Core (engine) | +15% speed, +6 energy/s, +20% mining and salvage rate | +22% speed, +9 energy/s, +30% mining and salvage rate |
 | The Hollow Prophet | Hollow Veil (shield) | +110 shield, +10 shield/s, +10% energy weapon damage | +150 shield, +14 shield/s, +15% energy weapon damage |
 | Warden of Axiom | Axiom Lattice (rig) | +110 hull, +10% weapon damage, -4% speed | +160 hull, +16% weapon damage, -4% speed |
+| The Stoker (the Ashfall) | Stoker's Ballast (utility) | Immune to gravity wells and tethers, -12% shot energy | Immune to both, -18% shot energy, +5 energy/s |
 
 Bosses can now be fought again. When a system you left alone becomes
 **Overrun** (see A living sector), its faction's warlord can take it over and
 appear as a new boss site: Grim Voss in Raider systems, Excavator Prime in Drone
 systems, the Hollow Prophet in Cult systems, and the Warden of Axiom in the
-hardest Sentinel and Mixed systems. Grim Voss had no boss site in the sector
+hardest Sentinel and Mixed systems. In Ashen systems it is Grim Voss until you have
+beaten the Stoker, and the Stoker after that. Grim Voss had no boss site in the sector
 before this release; warlord sites are now the way to meet him. Scan a warlord
 site first: intel lists the boss and its escorts.
 
@@ -983,7 +1027,8 @@ revealed systems, and preference changes recalculate the remaining route.
 Cancelled or unaffordable jumps leave the queue intact. A route with an
 unreachable stop asks you to review the itinerary. Up to 25,000 search states
 are considered per leg; exceptionally complex custom sectors may require a
-nearer stop. The normal game has twelve systems.
+nearer stop. The normal game has twelve systems, and five more
+once you have found the Ashfall.
 
 Routes persist in **save format 14**. Existing formats **2–14** load normally;
 older campaigns start with an empty route. v3.23 and earlier cannot read new
@@ -1333,7 +1378,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.61 writes save format 39 and imports formats 2–38** (v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.62 writes save format 40 and imports formats 2–39** (v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -2203,7 +2248,7 @@ gathered (save format unchanged, 15).
 
 ## Discoveries and exploration rewards
 
-Each of the 12 systems has four dedicated discovery sites: a **ship log**, an
+Each system has four dedicated discovery sites: a **ship log**, an
 **abandoned research station**, an **unusual signal**, and a **rare material deposit**.
 They contain 16 authored records across four expedition stories. Stories can recur
 in different systems; locations, rewards, and completion are tracked separately
@@ -2348,6 +2393,9 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `traffic.py` | Civilian traffic: routes, patrols, ambushes, hailing, trade, piracy and fines |
 | `traffic_data.py` | The civilian ships' numbers, shared with the hostile tables |
 | `smuggling.py` | Contraband: the black market, inspections, fines, bribes and their screens |
+| `ashfall.py` | The Ashfall region and its story: opening it, sites, fights, the decision, screens and save validation |
+| `ashfall_data.py` | The Ashfall's systems, hostiles and the Captured Star |
+| `gravity.py` | Gravity wells, the Anchor's tether and the Stoker's thrown wells |
 | `boarding.py` | Boarding: disabling ships, the jobs aboard, captives, the explosion and its screen |
 | `boarding_data.py` | The Boarding Bay |
 | `smuggling_data.py` | The contraband goods and the Smuggler's Hold |

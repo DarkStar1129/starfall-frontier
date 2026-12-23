@@ -138,17 +138,20 @@ class RoutePlannerMixin:
 
     def route_name(self,index):
         s=self.systems[index]
-        return s.name if s.discovered or self.travel_details(index)[1] else f'Uncharted #{index+1}'
+        return s.name if s.discovered or self.travel_details(index)[1] else f'Uncharted #{self.chart_number(index)}'
 
     def menu_route_planner(self):
         self.page_panel('Multi-system route planner','Add up to six stops in order. Every jump needs confirmation; planning costs nothing.')
         selected=getattr(self,'route_selection',self.current_system)
         self.button((76,126,444,36),'Preference: '+MODES[self.travel_route['mode']],self.cycle_route_mode)
-        self.text('Safer favors low threat; radiation adds risk.',540,133,655,DIM,self.small)
-        for i,s in enumerate(self.systems[:12]):
+        self.text('Safer avoids threat and radiation.',540,133,340,DIM,self.small)
+        if self.ashfall_open():
+            self.region_tabs((890,122,308,36),'route_selection')
+        for row,i in enumerate(self.region_indices(self.chart_region('route_selection'))):
+            s=self.systems[i]
             queued=self.travel_route['stops'].index(s.system_id)+1 if s.system_id in self.travel_route['stops'] else 0
-            label=f'{i+1}. {self.route_name(i)}'+(f' / Stop {queued}' if queued else '')
-            self.button((76,177+i*32,444,29),label,lambda n=i:setattr(self,'route_selection',n),accent=selected==i)
+            label=f'{row+1}. {self.route_name(i)}'+(f' / Stop {queued}' if queued else '')
+            self.button((76,177+row*32,444,29),label,lambda n=i:setattr(self,'route_selection',n),accent=selected==i)
         stops=self.travel_route['stops'];legs,problem=self.route_plan()
         total=sum(leg['cost'] for leg in legs)
         self.text(f'{len(stops)}/{MAX_STOPS} stops | {len(legs)} jumps | '+('Partial plan' if problem else f'{total} cr total'),540,181,650,CYAN,self.font)

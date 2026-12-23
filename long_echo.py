@@ -460,11 +460,13 @@ class LongEchoMixin:
     # Screens
     # ------------------------------------------------------------------
     def story_label(self):
-        return 'Long Echo' if self.operation_available() else 'Silent Forge'
+        return 'The Last Lantern' if self.ashfall['followed'] else 'Long Echo' if self.operation_available() else 'Silent Forge'
 
     def open_story(self):
         """Open whichever story operation is current."""
-        if self.operation_available():
+        if self.ashfall['followed']:
+            self.open_ashfall()
+        elif self.operation_available():
             self.open_operation()
         else:
             self.open_expedition()
@@ -528,6 +530,7 @@ class LongEchoMixin:
         self.page_panel('Operation: Long Echo', f'Home: {self.system_name(self.expedition["home"])} | '
                                                 'Progress and rewards are saved with your campaign.')
         self.button((912, 45, 286, 40), 'Silent Forge record', self.open_expedition)
+        self.button((640, 45, 260, 40), 'The Last Lantern', self.open_ashfall)
         draw.rect(self.screen, CARD, (76, 132, 710, 456), border_radius=10)
         self.text(TITLES[stage], 94, 146, 672, CYAN)
         self.text(BRIEFINGS[stage], 94, 184, 672, WHITE, self.font, 6)

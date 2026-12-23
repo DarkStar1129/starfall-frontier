@@ -1,3 +1,18 @@
+# v3.62 — the Ashfall
+
+Save format 40. Older saves load; v3.61 cannot open saves made here.
+
+- A second region: five new systems, two with stations. A new story, The Last Lantern,
+  opens it once you have beaten any warlord: Travel [5] > Uncharted.
+- New hazard: gravity wells pull ships in, bend shots and crush whatever reaches the middle.
+- New hostiles: the Ashen Raker and the Ashen Anchor, which drags you in on a tether.
+- A fifth warlord, the Stoker, who throws gravity wells. Its trophy makes you immune to them.
+- The story ends with a choice, one side of which gives a new rig: the Captured Star.
+- Sector travel and the route planner show one region at a time.
+- New achievement: Lamplighter. Cartographer still asks for the first twelve systems only.
+- Player's guide: now `docs/Starfall_Frontier_v3.62_Players_Guide.pdf`, with a new
+  Ashfall chapter.
+
 # v3.61 — boarding
 
 Save format 39. Older saves load; v3.60 cannot open saves made here.

@@ -24,7 +24,7 @@ NEAR = 1400
 LIMIT = 10**11
 MAX_WINGMEN_KEPT = 30
 OUTCOMES = {'won': 'Won', 'left': 'Broke off', 'lost': 'Ship lost'}
-DANGERS = {'mines': 'Mines', 'blast': 'Explosions', 'radiation': 'Radiation', 'collision': 'Collisions',
+DANGERS = {'mines': 'Mines', 'blast': 'Explosions', 'radiation': 'Radiation', 'collision': 'Collisions', 'gravity': 'Gravity wells',
            'other': 'Other'}
 WEAPON_KEYS = {'shots': int, 'hits': int, 'damage': float, 'kills': int}
 HULL_KEYS = {'seconds': float, 'damage': float, 'taken': float, 'kills': int, 'lost': int}
@@ -167,7 +167,7 @@ class CombatLogMixin:
         self._row('sources', source, SOURCE_KEYS)['damage'] += amount
         self._row('hulls', self.player.ship_id, HULL_KEYS)['taken'] += amount
         self.finished_by = source
-        if self.fight is None and source in ('radiation', 'collision'):
+        if self.fight is None and source in ('radiation', 'collision', 'gravity'):
             return
         fight = self.join_fight()
         fight['taken'] += amount

@@ -79,6 +79,7 @@ class SectorMixin:
             add_varied_sites(system, self.pois, self.systems, POI)
             self.add_operation_sites(system, self.pois)
             self.add_story_sites(system, self.pois)
+            self.add_ashfall_sites(system, self.pois)
             return
         self.pois = []
         margin = 450
@@ -93,7 +94,7 @@ class SectorMixin:
             self.pois.append(POI(poi_type, pos, threat, system.faction, hidden=hidden))
         # Add a boss site in harder systems and a final boss in highest-tier sentinel systems.
         if system.difficulty >= 3:
-            boss = self.boss_for_system(system)
+            boss = self.boss_for_system(system) if system.faction != "Ashen" else None     # The Stoker has one home (ashfall.py).
             btype = "Boss Site" if boss else random.choice(["Drone Mining Complex", "Cult Signal Shrine", "Ancient Defense Grid"])
             self.pois.append(POI(btype, random_point_away_from(Vec2(WORLD_W/2, WORLD_H/2), 900), system.difficulty, system.faction, hidden=True, boss_kind=boss))
         add_discovery_sites(system, self.pois, POI)
@@ -102,6 +103,7 @@ class SectorMixin:
         add_varied_sites(system, self.pois, self.systems, POI)
         self.add_operation_sites(system, self.pois)
         self.add_story_sites(system, self.pois)
+        self.add_ashfall_sites(system, self.pois)
         # Reveal starting area.
         for poi in self.pois:
             if poi.pos.distance_to(self.player.pos) < self.player.stats["scan_range"] * 1.25:
@@ -130,6 +132,7 @@ class SectorMixin:
         if system.faction == "Cult": return choice(["cult_interceptor", "cult_beamship", "cult_minelayer"])
         if system.faction == "Sentinels": return choice(["sentinel_probe", "sentinel_guardian"])
         if system.faction == "Mixed": return choice(["raider_scout", "raider_gunship", "mining_drone", "cult_interceptor", "sentinel_probe"])
+        if system.faction == "Ashen": return choice(["ashen_raker", "ashen_raker", "ashen_anchor", "raider_gunship"])
         return choice(["raider_scout", "raider_gunship", "missile_boat"])
 
     def enemy_name(self, kind: str) -> str:
@@ -138,6 +141,8 @@ class SectorMixin:
     def boss_for_system(self, system: SectorSystem) -> Optional[str]:
         if system.difficulty >= 5 and system.faction in ("Sentinels", "Mixed"):
             return "warden_axiom"
+        if system.faction == "Ashen":     # Raiders hold these systems until you have met the Stoker.
+            return "stoker" if self.ashfall["stage"] > 4 else "grim_voss"
         if system.faction == "Drones": return "excavator_prime"
         if system.faction == "Cult": return "hollow_prophet"
         if system.faction == "Sentinels": return "warden_axiom" if system.difficulty >= 5 else "hollow_prophet"
@@ -204,6 +209,9 @@ class SectorMixin:
             return
         if poi.story_id:
             if self.player.pos.distance_to(poi.pos) < poi.radius + 75:
+                if ':ashfall:' in poi.story_id:
+                    self.open_ashfall()
+                    return
                 if ':story:' in poi.story_id:
                     self.open_faction_story(site_faction(poi.story_id))
                     return
@@ -320,4 +328,5 @@ class SectorMixin:
         self.scan_expedition_relay()
         self.scan_operation_sites()
         self.scan_story_sites()
+        self.scan_ashfall_sites()
         self.store_current_system_state()

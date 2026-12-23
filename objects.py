@@ -13,6 +13,7 @@ from game_data import (
     ASSET_DIR, BLACK, BLUE, CYAN, DIM, ENEMY_STATS, HEIGHT, ORANGE, PURPLE, RARITY_COLORS, RED,
     SHIP_HULLS, TEAL, Vec2, WEAPONS, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW)
 from rendering import Artwork, draw, rotate_artwork
+from gravity import WELL_ART, well_art
 from hazards import ROCK_SIZES, ROCK_SPRITE
 from utils import resized, safe_load
 from visual_fx import Backdrop, STAR_TINTS, add_glow, scaled
@@ -27,6 +28,7 @@ class Assets:
         self.outpost = safe_load(os.path.join(ASSET_DIR, "environment", "outpost.png"), (150, 150), CYAN)
         self.station = safe_load(os.path.join(ASSET_DIR, "environment", "station.png"), (190, 190), CYAN)
         self.asteroid = safe_load(os.path.join(ASSET_DIR, "environment", "asteroid.png"), (82, 82), (135, 120, 105))
+        self.well = Artwork(well_art(512), (WELL_ART,) * 2)
         self.rocks = {r: safe_load(os.path.join(ASSET_DIR, "environment", "asteroid.png"), (round(r * ROCK_SPRITE),) * 2, (135, 120, 105)) for r in ROCK_SIZES}
         self.ore = safe_load(os.path.join(ASSET_DIR, "environment", "ore_asteroid.png"), (92, 92), ORANGE)
         self.wreck = safe_load(os.path.join(ASSET_DIR, "environment", "wreck.png"), (112, 78), DIM)

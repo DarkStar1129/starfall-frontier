@@ -23,7 +23,7 @@ RED = pygame.Color(255, 127, 119)
 HELP_LAUNCH_RECT = pygame.Rect(1140, 666, 124, 38)
 HELP_PAGE_SIZE = 16
 MENU_STATES = {"main_menu", "pause", "settings", "controls", "pad_buttons", "saves", "save_rename", "save_copy", "confirm", "navigation", "flight_help",
-               "new_campaign", "new_game_plus", "challenge_setup", "challenge_runs", "challenge", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "reputation", "wingmen", "outpost", "faction_story", "hail", "board", "inspection", "black_market", "offensive", "news", "pilot", "weapon_upgrades", "video", "video_confirm", "audio", "accessibility"}
+               "new_campaign", "new_game_plus", "challenge_setup", "challenge_runs", "challenge", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "reputation", "wingmen", "outpost", "faction_story", "ashfall", "hail", "board", "inspection", "black_market", "offensive", "news", "pilot", "weapon_upgrades", "video", "video_confirm", "audio", "accessibility"}
 CATALOGS = {"research", "equipment", "weapon_select", "missions", "shipyard", "builds"}
 
 # Where Back leads from each screen; screens not listed return to the station or to flight.
@@ -33,7 +33,7 @@ BACK_TO = {"audio": "settings", "controls": "settings", "gamepad": "settings", "
            "route_planner": "sector", "flight_commands": "flight", "navigation": "flight"}
 # Screens that return to wherever they were opened from: the attribute that remembers it.
 BACK_TO_CALLER = {"pause": "pause_return", "settings": "settings_return", "video": "video_return", "saves": "modal_return",
-                  "statistics": "stats_return", "challenge": "challenge_return", "challenge_runs": "runs_return", "expedition": "expedition_return", "operation": "operation_return", "outpost": "outpost_return", "faction_story": "story_return",
+                  "statistics": "stats_return", "challenge": "challenge_return", "challenge_runs": "runs_return", "expedition": "expedition_return", "operation": "operation_return", "outpost": "outpost_return", "faction_story": "story_return", "ashfall": "ashfall_return",
                   "reputation": "reputation_return", "pilot": "pilot_return", "weapon_upgrades": "upgrade_return", "builds": "fleet_return",
                   "loadouts": "fitting_return", "journal": "journal_return", "survey_site": "survey_return",
                   "discovery": "discovery_return"}

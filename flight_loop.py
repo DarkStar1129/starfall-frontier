@@ -48,6 +48,7 @@ class FlightLoopMixin:
         self.update_operation(dt)
         self.update_mines(dt)
         self.update_rocks(dt)
+        self.update_gravity(dt)
         self.update_outpost(dt)
         self.update_stories(dt)
         self.update_projectiles(dt)
@@ -58,6 +59,7 @@ class FlightLoopMixin:
         if self.player.hull <= 0:
             self.begin_destruction()
             return
+        self.update_ashfall(dt)
         self.tick_combat_log(dt)
         self.update_special_contracts(dt)
         self.update_offensive(dt)
@@ -242,6 +244,7 @@ class FlightLoopMixin:
             self.expedition_enemy_defeated(e)
             self.operation_enemy_defeated(e)
             self.story_enemy_defeated(e)
+            self.ashfall_enemy_defeated(e)
             if yours:
                 self.record_stat("kills", check=False)
             if e.boss:
@@ -301,6 +304,8 @@ class FlightLoopMixin:
             self.player.unlocked_research.add("void_lance_research")
             self.player.owned_weapons.add("void_lance")
             self.notify("Final guardian defeated: Void Lance unlocked.", 5, YELLOW)
+        elif kind == "stoker":
+            self.notify("The Stoker is beaten. Its fires go out one by one.", 5, YELLOW)
         self.award_boss_trophy(kind)
         if kind == "warden_axiom":
             self.announce_new_game_plus()

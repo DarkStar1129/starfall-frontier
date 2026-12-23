@@ -31,7 +31,7 @@ UNREST_COLORS = (GREEN, YELLOW, ORANGE, RED)
 GRACE_JUMPS = 2
 # Faction staging sites that appear in contested systems.
 STAGING_SITES = {"Raiders": "Pirate Ambush Zone", "Drones": "Drone Mining Complex", "Cult": "Cult Signal Shrine",
-                 "Sentinels": "Ancient Defense Grid", "Mixed": "Pirate Ambush Zone"}
+                 "Sentinels": "Ancient Defense Grid", "Mixed": "Pirate Ambush Zone", "Ashen": "Pirate Ambush Zone"}
 EVENT_TEXT = {
     "salvage": ("Abandoned Wreck", "A fresh wreck is drifting near {where}. Salvage it before scavengers do.", CYAN),
     "distress": ("Distress Signal", "A new distress call is broadcasting near {where}.", YELLOW),

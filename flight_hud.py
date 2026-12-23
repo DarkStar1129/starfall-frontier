@@ -2,6 +2,7 @@
 import math
 import pygame
 from rendering import draw
+from ashfall import TITLES as ASHFALL_TITLES
 from faction_stories import STORIES
 from interface import PANEL, CARD, EDGE, WHITE, DIM, CYAN, GREEN, YELLOW, RED
 from visual_fx import add_glow
@@ -191,6 +192,8 @@ class FlightHudMixin:
         elif self.faction_stories['followed']:
             faction=self.faction_stories['followed']
             self.draw_objective(STORIES[faction]['title'],self.story_progress(faction))
+        elif self.ashfall['followed']:
+            self.draw_objective('The Last Lantern / '+ASHFALL_TITLES[self.ashfall['stage']],self.ashfall_progress())
         elif 0<stage<8:
             from expedition import TITLES
             self.draw_objective('Silent Forge / '+TITLES[stage],self.expedition_progress())
