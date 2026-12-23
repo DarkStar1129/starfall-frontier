@@ -41,6 +41,7 @@ from territory import initial_territory, validate_territory
 from wingmen import empty_wingmen, validate_wingmen
 from offensives import empty_offensives, validate_offensives
 from combat_log import empty_combat_stats, validate_combat_stats
+from challenges import empty_challenge, new_challenge, validate_challenge
 from sector_news import empty_news, validate_news
 from elites import ELITE_TRAITS
 from hazards import SYSTEM_HAZARDS
@@ -175,6 +176,7 @@ class SaveGameMixin:
             "campaign": self.campaign,
             "statistics": self.statistics,
             "combat_stats": self.combat_stats,
+            "challenge": self.challenge,
             "first_flight": self.first_flight,
         }
 
@@ -367,6 +369,9 @@ class SaveGameMixin:
             raw_statistics = {"elites": 0, **raw_statistics}      # Elites arrived with format 28.
         statistics = validate_statistics(raw_statistics)
         combat_stats = validate_combat_stats(data.get("combat_stats", empty_combat_stats() if version < 35 else None), systems)
+        challenge = validate_challenge(data.get("challenge", empty_challenge() if version < 36 else None))
+        if challenge["state"] == "running" and "faithful" in challenge["rules"] and player.ship_id != "rustwing":
+            raise ValueError("The ship breaks a challenge rule.")
         first_flight = validate_first_flight(data.get("first_flight", empty_first_flight() if version < 22 else None))
         trophies = validate_trophies(data.get("trophies", empty_trophies() if version < 19 else None), player)
         territory = validate_territory(data.get("territory", initial_territory(systems) if version < 24 else None), systems)
@@ -388,7 +393,7 @@ class SaveGameMixin:
         return dict(systems=systems, current_system=current, player=player, missions=missions,
                     system_states=states, entities=decoded[systems[current].system_id],
                     rng_state=rng_state, waypoint=waypoint, play_seconds=play_seconds,
-                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, operation=operation, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, outpost=outpost, faction_stories=stories, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, combat_stats=combat_stats, first_flight=first_flight)
+                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, operation=operation, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, outpost=outpost, faction_stories=stories, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, combat_stats=combat_stats, challenge=challenge, first_flight=first_flight)
 
     def load_game(self, path=None):
         if path is None:
@@ -424,6 +429,7 @@ class SaveGameMixin:
         self.link_pilot()
         self.reset_hazards()
         self.reset_fight()
+        self.results_due = None
         self.fx.clear()
         self.reset_wingmen_flight()
         self.station_pos = Vec2(WORLD_W/2, WORLD_H/2) if self.systems[self.current_system].has_station else Vec2(-99999, -99999)
@@ -466,7 +472,9 @@ class SaveGameMixin:
         self.notify("No usable save found. Choose New Game to begin.", 5, DIM)
         return False
 
-    def new_game(self, campaign=None, first_flight=False):
+    def new_game(self, campaign=None, first_flight=False, challenge_rules=()):
+        self.challenge = new_challenge(challenge_rules)
+        self.results_due = None
         self.campaign = validate_campaign(campaign or default_campaign())
         self.first_flight = empty_first_flight(first_flight)
         self.first_flight_scanned = False
@@ -532,5 +540,5 @@ class SaveGameMixin:
                 ("Move up", "Move left", "Move down", "Move right", "Sector map", "Interact")}
         if self.ironman():
             self.autosave("campaign start")
-        self.notify(f"Welcome, pilot ({campaign_label(self.campaign)}). {keys['Move up']}{keys['Move left']}{keys['Move down']}{keys['Move right']} / arrows fly. "
+        self.notify(f"Welcome, pilot ({campaign_label(self.campaign)}{self.challenge_label()}). {keys['Move up']}{keys['Move left']}{keys['Move down']}{keys['Move right']} / arrows fly. "
                     f"[{keys['Sector map']}] Travel to other systems, or [{keys['Interact']}] to dock here.", 6, CYAN)

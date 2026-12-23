@@ -67,6 +67,7 @@ class FlightLoopMixin:
             self.play_sound("shield_hit")
         self.update_navigation()
         self.update_clocks(dt)
+        self.tick_challenge(dt)
 
     # ------------------------------------------------------------------
     # Every frame, in menus too
@@ -104,8 +105,10 @@ class FlightLoopMixin:
         keys = FlightKeys(PadPressed(pygame.key.get_pressed(), self.pad_held_keys()), self.settings["bindings"])
         desired_velocity = self.maneuver_velocity(dt, keys)
         old_boost = self.player.dash_cooldown
+        hull = self.player.hull
         self.player.update(dt, keys, mouse_world, in_combat=bool(self.enemies), desired_velocity=desired_velocity,
                            analog_move=self.pad_move())
+        self.player.hull = max(hull, min(self.player.hull, self.repair_limit())) if self.player.hull > hull else self.player.hull
         self.count_distance(dt)
         self.emit_engine_trail(dt)
         if self.player.dash_cooldown > old_boost:

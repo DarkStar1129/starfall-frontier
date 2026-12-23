@@ -23,7 +23,7 @@ class BackNavigationTests(unittest.TestCase):
         for name in BACK_ACTIONS.values(): self.assertTrue(callable(getattr(self.g, name)), name)
 
     def test_repeated_back_always_reaches_flight_or_a_question(self):
-        for start in sorted(MENU_STATES - {'confirm', 'video_confirm', 'main_menu', 'campaign_over', 'new_campaign'}):
+        for start in sorted(MENU_STATES - {'confirm', 'video_confirm', 'main_menu', 'campaign_over', 'new_campaign', 'challenge_setup'}):
             for docked in (True, False):
                 with self.subTest(start=start, docked=docked):
                     self.g.docked = docked; self.g.state = start; self.g.pause_return = 'flight'

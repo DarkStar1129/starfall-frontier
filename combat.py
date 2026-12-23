@@ -77,6 +77,7 @@ class CombatMixin:
             return
         death=self.player.pos.copy()
         lost=self.player.respawn(protected_scrap=self.reserved_material('scrap'))
+        self.player.hull=self.repair_limit()
         fee=min(self.recovery_fee(),max(0,self.player.credits))
         self.player.credits-=fee
         dropped=self.leave_cargo_wreck(death)

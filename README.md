@@ -1,10 +1,40 @@
-# Starfall Frontier v3.56 — Combat log
+# Starfall Frontier v3.57 — Challenge runs
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.56 player’s guide](docs/Starfall_Frontier_v3.56_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.57 player’s guide](docs/Starfall_Frontier_v3.57_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Challenge runs
+
+**New game > Challenge rules** adds optional rules to a new campaign. Turn on any
+of them, at any difficulty, with or without ironman:
+
+| Rule | Effect |
+|---|---|
+| Lone pilot | You cannot hire wingmen |
+| Old faithful | You fly the Rustwing Scout and cannot change hull |
+| Patchwork | All repairs stop at 60% hull, nanobots included; a recovered ship also returns at 60% |
+| Factory guns | You cannot upgrade weapons or fit specialties |
+| Against the clock | You have 3 hours of flight time; menus and time docked do not count |
+
+- **The goal** is the same every time: earn a trophy from each of the four
+  warlords (Grim Voss, Excavator Prime, the Hollow Prophet and the Warden of Axiom).
+- **Results:** four seconds after the last trophy, once the fight is over, a page
+  shows your time, losses, accuracy, damage and score. The rules are lifted and the
+  campaign goes on.
+- **Finished runs** are kept across all campaigns (`challenges.json` beside
+  `settings.json`): most rules first, then the fastest. Finishing again from an older
+  save of the same campaign keeps only the better time.
+- **Pause > Challenge run** shows how you are doing. You can give up there. Giving up
+  or running out of time lifts the rules, and the run is not recorded.
+- Difficulty is locked while a run is on. New Game+ starts without a challenge.
+- Two new achievements: **Challenger** (finish a run) and **Purist** (finish one with
+  three or more rules).
+
+The rules are saved with the campaign (**save format 36**). Older saves load without
+a challenge, and v3.56 cannot open saves made here.
 
 ## Combat log
 
@@ -610,7 +640,7 @@ described under [Combat log](#combat-log); the other two are:
   scanner pulses, jumps, distance flown, systems discovered, journal records,
   boss trophies and hulls owned. These are saved with the campaign; saves from
   before v3.35 start counting from zero.
-- **Achievements**: 18 goals kept across every campaign in your profile
+- **Achievements**: 23 goals kept across every campaign in your profile
   (`achievements.json` beside `settings.json`), shown with a star and unlock
   date, or a progress bar while the current campaign works toward them. A
   notice announces each unlock. Loading an older campaign that already meets a
@@ -628,6 +658,7 @@ described under [Combat log](#combat-log); the other two are:
 | Silent Forge | Complete Operation Silent Forge |
 | Long echo | Complete Operation Long Echo |
 | Three banners | Finish the story of every faction |
+| Challenger / Purist | Finish a challenge run / with three or more rules |
 | Iron will | Play an ironman campaign for an hour |
 
 ## Color-blind friendly palettes
@@ -1171,7 +1202,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.56 writes save format 35 and imports formats 2–34** (v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.57 writes save format 36 and imports formats 2–35** (v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -2209,6 +2240,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `palette.py` | Standard and color-blind friendly palettes, applied in place to the shared colors |
 | `gamepad.py` | Controller events translated to key presses, analog sticks and triggers, the system map cursor, the controller and Remap buttons pages |
 | `pad_layout.py` | Controller button names, the default flight-button layout, and assigning and validating remapped buttons |
+| `challenges.py` | Challenge runs: the rules, goal, results page and finished runs in the profile |
 | `campaign_mode.py` | Difficulty levels, ironman rules, the new campaign and campaign over screens |
 | `special_contracts.py` | Escort, rush delivery and strike contracts: offers, terms, timers, the freighter |
 | `living_sector.py` | Unrest, regrouping patrols and new sites in systems left alone |

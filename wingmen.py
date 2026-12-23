@@ -218,6 +218,8 @@ class WingmenMixin:
         station = self.wingmen_station()
         if station is None:
             return 'Dock at a station to hire pilots.'
+        if self.rule_problem('lone'):
+            return self.rule_problem('lone')
         if len(self.wingmen['pilots']) >= MAX_WINGMEN:
             return f'You already fly with {MAX_WINGMEN} wingmen. Dismiss one first.'
         owner = self.station_faction(station.system_id)
@@ -667,5 +669,5 @@ class WingmenMixin:
         self.button((76, 604, 210, 44), 'Back [Esc]', self.back)
         self.button((304, 604, 440, 44), f'Stance: {stance} ({reach} m)', self.toggle_wingman_stance,
                     f'Engage: attack hostiles within {STANCES["engage"][1]} m of you. Defend: only within {STANCES["defend"][1]} m.')
-        self.text(f'Wages paid so far: {self.wingmen["wages_paid"]} credits. Roster changes every {ROSTER_JUMPS} jumps.',
+        self.text(self.rule_problem('lone') or f'Wages paid so far: {self.wingmen["wages_paid"]} credits. Roster changes every {ROSTER_JUMPS} jumps.',
                   764, 604, 434, YELLOW if self.player.credits < self.wingmen_wages() else DIM, self.small, 2)

@@ -1,4 +1,21 @@
-# Starfall Frontier v3.56 — validation
+# Starfall Frontier v3.57 — validation
+
+## v3.57 challenge runs (2026-12-23 UTC)
+
+- Compile, lint, 647 tests in 61 modules and the smoke test (35 menu views)
+  passed. The modules ran in parallel rather than through `check.sh`.
+- 13 new tests (`tests/test_challenges.py`) cover choosing rules, each rule with and
+  without its effect, running out of time, finishing, giving up, ironman, New Game+,
+  saving, older and invalid saves, and a damaged list of finished runs.
+- A save made by v3.56 loaded in v3.57 and flew on. All 12 systems have the same
+  sites and hostiles as before. With no challenge, three simulated 15-minute runs
+  gave the same income, kills, losses and distance in both versions.
+- The hardest combination can be won: a simulated pilot alone in a Rustwing Scout with
+  shop equipment, starting-mark weapons and 60% hull beat each warlord in all 4 tries
+  (22 to 244 s each). Contracts flown alone paid 33,000 to 40,000 credits an hour.
+  The full three-hour run was not simulated.
+- Screens inspected at 100% and 130% text.
+- Not tested: hands-on play.
 
 ## v3.56 combat log (2026-12-22 UTC)
 

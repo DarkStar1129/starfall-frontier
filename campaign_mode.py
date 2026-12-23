@@ -80,6 +80,9 @@ class CampaignModeMixin:
         if self.ironman():
             self.notify('Ironman campaigns keep the difficulty they started with.', 3.5, YELLOW)
             return
+        if self.challenge_on():
+            self.notify('Difficulty is locked until the challenge ends.', 3.5, YELLOW)
+            return
         order = DIFFICULTY_ORDER
         self.campaign['difficulty'] = order[(order.index(self.campaign['difficulty']) + 1) % len(order)]
         self.notify(f'Difficulty: {self.difficulty()["name"]}. {self.difficulty()["text"]}', 5, CYAN)
@@ -106,20 +109,22 @@ class CampaignModeMixin:
     def open_new_campaign(self):
         self.new_campaign_choice = default_campaign()
         self.new_campaign_first_flight = True
+        self.new_challenge_rules = []
         self.open_menu('new_campaign')
 
     def start_new_campaign(self):
         choice = validate_campaign(getattr(self, 'new_campaign_choice', default_campaign()))
-        self.new_game(choice, first_flight=getattr(self, 'new_campaign_first_flight', True))
+        self.new_game(choice, first_flight=getattr(self, 'new_campaign_first_flight', True),
+                      challenge_rules=self.new_challenge_rules)
 
     def toggle_new_campaign_first_flight(self):
         self.new_campaign_first_flight = not getattr(self, 'new_campaign_first_flight', True)
 
     def menu_new_campaign(self):
-        choice = self.new_campaign_choice
+        choice, rules = self.new_campaign_choice, len(self.new_challenge_rules)
         self.page_panel('New game', 'Choose a difficulty. Ironman and the guided first flight are optional. Esc returns.')
         # Start is registered first so Tab, Enter starts a Standard campaign from the keyboard.
-        self.button((760, 604, 438, 44), f'Start: {campaign_label(choice)}', self.start_new_campaign, accent=True)
+        self.button((760, 604, 438, 44), f'Start: {campaign_label(choice)}' + (' / Challenge' if rules else ''), self.start_new_campaign, accent=True)
         for i, key in enumerate(DIFFICULTY_ORDER):
             data = DIFFICULTIES[key]
             self.button((76, 140 + i * 96, 360, 80), data['name'], lambda k=key: choice.update(difficulty=k),
@@ -138,6 +143,8 @@ class CampaignModeMixin:
         self.text('Step-by-step goals for your first minutes: fly, scan, recover a log, dock and take a contract.',
                   460, y + 6, 735, WHITE if guided else DIM, self.small, 2)
         self.button((76, 604, 210, 44), 'Back', self.back)
+        self.button((304, 604, 438, 44), f'Challenge rules: {rules or "none"}', self.open_challenge_setup,
+                    'Optional rules, a goal and a results page.', accent=bool(rules))
 
     # ------------------------------------------------------------------
     # Ironman end
@@ -147,7 +154,7 @@ class CampaignModeMixin:
         self.campaign_summary = {
             'system': self.systems[self.current_system].name, 'minutes': int(self.play_seconds // 60),
             'credits': self.player.credits, 'score': self.player.score,
-            'label': campaign_label(self.campaign),
+            'label': campaign_label(self.campaign) + self.challenge_label(),
             'trophies': sum(1 for n in self.trophies.values() if n),
             'discoveries': len(self.exploration.get('journal', [])),
         }

@@ -105,6 +105,9 @@ class WeaponUpgradesMixin:
         from game_data import RED
         if wid not in self.player.owned_weapons or not self.at_fitting_station():
             return False
+        if self.rule_problem('factory'):
+            self.notify(self.rule_problem('factory'), 4, RED)
+            return False
         ready, missing = self.can_afford(cost)
         if not ready:
             self.notify(f'Still needed: {missing}.', 4, RED)
@@ -177,7 +180,7 @@ class WeaponUpgradesMixin:
             self.text(MARKS[weapon_mark(player, key)] + (f' | {SPECIALTIES[special][0]}' if special else '')
                       + (' | fitted' if key in player.weapons and not special else ''), rect.x + 12, rect.y + 36, 276, DIM, self.small)
 
-        mark, special, docked = weapon_mark(player, wid), weapon_specialty(player, wid), self.at_fitting_station()
+        mark, special, docked = weapon_mark(player, wid), weapon_specialty(player, wid), self.at_fitting_station() and not self.rule_on('factory')
         box = pygame.Rect(392, 130, 806, 204)
         draw.rect(self.screen, CARD, box, border_radius=10)
         self.text(weapon_title(player, wid), box.x + 16, box.y + 10, 440, CYAN)
@@ -217,4 +220,4 @@ class WeaponUpgradesMixin:
             self.button((rect.right - 116, rect.y + 28, 102, 44), 'Fitted' if key == special else 'Fit',
                         lambda k=key: self.request_specialty(wid, k), hint, enabled=mark == MAX_MARK and key != special and ready and docked)
         self.button((76, 604, 210, 44), 'Back [Esc]', self.back)
-        self.text('Upgrades stay with the weapon on every hull. Reserved mission materials are not used.', 306, 616, 890, DIM, self.small)
+        self.text(self.rule_problem('factory') or 'Upgrades stay with the weapon on every hull. Reserved mission materials are not used.', 306, 616, 890, DIM, self.small)

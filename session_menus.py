@@ -105,11 +105,11 @@ class SessionMenusMixin:
     def menu_pause(self):
         from campaign_mode import campaign_label
         ironman = self.session_active and self.ironman()
-        self.page_panel("Flight paused", f"{campaign_label(self.campaign)}. Esc resumes. " +
+        self.page_panel("Flight paused", f"{campaign_label(self.campaign)}{self.challenge_label()}. Esc resumes. " +
                         ("This ironman campaign saves itself." if ironman else "F5 quicksaves; F9 loads Quicksave."))
         actions = [("Resume", self.back, True), ("Save game", lambda: self.open_saves("save"), not ironman),
                    ("Load game", lambda: self.open_saves("load"), not ironman), ("Settings", self.open_settings, True),
-                   ("Difficulty: " + self.difficulty()["name"], self.cycle_difficulty, not ironman),
+                   ("Difficulty: " + self.difficulty()["name"], self.cycle_difficulty, not ironman and not self.challenge_on()),
                    ("Exploration journal", self.open_journal, True),
                    ("Statistics / achievements", self.open_statistics, True), ("Pilot skills", self.open_pilot, True),
                    ("Flight help", self.toggle_help, True), ("Faction reputation", self.open_reputation, True),
@@ -118,7 +118,9 @@ class SessionMenusMixin:
             actions.insert(8, ("Skip first flight", self.request_skip_first_flight, True))
         if self.new_game_plus_unlocked():
             actions.insert(len(actions) - 2, ("New Game+", self.open_new_game_plus, True))
-        step = 46 if len(actions) <= 11 else 43 if len(actions) == 12 else 40
+        if self.challenge['state'] != 'none':
+            actions.insert(len(actions) - 2, ('Challenge run', self.open_challenge, True))
+        step = min(46, 520 // len(actions))
         for i, (label, action, enabled) in enumerate(actions):
             self.button((345, 132+i*step, 590, step - 6), label, action, enabled=enabled, accent=i == 0)
 
@@ -153,9 +155,10 @@ class SessionMenusMixin:
             from campaign_mode import campaign_label, upgrade_campaign, validate_campaign
             try:
                 campaign = validate_campaign(upgrade_campaign(data.get("campaign")))
-                if campaign["difficulty"] != "standard" or campaign["ironman"]:
-                    system = f"{system} ({campaign_label(campaign)})"
-            except ValueError:
+                challenge = " / Challenge" if (data.get("challenge") or {}).get("state") == "running" else ""
+                if campaign["difficulty"] != "standard" or campaign["ironman"] or challenge:
+                    system = f"{system} ({campaign_label(campaign)}{challenge})"
+            except (ValueError, AttributeError):
                 pass
             return f"{date} | {system} | {ship} | {minutes} min | {data.get('reason', 'Manual save')}"
         except (KeyError, IndexError, TypeError, ValueError, OverflowError):
