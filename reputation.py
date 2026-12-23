@@ -125,7 +125,7 @@ class ReputationMixin:
         return max(0, math.ceil(base * (100 - discount) / 100))
 
     def station_repair_cost(self):
-        return self.station_price(max(0, int((self.player.stats['hull_max'] - self.player.hull) * .65)))
+        return self.station_price(max(0, int((self.repair_limit() - self.player.hull) * .65)))
 
     def change_reputation(self, faction, amount, reason):
         from faction_stories import ACCEPT_STANDING

@@ -96,15 +96,15 @@ class StationMixin:
             return
         cost = self.station_repair_cost()
         if cost == 0:
-            self.player.hull = self.player.stats["hull_max"]
+            self.player.hull = max(self.player.hull, self.repair_limit())
             self.player.shield = self.player.stats["shield_max"]
-            self.notify("Ship already fully repaired.", 2, DIM)
+            self.notify(self.rule_problem("patchwork") or "Ship already fully repaired.", 2, DIM)
             return
         ok, missing = self.can_afford({"credits": cost})
         if not ok:
             self.notify(f"Need {cost} credits to repair.", 2.5, RED); return
         self.pay_cost({"credits": cost})
-        self.player.hull = self.player.stats["hull_max"]
+        self.player.hull = max(self.player.hull, self.repair_limit())
         self.player.shield = self.player.stats["shield_max"]
         self.notify(f"Ship repaired for {cost} credits.", 2.5, GREEN)
 

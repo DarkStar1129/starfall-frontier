@@ -75,6 +75,7 @@ class FleetMixin:
             errors.append('Cargo will not fit. Store supplies in the station hangar first.')
         total = sum(cost for _, cost, _ in invoice)
         if total > self.player.credits: errors.append(f'Need {total-self.player.credits} more credits.')
+        if self.rule_problem('faithful') and candidate.ship_id != 'rustwing': errors.insert(0, self.rule_problem('faithful'))
         if not self.at_fitting_station(): errors.append('Dock at a station to buy or assemble ships.')
         return candidate, errors, invoice
 

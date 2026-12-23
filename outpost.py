@@ -226,7 +226,7 @@ class OutpostMixin:
         return True
 
     def ship_repair_scrap(self):
-        return math.ceil(max(0, self.player.stats['hull_max'] - self.player.hull) / SHIP_HULL_PER_SCRAP)
+        return math.ceil(max(0, self.repair_limit() - self.player.hull) / SHIP_HULL_PER_SCRAP)
 
     def repair_ship_at_outpost(self):
         scrap = min(self.ship_repair_scrap(), self.outpost_balance('scrap'))
@@ -235,7 +235,7 @@ class OutpostMixin:
             return False
         if not self.pay_at_outpost({'scrap': scrap}):
             return False
-        self.player.hull = min(self.player.stats['hull_max'], self.player.hull + scrap * SHIP_HULL_PER_SCRAP)
+        self.player.hull = max(self.player.hull, min(self.repair_limit(), self.player.hull + scrap * SHIP_HULL_PER_SCRAP))
         self.player.shield = self.player.stats['shield_max']
         self.notify(f'Ship repaired with {scrap} scrap.', 3, GREEN)
         return True

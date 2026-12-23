@@ -90,6 +90,12 @@ def capture(folder, save_dir):
     example_combat_stats(g)
     g.open_statistics('combat'); save(g, folder, 'combat_stats', shots, crop=(48, 28, 1184, 550))
     g.open_statistics('fights'); save(g, folder, 'combat_fights', shots, crop=(48, 28, 1184, 510))
+    # A challenge run under way (Challenge runs chapter).
+    from challenges import empty_challenge, new_challenge
+    g.challenge = new_challenge(['lone', 'faithful', 'clock']); g.trophies['grim_voss'] = 1; g.play_seconds = 4980.0
+    g.statistics.update(kills=138, ships_lost=2)
+    g.open_menu('pause'); g.open_challenge(); save(g, folder, 'challenge', shots, crop=(48, 28, 1184, 632))
+    g.challenge = empty_challenge(); g.trophies['grim_voss'] = 0; g.statistics = empty_statistics()
     g.setup_combat_log(); g.wingmen['pilots'] = []; g.play_seconds = 0.0
     g.open_menu('flight')
 

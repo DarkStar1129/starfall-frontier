@@ -213,7 +213,9 @@ class ExpeditionMixin:
             self.expedition['stage'] = 4
         elif stage == 4:
             self.player.credits += 200
+            hull = self.player.hull
             self.player.recalculate_stats(reset=True)
+            self.player.hull = max(hull, self.repair_limit())
             next(s for s in self.systems if s.system_id == self.expedition['destination']).discovered = True
             self.expedition['stage'] = 5
         elif stage == 5:

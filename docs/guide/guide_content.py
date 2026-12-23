@@ -1152,6 +1152,23 @@ def content(d):
                 ('Mission credits', '+25% bonus when claimed, on top of Hard'),
             ], [2, 3])),
 
+        chapter('Challenge runs', 'Optional rules, one goal',
+            ('p', 'New game &gt; <b>Challenge rules</b> adds rules to a new campaign. Turn on any of them, at any '
+                  'difficulty, with or without ironman.'),
+            ('image', 'challenge', 'Pause > Challenge run: the rules, and how the run is going.'),
+            ('table', ['Rule', 'Effect'], [
+                ('Lone pilot', 'You cannot hire wingmen.'),
+                ('Old faithful', 'You fly the Rustwing Scout and cannot change hull.'),
+                ('Patchwork', 'All repairs stop at 60% hull, nanobots included. A recovered ship also returns at 60%.'),
+                ('Factory guns', 'You cannot upgrade weapons or fit specialties.'),
+                ('Against the clock', 'You have 3 hours of flight time. Menus and time docked do not count.'),
+            ], [1, 3]),
+            ('p', '<b>Goal:</b> earn a trophy from each of the four warlords. A results page follows, the rules are '
+                  'lifted, and the campaign goes on. Finished runs are kept across all campaigns: most rules first, '
+                  'then the fastest.'),
+            ('note', 'Giving up, or running out of time, lifts the rules and the run is not recorded. Difficulty is '
+                     'locked while a run is on, and New Game+ starts without a challenge.')),
+
         chapter('Combat log', 'What works, and what hurts',
             ('p', 'Pause &gt; Statistics / achievements &gt; <b>Weapons and ships</b> adds up the whole campaign: how '
                   'often each weapon hits, its damage and kills, how each hull and wingman does, and what hurts you most.'),

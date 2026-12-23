@@ -1,3 +1,17 @@
+# v3.57 — challenge runs
+
+Save format 36. Older saves load without a challenge; v3.56 cannot open saves made
+here.
+
+- New game > Challenge rules: Lone pilot, Old faithful, Patchwork, Factory guns and
+  Against the clock, in any combination.
+- The goal is a trophy from each of the four warlords. A results page follows, the
+  rules are lifted, and the campaign goes on.
+- Finished runs are kept across campaigns, ranked by rules, then time.
+- New achievements: Challenger and Purist.
+- Player's guide: now `docs/Starfall_Frontier_v3.57_Players_Guide.pdf`, with a new
+  Challenge runs chapter.
+
 # v3.56 — combat log
 
 Save format 35. Older saves load with an empty log; v3.55 cannot open saves made
