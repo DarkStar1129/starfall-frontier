@@ -294,11 +294,11 @@ class Enemy:
                 self.pos.x = clamp(self.pos.x, 80, WORLD_W - 80)
                 self.pos.y = clamp(self.pos.y, 80, WORLD_H - 80)
                 self.special_cd = random.uniform(3.0, 5.5)
-        elif self.behavior in ("summoner", "boss_drone", "boss_raider"):
+        elif self.behavior in ("summoner", "boss_drone", "boss_raider", "boss_stoker"):
             desired = direction * self.speed if dist > self.fire_range * 0.72 else direction.rotate(65) * self.speed * 0.28
             self.special_cd -= dt
             if self.special_cd <= 0:
-                summon_kind = "cutter_drone" if "drone" in self.behavior else "raider_scout"
+                summon_kind = "cutter_drone" if "drone" in self.behavior else "ashen_raker" if self.behavior == "boss_stoker" else "raider_scout"
                 if self.behavior == "boss_raider" and random.random() < 0.35:
                     summon_kind = "missile_boat"
                 summons.append(Enemy(summon_kind, self.pos + Vec2(random.randint(-90, 90), random.randint(-90, 90)), 2 if self.boss else 1))

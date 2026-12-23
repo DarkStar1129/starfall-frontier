@@ -1,4 +1,28 @@
-# Starfall Frontier v3.61 — validation
+# Starfall Frontier v3.62 — validation
+
+## v3.62 the Ashfall (2026-12-23 UTC)
+
+- Compile, lint, 743 tests in 66 modules and the smoke test (40 menu views)
+  passed. The modules ran in parallel rather than through `check.sh`.
+- 19 new tests (`tests/test_ashfall.py`) cover opening the region, every step and both
+  endings of the story, leaving fights, gravity wells, the tether, thrown wells, the
+  region buttons, saving, older saves and invalid records. Three older tests changed: the
+  number of achievements, the list of hazards, and the trophies (a fifth warlord, and a
+  bonus where lower is better).
+- A save made by v3.61 loaded in v3.62 and flew on. All 12 systems of the old frontier
+  have the same sites and hostiles.
+- Three simulated campaigns of 26 jumps each played the story to its end, closing taps,
+  flying into wells and jumping at random: all 312 saves made on the way were valid and
+  loaded.
+- Contract and bounty income is exactly the same as in v3.61. Contracts flown from
+  Lantern Rest earned 34,000 credits an hour against 28,000 in the old frontier (two
+  15-minute runs each, in a Bastion).
+- A simulated pilot beat the Stoker with starter weapons in 50 seconds, taking about 500
+  damage in a Bastion and 30 in a Viper. The Warden of Axiom took 45 and 40 seconds, for
+  about 490 and 455 damage. A fast ship that keeps circling has an easy time.
+- A busy 1080p frame beside a gravity well took 6.9 ms to draw, against 5.7 ms in Vesper-9.
+- New and changed screens inspected at 100% and 130% text.
+- Not tested: hands-on play.
 
 ## v3.61 boarding (2026-12-23 UTC)
 

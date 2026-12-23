@@ -10,7 +10,7 @@ from interface import PANEL, CARD, WHITE, DIM, CYAN, GREEN, YELLOW
 STORY_FIELDS = ('story_id',)
 # Site types that belong to a story, and the marker in their identity (see also long_echo.SITE_TYPES and faction_stories).
 STORY_TYPES = {'Forge Relay': ':forge:', 'Echo Buoy': ':echo:', 'Echo Array': ':echo:', 'Jamming Site': ':echo:',
-               'Story Site': ':story:'}
+               'Story Site': ':story:', 'Ashfall Site': ':ashfall:'}
 KIT = {'forge_shield', 'forge_coupler'}
 TITLES = ('Contract available', 'The lost survey', 'Feed the forge', 'The broken relay',
           'Fit the breach kit', 'Trace the silent forge', 'Break the guardian', 'Bring the archive home', 'Expedition complete')
@@ -98,8 +98,8 @@ def validate_expedition(raw, decoded, systems, player, exploration):
     sites = {}; bosses = []
     for sid, state in decoded.items():
         for poi in state['pois']:
-            if ':echo:' in poi.story_id or ':story:' in poi.story_id:
-                continue                    # Checked by long_echo and faction_stories.
+            if any(marker in poi.story_id for marker in (':echo:', ':story:', ':ashfall:')):
+                continue                    # Checked by long_echo, faction_stories and ashfall.
             identity = poi.story_id or (poi.resource_id if ':forge:' in poi.resource_id else '')
             if identity:
                 if identity in sites or not identity.startswith(sid + ':forge:'): raise ValueError('Duplicate or misplaced expedition site.')
@@ -309,6 +309,7 @@ class ExpeditionMixin:
         home = next(s.name for s in self.systems if s.system_id == self.expedition['home'])
         dest = next(s.name for s in self.systems if s.system_id == self.expedition['destination'])
         self.page_panel('Operation: Silent Forge', f'Home: {home} | Destination: {dest} | Progress and rewards are saved with your campaign.')
+        self.button((912, 45, 286, 40), 'The Last Lantern', self.open_ashfall)
         draw.rect(self.screen, CARD, (76, 139, 710, 441), border_radius=10)
         self.text(TITLES[stage], 94, 153, 672, CYAN, self.font, 2)
         self.text(BRIEFINGS[stage], 94, 220, 672, WHITE, self.font, 7)

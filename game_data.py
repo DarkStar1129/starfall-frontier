@@ -17,6 +17,7 @@ from hostile_roles import install_role_data
 from industry import install_industry_data
 from platform_support import BASE_DIR
 from reputation import install_reputation_data
+from ashfall_data import install_ashfall_data
 from boarding_data import install_boarding_data
 from smuggling_data import install_smuggling_data
 from traffic_data import install_traffic_data
@@ -203,6 +204,8 @@ LOOT_TABLES: Dict[str, List[Tuple[str, int]]] = {
     "boss_cult": [("shield_parts", 30), ("alien_fragments", 25), ("research_data", 25), ("phase_blueprint", 20)],
     "boss_sentinel": [("alien_fragments", 45), ("research_data", 30), ("void_blueprint", 25)],
 }
+
+install_ashfall_data(MODULES, ENEMY_STATS, LOOT_TABLES)
 
 POI_TYPES = [
     "Abandoned Wreck", "Asteroid Field", "Distress Signal", "Smuggler Cache", "Pirate Ambush Zone",

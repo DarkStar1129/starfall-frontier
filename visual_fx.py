@@ -35,6 +35,7 @@ HAZARD_PALETTES = {
     'Asteroid Belt': ((118, 78, 46), (50, 62, 108), (255, 214, 168)),
     'Radiation': ((104, 132, 36), (138, 62, 28), (226, 255, 160)),
     'Ancient Signal': ((26, 118, 118), (136, 108, 44), (170, 255, 240)),
+    'Gravity Wells': ((120, 48, 22), (58, 40, 52), (255, 170, 110)),
 }
 CLOUD_STRENGTH = {'Clear': .55, 'Nebula': .8, 'Asteroid Belt': .42, 'Radiation': .4, 'Ancient Signal': .5}
 CLOUD_CAP = {'Clear': 22, 'Nebula': 34, 'Asteroid Belt': 26, 'Radiation': 26, 'Ancient Signal': 26}
@@ -50,6 +51,7 @@ FACTION_ENGINE = {
     'mining': (255, 214, 90), 'cutter': (255, 214, 90), 'drone': (255, 214, 90), 'excavator': (255, 200, 80),
     'cult': (230, 90, 255), 'hollow': (220, 80, 255),
     'sentinel': (90, 255, 230), 'warden': (110, 255, 240),
+    'ashen': (255, 110, 40), 'stoker': (255, 120, 40),
 }
 CIVILIAN_ENGINE = {'union': (130, 190, 255), 'helix': (100, 255, 220), 'belt': (255, 190, 100)}
 PLAYER_ENGINE = (110, 185, 255)

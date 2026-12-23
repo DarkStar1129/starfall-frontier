@@ -39,7 +39,7 @@ class BossGearTests(unittest.TestCase):
         self.g.player.pos = self.g.station_pos.copy()
 
     def test_every_boss_has_two_trophies_that_fit_a_starter_ship(self):
-        self.assertEqual(set(TROPHIES), {'grim_voss', 'excavator_prime', 'hollow_prophet', 'warden_axiom'})
+        self.assertEqual(set(TROPHIES), {'grim_voss', 'excavator_prime', 'hollow_prophet', 'warden_axiom', 'stoker'})
         for boss, (category, mk1, mk2) in TROPHIES.items():
             for key in (mk1, mk2):
                 item = main.MODULES[category][key]
@@ -50,7 +50,9 @@ class BossGearTests(unittest.TestCase):
         for category, mk1, mk2 in TROPHIES.values():
             a, b = main.MODULES[category][mk1], main.MODULES[category][mk2]
             for key, value in a.items():
-                if key.endswith(('_mult', '_bonus', '_regen')) and key != 'speed_penalty':
+                if key == 'energy_cost_bonus':          # A cost: lower is stronger.
+                    self.assertLess(b[key], value, (mk2, key))
+                elif key.endswith(('_mult', '_bonus', '_regen')) and key != 'speed_penalty':
                     self.assertGreater(b[key], value, (mk2, key))
 
     def test_first_and_second_defeats_grant_mk1_then_mk2(self):

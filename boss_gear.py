@@ -20,7 +20,9 @@ TROPHIES = {
     'excavator_prime': ('engine', 'excavator_core', 'excavator_core_mk2'),
     'hollow_prophet': ('shield', 'hollow_veil', 'hollow_veil_mk2'),
     'warden_axiom': ('rig', 'axiom_lattice', 'axiom_lattice_mk2'),
+    'stoker': ('utility', 'gravity_anchor', 'gravity_anchor_mk2'),
 }
+FRONTIER_WARLORDS = tuple(TROPHIES)[:4]     # The Stoker is met only in the Ashfall, so no goal of the old frontier asks for it.
 
 TROPHY_MODULES = {
     'reaver_fire_control': dict(name='Reaver Fire Control', power=12, cpu=22, kinetic_damage_mult=1.20,
@@ -43,6 +45,10 @@ TROPHY_MODULES = {
     'axiom_lattice_mk2': dict(name='Axiom Lattice Mk II', power=32, cpu=22, hull_bonus=160, damage_mult=1.16,
                               speed_penalty=.04,
                               desc='Warden of Axiom trophy. +160 hull, +16% weapon damage; -4% base speed.'),
+    'gravity_anchor': dict(name='Stoker\'s Ballast', power=14, cpu=16, well_proof=True, energy_cost_bonus=-.12,
+                           desc='Stoker trophy. Gravity wells and tethers do not move you; -12% shot energy.'),
+    'gravity_anchor_mk2': dict(name='Stoker\'s Ballast Mk II', power=16, cpu=18, well_proof=True, energy_cost_bonus=-.18,
+                               energy_regen=5, desc='Stoker trophy. As Mk I, with -18% shot energy and +5 energy/s.'),
 }
 
 

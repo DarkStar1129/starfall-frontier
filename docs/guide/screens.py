@@ -150,6 +150,17 @@ def capture(folder, save_dir):
     settle(b, 100)
     save(b, folder, 'smuggling', shots)
 
+    # An Anchor's tether beside a gravity well (The Ashfall chapter).
+    b = new_game(save_dir)
+    b.ashfall['stage'] = 2; b.open_ashfall_region(); b.current_system = 13; b.generate_system_contents(b.systems[13])
+    b.enemies = []; b.pois = []; b.reset_hazards(); b.first_flight_active = lambda: False
+    b.clear_traffic(); b.traffic.update(arrivals=600.0, clock=600.0)
+    b.player.pos = main.Vec2(b.all_wells()[0]) + main.Vec2(-250, 40); b.player.angle = 15
+    b.spawn_enemy('ashen_anchor', b.player.pos + main.Vec2(-30, -200), 2, elite=False)
+    b.spawn_enemy('ashen_raker', b.player.pos + main.Vec2(290, 130), 2, elite=False)
+    b.update_gravity(.05); b.notifications = []
+    save(b, folder, 'ashfall', shots)
+
     # Work aboard a disabled gunship (Boarding chapter).
     b = new_game(save_dir)
     b.enemies = []; b.pois = []; b.player.pos = main.Vec2(1300, 1300); b.player.angle = -20

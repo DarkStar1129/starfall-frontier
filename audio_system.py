@@ -118,7 +118,7 @@ class AudioEngine:
             if self.fade == 1:
                 self.channels[1-self.music_slot].stop()
             hazard = game.systems[game.current_system].hazard.lower()
-            ambient = 'station' if game.docked else 'nebula' if 'nebula' in hazard else 'signal' if 'ancient' in hazard else 'space'
+            ambient = 'station' if game.docked else 'nebula' if 'nebula' in hazard else 'signal' if 'ancient' in hazard or 'gravity' in hazard else 'space'
             self.loop(2, 'ambient_'+ambient, self.gain('ambience')*.4)
             speed = min(1,game.player.vel.length()/250) if flight else 0
             self.loop(3, 'engine', self.gain('ambience')*.4*speed)

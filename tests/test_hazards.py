@@ -37,7 +37,8 @@ class HazardTests(unittest.TestCase):
 
     def test_every_hazard_exists_and_home_is_clear(self):
         found = [s.hazard for s in self.g.systems]
-        self.assertEqual(set(found), set(HAZARD_TEXT)); self.assertEqual(found, list(SYSTEM_HAZARDS.values()))
+        self.assertEqual(set(found), set(HAZARD_TEXT) - {'Gravity Wells'});     # Those are in the Ashfall.
+        self.assertEqual(found, list(SYSTEM_HAZARDS.values()))
         self.assertEqual(found[0], 'Clear')
 
     def test_rocks_are_the_same_every_visit_and_keep_clear_of_places(self):

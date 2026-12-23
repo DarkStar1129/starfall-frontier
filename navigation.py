@@ -4,6 +4,7 @@ import math
 import pygame
 from rendering import draw
 
+from gravity import WELL_REACH
 from interface import BG, PANEL, CARD, EDGE, WHITE, DIM, CYAN, GREEN, YELLOW, RED
 
 WORLD_SIZE = pygame.Vector2(5600, 5600)
@@ -434,6 +435,8 @@ class NavigationMixin:
             draw.circle(self.screen,CYAN,wp,12,2)
         for rock in self.rocks():
             draw.circle(self.screen,EDGE,self.map_view.project(rock.pos),max(2,round(rock.radius*self.map_view.scale)))
+        for well in self.all_wells():
+            draw.circle(self.screen,(255,140,60),self.map_view.project(well),max(3,round(WELL_REACH*self.map_view.scale)),1)
         selected=self.selected_contact()
         visible=[]
         for c in self.visible_map_contacts():

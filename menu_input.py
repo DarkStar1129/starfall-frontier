@@ -134,7 +134,8 @@ class MenuInputMixin:
         elif self.state == "pause" and key == self.settings["bindings"]["Pause"]:
             self.back()
         elif self.state in ("sector", "route_planner") and key in SYSTEM_KEYS:
-            index = SYSTEM_KEYS.index(key)
+            shown = self.region_indices(self.chart_region("route_selection" if self.state == "route_planner" else "sector_selection"))
+            index = shown[SYSTEM_KEYS.index(key)] if SYSTEM_KEYS.index(key) < len(shown) else len(self.systems)
             if index < len(self.systems):
                 if self.state == "route_planner": self.route_selection = index
                 else: self.sector_selection = index

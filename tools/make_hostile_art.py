@@ -18,6 +18,9 @@ SPRITES = {
     'drone_tender': ('magpie', (205, 165, 75), (150, 255, 150), 1.0),
     'cult_siphoner': ('shrike', (112, 84, 150), (215, 100, 255), .85),
     'cult_minelayer': ('mule', (98, 80, 132), (215, 100, 255), .8),
+    'ashen_raker': ('viper', (122, 112, 112), (255, 120, 40), 1.05),
+    'ashen_anchor': ('horizon', (112, 100, 98), (255, 150, 60), .95),
+    'stoker': ('bastion', (112, 92, 88), (255, 120, 40), 1.0),
     'sentinel_aegis': ('bastion', (105, 135, 135), (80, 255, 225), 1.15),
 }
 
@@ -69,6 +72,18 @@ def main():
             mine = recolor(pygame.transform.smoothscale(load('projectiles', 'mine'), (58, 58)), (150, 132, 176), (225, 110, 255), 1.5)
             for x, y in MINE_RACKS:
                 sprite.blit(mine, mine.get_rect(center=(x, y)))
+        if name == 'stoker':             # The Warden's glowing core, burning, as its furnace.
+            warden = load('enemies', 'warden_axiom')
+            width, height = warden.get_size()
+            core = warden.subsurface((round(width * .36), round(height * .33), round(width * .28), round(height * .38))).copy()
+            core = pygame.transform.smoothscale(core, (96, 128))
+            for x in range(96):
+                for y in range(128):
+                    r, g, b, a = core.get_at((x, y))
+                    fade = max(0.0, min(1.0, (1 - ((x - 47.5) / 46) ** 2 - ((y - 63.5) / 62) ** 2) * 2.4))
+                    heat = max(r, g, b) / 255
+                    core.set_at((x, y), (min(255, round(330 * heat)), round(215 * heat ** 1.7), round(120 * heat ** 3), round(a * fade)))
+            sprite.blit(core, core.get_rect(center=(160, 176)))
         pygame.image.save(sprite, ROOT / 'enemies' / f'{name}.png')
         print('Wrote', name)
     for role, ship in TRAFFIC.items():
