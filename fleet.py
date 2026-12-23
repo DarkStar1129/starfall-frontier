@@ -27,6 +27,12 @@ class FleetMixin:
         self.fleet_selection['builds'] = next(i for i, build in enumerate(BUILDS) if build['hull'] == hull)
         self.catalog_page = self.fleet_index() // 4
 
+    def open_paint_here(self):
+        """Paint the ship shown, or the one you fly if you do not own it."""
+        sid = self.preview_fleet(self.state, self.fleet_index())[0].ship_id
+        self.paint_return = self.state
+        self.open_paint(sid)
+
     def fleet_rows(self):
         rows = []
         for index, entry in enumerate(self.fleet_entries()):
@@ -108,7 +114,8 @@ class FleetMixin:
                         f'Credits {self.player.credits} | 1-4: preview | N/B: page | Owned hulls and equipment cost nothing to reuse.')
         self.button((76, 128, 404, 38), 'Browse hulls' if builds else 'Specialist builds',
                     (lambda: self.open_menu('shipyard')) if builds else self.open_builds)
-        self.text('Build recipes equip a complete fit.' if builds else 'Hull changes keep your current fit.', 504, 136, 680, DIM, self.small)
+        self.text('Build recipes equip a complete fit.' if builds else 'Hull changes keep your current fit.', 504, 136, 440, DIM, self.small)
+        self.button((960, 128, 238, 38), 'Paint shop', self.open_paint_here)
         entries = self.fleet_entries()
         self.catalog_page = max(0, min(self.catalog_page, (len(entries)-1)//4))
         selected = self.fleet_index()
@@ -119,7 +126,7 @@ class FleetMixin:
             rect = pygame.Rect(76, 182+row*96, 404, 86)
             self.button(rect, '', lambda i=index: self.select_fleet_entry(i), hull['description'], accent=selected==index)
             self.text(f"{row+1}. {entry['name'] if builds else hull['name']}", 89, rect.y+7, 300, WHITE, self.small, 2)
-            self.screen.blit(self.assets.ship_portraits[sid], (410, rect.y+11))
+            self.screen.blit(self.assets.livery.sprite(sid, (64, 64)), (410, rect.y+11))
             status = 'Current hull' if sid == self.player.ship_id else 'Hull owned' if sid in self.player.owned_ships else f"Hull {hull['price']} cr"
             self.text(HULL_ROLES[sid]['role']+' / '+status, 89, rect.y+58, 300, CYAN, self.small)
         self.button((76, 578, 115, 30), 'Prev', lambda: self.change_page(-1), enabled=self.catalog_page>0)
@@ -131,7 +138,7 @@ class FleetMixin:
         hull = self.catalog['ships'][sid]
         draw.rect(self.screen, CARD, (500, 182, 698, 372), border_radius=8)
         self.text(hull['name'], 515, 190, 574, CYAN, self.font, 2)
-        self.screen.blit(self.assets.ship_portraits[sid], (1122, 184))
+        self.screen.blit(self.assets.livery.sprite(sid, (64, 64)), (1122, 184))
         self.button((515, 252, 265, 34), 'Role and stats', lambda: setattr(self, 'fleet_tab', 'stats'), accent=self.fleet_tab=='stats')
         self.button((794, 252, 388, 34), 'Equipment and cost', lambda: setattr(self, 'fleet_tab', 'equipment'), accent=self.fleet_tab=='equipment')
         if self.fleet_tab == 'equipment':

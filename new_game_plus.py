@@ -91,10 +91,12 @@ class NewGamePlusMixin:
             return False
         trophies = dict(self.trophies)
         pilot = {'xp': self.pilot['xp'], 'skills': dict(self.pilot['skills'])}     # The pilot's experience carries over.
+        paint = self.paint
         campaign = dict(self.campaign, cycle=min(MAX_CYCLE, self.ng_cycle() + 1))
         self.new_game(campaign, first_flight=False)
         self.trophies = trophies
         self.pilot = pilot
+        self.paint = paint
         self.link_pilot()
         player = self.player
         player.ship_id = hull_id

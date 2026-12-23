@@ -41,7 +41,7 @@ class HullArtTests(unittest.TestCase):
                 self.assertGreater(bounds.top, 0)
                 self.assertLess(bounds.right, width)
                 self.assertLess(bounds.bottom, height)
-                portrait = g.assets.ship_portraits[sid]
+                portrait = g.assets.livery.sprite(sid, (64, 64))
                 self.assertEqual(portrait.get_size(), (64,64))
                 self.assertIs(portrait.original, sprite.original)
             self.assertEqual(g.player.stats['cargo_max'], 180)

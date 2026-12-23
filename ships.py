@@ -17,7 +17,7 @@ from objects import Assets, Mine, Projectile
 from rendering import draw
 from utils import clamp, normalized, rotate_sprite
 from weapon_upgrades import extra_passes, upgrade_factor, weapon_title
-from visual_fx import PLAYER_ENGINE, add_glow, engine_color, engine_glow, flashes_reduced
+from visual_fx import add_glow, engine_color, engine_glow, flashes_reduced
 
 
 class Player:
@@ -198,11 +198,11 @@ class Player:
         return lost
 
     def draw(self, surf: pygame.Surface, camera: Vec2, assets: Assets, flicker: float = 1.0) -> None:
-        img = assets.ships.get(self.ship_id)
+        img = assets.livery.sprite(self.ship_id)
         rotated = rotate_sprite(img, self.angle)
         centre = (self.pos.x - camera.x, self.pos.y - camera.y)
         thrust = min(1.0, self.vel.length() / max(1.0, self.stats["speed"]))
-        engine_glow(surf, centre, self.angle, 30, 9, PLAYER_ENGINE, 0.35 + 0.65 * thrust, flicker)
+        engine_glow(surf, centre, self.angle, 30, 9, assets.livery.engine(self.ship_id), 0.35 + 0.65 * thrust, flicker)
         surf.blit(rotated, rotated.get_rect(center=centre))
         if self.shield > 0 and self.time_since_hit < 0.25:
             fade = 1 - self.time_since_hit / 0.25

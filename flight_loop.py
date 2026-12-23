@@ -16,10 +16,11 @@ from hostile_roles import ROLE_LOOT_BONUS, ROLE_STATS
 from game_data import GREEN, HEIGHT, RED, Vec2, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW
 from gamepad import PadPressed
 from objects import FloatingText, Mine
+from paint import emit_trail
 from preferences import FlightKeys
 from ships import Enemy
 from utils import clamp, resource_label
-from visual_fx import PLAYER_ENGINE, effects_level, engine_color
+from visual_fx import effects_level, engine_color
 
 MAX_HOSTILES = 24           # Summoned ships stop arriving above this.
 SHIP_HIT_RADIUS = 34
@@ -134,10 +135,11 @@ class FlightLoopMixin:
         speed = self.player.vel.length()
         if speed < 40:
             return
+        livery, sid = self.assets.livery, self.player.ship_id
         self._trail_debt = getattr(self, "_trail_debt", 0.0) + dt * (70 if self.fx.level >= 2 else 35) * min(1.0, speed / 300)
         while self._trail_debt >= 1:
             self._trail_debt -= 1
-            self.fx.exhaust(self.player.pos, self.player.angle, 32, PLAYER_ENGINE)
+            emit_trail(self.fx, livery.trail(sid), self.player.pos, self.player.angle, livery.engine(sid))
 
     def count_distance(self, dt: float) -> None:
         self.distance_carry += self.player.vel.length() * dt
