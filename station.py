@@ -181,6 +181,7 @@ class StationMixin:
         fuel_cost = self.jump_fare(index)
         if self.player.credits < fuel_cost:
             self.notify(f"Need {fuel_cost} credits for fuel and docking fees.", 2.5, RED); return
+        self.leave_traffic()
         self.store_current_system_state()
         self.stop_extraction()
         self.cancel_maneuver()
@@ -196,6 +197,7 @@ class StationMixin:
         self.tick_news()
         self.tick_outpost()
         self.tick_stories()
+        self.tick_traffic()
         target.discovered = True
         # Reveal adjacent systems to create a sector progression feel.
         for sys in self.systems:
@@ -210,6 +212,7 @@ class StationMixin:
             self.store_current_system_state()
         else:
             self.activity_record(target.system_id)
+        self.start_traffic()
         self.player.vel = Vec2()
         self.state = "flight"
         self.docked = False

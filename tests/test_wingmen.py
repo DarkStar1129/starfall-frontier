@@ -125,6 +125,7 @@ class WingmenTests(unittest.TestCase):
         self.assertEqual(g.player.credits, 100000 - fare)
         g.player.recovery_timer = 999
         g.enemies = []
+        g.clear_traffic(); g.traffic['clock'] = 600     # Saving a ship would pay you.
         self.step(59)
         self.assertEqual(g.wingmen['wages_paid'], 0)
         self.step(2)

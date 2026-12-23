@@ -51,6 +51,7 @@ FACTION_ENGINE = {
     'cult': (230, 90, 255), 'hollow': (220, 80, 255),
     'sentinel': (90, 255, 230), 'warden': (110, 255, 240),
 }
+CIVILIAN_ENGINE = {'union': (130, 190, 255), 'helix': (100, 255, 220), 'belt': (255, 190, 100)}
 PLAYER_ENGINE = (110, 185, 255)
 
 
@@ -63,6 +64,9 @@ def effects_level(quality):
 
 
 def engine_color(kind):
+    faction = kind.rpartition('_')[2]
+    if faction in CIVILIAN_ENGINE:
+        return CIVILIAN_ENGINE[faction]
     return next((color for prefix, color in FACTION_ENGINE.items() if kind.startswith(prefix)), (255, 160, 90))
 
 

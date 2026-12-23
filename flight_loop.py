@@ -52,6 +52,7 @@ class FlightLoopMixin:
         self.update_stories(dt)
         self.update_projectiles(dt)
         self.update_wingmen(dt)
+        self.update_traffic(dt)
         self.resolve_destroyed_hostiles()
         if self.player.hull <= 0:
             self.begin_destruction()
@@ -201,6 +202,7 @@ class FlightLoopMixin:
         before = vitality(enemy)
         enemy.take_damage(proj.damage, proj.vel)
         self.log_hit(enemy, before, proj)
+        self.note_engaged(enemy)
         if enemy.shield > 0:
             self.fx.shield_hit(enemy.pos, proj.pos, enemy.radius * 1.35 + 6, enemy.vel)
         self.fx.impact(proj.pos, proj.color, 1.4 if proj.weapon_id in HEAVY_IMPACTS else 1.0)
@@ -226,24 +228,33 @@ class FlightLoopMixin:
             system = self.systems[self.current_system]
             self.fx.explosion(e.pos, e.radius * (1.4 if e.boss else 1.0), engine_color(e.kind))
             self.play_sound("explosion", e.pos)
-            self.spawn_salvage_wreck(e)
-            bonus = 2 if e.boss else (ELITE_LOOT_BONUS if e.elite else 0) + (ROLE_LOOT_BONUS if e.kind in ROLE_STATS else 0)
-            self.spawn_loot_bundle(e.pos, e.loot_table, system.difficulty, bonus)
-            self.elite_destroyed(e)
-            self.player.score += e.score
-            self.floaters.append(FloatingText(f"+{e.score}", Vec2(e.pos), GREEN, 1.2))
+            if self.civilian_destroyed(e):
+                continue
+            yours = e not in self.patrol_kills
+            if yours:
+                self.reward_kill(e, system)
             self.progress_missions("kill", e.kind, 1, system.system_id)
             self.ease_unrest(1)
             self.unlock_blueprint_from_boss(e.kind)
             self.expedition_enemy_defeated(e)
             self.operation_enemy_defeated(e)
             self.story_enemy_defeated(e)
-            self.record_stat("kills", check=False)
+            if yours:
+                self.record_stat("kills", check=False)
             if e.boss:
                 self.record_stat("bosses", check=False)
         if dead:
             self.check_achievements()
         self.enemies = [e for e in self.enemies if e.alive]
+
+    def reward_kill(self, e, system) -> None:
+        """Wreck, loot and score, except for hostiles a patrol destroyed on its own."""
+        self.spawn_salvage_wreck(e)
+        bonus = 2 if e.boss else (ELITE_LOOT_BONUS if e.elite else 0) + (ROLE_LOOT_BONUS if e.kind in ROLE_STATS else 0)
+        self.spawn_loot_bundle(e.pos, e.loot_table, system.difficulty, bonus)
+        self.elite_destroyed(e)
+        self.player.score += e.score
+        self.floaters.append(FloatingText(f"+{e.score}", Vec2(e.pos), GREEN, 1.2))
 
     # ------------------------------------------------------------------
     # Loot and rewards

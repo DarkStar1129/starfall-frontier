@@ -246,7 +246,7 @@ class Enemy:
         self.alive = True
         self.hit_flash = 0.0
         self.guarded = False   # Protected by live Hush nodes (long_echo); recomputed in flight, never saved.
-        self.goal = None       # Where a tender or cloaked stalker is heading (hostile_roles); never saved.
+        self.goal = None       # Where a tender or cloaked stalker is heading (hostile_roles), or a ship on the run (traffic); never saved.
         self.elite = ""   # An elites.ELITE_TRAITS key for elite hostiles.
 
     @property
@@ -319,6 +319,8 @@ class Enemy:
                 desired = -direction * self.speed
             elif self.goal and self.goal.distance_to(self.pos) > 40:
                 desired = normalized(self.goal - self.pos) * self.speed
+        elif self.behavior == "runner":
+            desired = (normalized(self.goal - self.pos) if self.goal else -direction) * self.speed
         elif self.behavior == "siphoner":
             desired = direction * self.speed if dist > SIPHON_RANGE * 0.75 else direction.rotate(90) * self.speed * 0.5
         elif self.behavior == "aegis":
@@ -350,7 +352,7 @@ class Enemy:
                 turn = (bearing - self.angle + 180) % 360 - 180
                 self.angle += clamp(turn, -AEGIS_TURN * dt, AEGIS_TURN * dt)
             else:
-                self.angle = bearing
+                self.angle = bearing if self.behavior != "runner" else math.degrees(math.atan2(self.vel.y, self.vel.x))
 
         self.shield = min(self.shield_max, self.shield + (3 if self.kind == "forge_warden" else 4 if not self.boss else 7) * dt)
         self.cooldown = max(0, self.cooldown - dt)

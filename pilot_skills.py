@@ -37,7 +37,7 @@ SKILLS = {
     'hauling': ('Hauling', '+8% cargo capacity', {'cargo_max': .08}),
 }
 # Experience per unit of a campaign statistic (see AchievementsMixin.record_stat).
-XP_RATES = {'kills': 12, 'elites': 40, 'bosses': 150, 'missions': 50, 'special_missions': 30, 'jumps': 4,
+XP_RATES = {'kills': 12, 'elites': 40, 'rescues': 25, 'bosses': 150, 'missions': 50, 'special_missions': 30, 'jumps': 4,
             'ore_mined': .5, 'salvage_recovered': .5, 'cargo_sold': .4}
 DISCOVERY_XP = 25
 BATTLE_XP = 120

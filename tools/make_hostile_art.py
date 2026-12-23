@@ -1,5 +1,5 @@
-"""Builds the specialist hostiles' sprites (hostile_roles.py), the cult minelayer's, the sentinel probe's and your
-outpost's from art already in assets. Run tools/extract_art.py first.
+"""Builds the specialist hostiles' sprites (hostile_roles.py), civilian traffic's (traffic.py), the cult minelayer's, the
+sentinel probe's and your outpost's from art already in assets. Run tools/extract_art.py first.
 
     python tools/make_hostile_art.py
 """
@@ -19,6 +19,14 @@ SPRITES = {
     'cult_siphoner': ('shrike', (112, 84, 150), (215, 100, 255), .85),
     'cult_minelayer': ('mule', (98, 80, 132), (215, 100, 255), .8),
     'sentinel_aegis': ('bastion', (105, 135, 135), (80, 255, 225), 1.15),
+}
+
+# Civilian traffic: each role's hull in each faction's colors.
+TRAFFIC = {'trader': 'mule', 'miner': 'prospector', 'patrol': 'bulwark'}
+FACTION_COLORS = {
+    'union': ((112, 142, 196), (120, 190, 255), 1.15),
+    'helix': ((178, 206, 204), (90, 255, 220), 1.05),
+    'belt': ((214, 150, 84), (255, 190, 90), 1.1),
 }
 
 MINE_RACKS = ((82, 106), (238, 106), (82, 206), (238, 206))
@@ -63,6 +71,10 @@ def main():
                 sprite.blit(mine, mine.get_rect(center=(x, y)))
         pygame.image.save(sprite, ROOT / 'enemies' / f'{name}.png')
         print('Wrote', name)
+    for role, ship in TRAFFIC.items():
+        for faction, colors in FACTION_COLORS.items():
+            pygame.image.save(recolor(place(load('ships', ship)), *colors), ROOT / 'enemies' / f'{role}_{faction}.png')
+            print('Wrote', role, faction)
     # The probe is the guardian's core and forward plates without its rear ones.
     guardian = load('enemies', 'sentinel_guardian')
     width, height = guardian.get_size()

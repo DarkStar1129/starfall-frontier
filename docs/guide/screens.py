@@ -130,6 +130,18 @@ def capture(folder, save_dir):
     settle(b, 12)
     save(b, folder, 'story', shots)
 
+    # An ambushed trader (Living traffic chapter).
+    b = new_game(save_dir)
+    b.enemies = []; b.pois = []; b.player.pos = main.Vec2(1300, 1300); b.player.angle = -20
+    b.clear_traffic(); b.traffic.update(arrivals=600.0)
+    for role, offset in (('trader', (190, 70)), ('patrol', (-120, -150))):
+        ship = b.add_traffic_ship(role); ship.pos = b.player.pos + main.Vec2(offset); ship.route = [[5000.0, 5000.0, 0.0]]; ship.angle = 40
+    b.traffic_ships[0].pos += main.Vec2(400, 0); b.start_ambush(); b.traffic_ships[0].pos -= main.Vec2(400, 0)
+    for i, e in enumerate(b.enemies):
+        e.pos = b.traffic_ships[0].pos + main.Vec2(270, -120 + i * 170); e.angle = 180; e.cooldown = .1
+    settle(b, 24)
+    save(b, folder, 'traffic', shots)
+
     # An outpost under attack (Your outpost chapter).
     b = new_game(save_dir)
     b.current_system = 2; b.generate_system_contents(b.systems[2]); b.enemies = []; b.pois = []

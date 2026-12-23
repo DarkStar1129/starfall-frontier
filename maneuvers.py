@@ -92,6 +92,7 @@ class ManeuverMixin:
     def approach_distance(self, contact):
         if contact.kind in ('station', 'beacon', 'outpost'): return 120
         if contact.kind == 'loot': return 30
+        if contact.kind == 'traffic': return 150
         if contact.kind == 'poi': return int(contact.obj.radius + 45)
         return max(100, int(contact.obj.radius + 45))
 

@@ -1,3 +1,8 @@
+# v3.59 civilian ships
+
+`tools/make_hostile_art.py` recolors three existing hulls for each faction: the Mule for
+traders, the Prospector for miners and the Bulwark for patrols. No new art was generated.
+
 # v3.58 sprites cut from the source sheets again
 
 `tools/extract_art.py` cuts every sprite that comes from `assets/source_sheets` at the

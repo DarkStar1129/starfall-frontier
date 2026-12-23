@@ -223,9 +223,9 @@ def content(d):
                 ('Zoom', 'Mouse wheel or + / -; 1x to 8x.'), ('Pan', 'Middle-button drag.'),
                 ('Center / whole system', 'Home / End.'), ('Set waypoint', 'Left-click; map stays open.'),
                 ('Select contact', 'Right-click; the target panel shows its full details and intel.'),
-                ('Toggle layers', '1 labels; 2 cleared sites; 3 hostiles; 4 loot.'), ('Close', 'M, Esc, or Close map.'),
+                ('Toggle layers', '1 labels; 2 cleared sites; 3 hostiles; 4 loot; 5 traffic.'), ('Close', 'M, Esc, or Close.'),
             ], [1.4, 3]),
-            ('p', 'Squares identify the station or beacon, triangles show hostiles, and circles identify sites or loot. '
+            ('p', 'Squares identify the station or beacon, triangles show hostiles, diamonds civilian traffic, and circles sites or loot. '
                   'The white dot is your ship. A faint large circle shows sensor range. Zoom or hover to resolve '
                   'crowded labels. The layer choices are remembered.'),
             ('p', '<b>Q sends a scanner pulse.</b> The starter pulse reaches 640 m and has a four-second cooldown. Your '
@@ -423,6 +423,24 @@ def content(d):
                   'silent. The kinetic cannon needs almost no energy.'),
             ('note', 'Bosses, battle waves and escort ambushes always notice you in a nebula. Flight commands do not steer '
                      'round rocks.')),
+
+        chapter('You are not alone', 'Living traffic',
+            ('p', 'Civilian ships of the three station factions fly their own routes in every system. Fly within 230 m of one '
+                  'and press Interact to hail it. If a station or site is also in reach, select the ship first. The more '
+                  'unrest in a system, the fewer ships cross it.'),
+            ('table', ['Ship', 'What it does', 'What it offers'], [
+                ('Trader', 'Crosses the system, calling at the station or beacon.', 'Its cargo at the base price.'),
+                ('Miner', 'Works a real deposit, then carries the ore home.', 'Its ore. Follow it to find the deposit.'),
+                ('Patrol', 'Circles the station and fights hostiles near it or you.', 'Marks a site you have not found.'),
+            ], [.8, 2.6, 2.2]),
+            ('image', 'traffic', 'An ambush: the ship that needs help has an orange name.', 300),
+            ('p', '<b>Ambushes:</b> every few minutes hostiles attack a trader or miner. Follow the orange arrow and hit the '
+                  'attackers. If the ship survives, its faction pays 100-260 credits by system difficulty and +3 standing.'),
+            ('p', '<b>Piracy:</b> your shots never hit civilian ships by accident. To rob one, hail it and demand its cargo. It '
+                  'gives in or runs; a runner gives up at half its hull. Each robbery costs 10 standing and makes you '
+                  'wanted: patrols of that faction attack you for 10 jumps, until you pay the fine under Reputation at any '
+                  'station, or until you lose your ship.'),
+            ('note', 'The fine is 250 credits a robbery, and 150 more for each patrol you destroy. Stations stay open to you.')),
 
         chapter('A base of your own', 'Your outpost',
             ('p', 'Build one outpost in a system without a station. Bring 4,000 credits, 80 ore and 60 scrap, then open '
@@ -737,6 +755,7 @@ def content(d):
                   '&gt; Pilot skills anywhere, to spend points; Pilot [P] is highlighted while you have points to spend.'),
             ('table', ['Activity', 'XP'], [
                 ('Destroy a hostile / elite / boss', '12 / +40 / +150'),
+                ('Save a ship from an ambush', '25'),
                 ('Claim a contract (escort, rush or strike)', '50 (+30)'),
                 ('Win a battle for a station', str(BATTLE_XP)),
                 ('Record a discovery', str(DISCOVERY_XP)),

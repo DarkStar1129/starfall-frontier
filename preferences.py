@@ -34,7 +34,7 @@ DEFAULT_SETTINGS = {
     "text_scale": 1.0, "autosave": True, "autosave_minutes": 5,
     "bindings": DEFAULT_BINDINGS,
     "aim_assist": False, "map_labels": True, "map_cleared": True,
-    "map_hostiles": True, "map_loot": True,
+    "map_hostiles": True, "map_loot": True, "map_traffic": True,
     "orbit_distance": 300, "keep_distance": 450, "orbit_clockwise": True,
     "gamepad": True, "stick_deadzone": 0.25, "pad_buttons": DEFAULT_PAD_BUTTONS,
     "color_palette": "standard",
@@ -53,7 +53,7 @@ def load_settings(path):
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         if not isinstance(data, dict):
             raise ValueError("settings must be an object")
-        for key in ("audio_muted", "mute_unfocused", "fullscreen", "autosave", "aim_assist", "map_labels", "map_cleared", "map_hostiles", "map_loot", "orbit_clockwise", "gamepad",
+        for key in ("audio_muted", "mute_unfocused", "fullscreen", "autosave", "aim_assist", "map_labels", "map_cleared", "map_hostiles", "map_loot", "map_traffic", "orbit_clockwise", "gamepad",
                     "high_contrast", "reduce_flashes", "captions", "toggle_fire"):
             if type(data.get(key)) is bool:
                 result[key] = data[key]
