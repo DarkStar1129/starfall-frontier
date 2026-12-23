@@ -440,6 +440,65 @@ def run_trade(bot, seconds, capital=3000):
     return bot.result()
 
 
+def run_smuggling(bot, seconds, capital=3000, hidden_hold=True):
+    """Haul contraband from maker to buyer, answering inspections by paying the fine or, with a fast ship, by outrunning them."""
+    from smuggling import PURSUIT_SPEED
+    from smuggling_data import GOODS
+    g = bot.g
+    reveal_all(g)
+    g.player.credits += capital
+    bot.start_credits += capital
+    if hidden_hold:
+        g.player.modules['utility'] = 'smuggler_hold'
+        g.player.owned_modules.add('smuggler_hold')
+    stop = bot.clock + seconds
+    while bot.clock < stop:
+        while (ship := g.inspector()) is not None:
+            away = g.player.pos - ship.pos
+            if min(*g.player.pos, WORLD_W - g.player.pos.x, WORLD_H - g.player.pos.y) < 500:      # Turn along the edge, not into it.
+                away = away.normalize() + (Vec2(WORLD_W, WORLD_H) / 2 - g.player.pos).normalize() * 1.3
+            run = g.player.stats['speed'] > PURSUIT_SPEED and sum(g.exposed_contraband().values()) > 0
+            bot.desired = away.normalize() * g.player.stats['speed'] if run and away.length_squared() else Vec2()
+            bot.step()
+            if g.smuggling['inspection'] and g.smuggling['inspection']['found']:
+                before = g.player.credits
+                g.surrender_contraband()
+                bot.ledger['fines'] -= before - g.player.credits
+                bot.events['seizures'] += 1
+        g.state = 'flight'
+        bot.dock()
+        for good in GOODS:
+            before = g.player.credits
+            if g.sell_contraband(good):
+                bot.ledger['contraband'] += g.player.credits - before
+                bot.wait(OVERHEAD['trade'], 'trade')
+        here = bot.here()
+        cash = g.player.credits - 300
+        plans = []
+        for dest in stations(g):
+            if dest is here:
+                continue
+            gain, buys, left = -jump_cost(here, dest), {}, cash
+            for good, data in GOODS.items():
+                aboard = g.player.inventory.get(good, 0)
+                room = max(0, g.black_shelf('demand', good, dest.system_id) - aboard)
+                n = max(0, min(g.black_shelf('stock', good), room, left // data['price'], g.contraband_buy_limit(good)))
+                left -= n * data['price']
+                gain += min(aboard + n, g.black_shelf('demand', good, dest.system_id)) * g.black_price(good, dest.system_id) - n * data['price']
+                if n:
+                    buys[good] = n
+            plans.append((gain, dest, buys))
+        _, dest, buys = max(plans, key=lambda p: p[0])
+        for good, n in buys.items():
+            before = g.player.credits
+            if g.buy_contraband(good, n):
+                bot.ledger['purchases'] -= before - g.player.credits
+                bot.wait(OVERHEAD['trade'], 'trade')
+        bot.events['trade_runs'] += 1
+        bot.jump(dest.system_id)
+    return bot.result()
+
+
 def run_bounty(bot, seconds, max_difficulty=2):
     """Patrol hunting: tour the station systems up to max_difficulty, clearing each, selling loot and repairing there."""
     g = bot.g
@@ -655,6 +714,8 @@ ACTIVITIES = {
     'mining': (lambda bot, s: run_mining_with_tool(bot, s, 'mining_laser', 'mining'), 'casual', 'Mining Laser, sell ore'),
     'salvage': (lambda bot, s: run_mining_with_tool(bot, s, 'salvage_cutter', 'salvage'), 'casual', 'Salvage Cutter, sell salvage'),
     'trade': (run_trade, 'casual', 'greedy hauler with 3000 cr of stock money'),
+    'smuggling': (run_smuggling, 'casual', "contraband hauler with 3000 cr of stock money and a Smuggler's Hold"),
+    'smuggling-open': (lambda bot, s: run_smuggling(bot, s, hidden_hold=False), 'casual', 'same without the hidden hold'),
 }
 
 

@@ -1,4 +1,22 @@
-# Starfall Frontier v3.59 — validation
+# Starfall Frontier v3.60 — validation
+
+## v3.60 smuggling (2026-12-23 UTC)
+
+- Compile, lint, 708 tests in 64 modules and the smoke test (38 menu views)
+  passed. The modules ran in parallel rather than through `check.sh`.
+- 26 new tests (`tests/test_smuggling.py`) cover the black market, inspections and every
+  way out of them, the hidden hold, caches, saving, older saves and invalid records. One
+  older test changed: the number of achievements.
+- A save made by v3.59 loaded in v3.60 and flew on. All 12 systems have the same sites
+  and hostiles.
+- Four simulated trips of 24 jumps with contraband and random answers: every save made on
+  the way was valid and loaded.
+- Contract and bounty income is exactly the same as in v3.59. Simulated smugglers with a
+  Smuggler's Hold earned 23,000 to 31,000 credits an hour (contracts: about 34,600).
+  Without one, a fast Kestrel earned 27,000, a Rustwing 12,000, and a slow Mule lost money.
+- Time to draw a busy 1080p frame stayed at about 4 ms on the cloud test machine.
+- New and changed screens inspected at 100% and 130% text.
+- Not tested: hands-on play.
 
 ## v3.59 living traffic (2026-12-23 UTC)
 

@@ -23,13 +23,13 @@ RED = pygame.Color(255, 127, 119)
 HELP_LAUNCH_RECT = pygame.Rect(1140, 666, 124, 38)
 HELP_PAGE_SIZE = 16
 MENU_STATES = {"main_menu", "pause", "settings", "controls", "pad_buttons", "saves", "save_rename", "save_copy", "confirm", "navigation", "flight_help",
-               "new_campaign", "new_game_plus", "challenge_setup", "challenge_runs", "challenge", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "reputation", "wingmen", "outpost", "faction_story", "hail", "offensive", "news", "pilot", "weapon_upgrades", "video", "video_confirm", "audio", "accessibility"}
+               "new_campaign", "new_game_plus", "challenge_setup", "challenge_runs", "challenge", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "reputation", "wingmen", "outpost", "faction_story", "hail", "inspection", "black_market", "offensive", "news", "pilot", "weapon_upgrades", "video", "video_confirm", "audio", "accessibility"}
 CATALOGS = {"research", "equipment", "weapon_select", "missions", "shipyard", "builds"}
 
 # Where Back leads from each screen; screens not listed return to the station or to flight.
 BACK_TO = {"audio": "settings", "controls": "settings", "gamepad": "settings", "accessibility": "settings",
            "pad_buttons": "gamepad", "save_copy": "saves", "new_campaign": "main_menu", "campaign_over": "main_menu", "challenge_setup": "new_campaign",
-           "new_game_plus": "pause", "wingmen": "station", "offensive": "station", "news": "station",
+           "new_game_plus": "pause", "wingmen": "station", "offensive": "station", "news": "station", "black_market": "cargo",
            "route_planner": "sector", "flight_commands": "flight", "navigation": "flight"}
 # Screens that return to wherever they were opened from: the attribute that remembers it.
 BACK_TO_CALLER = {"pause": "pause_return", "settings": "settings_return", "video": "video_return", "saves": "modal_return",
@@ -39,7 +39,7 @@ BACK_TO_CALLER = {"pause": "pause_return", "settings": "settings_return", "video
                   "discovery": "discovery_return"}
 # Screens where leaving does something more: the method to call.
 BACK_ACTIONS = {"confirm": "cancel_confirmation", "main_menu": "request_quit", "video_confirm": "revert_video",
-                "flight_help": "close_help", "save_rename": "close_rename", "station": "undock"}
+                "flight_help": "close_help", "save_rename": "close_rename", "station": "undock", "inspection": "close_inspection"}
 
 
 class InterfaceMixin:

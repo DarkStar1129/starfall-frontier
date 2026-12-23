@@ -130,6 +130,7 @@ class FlightHudMixin:
         travel=pygame.key.name(self.settings['bindings']['Sector map']).upper()
         origin=self.player.pos-self.camera
         safe=pygame.Rect(28,145,890,394)
+        inspected=self.inspection_line()
         if self.waypoint and self.waypoint['system_id']==self.systems[self.current_system].system_id:
             delta=pygame.Vector2(self.waypoint['x'],self.waypoint['y'])-self.player.pos
             marker,offscreen=edge_indicator(origin+delta,origin,safe)
@@ -140,7 +141,9 @@ class FlightHudMixin:
             closing=self.player.vel.dot(delta.normalize()) if delta.length_squared()>1 else 0
             eta=f' / {math.ceil(delta.length()/closing)}s' if closing>5 else ''
             raid=self.raid_active()
-            self.text(self.outpost_line() if raid else f'{self.waypoint["label"]} / {int(delta.length())} m'+eta,274,78,650,RED if raid else CYAN,self.small)
+            self.text(inspected or self.outpost_line() if inspected or raid else f'{self.waypoint["label"]} / {int(delta.length())} m'+eta,274,78,650,YELLOW if inspected else RED if raid else CYAN,self.small)
+        elif inspected:
+            self.text(inspected,274,78,650,YELLOW,self.small)
         elif self.raid_active():
             self.text(self.outpost_line(),274,78,650,RED,self.small)
         else:

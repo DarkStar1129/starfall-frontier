@@ -1,3 +1,17 @@
+# v3.60 — smuggling
+
+Save format 38. Older saves load; v3.59 cannot open saves made here.
+
+- Three new goods, each sold by the faction that makes it and banned by the other two.
+  The black market at their stations pays more than twice the price.
+- Patrols stop ships that carry contraband and scan them. Outrun them, hide goods in the
+  new Smuggler's Hold, or hand them over.
+- If a scan finds contraband, pay the fine, offer a bribe, or break away and be wanted.
+- Smuggler Caches hold some contraband too.
+- New statistic and achievement: Smuggler.
+- Player's guide: now `docs/Starfall_Frontier_v3.60_Players_Guide.pdf`, with a new
+  Smuggling chapter.
+
 # v3.59 — living traffic
 
 Save format 37. Older saves load and get traffic at once; v3.58 cannot open saves made

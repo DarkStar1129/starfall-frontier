@@ -251,6 +251,7 @@ class SectorMixin:
             if bundle is None:
                 bundle = (random.choice(["raider", "drone", "cache"]), 1)
             self.spawn_loot_bundle(poi.pos, bundle[0], threat, bundle[1])
+        self.fill_smuggler_cache(poi)
         self.add_encounter_resource(poi)
         self.progress_missions("site", poi.type, 1, sys.system_id)
         self.ease_unrest(2)

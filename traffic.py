@@ -347,6 +347,7 @@ class TrafficMixin:
         self.update_ambush(dt)
         self.update_runners()
         self.watch_for_wanted()
+        self.update_smuggling(dt)
 
     def traffic_arrivals(self, dt):
         self.traffic['arrivals'] = max(0.0, self.traffic['arrivals'] - dt)
@@ -388,6 +389,8 @@ class TrafficMixin:
             desired = aim.normalize() * min(speed, 25 + gap.length()) if aim.length_squared() > 1 else Vec2()
         else:
             desired = Vec2()
+        if target is None and ship is self.inspector():
+            desired = self.pursue(ship)
         ship.vel = ship.vel.lerp(desired, min(1.0, dt * 2))
         ship.pos += ship.vel * dt
         ship.pos.update(clamp(ship.pos.x, 40, WORLD_SIZE.x - 40), clamp(ship.pos.y, 40, WORLD_SIZE.y - 40))
