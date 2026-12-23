@@ -1,4 +1,5 @@
-"""Builds the specialist hostiles' sprites (hostile_roles.py) and your outpost's by recoloring art already in assets.
+"""Builds the specialist hostiles' sprites (hostile_roles.py), the cult minelayer's, the sentinel probe's and your
+outpost's from art already in assets. Run tools/extract_art.py first.
 
     python tools/make_hostile_art.py
 """
@@ -8,14 +9,20 @@ from pathlib import Path
 os.environ.setdefault('SDL_VIDEODRIVER', 'dummy')
 import pygame  # noqa: E402
 
+SIZE = 320      # Enough for a 4K screen at the largest size any of these is drawn.
 ROOT = Path(__file__).resolve().parents[1] / 'assets'
 # sprite: (source ship, hull tint, light tint, brightness)
 SPRITES = {
     'raider_stalker': ('kestrel', (150, 78, 62), (255, 120, 50), .8),
+    'drone_controller': ('prospector', (178, 150, 92), (255, 96, 60), .8),
     'drone_tender': ('magpie', (205, 165, 75), (150, 255, 150), 1.0),
     'cult_siphoner': ('shrike', (112, 84, 150), (215, 100, 255), .85),
+    'cult_minelayer': ('mule', (98, 80, 132), (215, 100, 255), .8),
     'sentinel_aegis': ('bastion', (105, 135, 135), (80, 255, 225), 1.15),
 }
+
+MINE_RACKS = ((82, 106), (238, 106), (82, 206), (238, 206))
+PROBE_SHAPE = ((0, 0), (1, 0), (1, .37), (.655, .37), (.655, .6), (.56, .77), (.44, .77), (.345, .6), (.345, .37), (0, .37))
 
 
 def recolor(image, hull, light, brightness):
@@ -32,19 +39,40 @@ def recolor(image, hull, light, brightness):
     return image
 
 
+def place(art, size=SIZE):
+    """The art, trimmed and centred in a square sprite."""
+    art = art.subsurface(art.get_bounding_rect(20))
+    scale = size * .96 / max(art.get_size())
+    small = pygame.transform.smoothscale(art, (round(art.get_width() * scale), round(art.get_height() * scale)))
+    sprite = pygame.Surface((size, size), pygame.SRCALPHA)
+    sprite.blit(small, small.get_rect(center=(size // 2, size // 2)))
+    return sprite
+
+
+def load(folder, name):
+    return pygame.image.load(ROOT / folder / f'{name}.png').convert_alpha()
+
+
 def main():
     pygame.display.init(); pygame.display.set_mode((1, 1))
     for name, (ship, *colors) in SPRITES.items():
-        source = pygame.image.load(ROOT / 'ships' / f'{ship}.png').convert_alpha()
-        source = source.subsurface(source.get_bounding_rect(20))
-        scale = 144 / max(source.get_size())
-        small = pygame.transform.smoothscale(source, (round(source.get_width() * scale), round(source.get_height() * scale)))
-        sprite = pygame.Surface((150, 150), pygame.SRCALPHA)
-        sprite.blit(recolor(small, *colors), small.get_rect(center=(75, 75)))
+        sprite = recolor(place(load('ships', ship)), *colors)
+        if name == 'cult_minelayer':     # A mine rides on each of its four pods.
+            mine = recolor(pygame.transform.smoothscale(load('projectiles', 'mine'), (58, 58)), (150, 132, 176), (225, 110, 255), 1.5)
+            for x, y in MINE_RACKS:
+                sprite.blit(mine, mine.get_rect(center=(x, y)))
         pygame.image.save(sprite, ROOT / 'enemies' / f'{name}.png')
         print('Wrote', name)
-    station = pygame.image.load(ROOT / 'environment' / 'station.png').convert_alpha()
-    station = pygame.transform.smoothscale(station, (200, 200))
+    # The probe is the guardian's core and forward plates without its rear ones.
+    guardian = load('enemies', 'sentinel_guardian')
+    width, height = guardian.get_size()
+    shape = pygame.Surface((width, height), pygame.SRCALPHA)
+    pygame.draw.polygon(shape, (255, 255, 255, 255), [(x * width, y * height) for x, y in PROBE_SHAPE])
+    core = guardian.copy()
+    core.blit(shape, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
+    pygame.image.save(place(core), ROOT / 'enemies' / 'sentinel_probe.png')
+    print('Wrote sentinel_probe')
+    station = pygame.transform.smoothscale(load('environment', 'station'), (346, 346))
     pygame.image.save(recolor(station, (150, 168, 190), (255, 205, 110), 2.1), ROOT / 'environment' / 'outpost.png')
     print('Wrote outpost')
 

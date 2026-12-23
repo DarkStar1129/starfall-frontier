@@ -64,6 +64,11 @@ def safe_load(path: str, size: Tuple[int, int], color: Tuple[int, int, int]) -> 
         return surf
 
 
+def resized(sprite, size):
+    """The same art at another logical size, still from its full-resolution source."""
+    return Artwork(sprite.original, size) if isinstance(sprite, Artwork) else pygame.transform.smoothscale(sprite, size)
+
+
 def rotate_sprite(surface: pygame.Surface, angle_degrees: float) -> pygame.Surface:
     # Art faces up (-90 in screen coordinates). Pygame rotates counterclockwise,
     # while atan2 on screen coordinates increases clockwise toward down.

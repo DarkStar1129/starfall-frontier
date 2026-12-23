@@ -1091,9 +1091,9 @@ def content(d):
                   'resolution. <b>2.</b> Confirm Keep / Enter within 15 seconds. Revert / Esc or F11 restores the '
                   'previous mode; an unanswered preview reverts automatically.'),
             ('table', ['Graphics mode', 'Render limit'], [
-                ('Native / up to 4K', 'Matches the 16:9 viewport up to 3840x2160.'),
+                ('Native / up to 4K', 'Matches the 16:9 viewport up to 3840x2160. Bloom, the glow around bright lights, is on up to 2560x1440.'),
                 ('Balanced', 'Matches the viewport up to 2560x1440.'),
-                ('Performance', 'Renders at 1280x720, then scales to the display. Halves particle effects.'),
+                ('Performance', 'Renders at 1280x720, then scales to the display. Halves particle effects and turns bloom off.'),
             ], [1.3, 3.5]),
             ('p', 'Every system has its own painted sky (gas clouds tinted by its hazard, dense starfields, often a '
                   'distant planet) drawn at your rendering resolution. Engines, shots, loot, mines and anomalies glow; '

@@ -1,3 +1,12 @@
+# v3.58 sprites cut from the source sheets again
+
+`tools/extract_art.py` cuts every sprite that comes from `assets/source_sheets` at the
+sheet's own resolution, removes the painted checkerboard, keeps glows and outlines soft,
+and brightens the ships a little. The crop boxes, the gaps to open and the flame areas are
+listed at the top of the script. No new art was generated. `tools/make_hostile_art.py` then
+recolors and combines existing art: the cult minelayer is the Mule's hull with four mines,
+the drone controller the Prospector's, and the sentinel probe the front of the guardian.
+
 # v3.19 asteroid sprite repairs
 
 Produced with the built-in image-generation tool, in edit/reference mode with

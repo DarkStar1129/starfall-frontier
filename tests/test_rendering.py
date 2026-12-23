@@ -57,8 +57,8 @@ class RenderingTests(unittest.TestCase):
         # One-source-pixel stripes survive. Upscaling the old 76px sprite loses them.
         self.assertEqual(canvas.get_at((40,40))[:3], (255,255,255))
         self.assertEqual(canvas.get_at((41,40))[:3], (0,0,0))
-        self.assertEqual(self.g.assets.ships['rustwing'].original.get_size(), (160,160))
-        self.assertEqual(self.g.assets.station.original.get_size(), (240,240))
+        self.assertGreaterEqual(self.g.assets.ships['rustwing'].original.get_width(), 300)
+        self.assertGreaterEqual(self.g.assets.station.original.get_width(), 340)
 
     def test_native_font_rasterization_preserves_layout_metrics(self):
         before = self.g.font.size('Frontier station')

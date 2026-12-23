@@ -33,7 +33,7 @@ from game_data import Vec2
 from objects import FloatingText, Projectile
 from rendering import draw
 from reputation import FACTIONS, tier
-from utils import clamp, rotate_sprite
+from utils import clamp, resized, rotate_sprite
 from wing_tactics import GUARD_REACH
 from visual_fx import engine_glow
 
@@ -497,6 +497,8 @@ class WingmenMixin:
                     ship.take_damage(proj.damage * scale)
                     self.log_wing_hurt(ship, before - vitality(ship))
                     self.fx.impact(proj.pos, (90, 190, 255) if ship.pilot['shield'] > 0 else proj.color)
+                    if ship.pilot['shield'] > 0:
+                        self.fx.shield_hit(ship.pos, proj.pos, 34, ship.vel)
                     proj.life = 0
                     break
         self.projectiles = [p for p in self.projectiles if p.life > 0]
@@ -554,7 +556,7 @@ class WingmenMixin:
     def draw_wingmen(self):
         from game_data import GREEN, YELLOW
         for shot, _ in self.wing_shots:
-            shot.draw(self.screen, self.camera)
+            shot.draw(self.screen, self.camera, self.assets)
         for _, ship in self.active_wingmen():
             screen = ship.pos - self.camera
             if not (-80 <= screen.x <= self.screen.get_width() + 80 and -80 <= screen.y <= self.screen.get_height() + 80):
@@ -562,7 +564,7 @@ class WingmenMixin:
             hull_id = ROLES[ship.pilot['role']]['hull_id']
             sprite = self.wing_sprites.get(hull_id)
             if sprite is None:
-                sprite = self.wing_sprites[hull_id] = pygame.transform.smoothscale(self.assets.ships[hull_id], (56, 56))
+                sprite = self.wing_sprites[hull_id] = resized(self.assets.ships[hull_id], (56, 56))
             engine_glow(self.screen, screen, ship.angle, 22, 6, (110, 230, 170), 0.6)
             rotated = rotate_sprite(sprite, ship.angle)
             self.screen.blit(rotated, rotated.get_rect(center=(int(screen.x), int(screen.y))))

@@ -1,3 +1,19 @@
+# v3.58 — sharper graphics
+
+Saves are unchanged (format 36).
+
+- Cult interceptor and beamship: the pieces of neighbouring ships are gone. The cult
+  minelayer, drone controller and sentinel probe have their own looks.
+- Ships, stations, sites and shots are cut again from the original paintings, whole and
+  at two to three times the resolution.
+- Hostile pulse lasers are red; yours stay blue.
+- New painted explosions, directional shield hits, jump arrivals and bloom. Reduce
+  flashes turns them off; bloom is also off in Performance mode and at 4K.
+- Derelict stations, three kinds of supply cache, four nebula colors, real mines and
+  turning loot crystals.
+- Player's guide: now `docs/Starfall_Frontier_v3.58_Players_Guide.pdf`, with new
+  screenshots.
+
 # v3.57 — challenge runs
 
 Save format 36. Older saves load without a challenge; v3.56 cannot open saves made

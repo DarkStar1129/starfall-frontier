@@ -1,10 +1,35 @@
-# Starfall Frontier v3.57 — Challenge runs
+# Starfall Frontier v3.58 — Sharper graphics
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.57 player’s guide](docs/Starfall_Frontier_v3.57_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.58 player’s guide](docs/Starfall_Frontier_v3.58_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Sharper graphics
+
+The ships, stations and sites were painted at a much higher resolution than the game
+was showing. They are now cut from the original paintings again, whole and at full size.
+
+- **Fixed ships:** the cult interceptor and beamship no longer carry pieces of the ship
+  next to them. The cult minelayer, drone controller and sentinel probe have looks of
+  their own instead of sharing another ship's.
+- **Two to three times the detail** on most hostiles, all four warlords, and the Rustwing,
+  Viper, Bulwark and Horizon. Holes and ragged edges in several of them are gone. The
+  difference shows most at 1440p and 4K.
+- **Weapons fire:** every shot has its whole picture instead of the top half. Hostile
+  pulse lasers are red; yours and your wing's are blue.
+- **Painted effects:** explosions, a shield that flares on the side that was hit, and a
+  flash when you arrive from a jump.
+- **Bloom:** bright lights such as engines, shots and explosions glow onto what is around
+  them. It is on in the Native and Balanced graphics modes up to 2560x1440. At 4K it would
+  slow the game down, so there it is off; choose Balanced to have it.
+- **Sites:** derelict stations look derelict, supply caches come in three kinds, nebula
+  anomalies in four colors, mines look like mines, and loot is a turning crystal.
+- Rings and lines are smooth.
+
+**Settings > Accessibility > Reduce flashes** turns off bloom and the painted explosion,
+shield and arrival effects. Play, balance and saves (format 36) are unchanged.
 
 ## Challenge runs
 
@@ -1202,7 +1227,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.57 writes save format 36 and imports formats 2–35** (v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.57 and v3.58 write save format 36 and import formats 2–35** (v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -2215,7 +2240,8 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `faction_stories.py` | Faction stories: their text, steps, sites, defences, named ships, decisions, screen and save validation |
 | `outpost.py` | Your outpost: building, storage, modules, refining, raids, turrets and its screen |
 | `hostile_roles.py` | Specialist hostiles: where they appear, cloaks, repairs, energy drain and beams |
-| `tools/make_hostile_art.py` | Builds the specialists' sprites from existing ship art |
+| `tools/extract_art.py` | Cuts the sprites out of `assets/source_sheets` at full resolution |
+| `tools/make_hostile_art.py` | Builds the specialists', minelayer's, drone controller's and probe's sprites from existing art |
 | `hazards.py` | System hazards: asteroid rocks, nebula stealth, radiation waves, signal pulses, their warnings and drawing |
 | `weapon_upgrades.py` | Weapon marks and specialties: costs, effects, validation and the Weapon upgrades screen |
 | `pilot_skills.py` | Pilot skills: experience, levels, the eight skills and their stat bonuses, retraining and the Pilot screen |
@@ -2268,7 +2294,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `contracts.py` / `contract_board.py` | Keeping accepted contracts completable; per-station contract offers, haulage hand-in, board validation |
 | `market.py` | Per-station material prices, best-price hints, route-planner trade notes |
 | `scan_intel.py` | Fixed encounter plans per site, scan intel text, save validation of the intel flag |
-| `visual_fx.py` | Per-system painted skies, additive glow, engine plumes and particle effects (cosmetic, never saved) |
+| `visual_fx.py` | Per-system painted skies, additive glow, bloom, painted effects, engine plumes and particles (cosmetic, never saved) |
 | `preferences.py` | Validated settings, bindings, continuous flight input mapping |
 | `platform_support.py` | User-data directories and atomic file replacement |
 | `setup_linux.sh` / `run_linux.sh` | Isolated dependency setup and launcher |
@@ -2279,7 +2305,8 @@ wingmen hired at the start (their fees and wages count against earnings).
 Do not run `generate_assets.py` unless you intend to replace the integrated art
 with placeholder shapes. Its optional dependency can be installed with
 `.venv/bin/python -m pip install -r requirements-art.txt`.
-`slice_generated_assets.py` remains an informational note, not a slicing tool.
+`tools/extract_art.py`, which needs the same file, cuts the real sprites out of the
+source sheets again; run `tools/make_hostile_art.py` after it.
 
 The player guide PDF is generated from the game: `docs/guide/build_guide.py`
 renders fresh screenshots headlessly (with a throwaway save folder) and reads

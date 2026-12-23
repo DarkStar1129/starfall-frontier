@@ -138,8 +138,8 @@ class POI:
             name = site_art(self.story_id)
             art = assets.ships.get(name) or getattr(assets, name)
             surf.blit(art, art.get_rect(center=screen))
-        elif self.type == "Abandoned Research Station":
-            surf.blit(assets.station, assets.station.get_rect(center=screen))
+        elif self.type in ("Abandoned Research Station", "Derelict Station"):
+            surf.blit(assets.derelict, assets.derelict.get_rect(center=screen))
         elif self.resource_id and ":lost:" in self.resource_id:
             add_glow(surf, screen, 46, CYAN, 0.22 + 0.12 * math.sin(pygame.time.get_ticks() / 300))
             surf.blit(assets.wreck, assets.wreck.get_rect(center=screen))
@@ -150,15 +150,17 @@ class POI:
                 off = Vec2(math.cos(i * 1.08), math.sin(i * 1.08)) * (38 + (i % 2) * 27)
                 img = assets.ore if i == 1 else assets.asteroid
                 surf.blit(img, img.get_rect(center=(screen.x + off.x, screen.y + off.y)))
-        elif self.type in ("Abandoned Wreck", "Derelict Station", "Distress Signal", "Pirate Ambush Zone", "Ship Log", "Salvage Wreck"):
+        elif self.type in ("Abandoned Wreck", "Distress Signal", "Pirate Ambush Zone", "Ship Log", "Salvage Wreck"):
             surf.blit(assets.wreck, assets.wreck.get_rect(center=screen))
         elif self.type in ("Ancient Ruin", "Ancient Defense Grid"):
             surf.blit(assets.ruin, assets.ruin.get_rect(center=screen))
         elif self.type in ("Nebula Anomaly", "Cult Signal Shrine", "Unusual Signal"):
-            surf.blit(assets.nebula, assets.nebula.get_rect(center=screen))
+            nebula = assets.nebulae[int(self.pos.x) % 4 if self.type == "Nebula Anomaly" else 0]
+            surf.blit(nebula, nebula.get_rect(center=screen))
             surf.blit(assets.beacon, assets.beacon.get_rect(center=screen))
         else:
-            surf.blit(assets.cache, assets.cache.get_rect(center=screen))
+            container = assets.containers[int(self.pos.x) % 3]
+            surf.blit(container, container.get_rect(center=screen))
         if not show_details:
             return
         draw.circle(surf, color, (int(screen.x), int(screen.y)), self.radius, 1)

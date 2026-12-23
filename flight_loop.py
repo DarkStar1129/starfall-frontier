@@ -186,6 +186,8 @@ class FlightLoopMixin:
                 actual = self.take_hostile_damage(proj.damage)
                 self.log_hurt(proj.source, actual)
                 self.fx.impact(proj.pos, (90, 190, 255) if self.player.shield > 0 else proj.color)
+                if self.player.shield > 0:
+                    self.fx.shield_hit(self.player.pos, proj.pos, 46, self.player.vel)
                 self.show_player_damage(actual, 0.8)
                 proj.life = 0
         self.projectiles = [p for p in self.projectiles if p.life > 0 and -100 <= p.pos.x <= WORLD_W + 100 and -100 <= p.pos.y <= WORLD_H + 100]
@@ -199,6 +201,8 @@ class FlightLoopMixin:
         before = vitality(enemy)
         enemy.take_damage(proj.damage, proj.vel)
         self.log_hit(enemy, before, proj)
+        if enemy.shield > 0:
+            self.fx.shield_hit(enemy.pos, proj.pos, enemy.radius * 1.35 + 6, enemy.vel)
         self.fx.impact(proj.pos, proj.color, 1.4 if proj.weapon_id in HEAVY_IMPACTS else 1.0)
         self.play_sound("impact", enemy.pos)
         self.floaters.append(FloatingText(str(int(proj.damage * passed)), Vec2(enemy.pos),
