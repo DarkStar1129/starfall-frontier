@@ -4,7 +4,7 @@ import math
 
 from rendering import draw
 from discovery_content import RECORDS
-from interface import CARD, EDGE, WHITE, DIM, CYAN, GREEN, YELLOW
+from interface import CARD, EDGE, WHITE, DIM, CYAN, GREEN, RED, YELLOW
 
 FACTIONS = {
     'union': dict(name='Frontier Union', short='Union',
@@ -243,7 +243,14 @@ class ReputationMixin:
         self.text(terms + ' on repairs, hulls and purchased equipment at this faction\'s stations.', 92, 260, 650, WHITE, self.small, 2)
         next_tier = next((row for row in TIERS if row[0] > score), None)
         self.text(f'Next: {next_tier[1]} at {next_tier[0]} ({next_tier[0]-score} to go)' if next_tier else 'Top rank reached; standing caps at 100.', 92, 314, 650, CYAN, self.small)
-        self.text(faction['earn'], 92, 346, 650, DIM, self.small, 2)
+        wanted = self.traffic['wanted'].get(key)
+        if wanted:
+            left = wanted['until'] - self.sector_activity['jumps']
+            self.text(f'WANTED: patrols attack you for {left} more jump{"s" if left != 1 else ""}, or until you pay the fine at any station or lose your ship.',
+                      92, 346, 650, RED, self.small, 2)
+            self.button((480, 45, 350, 40), f'Pay fine: {wanted["fine"]} credits', lambda: self.pay_fine(key), self.fine_problem(key), enabled=not self.fine_problem(key))
+        else:
+            self.text(faction['earn'], 92, 346, 650, DIM, self.small, 2)
         cost = ', '.join(f'{amount} {material.replace("_", " ")}' for material, amount in faction['supplies'].items())
         self.text('Supply delivery: ' + cost + ' for +5. Mission reserves excluded.', 92, 402, 650, DIM, self.small, 2)
         module = REWARD_MODULES[faction['module']]

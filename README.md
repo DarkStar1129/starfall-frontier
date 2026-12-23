@@ -1,10 +1,51 @@
-# Starfall Frontier v3.58 — Sharper graphics
+# Starfall Frontier v3.59 — Living traffic
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.58 player’s guide](docs/Starfall_Frontier_v3.58_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.59 player’s guide](docs/Starfall_Frontier_v3.59_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Living traffic
+
+You are no longer the only honest pilot out here. Civilian ships of the three station
+factions fly their own routes in every system, in their faction's colors: blue for the
+Frontier Union, pale teal for Helix Research, orange for the Belt Cooperative.
+
+| Ship | What it does | What it offers |
+|---|---|---|
+| Trader | Crosses the system, calling at the station or beacon | Sells its cargo at the base price |
+| Miner | Works a real deposit, then carries the ore home | Sells its ore; follow it to find the deposit |
+| Patrol | Circles the station and fights hostiles near it or you | Marks a site you have not found |
+
+Fly within 230 m of a ship and press **Interact** to hail it. If a station or site is
+also in reach, select the ship first (right-click). Contacts [J] has a Traffic tab, and
+the maps show traffic as diamonds (layer 5). The more unrest in a system, the fewer
+ships dare to cross it; an Overrun system has a patrol at most.
+
+**Ambushes.** Every few minutes hostiles go after a trader or miner. A distress call
+names it, and an orange arrow points to it. Hit the attackers, or have your wing do it, and
+its faction pays 100 to 260 credits by system difficulty and +3 standing if the ship
+survives. If it is lost, half its cargo drifts free. No ambush starts during the first
+flight, escorts, outpost raids, station battles or a story's defense.
+
+**Piracy.** Your shots pass civilian ships by, so you never hit one by accident. To rob
+one, hail it and choose *Demand its cargo*. It gives in, or it runs; damage a runner to
+half its hull and it drops the cargo. Every robbery costs 10 standing and makes you
+**wanted** by that faction:
+
+- Its patrols attack you on sight, and its crews will not deal with you.
+- It lasts 10 jumps, or until you pay the fine (250 credits a robbery, 150 more for each
+  patrol you destroy) under Reputation [8] at any station, or lose your ship.
+- Destroying the ship costs 8 more standing, and a patrol 6. Neither counts as a kill.
+- Word gets around: no new traders or miners arrive until you leave the system.
+
+Stations stay open to you. A hostile that a patrol destroys without your help gives no
+loot, score or experience, but still counts for contracts.
+
+Statistics count ships saved and robbed, with two new achievements: *Guardian* and
+*Pirate*. **Save format 37.** Older saves load and get traffic at once; v3.58 cannot open
+saves made here.
 
 ## Sharper graphics
 
@@ -314,6 +355,7 @@ skill point.
 | Activity | XP |
 |---|---|
 | Destroy a hostile / elite / boss | 12 / +40 / +150 |
+| Save a ship from an ambush | 25 |
 | Claim a contract (escort, rush or strike) | 50 (+30) |
 | Win a battle for a station | 120 |
 | Record a discovery | 25 |
@@ -660,12 +702,12 @@ opens the statistics screen. Its *Weapons and ships* and *Combat log* tabs are
 described under [Combat log](#combat-log); the other two are:
 
 - **Campaign statistics**: time played, score, hostiles and bosses destroyed,
-  ships lost, contracts claimed (and how many were escorts, rushes or strikes),
+  ships lost, ships saved and robbed, contracts claimed (and how many were escorts, rushes or strikes),
   credits earned, cargo sold and goods bought, ore mined, salvage recovered,
   scanner pulses, jumps, distance flown, systems discovered, journal records,
   boss trophies and hulls owned. These are saved with the campaign; saves from
   before v3.35 start counting from zero.
-- **Achievements**: 23 goals kept across every campaign in your profile
+- **Achievements**: 25 goals kept across every campaign in your profile
   (`achievements.json` beside `settings.json`), shown with a star and unlock
   date, or a progress bar while the current campaign works toward them. A
   notice announces each unlock. Loading an older campaign that already meets a
@@ -1227,7 +1269,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.57 and v3.58 write save format 36 and import formats 2–35** (v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.59 writes save format 37 and imports formats 2–36** (v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -2034,7 +2076,7 @@ outside the system boundary stops and brakes. Watch the flight panel for status.
 
 ## Tactical map, waypoints, and missions
 
-**M** opens a map that pauses flight. Close it with M, Esc, or the Close map button.
+**M** opens a map that pauses flight. Close it with M, Esc, or the Close button.
 
 | Map input | Action |
 |---|---|
@@ -2043,18 +2085,18 @@ outside the system boundary stops and brakes. Watch the flight panel for status.
 | Home / End | Center on your ship / fit the whole system |
 | Left-click | Set a waypoint; the map stays open |
 | Right-click | Select a contact |
-| 1 / 2 / 3 / 4 | Toggle labels / cleared sites / hostiles / loot |
+| 1 / 2 / 3 / 4 / 5 | Toggle labels / cleared sites / hostiles / loot / traffic |
 
 The same layer switches are clickable and remembered. Squares mark your station
-or jump beacon, triangles hostiles, and circles sites or loot. A white dot marks
+or jump beacon, triangles hostiles, diamonds civilian traffic, and circles sites or loot. A white dot marks
 your ship; the large faint circle shows sensor range. Labels move or hide when
 crowded; zoom in or hover a contact to give its label priority. Right-click to
 read its full name and details in the target panel. The minimap also supports
 left-click waypoints and right-click selection.
 
-Press **J** for contacts sorted by distance, with All, Discoveries, Sites, Hostiles, and Loot
-tabs. Choose a site or loot item to select it, set a waypoint, and start Approach;
-choose a hostile to track it. **V** marks your selected target's current position. A waypoint to a
+Press **J** for contacts sorted by distance, with All, Discoveries, Resources, Sites,
+Hostiles, Traffic, and Loot tabs. Choose a site or loot item to select it, set a waypoint, and start Approach;
+choose a hostile to track it, or a civilian ship to fly up to it. **V** marks your selected target's current position. A waypoint to a
 moving contact is a fixed location, not a route that follows it.
 
 Waypoints show distance, a direction indicator, and estimated arrival time when
@@ -2239,9 +2281,11 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `offensives.py` | Faction offensives: starting them at contested stations, picking a side, the waves, rewards, the deadline and the Battle screen |
 | `faction_stories.py` | Faction stories: their text, steps, sites, defences, named ships, decisions, screen and save validation |
 | `outpost.py` | Your outpost: building, storage, modules, refining, raids, turrets and its screen |
+| `traffic.py` | Civilian traffic: routes, patrols, ambushes, hailing, trade, piracy and fines |
+| `traffic_data.py` | The civilian ships' numbers, shared with the hostile tables |
 | `hostile_roles.py` | Specialist hostiles: where they appear, cloaks, repairs, energy drain and beams |
 | `tools/extract_art.py` | Cuts the sprites out of `assets/source_sheets` at full resolution |
-| `tools/make_hostile_art.py` | Builds the specialists', minelayer's, drone controller's and probe's sprites from existing art |
+| `tools/make_hostile_art.py` | Builds the specialists', civilian ships', minelayer's, drone controller's and probe's sprites from existing art |
 | `hazards.py` | System hazards: asteroid rocks, nebula stealth, radiation waves, signal pulses, their warnings and drawing |
 | `weapon_upgrades.py` | Weapon marks and specialties: costs, effects, validation and the Weapon upgrades screen |
 | `pilot_skills.py` | Pilot skills: experience, levels, the eight skills and their stat bonuses, retraining and the Pilot screen |

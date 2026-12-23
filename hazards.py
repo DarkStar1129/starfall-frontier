@@ -20,6 +20,7 @@ from weakref import WeakSet
 import pygame
 
 from rendering import draw, rotate_artwork
+from traffic_data import HUNT_TAG, civilian
 
 Vec2 = pygame.Vector2
 
@@ -140,7 +141,7 @@ class HazardsMixin:
     # ------------------------------------------------------------------
     def notice_factor(self, enemy, target):
         """The share of its usual range at which a hostile engages its target."""
-        if self.hazard() != 'Nebula' or enemy.boss:
+        if self.hazard() != 'Nebula' or enemy.boss or civilian(enemy.kind) or enemy.name.startswith(HUNT_TAG):
             return 1.0
         distance = enemy.pos.distance_to(target.pos)
         if enemy in self.alerted:

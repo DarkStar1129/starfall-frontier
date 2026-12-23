@@ -146,18 +146,25 @@ class FlightHudMixin:
         else:
             poi,station=self.nearest_interactable()
             interact=pygame.key.name(self.settings['bindings']['Interact']).upper()
-            if station or self.near_beacon():
+            if self.ship_in_reach(chosen=True):
+                self.text(f'[{interact}] Hail the {self.ship_in_reach().name}',274,78,650,GREEN,self.small)
+            elif station or self.near_beacon():
                 self.text(f'[{interact}] '+('Dock' if station else 'Jump beacon')+f' | [{travel}] Travel to another system',274,78,650,GREEN,self.small)
             elif self.near_outpost():
                 self.text(f'[{interact}] Open your outpost',274,78,650,GREEN,self.small)
             elif poi:
                 self.text(f'[{interact}] Interact: '+(poi.name if poi.discovered else 'unidentified signal'),274,78,650,GREEN,self.small)
+            elif self.traffic_line():
+                self.text(self.traffic_line(),274,78,650,ORANGE,self.small)
+            elif self.ship_in_reach():
+                self.text(f'[{interact}] Hail the {self.ship_in_reach().name}',274,78,650,GREEN,self.small)
             elif self.outpost_line():
                 self.text(self.outpost_line(),274,78,650,YELLOW,self.small)
             elif self.offensive_line():
                 self.text(self.offensive_line(),274,78,650,ORANGE,self.small)
             else:
                 self.text(f'[{travel}] Travel: select system; approach station/beacon to jump',274,78,650,DIM,self.small)
+        self.draw_distress_marker()
         if min(self.player.pos.x,self.player.pos.y,5600-self.player.pos.x,5600-self.player.pos.y)<80:
             self.text(f'System boundary. [{travel}] Travel to another system.',274,138,650,YELLOW,self.small)
         else:

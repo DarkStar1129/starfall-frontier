@@ -60,6 +60,7 @@ def edge_indicator(point, origin, rect):
     positive = [r for r in ratios if r >= 0]
     return origin+delta*(min(positive) if positive else 0), True
 
+TRAFFIC_COLOR=(170,205,255)
 
 class MapView:
     def __init__(self, rect=MAP_RECT):
@@ -142,6 +143,7 @@ class NavigationMixin:
             contacts.append(Contact('outpost',None,pygame.Vector2(self.outpost['pos']),'Your outpost',f'Hull {self.outpost_condition()} | Store materials, repair and save.',CYAN,70))
         contacts += [Contact('poi',p,p.pos,p.name,resource_summary(p) if p.resource_id else site_status(p) if p.survey_site else self.encounter_status(p) if is_encounter_site(p) else (('Archived' if p.resolved else 'Surveyed' if p.surveyed else 'Scan to decode') if p.discovery_id else ('Cleared' if p.resolved else f'Threat {p.threat}'))+' | '+p.reward_hint,GREEN if p.resolved else YELLOW,38) for p in self.pois if p.discovered]
         contacts += [Contact('enemy',e,e.pos,e.name,('Elite / ' if e.elite else 'Hostile / ')+e.behavior.replace('_',' '),RED,e.radius+10) for e in self.enemies if e.alive and not e.cloaked and e.pos.distance_to(self.player.pos)<=self.sensor_range()]
+        contacts += [Contact('traffic',s,s.pos,s.name,self.traffic_detail(s),TRAFFIC_COLOR,s.radius+10) for s in self.traffic_ships if s.pos.distance_to(self.player.pos)<=self.sensor_range() or s is self.prey()]
         contacts += [Contact('loot',item,item.pos,item.kind.replace('_',' ').title(),f'{item.amount} units | {item.rarity}',GREEN,18) for item in self.loot if not item.picked and item.pos.distance_to(self.player.pos)<=self.sensor_range()]
         return contacts
 
@@ -166,7 +168,7 @@ class NavigationMixin:
         if contact.kind in ('station','beacon','outpost'):
             return {'kind':contact.kind,'index':0}
         entries={'enemy':[e for e in self.enemies if e.alive], 'poi':self.pois,
-                 'loot':[item for item in self.loot if not item.picked]}[contact.kind]
+                 'traffic':self.traffic_ships, 'loot':[item for item in self.loot if not item.picked]}[contact.kind]
         index=next(i for i,obj in enumerate(entries) if obj is contact.obj)
         return {'kind':contact.kind,'index':index}
 
@@ -183,6 +185,8 @@ class NavigationMixin:
         elif kind=='outpost':
             if index!=0:
                 raise ValueError('Invalid selected target.')
+        elif kind=='traffic':
+            pass        # Checked with the traffic itself (savegame.prepare_load).
         elif kind in ('enemy','poi','loot'):
             array=entities[{'enemy':'enemies','poi':'pois','loot':'loot'}[kind]]
             if not 0<=index<len(array):
@@ -195,7 +199,7 @@ class NavigationMixin:
         self.target=None
         if record is not None:
             kind=record['kind']
-            obj=None if kind in ('station','beacon','outpost') else getattr(self,{'enemy':'enemies','poi':'pois','loot':'loot'}[kind])[record['index']]
+            obj=None if kind in ('station','beacon','outpost') else getattr(self,{'enemy':'enemies','poi':'pois','loot':'loot','traffic':'traffic_ships'}[kind])[record['index']]
             self.target=(kind,obj)
 
     def cycle_target(self, nearest=False):
@@ -243,7 +247,7 @@ class NavigationMixin:
     def set_waypoint(self,label,pos,close_map=True):
         pos=pygame.Vector2(pos)
         pos.x=max(0,min(WORLD_SIZE.x,pos.x));pos.y=max(0,min(WORLD_SIZE.y,pos.y))
-        matched=next((c for c in self.contacts() if c.pos.distance_to(pos)<2 and c.kind!='enemy'),None)
+        matched=next((c for c in self.contacts() if c.pos.distance_to(pos)<2 and c.kind not in ('enemy','traffic')),None)
         radius=160 if matched and matched.kind in ('station','beacon','outpost') else matched.obj.radius+65 if matched and matched.kind=='poi' else 75
         self.waypoint={'system_id':self.systems[self.current_system].system_id,'label':label,'x':pos.x,'y':pos.y,'arrival_radius':radius}
         self.waypoint_arrived=False
@@ -256,7 +260,7 @@ class NavigationMixin:
     def waypoint_to_target(self):
         contact=self.selected_contact()
         if contact:
-            label=contact.name+(' (last position)' if contact.kind=='enemy' else '')
+            label=contact.name+(' (last position)' if contact.kind in ('enemy','traffic') else '')
             self.set_waypoint(label,contact.pos,close_map=not self.show_map)
         else:
             self.notify('Select an object first, using right-click or target cycling.',3,DIM)
@@ -285,6 +289,7 @@ class NavigationMixin:
     def visible_map_contacts(self):
         return [c for c in self.contacts() if not (c.kind=='enemy' and not self.settings['map_hostiles'])
                 and not (c.kind=='loot' and not self.settings['map_loot'])
+                and not (c.kind=='traffic' and not self.settings['map_traffic'])
                 and not (c.kind=='poi' and c.obj.resolved and not self.settings['map_cleared'])]
 
     def map_contact_at(self,point,projector):
@@ -318,7 +323,7 @@ class NavigationMixin:
                 else:
                     world=self.map_view.unproject(point)
                     if 0<=world.x<=WORLD_SIZE.x and 0<=world.y<=WORLD_SIZE.y:
-                        label=(contact.name+(' (last position)' if contact.kind=='enemy' else '')) if contact else 'Map waypoint'
+                        label=(contact.name+(' (last position)' if contact.kind in ('enemy','traffic') else '')) if contact else 'Map waypoint'
                         self.set_waypoint(label,contact.pos if contact else world,close_map=False)
         self.suppress_fire=True
 
@@ -347,8 +352,8 @@ class NavigationMixin:
                     self.map_view.center_on(self.player.pos);return True
                 if event.key==pygame.K_END:
                     self.map_view.reset();return True
-                if pygame.K_1<=event.key<=pygame.K_4:
-                    self.toggle_map_layer(['map_labels','map_cleared','map_hostiles','map_loot'][event.key-pygame.K_1]);return True
+                if pygame.K_1<=event.key<=pygame.K_5:
+                    self.toggle_map_layer(['map_labels','map_cleared','map_hostiles','map_loot','map_traffic'][event.key-pygame.K_1]);return True
         elif event.type==pygame.MOUSEBUTTONDOWN:
             point=self.window_to_game(event.pos)
             if MINIMAP_RECT.collidepoint(point) and event.button in (1,3):
@@ -364,7 +369,7 @@ class NavigationMixin:
             action=next((name for name,key in self.settings['bindings'].items() if key==event.key),None)
             if action in NAV_ACTIONS:
                 self.navigation_action(action);return True
-            if action=='Sector map' or action=='Interact' and self.near_beacon():
+            if action=='Sector map' or action=='Interact' and self.near_beacon() and not self.ship_in_reach(chosen=True):
                 self.open_travel();return True
         return False
 
@@ -394,6 +399,8 @@ class NavigationMixin:
                 draw.polygon(self.screen,c.color,[point+(0,-4),point+(4,3),point+(-4,3)])
             elif c.kind in ('station','beacon','outpost'):
                 draw.rect(self.screen,c.color,pygame.Rect(point.x-4,point.y-4,8,8),1)
+            elif c.kind=='traffic':
+                draw.polygon(self.screen,self.traffic_color(c.obj),[point+(0,-4),point+(4,0),point+(0,4),point+(-4,0)])
             else:
                 draw.circle(self.screen,c.color,point,2)
             if selected and c.kind==selected.kind and c.obj is selected.obj:
@@ -403,14 +410,14 @@ class NavigationMixin:
     def draw_map_overlay(self):
         self.map_buttons=[]
         self.page_panel('Tactical system map',PAD_MAP_HELP if getattr(self,'pad_active',False) else 'Wheel / +/-: zoom | Middle drag: pan | Home: center ship | End: fit | Left click: waypoint | Right click: target')
-        for i,(key,label) in enumerate((('map_labels','Labels'),('map_cleared','Cleared'),('map_hostiles','Hostiles'),('map_loot','Loot'))):
-            rect=pygame.Rect(76+i*202,128,191,36)
+        for i,(key,label) in enumerate((('map_labels','Labels'),('map_cleared','Cleared'),('map_hostiles','Hostiles'),('map_loot','Loot'),('map_traffic','Traffic'))):
+            rect=pygame.Rect(76+i*192,128,183,36)
             draw.rect(self.screen,CARD,rect,border_radius=6)
             self.text(f"{i+1}. {label}: {'On' if self.settings[key] else 'Off'}",rect.x+10,rect.y+7,rect.w-20,CYAN if self.settings[key] else DIM,self.small)
             self.map_buttons.append((rect,lambda name=key:self.toggle_map_layer(name)))
-        close=pygame.Rect(902,128,294,36)
+        close=pygame.Rect(1036,128,160,36)
         draw.rect(self.screen,CARD,close,border_radius=6)
-        self.text('Close map / Esc',close.x+10,close.y+7,close.w-20,WHITE,self.small)
+        self.text('Close [Esc]',close.x+10,close.y+7,close.w-20,WHITE,self.small)
         self.map_buttons.append((close,self.back))
         old_clip=self.screen.get_clip();self.screen.set_clip(MAP_RECT)
         self.screen.fill(BG,MAP_RECT)
@@ -438,6 +445,8 @@ class NavigationMixin:
                 draw.polygon(self.screen,RED,[point+(0,-7),point+(6,5),point+(-6,5)])
             elif c.kind in ('station','beacon','outpost'):
                 draw.rect(self.screen,c.color,pygame.Rect(point.x-size,point.y-size,size*2,size*2),2)
+            elif c.kind=='traffic':
+                draw.polygon(self.screen,self.traffic_color(c.obj),[point+(0,-7),point+(6,0),point+(0,7),point+(-6,0)])
             else:
                 draw.circle(self.screen,c.color,point,size)
             if selected and c.kind==selected.kind and c.obj is selected.obj:
@@ -450,7 +459,7 @@ class NavigationMixin:
         self.draw_map_target_panel(pygame.Rect(902,177,294,450))
         self.text(f'Zoom {self.map_view.zoom:.2f}x | Sensor range {int(self.sensor_range())} m | Hostiles / loot show within sensor range.',76,631,1120,DIM,self.small)
         if not self.notifications:
-            self.text('Squares: station/beacon | Triangles: hostiles | Circles: sites/loot | White: your ship',76,657,1120,DIM,self.small)
+            self.text('Squares: station/beacon | Triangles: hostiles | Diamonds: traffic | Circles: sites/loot | White: your ship',76,657,1120,DIM,self.small)
 
     def draw_map_labels(self,visible,selected,player):
         # Selected and hovered contacts get first choice of the available space.
@@ -539,7 +548,7 @@ class NavigationMixin:
 
     def navigation_rows(self):
         contacts=self.contacts()
-        filters={'Sites':('station','beacon','outpost','poi'),'Hostiles':('enemy',),'Loot':('loot',)}
+        filters={'Sites':('station','beacon','outpost','poi'),'Hostiles':('enemy',),'Traffic':('traffic',),'Loot':('loot',)}
         if self.navigation_filter=='Resources':
             contacts=[c for c in contacts if c.kind=='poi' and c.obj.resource_id]
         elif self.navigation_filter=='Discoveries':
@@ -555,16 +564,20 @@ class NavigationMixin:
         self.select_contact(c)
         if c.kind=='enemy':
             self.show_map=False;self.open_menu('flight')
+        elif c.kind=='traffic':
+            if not self.docked:self.start_maneuver('approach')
         else:
             self.set_waypoint(c.name,c.pos)
             if not self.docked:self.start_maneuver('approach')
 
     def menu_navigation(self):
         self.page_panel('Contacts and navigation','Choose a site to approach automatically; move to cancel. Hostiles select a target.')
-        for i,label in enumerate(('All','Discoveries','Resources','Sites','Hostiles','Loot')):
+        x=76
+        for label,width in (('All',90),('Discoveries',190),('Resources',178),('Sites',120),('Hostiles',160),('Traffic',156),('Loot',180)):
             def choose(value=label):
                 self.navigation_filter=value;self.navigation_page=0;self.ui_state=None
-            self.button((76+i*188,124,180,40),label,choose,accent=self.navigation_filter==label)
+            self.button((x,124,width,40),label,choose,accent=self.navigation_filter==label)
+            x+=width+8
         rows=self.navigation_rows()
         self.navigation_page=min(self.navigation_page,max(0,(len(rows)-1)//5))
         for i,c in enumerate(rows[self.navigation_page*5:self.navigation_page*5+5]):

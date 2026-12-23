@@ -22,7 +22,7 @@ from platform_support import write_save
 
 STAT_KEYS = ('kills', 'bosses', 'ships_lost', 'missions', 'special_missions', 'hard_missions',
              'credits_earned', 'cargo_sold', 'goods_bought', 'ore_mined', 'salvage_recovered',
-             'scans', 'jumps', 'distance', 'elites')
+             'scans', 'jumps', 'distance', 'elites', 'rescues', 'robberies')
 STAT_LIMIT = 10**11
 ACHIEVEMENTS_FILE = 'achievements.json'
 PAGE_SIZE = 10
@@ -52,6 +52,8 @@ ACHIEVEMENTS = {
     'elite_hunter': ('Elite hunter', 'Destroy 10 elite hostiles.', _stat('elites'), 10),
     'trophy_case': ('Trophy case', 'Earn a trophy from each of the four warlords.',
                     lambda g: sum(1 for n in g.trophies.values() if n), 4),
+    'guardian': ('Guardian', 'Save 10 ships from ambushes.', _stat('rescues'), 10),
+    'pirate': ('Pirate', 'Demand the cargo of 5 ships.', _stat('robberies'), 5),
     'contractor': ('Contractor', 'Claim 10 contracts.', _stat('missions'), 10),
     'special_ops': ('Special operations', 'Claim 5 escort, rush or strike contracts.', _stat('special_missions'), 5),
     'hard_bargain': ('Hard bargain', 'Claim 10 contracts on Hard difficulty.', _stat('hard_missions'), 10),
@@ -175,6 +177,7 @@ class AchievementsMixin:
             ('Hostiles destroyed', f"{s['kills']:,}"), ('Elites destroyed', f"{s['elites']:,}"),
             ('Bosses defeated', f"{s['bosses']:,}"),
             ('Ships lost', f"{s['ships_lost']:,}"),
+            ('Ships saved / robbed', f"{s['rescues']:,} / {s['robberies']:,}"),
             ('Contracts claimed', f"{s['missions']:,}"),
             ('Escorts, rushes, strikes', f"{s['special_missions']:,}"),
             ('Credits earned', f"{s['credits_earned']:,}"),
@@ -206,12 +209,13 @@ class AchievementsMixin:
         elif self.stats_tab == 'campaign' and self.session_active:
             rows = self.campaign_rows()
             half = (len(rows) + 1) // 2
+            step = min(41, 418 // half)
             for i, (label, value) in enumerate(rows):
                 column, row = divmod(i, half)
-                x, y = 76 + column * 570, 182 + row * 41
-                pygame.draw.rect(self.screen, CARD, (x, y, 550, 36), border_radius=6)
-                self.text(label, x + 12, y + 7, 300, DIM, self.small)
-                self.text(value, x + 322, y + 7, 220, WHITE, self.small)
+                x, y = 76 + column * 570, 182 + row * step
+                pygame.draw.rect(self.screen, CARD, (x, y, 550, step - 5), border_radius=6)
+                self.text(label, x + 12, y + (step - 27) // 2, 300, DIM, self.small)
+                self.text(value, x + 322, y + (step - 27) // 2, 220, WHITE, self.small)
         else:
             keys = list(ACHIEVEMENTS)
             pages = (len(keys) - 1) // PAGE_SIZE

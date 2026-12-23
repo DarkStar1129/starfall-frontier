@@ -17,6 +17,7 @@ from hostile_roles import install_role_data
 from industry import install_industry_data
 from platform_support import BASE_DIR
 from reputation import install_reputation_data
+from traffic_data import install_traffic_data
 
 
 WIDTH, HEIGHT = 1280, 720
@@ -175,6 +176,7 @@ ENEMY_STATS: Dict[str, Dict[str, Any]] = {
 install_expedition_data(MODULES, ENEMY_STATS)
 install_operation_data(MODULES, ENEMY_STATS)
 install_role_data(ENEMY_STATS)
+install_traffic_data(ENEMY_STATS)
 install_reputation_data(MODULES)
 install_story_data(MODULES)
 

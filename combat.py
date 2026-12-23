@@ -51,6 +51,7 @@ class CombatMixin:
         self.record_stat('ships_lost')
         self.end_fight(lost=True)
         self.special_player_lost()
+        self.traffic_player_lost()
         self.player.hull=0
         self.player.shield=0
         self.player.vel=pygame.Vector2()

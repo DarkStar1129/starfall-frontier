@@ -1,4 +1,23 @@
-# Starfall Frontier v3.58 — validation
+# Starfall Frontier v3.59 — validation
+
+## v3.59 living traffic (2026-12-23 UTC)
+
+- Compile, lint, 682 tests in 63 modules and the smoke test (36 menu views)
+  passed. The modules ran in parallel rather than through `check.sh`.
+- 28 new tests (`tests/test_traffic.py`) cover routes, mining, unrest, ambushes and
+  their pay, patrols, hailing and trade, robbery, fines, the maps, saving, older saves
+  and 19 kinds of invalid record. Three older tests changed: the number of achievements,
+  and two where a patrol or a rescue would interfere.
+- A save made by v3.58 loaded in v3.59 and flew on. All 12 systems have the same sites
+  and hostiles.
+- Six simulated minutes in each system without helping: one or two ambushes each. Some
+  ships were lost, some escaped and patrols saved the rest. Each minute's save was valid.
+- Twelve simulated 15-minute runs in each version: average hourly income 20,300 credits
+  in v3.58 and 20,000 in v3.59, with no more ships lost. The pilot never robs ships.
+- Time to draw a busy 1080p frame stayed at about 4 ms on the cloud test machine.
+- New screens and the changed map, contacts, reputation and statistics screens inspected
+  at 100% and 130% text.
+- Not tested: hands-on play.
 
 ## v3.58 sharper graphics (2026-12-23 UTC)
 

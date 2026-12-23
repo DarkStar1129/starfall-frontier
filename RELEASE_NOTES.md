@@ -1,3 +1,19 @@
+# v3.59 — living traffic
+
+Save format 37. Older saves load and get traffic at once; v3.58 cannot open saves made
+here.
+
+- Traders, miners and patrols of the three station factions fly their own routes in
+  every system. Hail one with Interact to buy its cargo or, from a patrol, learn of a
+  site you have not found.
+- Hostiles ambush traders and miners near you. Help and their faction pays you.
+- You can demand a ship's cargo. It costs standing and makes you wanted: patrols attack
+  you until you pay the fine, 10 jumps pass or you lose your ship.
+- The maps show traffic as diamonds, with its own layer and Contacts tab.
+- New statistics and achievements: Guardian and Pirate.
+- Player's guide: now `docs/Starfall_Frontier_v3.59_Players_Guide.pdf`, with a new
+  Living traffic chapter.
+
 # v3.58 — sharper graphics
 
 Saves are unchanged (format 36).

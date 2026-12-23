@@ -47,6 +47,7 @@ from elites import ELITE_TRAITS
 from hazards import SYSTEM_HAZARDS
 from faction_stories import empty_stories, validate_stories
 from outpost import validate_outpost
+from traffic import empty_traffic, validate_traffic
 from pilot_skills import empty_pilot, validate_pilot
 from weapon_upgrades import validate_upgrades
 from long_echo import empty_operation, validate_operation
@@ -170,6 +171,7 @@ class SaveGameMixin:
             "offensives": self.offensives,
             "news": self.news,
             "outpost": self.outpost,
+            "traffic": self.traffic_record(),
             "faction_stories": self.faction_stories,
             "pilot": self.pilot,
             "trophies": self.trophies,
@@ -367,6 +369,8 @@ class SaveGameMixin:
         raw_statistics = data.get("statistics", empty_statistics() if version < 21 else None)
         if version < 28 and isinstance(raw_statistics, dict):
             raw_statistics = {"elites": 0, **raw_statistics}      # Elites arrived with format 28.
+        if version < 37 and isinstance(raw_statistics, dict):
+            raw_statistics = {"rescues": 0, "robberies": 0, **raw_statistics}
         statistics = validate_statistics(raw_statistics)
         combat_stats = validate_combat_stats(data.get("combat_stats", empty_combat_stats() if version < 35 else None), systems)
         challenge = validate_challenge(data.get("challenge", empty_challenge() if version < 36 else None))
@@ -385,6 +389,10 @@ class SaveGameMixin:
         outpost = validate_outpost(data.get("outpost") if version >= 33 else None, systems)
         if target_ref and target_ref["kind"] == "outpost" and (not outpost or outpost["system"] != systems[current].system_id):
             raise ValueError("Selected outpost is not in this system.")
+        # Systems in older saves have no traffic yet: load_game fills the current one.
+        traffic, traffic_ships = validate_traffic(data.get("traffic"), sector_activity["jumps"]) if version >= 37 else (empty_traffic(), None)
+        if target_ref and target_ref["kind"] == "traffic" and not 0 <= target_ref["index"] < len(traffic_ships or []):
+            raise ValueError("Selected ship no longer exists in this save.")
         pilot = validate_pilot(data.get("pilot", empty_pilot() if version < 29 else None))
         market_stock = validate_market_stock(data.get("market_stock", empty_market_stock() if version < 17 else None), systems, sector_activity["jumps"])
         session = data.get("session_id", str(uuid.uuid4()))
@@ -393,7 +401,7 @@ class SaveGameMixin:
         return dict(systems=systems, current_system=current, player=player, missions=missions,
                     system_states=states, entities=decoded[systems[current].system_id],
                     rng_state=rng_state, waypoint=waypoint, play_seconds=play_seconds,
-                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, operation=operation, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, outpost=outpost, faction_stories=stories, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, combat_stats=combat_stats, challenge=challenge, first_flight=first_flight)
+                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, operation=operation, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, outpost=outpost, traffic=traffic, traffic_ships=traffic_ships, faction_stories=stories, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, combat_stats=combat_stats, challenge=challenge, first_flight=first_flight)
 
     def load_game(self, path=None):
         if path is None:
@@ -433,6 +441,11 @@ class SaveGameMixin:
         self.fx.clear()
         self.reset_wingmen_flight()
         self.station_pos = Vec2(WORLD_W/2, WORLD_H/2) if self.systems[self.current_system].has_station else Vec2(-99999, -99999)
+        if self.traffic_ships is None:
+            self.traffic_ships = []
+            self.start_traffic()
+        else:
+            self.reset_traffic_flight()
         random.setstate(rng_state)
         self.setup_navigation()
         self.reset_exploration_ui()
@@ -493,6 +506,7 @@ class SaveGameMixin:
         self.offensives = empty_offensives()
         self.news = empty_news()
         self.outpost = None
+        self.traffic = empty_traffic()
         self.faction_stories = empty_stories()
         self.pilot = empty_pilot()
         self.player.skills = self.pilot['skills']
@@ -536,6 +550,7 @@ class SaveGameMixin:
         self.reset_reputation_ui()
         self.reset_maneuvers()
         self.generate_campaign_start()
+        self.start_traffic()
         keys = {action: pygame.key.name(self.settings["bindings"][action]).upper() for action in
                 ("Move up", "Move left", "Move down", "Move right", "Sector map", "Interact")}
         if self.ironman():
