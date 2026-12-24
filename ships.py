@@ -381,9 +381,6 @@ class Enemy:
         elif dist < self.fire_range and self.cooldown <= 0 and not self.cloaked and self.faces(direction):
             shot = self.make_projectile(aim)
             self.cooldown = enemy_fire_delay(WEAPONS[self.weapon_id]["cooldown"] * self.cooldown_mult, self.boss)
-            if self.boss and random.random() < 0.38:
-                # Boss spread shot: return one now, spawn extras by special summons not here.
-                pass
         return shot, summons, mines
 
     def faces(self, direction: Vec2) -> bool:

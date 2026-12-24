@@ -1,10 +1,27 @@
-# Starfall Frontier v3.70 — Mystery signals
+# Starfall Frontier v3.71 — Review, speed and polish
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.70 player’s guide](docs/Starfall_Frontier_v3.70_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.71 player’s guide](docs/Starfall_Frontier_v3.71_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Speed and polish
+
+v3.71 adds no new features. It is a review of the whole game: faults fixed, drawing made
+faster and the look refined.
+
+- **Fixed crash:** above 1280x720 the game stopped when a cloaked ship, or a decoy, came into view.
+- **Faster:** menus and the sector map take about half the time to draw that they did. Flight
+  is only a little quicker. The figures are in `VALIDATION.md`.
+- **Planets** are round worlds with clouds, craters, bands and sometimes rings.
+- **Screens** have softly shaded cards with smooth corners, icons on the station and title
+  buttons, and the view outside, out of focus, behind them.
+- **Sites:** no two wrecks or asteroid fields lie at the same angle any more.
+- **Two notices** can show at once in flight, so you no longer miss one that is quickly
+  followed by another.
+- **Fixed:** after a mystery signal's recording saved your ship, its weapons and flight
+  commands did not work for 2.5 seconds. You now also get a short recovery shield.
 
 ## Mystery signals
 
@@ -1027,10 +1044,13 @@ described under [Combat log](#combat-log); the other two are:
 |---|---|
 | First blood / Ace | Destroy 1 / 100 hostile ships |
 | Boss hunter / Trophy case | Defeat a boss / earn the trophies of four different warlords |
+| Elite hunter | Destroy 10 elite hostiles |
 | Good listener | Find 5 mystery signals in one campaign |
 | Five stars | Bring 10 satisfied passengers to their stations |
 | Shipping line | Have three freighters under way at once |
 | Round two / Nemesis | Win a rematch against a warlord / win a rank 5 rematch |
+| Guardian / Pirate | Save 10 ships from ambushes / demand the cargo of 5 ships |
+| Smuggler / Boarding party | Sell 100 units of contraband / board 10 disabled ships |
 | Contractor / Special operations / Hard bargain | Claim 10 contracts / 5 escorts, rushes or strikes / 10 contracts on Hard |
 | Wanderer / Cartographer / Archivist | 25 jumps / every system discovered / 20 journal records |
 | Prospector / Scrapper | Mine 300 ore / recover 300 salvage |
@@ -1039,6 +1059,8 @@ described under [Combat log](#combat-log); the other two are:
 | Silent Forge | Complete Operation Silent Forge |
 | Long echo | Complete Operation Long Echo |
 | Three banners | Finish the story of every faction |
+| Lamplighter | Finish the story of the Ashfall |
+| New horizons | Begin a New Game+ after defeating the Warden of Axiom |
 | Challenger / Purist | Finish a challenge run / with three or more rules |
 | Iron will | Play an ironman campaign for an hour |
 
@@ -1185,14 +1207,7 @@ station and cannot afford a jump to one, the cheapest station is listed as
 
 The flight hint, boundary hint, and toolbar show your actual assigned key.
 Change **Travel / sector map** in Controls to remap it; the new binding persists
-between sessions. Existing saves work normally (save format 14).
-
-## Ship engine artwork cleanup
-
-v3.25 removes the bright blue circular engine overlay from every player hull.
-The ships now show their original engine artwork without the extra dot. Ship
-orientation, weapon direction, shield-hit effects, and gameplay are unchanged.
-Existing saves work normally; save format remains 14.
+between sessions.
 
 ## Multi-system route planner
 
@@ -1238,9 +1253,7 @@ are considered per leg; exceptionally complex custom sectors may require a
 nearer stop. The normal game has twelve systems, and five more
 once you have found the Ashfall.
 
-Routes persist in **save format 14**. Existing formats **2–14** load normally;
-older campaigns start with an empty route. v3.23 and earlier cannot read new
-format-14 saves, so keep a backup if you might return to an older build.
+Routes are saved with the campaign.
 
 ## Better mining and salvage feedback
 
@@ -1401,11 +1414,12 @@ often a distant lit planet, and a soft vignette. The sky drifts slightly as
 you fly, while foreground stars move faster for depth. Clouds are kept dark so
 ships, sites and text stay readable.
 
-Ships show engine plumes (yours leaves a short trail when moving). Projectiles,
+Planets are ice worlds, oceans with land and weather, cratered rocks or banded gas giants,
+some with rings. Ships show engine plumes (yours leaves a short trail when moving). Projectiles,
 loot crystals, mines, mining beams and anomaly sites glow. Hits throw sparks,
 destroyed ships explode with a flash, shockwave, debris and smoke, and station
-running lights blink. HUD bars, weapon slots (with a cooldown strip) and menu
-cards have a cleaner look. All of this is drawn at your rendering resolution and
+running lights blink. Weapon slots have a cooldown strip. Behind a menu or the
+system map, the view outside stands still and out of focus. All of this is drawn at your rendering resolution and
 is purely cosmetic: it is not saved and never changes gameplay. Performance
 graphics halve the particle count.
 
@@ -1417,8 +1431,7 @@ with Performance graphics for that session without overwriting saved settings.
 ## Weapon and ship alignment
 
 v3.16 fixes a 180-degree ship-rendering error. The ship's nose now points toward
-the aim direction and projectiles leave from the nose. v3.25 removes the
-added engine-glow circles; engine details in the source artwork remain. This shared correction also aligns enemy ships. Existing saves work
+the aim direction and projectiles leave from the nose. This shared correction also aligns enemy ships. Existing saves work
 without migration. The v3.17 combat changes below retain this alignment fix.
 
 ## Combat balance and ship destruction
@@ -1511,24 +1524,6 @@ silently. Use Retry audio after fixing the device, or launch `python main.py
 --no-audio` to skip audio initialization entirely. Audio assets work offline;
 `generate_audio.py` recreates them using only Python's standard library.
 
- Select windowed or
-fullscreen resolutions from Settings → Video, including 1080p, 1440p, 4K, and
-ultrawide sizes where available. A timed Keep/Revert preview protects display
-changes, and a safe startup option can recover an unusable saved display mode.
-
-Earn standings with
-the Frontier Union, Helix Research, and Belt Cooperative through contracts,
-discoveries, and protected supply deliveries. Reputation changes station prices
-and unlocks three permanent faction modules. Existing campaigns receive credit
-for completed achievements when imported. The v3.10.1 launch and help fixes remain.
-The fleet has thirteen hulls, role bonuses, five specialist rigs, and thirteen complete
-builds you can preview and assemble at a station.
-Approach, Orbit, Keep at range, Stop, and manual flight remain available.
-The complete Operation Silent Forge mission chain, station hangars, mission cargo
-protection, mining and salvage, fitting, discoveries, navigation, save slots,
-and autosaves remain available.
-The original v3 ships, environments, projectiles, and UI artwork are included.
-
 ## Install or upgrade on CachyOS / Arch / Manjaro
 
 Install prerequisites if you have not already done so:
@@ -1537,8 +1532,8 @@ Install prerequisites if you have not already done so:
 sudo pacman -Syu python python-pip unzip
 ```
 
-Extract this ZIP into a **new folder**, then open a terminal inside the extracted
-`starfall_frontier_v3_art_integrated` directory, beside `main.py`:
+Extract the game into a **new folder** (or clone the repository), then open a terminal
+in that folder, beside `main.py`:
 
 ```sh
 bash setup_linux.sh
@@ -1586,7 +1581,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.70 writes save format 48 and imports formats 2–47** (v3.69 wrote 47; v3.68 wrote 46; v3.67 wrote 45; v3.66 wrote 44; v3.65 wrote 43; v3.64 wrote 42; v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.71 writes save format 48 and imports formats 2–48** (v3.70 also wrote 48; v3.69 wrote 47; v3.68 wrote 46; v3.67 wrote 45; v3.66 wrote 44; v3.65 wrote 43; v3.64 wrote 42; v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -1606,8 +1601,8 @@ Install prerequisites, then run the same setup and launch scripts:
 Python 3.10+ is required. The runtime dependency remains `pygame-ce==2.5.8`, which
 provides `import pygame`. Pillow is optional, for art generation only. The setup
 script uses binary wheels; see the troubleshooting section if your Python or CPU
-architecture has no matching wheel. Actual execution here used Python 3.12 on
-Ubuntu x86-64; distribution and physical-display limitations are in VALIDATION.md.
+architecture has no matching wheel. The checks for this release ran with Python 3.13 on
+Linux x86-64; distribution and physical-display limitations are in VALIDATION.md.
 
 ## Start, pause, and exit
 
@@ -1635,7 +1630,7 @@ New games and loaded games start with help **closed**. A saved `show_help` flag
 from an older version is ignored automatically; you do not need to delete your
 settings or change your key bindings.
 
-- Click **Help [H]** near the top of the flight screen, press **H**, or use
+- Click **Help [H]** at the bottom right of the flight screen, press **H**, or use
   **Pause → Flight help** / **Settings → Open flight help**.
 - Help pauses movement, combat, extraction, and active flight commands.
 - **Esc**, your currently bound Help key, or **Close [Esc]** dismisses it.
@@ -1647,14 +1642,14 @@ settings or change your key bindings.
   before pressing it again to shoot.
 
 The main menu, window title, launch output, and save metadata now use one release
-value. Both menu and title should show **v3.25**. To check the extracted copy:
+value. Both menu and title should show **v3.71**. To check the extracted copy:
 
 ```sh
 bash run_linux.sh --version
 ```
 
-If you see an earlier version, you are launching an older extracted folder. Extract this
-ZIP into a fresh folder and run its `setup_linux.sh` and `run_linux.sh`.
+If you see an earlier version, you are launching an older folder. Extract the current
+version into a fresh folder and run its `setup_linux.sh` and `run_linux.sh`.
 
 ## Faction reputation
 
@@ -1663,11 +1658,11 @@ while flying. The screen pauses play, shows each faction's standing, next rank,
 station locations, recent changes, delivery requirements, and equipment reward.
 **Back / Esc** returns to the previous screen. It never opens automatically.
 
-The three civilian factions operate the six frontier stations. Hostile Raiders,
-Drones, Cult, and Sentinels keep their existing combat behavior. This release
-adds civilian reputation, not faction warfare, alliances, or NPC diplomacy.
+The three civilian factions run every station. Hostile Raiders, Drones, Cult and
+Sentinels have no standing. Stations can change hands during a campaign (see
+[Faction territory](#faction-territory)); these are the owners at the start.
 
-| Faction | Station locations | Earn standing |
+| Faction | Founding stations | Earn standing |
 |---|---|---|
 | Frontier Union | Vesper-9, Riftward | Claim kill contracts or Pirate Ambush Zone contracts: +10 |
 | Helix Research | Kharon Belt, Helix Grave | Archive logs, abandoned research stations, or unusual signals: +4; claim other research/site contracts: +10 |
@@ -1687,7 +1682,7 @@ confirmation changes nothing. Helping one faction does not reduce another's stan
 
 ### Station contract boards
 
-Besides the standing missions, each station posts four **contracts** at the top
+Besides the standing missions, each station posts five **contracts** at the top
 of its mission board, labelled `Contract:` (standing missions are labelled
 `Standing:`). They come from what the sector really holds:
 
@@ -1701,6 +1696,8 @@ of its mission board, labelled `Contract:` (standing missions are labelled
   in at that station from your hold plus its hangar; Silent Forge reserves are
   never taken. Kill and survey contracts can still be claimed at any station.
 - **Special**: one escort, rush delivery or strike (below).
+- **The owner's own**: a fifth offer of the kind its faction favors: Union bounties, Helix
+  surveys or Belt deliveries.
 
 Rewards include the round-trip fuel. Offers stay posted until you have made
 three jumps; the next visit after that replaces any you did not accept.
@@ -1721,6 +1718,8 @@ the freighter's progress and hull. A failed contract is withdrawn and costs 5
 standing with its sponsor, the same as abandoning it. Escorts and strikes are
 sponsored by the Frontier Union; rush deliveries by the Belt Cooperative.
 
+### Standing and prices
+
 | Standing | Rank | Repair, hull and purchased equipment prices at that faction's stations |
 |---|---|---|
 | -100 to -20 | Disfavored | 10% surcharge |
@@ -1733,8 +1732,8 @@ sponsored by the Frontier Union; rush deliveries by the Belt Cooperative.
 Standing stays within -100 to +100. Station menus show the current terms, and
 fitting/shipyard previews, specialist-build invoices, and repair buttons use the
 actual price charged (rounded up to a whole credit). Owned gear and hulls remain
-free to reuse. Research/fabrication costs, cargo sale prices, travel costs, and
-mission credit rewards stay fixed. All stations remain open at every standing.
+free to reuse. Standing does not change research and fabrication costs, what stations pay
+for cargo, travel costs or mission rewards. All stations remain open at every standing.
 
 **Repeatable supply deliveries** offer a way to improve or repair your standing.
 Dock at a station owned by the recipient faction, choose it on the reputation
@@ -1785,6 +1784,9 @@ Default save directory:
 | `autosave_1.json` through `autosave_3.json` | Three rotating checkpoints |
 | `*.json.bak` | Previous valid version of a slot |
 | `save_names.json` | Names given to manual slots in Save / Load > Manage |
+| `achievements.json` | Achievements earned in any campaign |
+| `challenges.json` | Finished challenge runs |
+| `ironman.json` | The one save of an ironman campaign |
 | `settings.json` | Display, text, controls, autosaves, aim assist, map layers, and preferred maneuver distances/direction |
 | `save_data_v2.json` | Detected as a legacy save; left unchanged |
 
@@ -1825,8 +1827,9 @@ Active flight commands retain their mode, distance, direction, selected target,
 and ship velocity. A valid command resumes when flight resumes after loading;
 press X to stop or use movement controls to take over.
 Defeated enemies stay gone
-when returning to a visited system. Inactive
-systems are frozen while you are elsewhere; they do not simulate in the background.
+when returning to a visited system after a short trip. Systems you left do not run in the
+background; what has changed there is worked out when you return (see
+[A living sector](#a-living-sector)).
 Cosmetic floating text and the scanner ring are not saved. Old v2/v3 saves cannot
 recover enemies or loot that the old format never stored.
 
@@ -1945,6 +1948,8 @@ Hover a button or card for contextual help along the bottom.
 | X | Brake to a stop |
 | Z | Flight commands: distance, orbit direction, and command buttons |
 | 1 / 2 / 3 | Select weapon slot |
+| 4 | Next wingman order |
+| 5 / 6 | Ship ability / second ability (Umbra only) |
 | Tab | Cycle weapon |
 | Q | Scanner pulse |
 | E | Interact / dock |
@@ -1963,8 +1968,11 @@ Hover a button or card for contextual help along the bottom.
 | F11 | Preview fullscreen/windowed; during a preview, revert |
 
 At the station: **R** repair, **1** research, **2** equipment, **3** missions,
-**4** shipyard, **5** travel, **6** cargo exchange, **7** station hangar, **S** save browser, **L** load browser, **K** journal
-and fabrication, **O** story operation, **Esc** undock.
+**4** shipyard, **5** travel, **6** cargo exchange, **7** station hangar, **8** faction
+reputation, **9** wingmen, **0** battle (while the station is fought over), **P** pilot
+skills, **U** weapon upgrades, **N** sector news, **T** combat simulator, **F** freighters,
+**Y** passengers, **V** warlords, **X** signals, **S** save browser, **L** load browser,
+**K** journal and fabrication, **O** story operation, **Esc** undock.
 
 On research, mission, and shipyard lists, **1–4** select a card. In equipment and
 weapon fitting, **1–4** preview a card; choose **Apply fitting** to commit it.
@@ -2023,8 +2031,7 @@ leaves remaining stock at the site; store materials at the station to make room.
 Acceptance, hand-ins, ship service, and final payment each happen once and must
 be completed at the home station. Progress is saved with the campaign and
 milestones trigger enabled autosaves. **New game** resets the chain in the new
-session while retaining existing manual save slots. This release contains one
-authored chain; the existing repeatable station jobs remain available separately.
+session while retaining existing manual save slots. Operation Long Echo follows it.
 
 ## Ship fitting and saved loadouts
 
@@ -2050,6 +2057,9 @@ weapons consume power and CPU, although only the selected weapon fires.
 | Magpie Recovery Tug | 120 | 155 | 3 | 2 |
 | Bastion Siege Cruiser | 180 | 130 | 2 | 2 |
 | Shrike Missile Corvette | 135 | 135 | 2 | 2 |
+| Umbra Stealth Cutter | 130 | 145 | 2 | 1 |
+| Hive Drone Carrier | 155 | 150 | 3 | 2 |
+| Paragon Command Ship | 145 | 155 | 3 | 2 |
 
 Combine different utilities: for example, a survey array and salvage drone, or
 a targeting computer and repair nanobots. Identical utility modules or rigs
@@ -2282,8 +2292,7 @@ The new standalone deposits do not themselves spawn enemies when worked.
 | Engine parts | 16 credits |
 | Shield parts | 16 credits |
 
-The exchange buys ordinary materials at each station's fixed price; there is no material
-buyback. Research data, alien fragments, discovery samples, and equipment are
+The exchange buys ordinary materials at each station's own price. Research data, alien fragments, discovery samples, and equipment are
 not sold there. Selling from the ship frees cargo immediately; hangar sales
 leave the ship unchanged. A successful sale creates an autosave when
 enabled. The tested starter loop mines 32 ore, sells it for 256 credits, and buys
@@ -2332,7 +2341,7 @@ Mission protection is always enabled for the current material objective:
 To deliberately sell protected materials, select **Sell reserved...** on the
 exchange and confirm the named quantity and price. Cancelling changes nothing.
 This override applies only to that sale; protection remains on for remaining or
-replacement stock. Sale prices are fixed, and sold materials cannot be bought back.
+replacement stock.
 Protection prevents accidental spending; ship cargo still follows normal ship-loss
 rules. Keep supplies in a hangar when you want them stored safely.
 
@@ -2571,7 +2580,7 @@ headless against a temporary save folder, so real saves and settings are never
 touched. Install the lint tool once with `bash check.sh --setup`.
 
 ```sh
-bash check.sh                  # everything (about 2-3 minutes)
+bash check.sh                  # everything (about 2-3 minutes with four processor cores)
 bash check.sh -k palette       # unit tests limited to names matching "palette"
 bash check.sh --install-hook   # run the checks before every git push
 ```
@@ -2626,6 +2635,13 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `boarding_data.py` | The Boarding Bay |
 | `smuggling_data.py` | The contraband goods and the Smuggler's Hold |
 | `hostile_roles.py` | Specialist hostiles: where they appear, cloaks, repairs, energy drain and beams |
+| `ui_style.py` | The shared look of panels and buttons: shaded cards, smooth outlines, icons |
+| `rendering.py` | The canvas: logical layout to real pixels, full-resolution sprites and text, shared turned sprites |
+| `audio_system.py` | Music, ambience, loops and effects: loading, mixing, fading and panning |
+| `route_planner.py` | Multi-stop routes: search, preferences, the planner screen and save validation |
+| `mining_feedback.py` | The extraction panel, beams and yield labels |
+| `varied_sites.py` | Optional survey sites: the six types, their choices, rewards and records |
+| `slice_generated_assets.py` | A note on where the sprites come from; it does nothing |
 | `tools/extract_art.py` | Cuts the sprites out of `assets/source_sheets` at full resolution |
 | `tools/make_hull_art.py` | Builds the Umbra's, Hive's and Paragon's sprites from parts of existing ships |
 | `tools/make_hostile_art.py` | Builds the specialists', civilian ships', minelayer's, drone controller's and probe's sprites from existing art |
@@ -2681,7 +2697,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `contracts.py` / `contract_board.py` | Keeping accepted contracts completable; per-station contract offers, haulage hand-in, board validation |
 | `market.py` | Per-station material prices, best-price hints, route-planner trade notes |
 | `scan_intel.py` | Fixed encounter plans per site, scan intel text, save validation of the intel flag |
-| `visual_fx.py` | Per-system painted skies, additive glow, bloom, painted effects, engine plumes and particles (cosmetic, never saved) |
+| `visual_fx.py` | Per-system painted skies and planets, additive glow, bloom, painted effects, engine plumes and particles (cosmetic, never saved) |
 | `preferences.py` | Validated settings, bindings, continuous flight input mapping |
 | `platform_support.py` | User-data directories and atomic file replacement |
 | `setup_linux.sh` / `run_linux.sh` | Isolated dependency setup and launcher |

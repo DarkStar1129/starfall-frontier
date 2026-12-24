@@ -102,7 +102,7 @@ class MysteryTests(unittest.TestCase):
         g = self.g; g.player.credits = 100; g.mystery['echoes'] = [[0, 'mind_theft']]; g.tick_mystery(); self.assertEqual(g.player.credits, 0)
 
     def test_the_recording_saves_the_ship_once(self):
-        g = self.g; self.signal('recording'); g.choose_signal(0); g.back(); g.player.hull = 0; g.begin_destruction(); self.assertGreater(g.player.hull, 0); self.assertFalse(g.mark('foresight'))
+        g = self.g; self.signal('recording'); g.choose_signal(0); g.back(); g.player.take_damage(99999); self.assertEqual(g.player.hull, 0); g.begin_destruction(); self.assertGreater(g.player.hull, 0); self.assertFalse(g.mark('foresight')); self.assertEqual(g.player.dead_timer, 0); self.assertTrue(g.player.can_fire())
         self.assertEqual(g.statistics['ships_lost'], 0); g.player.hull = 0; g.begin_destruction(); self.assertEqual(g.statistics['ships_lost'], 1)
 
     def test_healers_carry_better_paid_passengers(self):

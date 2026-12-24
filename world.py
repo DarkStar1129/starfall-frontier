@@ -13,7 +13,7 @@ from faction_stories import site_art
 from game_data import CODES, CYAN, DIM, GREEN, ORANGE, PREFIXES, PURPLE, RED, TEAL, Vec2, WHITE
 from industry import resource_summary
 from objects import Assets
-from rendering import draw
+from rendering import draw, rotate_artwork
 from varied_sites import SITES, site_status
 from visual_fx import add_glow
 
@@ -105,15 +105,16 @@ class POI:
             return "weapon parts"
         return "scrap and research"
 
-    def to_dict(self) -> Dict[str, Any]:
-        return {"type": self.type, "pos": [self.pos.x, self.pos.y], "threat": self.threat, "faction": self.faction, "hidden": self.hidden, "boss_kind": self.boss_kind, "name": self.name, "discovered": self.discovered, "resolved": self.resolved}
-
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "POI":
         poi = cls(data["type"], Vec2(data["pos"]), data["threat"], data.get("faction", "Raiders"), data.get("hidden", False), data.get("boss_kind"), data.get("name"))
         poi.discovered = data.get("discovered", not poi.hidden)
         poi.resolved = data.get("resolved", False)
         return poi
+
+    @staticmethod
+    def lay(surf, image, centre) -> None:
+        surf.blit(image, image.get_rect(center=centre))
 
     def draw(self, surf: pygame.Surface, camera: Vec2, assets: Assets, font: pygame.font.Font, show_details=True, status=None) -> None:
         screen = self.pos - camera
@@ -125,6 +126,8 @@ class POI:
             pulse = 0.5 + 0.5 * math.sin(pygame.time.get_ticks() / 520 + self.pos.x)
             glow = PURPLE if self.type in ("Nebula Anomaly", "Cult Signal Shrine") else TEAL
             add_glow(surf, screen, 70, glow, 0.18 + 0.14 * pulse)
+        # Rocks and wrecks lie at an angle of their own, so that no two sites look alike.
+        turn = round(self.pos.x * 7 + self.pos.y * 13) % 360
         if self.survey_site:
             site = SITES[self.survey_site['key']]
             art = getattr(assets, site['asset'])
@@ -143,16 +146,16 @@ class POI:
             surf.blit(assets.derelict, assets.derelict.get_rect(center=screen))
         elif self.resource_id and ":lost:" in self.resource_id:
             add_glow(surf, screen, 46, CYAN, 0.22 + 0.12 * math.sin(pygame.time.get_ticks() / 300))
-            surf.blit(assets.wreck, assets.wreck.get_rect(center=screen))
+            self.lay(surf, rotate_artwork(assets.wreck, turn), screen)
         elif self.type in ("Rare Material Deposit", "Mineable Asteroid"):
-            surf.blit(assets.ore, assets.ore.get_rect(center=screen))
+            self.lay(surf, rotate_artwork(assets.ore, turn), screen)
         elif self.type == "Asteroid Field":
             for i in range(6):
-                off = Vec2(math.cos(i * 1.08), math.sin(i * 1.08)) * (38 + (i % 2) * 27)
-                img = assets.ore if i == 1 else assets.asteroid
-                surf.blit(img, img.get_rect(center=(screen.x + off.x, screen.y + off.y)))
+                off = Vec2(38 + (i % 2) * 27, 0).rotate(i * 62 + turn)
+                image = assets.ore if i == 1 else assets.field_rocks[(i + turn) % len(assets.field_rocks)]
+                self.lay(surf, rotate_artwork(image, turn * (i + 1) + i * 77), screen + off)
         elif self.type in ("Abandoned Wreck", "Distress Signal", "Pirate Ambush Zone", "Ship Log", "Salvage Wreck"):
-            surf.blit(assets.wreck, assets.wreck.get_rect(center=screen))
+            self.lay(surf, rotate_artwork(assets.wreck, turn), screen)
         elif self.type in ("Ancient Ruin", "Ancient Defense Grid"):
             surf.blit(assets.ruin, assets.ruin.get_rect(center=screen))
         elif self.type in ("Nebula Anomaly", "Cult Signal Shrine", "Unusual Signal"):
@@ -161,7 +164,7 @@ class POI:
             surf.blit(assets.beacon, assets.beacon.get_rect(center=screen))
         else:
             container = assets.containers[int(self.pos.x) % 3]
-            surf.blit(container, container.get_rect(center=screen))
+            self.lay(surf, rotate_artwork(container, turn), screen)
         if not show_details:
             return
         draw.circle(surf, color, (int(screen.x), int(screen.y)), self.radius, 1)

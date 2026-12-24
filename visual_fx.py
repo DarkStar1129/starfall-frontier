@@ -176,16 +176,23 @@ def add_smoke(surface, pos, radius, alpha):
     pygame.Surface.blit(surface, image, (round(pos[0] * d - r - 1), round(pos[1] * d - r - 1)))
 
 
-def light_art(name, radius, angle, level):
-    """Painted light from assets/projectiles on black, for BLEND_ADD: turned, scaled and dimmed."""
+def turned_art(name, radius, angle):
+    """Painted light from assets/projectiles on black, for BLEND_ADD: turned and scaled."""
     source = SPRITES.get(('art', name), lambda: pygame.image.load(EFFECT_ART / f'{name}.png').convert_alpha())
     scale = radius * 2 / max(source.get_size())
     image = pygame.transform.rotozoom(source, angle, scale)
     result = pygame.Surface(image.get_size())
     result.blit(image, (0, 0))
-    if level < 1:
-        result.fill((round(255 * level),) * 3, special_flags=pygame.BLEND_RGB_MULT)
     return result
+
+
+def light_art(name, radius, angle, level):
+    """The same at one of its brightness levels. Turning is slow, so the turned picture is kept for the other levels."""
+    image = SPRITES.get(('turned', name, radius, angle), lambda: turned_art(name, radius, angle))
+    if level < 1:
+        image = image.copy()
+        image.fill((round(255 * level),) * 3, special_flags=pygame.BLEND_RGB_MULT)
+    return image
 
 
 def add_art(surface, pos, name, radius, angle=0.0, intensity=1.0):
@@ -311,25 +318,106 @@ def antialiased_disc(diameter, inside, outside):
     return pygame.transform.smoothscale(big, (diameter, diameter))
 
 
+def wrap_sphere(texture, diameter):
+    """Bend a flat square texture around a ball seen from outside: detail crowds together towards the edge."""
+    middle, side = diameter / 2, texture.get_width()
+    across = pygame.Surface((diameter, side))
+    for x in range(diameter):
+        at = .5 + math.asin(max(-1, min(1, (x + .5 - middle) / middle))) / math.pi
+        across.blit(texture, (x, 0), (min(side - 1, int(at * side)), 0, 1, side))
+    ball = pygame.Surface((diameter, diameter))
+    for y in range(diameter):
+        high = (y + .5 - middle) / middle
+        half = math.sqrt(max(0, 1 - high * high)) * middle
+        row = across.subsurface((0, min(side - 1, int((.5 + math.asin(high) / math.pi) * side)), diameter, 1))
+        ball.blit(pygame.transform.scale(row, (max(1, round(half * 2)), 1)), (round(middle - half), y))
+    return ball
+
+
+def add_craters(texture, rng, count):
+    side = texture.get_width()
+    for _ in range(count):
+        r = side * rng.uniform(.012, .055) * rng.uniform(.5, 1)
+        x, y = rng.uniform(0, side), rng.uniform(.12, .88) * side
+        size = max(4, round(r * 2.6))
+        for color, reach, shift, flag in (((26, 24, 22), 1.18, 0, pygame.BLEND_ADD), ((44, 42, 40), 1.0, .08, pygame.BLEND_SUB)):
+            big = pygame.Surface((size * 4, size * 4))
+            pygame.draw.circle(big, color, (size * (2 + shift),) * 2, size * reach / 2.6 * 4)
+            texture.blit(pygame.transform.smoothscale(big, (size, size)), (x - size / 2, y - size / 2), special_flags=flag)
+
+
+def planet_texture(rng, kind, side):
+    """The flat surface of a planet, in color."""
+    bright, dark, _ = PLANET_KINDS[kind]
+    if kind == 'gas':                   # Bands of cloud, some of them torn.
+        texture = shape(fractal(rng, (side, side), (1, 9), 5, .62), 62, 1)
+        texture.blit(tint(shape(fractal(rng, (side, side), (3, 14), 5, .6), 96, 1), (120, 120, 120)), (0, 0), special_flags=pygame.BLEND_ADD)
+    else:
+        texture = shape(fractal(rng, (side, side), (4, 4), 6, .62), 84, 1)
+    tint(texture, bright)
+    texture.fill(scaled(dark, .5), special_flags=pygame.BLEND_ADD)
+    if kind == 'ocean':
+        land = shape(fractal(rng, (side, side), (3, 3), 6, .55), 128, 3)
+        texture.blit(tint(land, (70, 62, 20)), (0, 0), special_flags=pygame.BLEND_ADD)
+        texture.blit(tint(land.copy(), (150, 150, 255)), (0, 0), special_flags=pygame.BLEND_SUB)
+    if kind == 'rock':
+        add_craters(texture, rng, 46)
+    if kind in ('ocean', 'ice'):        # Weather.
+        clouds = shape(fractal(rng, (side, side), (3, 6), 6, .62), 122, 2)
+        texture.blit(tint(clouds, (150, 156, 164)), (0, 0), special_flags=pygame.BLEND_ADD)
+    return texture
+
+
+def planet_rings(rng, radius, color):
+    """(a tilted ring system, the half of it that is in front of the planet), centred, with alpha."""
+    outer, size = radius * 2.15, 1024
+    flat = pygame.Surface((size, size), pygame.SRCALPHA)
+    flat.fill((*color, 0))
+    steps, inner = 90, .60
+    for i in range(steps):              # From the outside in; each circle replaces what is inside it.
+        share = 1 - i / steps * (1 - inner)
+        gap = .79 < share < .815
+        alpha = 0 if gap else int(105 * rng.uniform(.45, 1) * min(1, (1 - share) * 14 + .2))
+        pygame.draw.circle(flat, (*scaled(color, rng.uniform(.75, 1)), alpha), (size / 2, size / 2), size / 2 * share)
+    pygame.draw.circle(flat, (*color, 0), (size / 2, size / 2), size / 2 * inner)
+    flat = pygame.transform.smoothscale(flat, (round(outer * 2), round(outer * 2 * rng.uniform(.2, .34))))
+    near = flat.copy()
+    near.fill((*color, 0), (0, 0, near.get_width(), near.get_height() // 2))
+    angle = rng.uniform(-28, 28)
+    return [pygame.transform.rotozoom(part, angle, 1) for part in (flat, near)]
+
+
 def draw_planet(target, rng, centre, radius, light, cloud_color, kind=None):
     kind = kind or rng.choice(sorted(PLANET_KINDS))
-    bright, dark, atmosphere = PLANET_KINDS[kind]
+    atmosphere = PLANET_KINDS[kind][2]
     diameter = radius * 2
-    banded = kind == 'gas'
-    texture = fractal(rng, (diameter, diameter), (1, 7) if banded else (3, 3), 5, .58)
-    shape(texture, 40, 1)
-    tint(texture, scaled(bright, .85))
-    texture.fill(scaled(dark, .55), special_flags=pygame.BLEND_ADD)
+    rings = planet_rings(rng, radius, scaled(atmosphere, .8)) if kind == 'gas' and rng.random() < .6 else None
+    if rings:
+        target.blit(rings[0], rings[0].get_rect(center=centre))
+    texture = wrap_sphere(planet_texture(rng, kind, min(720, max(128, round(diameter * 1.2)))), diameter)
     # Sphere lighting: concentric discs brightening toward the lit limb.
     shade = pygame.Surface((diameter, diameter))
     shade.fill((0, 0, 0))
     lx, ly = light
-    focus = (radius + lx * radius * .55, radius + ly * radius * .55)
-    steps = 64
+    focus = (radius + lx * radius * .62, radius + ly * radius * .62)
+    steps = 96
     for i in range(steps, 0, -1):
-        v = int(215 * (1 - i / steps) ** 1.25)
-        pygame.draw.circle(shade, (v, v, v), focus, radius * 1.45 * i / steps)
+        v = int(218 * (1 - (i / steps) ** 1.8) ** 1.3)
+        pygame.draw.circle(shade, (v, v, v), focus, radius * 1.56 * i / steps)
     texture.blit(shade, (0, 0), special_flags=pygame.BLEND_MULT)
+    # Air catches the light along the lit edge.
+    air = pygame.Surface((diameter, diameter))
+    air.fill(scaled(atmosphere, .85))
+    inner = round(diameter * .96)
+    soft = pygame.Surface((diameter, diameter))
+    soft.fill((255, 255, 255))
+    for i in range(10):
+        size = round(diameter - (diameter - inner) * i / 9 * 2)
+        level = round(255 * (1 - i / 9) ** 1.6)
+        pygame.draw.circle(soft, (level,) * 3, (radius, radius), size / 2)
+    air.blit(pygame.transform.smoothscale(soft, (diameter, diameter)), (0, 0), special_flags=pygame.BLEND_MULT)
+    air.blit(shade, (0, 0), special_flags=pygame.BLEND_MULT)
+    texture.blit(air, (0, 0), special_flags=pygame.BLEND_ADD)
     texture.blit(antialiased_disc(diameter, (255, 255, 255), (0, 0, 0)), (0, 0), special_flags=pygame.BLEND_MULT)
     top_left = (round(centre[0] - radius), round(centre[1] - radius))
     # The night side hides the clouds and stars behind it.
@@ -337,8 +425,17 @@ def draw_planet(target, rng, centre, radius, light, cloud_color, kind=None):
     target.blit(texture, top_left, special_flags=pygame.BLEND_ADD)
     halo = round(radius * 1.12)
     rim = (centre[0] + lx * radius * .18, centre[1] + ly * radius * .18)
-    target.blit(build_glow(halo, scaled(atmosphere, .30), 3.2),
+    target.blit(build_glow(halo, scaled(atmosphere, .22), 3.2),
                 (round(rim[0] - halo - 1), round(rim[1] - halo - 1)), special_flags=pygame.BLEND_ADD)
+    if rings:                           # Only over the planet: the rest is there already.
+        front = pygame.Surface((diameter, diameter), pygame.SRCALPHA)
+        front.fill((*scaled(atmosphere, .8), 0))
+        front.blit(rings[1], rings[1].get_rect(center=(radius, radius)))
+        disc = pygame.Surface((diameter, diameter), pygame.SRCALPHA)
+        disc.fill((255, 255, 255, 0))
+        pygame.draw.circle(disc, (255, 255, 255, 255), (radius, radius), radius - 1)
+        front.blit(disc, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
+        target.blit(front, top_left)
 
 
 def build_backdrop(size, density, hazard, seed, planets=True):
@@ -415,7 +512,7 @@ def title_backdrop(size, density):
         image = build_backdrop(size, density, 'Nebula', 31337, planets=False)
         rng = random.Random('title-planet')
         # Lit from the upper right so the title side of the planet stays in shadow.
-        draw_planet(image, rng, (330 * density, 420 * density), round(250 * density), (.62, -.78), (104, 46, 150), 'ocean')
+        draw_planet(image, rng, (440 * density, 455 * density), round(215 * density), (.62, -.78), (104, 46, 150), 'ocean')
         TITLE_CACHE.clear()
         TITLE_CACHE[size] = image
     return image

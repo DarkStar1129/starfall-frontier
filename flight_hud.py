@@ -1,6 +1,7 @@
 """Contextual flight HUD: keep the center clear and actions discoverable."""
 import math
 import pygame
+import ui_style
 from rendering import draw
 from ashfall import TITLES as ASHFALL_TITLES
 from warlord_data import WARLORDS
@@ -68,13 +69,14 @@ class FlightHudMixin:
         return False
 
     def draw_compact_hud(self):
+        ui_style.fade(self.screen,(0,0,960,150))
         draw.rect(self.screen,PANEL,(16,14,238,97),border_radius=8)
         draw.rect(self.screen,EDGE,(16,14,238,97),1,border_radius=8)
         draw.rect(self.screen,CYAN,(28,14,70,2))
         for i,(label,value,maximum,color) in enumerate((('Hull',self.player.hull,self.player.stats['hull_max'],RED),('Shield',self.player.shield,self.player.stats['shield_max'],CYAN),('Energy',self.player.energy,self.player.stats['energy_max'],(95,140,255)))):
             y=19+i*29
-            self.text(f'{label} {max(0,int(value))}/{int(maximum)}',26,y,212,WHITE,self.small)
-            self.draw_meter((26,y+21,212,5),value/max(1,maximum),color)
+            self.text(f'{label} {max(0,int(value))}/{int(maximum)}',26,y+min(0,21-self.small.get_linesize()),212,WHITE,self.small)
+            self.draw_meter((26,y+22,212,5),value/max(1,maximum),color)
         system=self.systems[self.current_system]
         status,color=self.hazard_status()
         self.text(f'{system.name} / Difficulty {system.difficulty} / {status}',274,20,760,color,self.small)

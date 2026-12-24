@@ -1,3 +1,21 @@
+# v3.71 — review, speed and polish
+
+Save format 48, the same as v3.70. Saves move freely between the two.
+
+- Fixed: in windows and screens larger than 1280x720 (Native or Balanced graphics), the game
+  crashed when a cloaked hostile came into view, when the Umbra cloaked and when a decoy flew.
+- Fixed: after a mystery signal's recording saved your ship, weapons and flight commands did
+  not work for 2.5 seconds. You now also get a short recovery shield.
+- Fixed: winning a warlord rematch no longer clears a waypoint you set yourself, and "hold
+  full" no longer repeats over other notices.
+- Menus and the sector map draw in about half the time. Flight is a little quicker.
+- New planets, shaded cards with smooth corners, icons on the station and title buttons, a
+  blurred view behind menus, and wrecks and asteroid fields that lie at different angles.
+- Two notices can show at once in flight.
+- `check.sh` runs up to four test modules at a time.
+- README and player's guide checked against the game and corrected.
+- Player's guide: now `docs/Starfall_Frontier_v3.71_Players_Guide.pdf`.
+
 # v3.70 — mystery signals
 
 Save format 48. Older saves load; v3.69 cannot open saves made here.

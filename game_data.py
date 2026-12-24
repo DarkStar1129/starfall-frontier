@@ -42,8 +42,6 @@ PURPLE = pygame.Color(176, 104, 255)
 TEAL = (84, 255, 214)
 BLACK = (5, 8, 14)
 PANEL = pygame.Color(13, 20, 34)
-PANEL_2 = (22, 32, 52)
-PANEL_3 = (31, 43, 68)
 
 Vec2 = pygame.math.Vector2
 
@@ -208,12 +206,6 @@ LOOT_TABLES: Dict[str, List[Tuple[str, int]]] = {
 }
 
 install_ashfall_data(MODULES, ENEMY_STATS, LOOT_TABLES)
-
-POI_TYPES = [
-    "Abandoned Wreck", "Asteroid Field", "Distress Signal", "Smuggler Cache", "Pirate Ambush Zone",
-    "Derelict Station", "Nebula Anomaly", "Ancient Ruin", "Drone Mining Complex", "Cult Signal Shrine",
-    "Ancient Defense Grid", "Boss Site"
-]
 
 PREFIXES = ["Silent", "Broken", "Forgotten", "Ashen", "Cold", "Lost", "Crimson", "Hollow", "Drifting", "Shattered", "Vesper", "Iron", "Ghost"]
 CODES = ["XR-17", "K9", "Delta-4", "113-A", "Vesper", "Black-6", "Helix", "Theta-9", "Axiom", "Crown", "Mara", "Sable"]

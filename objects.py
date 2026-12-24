@@ -13,10 +13,10 @@ from game_data import (
     ASSET_DIR, BLACK, BLUE, CYAN, DIM, ENEMY_STATS, HEIGHT, ORANGE, PURPLE, RARITY_COLORS, RED,
     SHIP_HULLS, TEAL, Vec2, WEAPONS, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW)
 from paint import Livery
-from rendering import Artwork, draw, rotate_artwork
+from rendering import Artwork, draw, dyed, rotate_artwork
 from gravity import WELL_ART, well_art
 from hazards import ROCK_SIZES, ROCK_SPRITE
-from utils import safe_load
+from utils import resized, safe_load
 from visual_fx import Backdrop, STAR_TINTS, add_glow, scaled
 
 
@@ -25,9 +25,11 @@ class Assets:
         self.ships = {sid: safe_load(os.path.join(ASSET_DIR, "ships", data["sprite"]), (76, 76), BLUE) for sid, data in SHIP_HULLS.items()}
         self.livery = Livery(self.ships)      # The player's ships as they are painted; `ships` is the factory art.
         self.enemies = {eid: safe_load(os.path.join(ASSET_DIR, "enemies", data["sprite"]), (98 if data.get("boss") else 68, 98 if data.get("boss") else 68), RED) for eid, data in ENEMY_STATS.items()}
+        self.dark: Dict[str, pygame.Surface] = {}
         self.outpost = safe_load(os.path.join(ASSET_DIR, "environment", "outpost.png"), (150, 150), CYAN)
         self.station = safe_load(os.path.join(ASSET_DIR, "environment", "station.png"), (190, 190), CYAN)
         self.asteroid = safe_load(os.path.join(ASSET_DIR, "environment", "asteroid.png"), (82, 82), (135, 120, 105))
+        self.field_rocks = [resized(self.asteroid, (size, size)) for size in (82, 64, 74, 54)]
         self.well = Artwork(well_art(512), (WELL_ART,) * 2)
         self.rocks = {r: safe_load(os.path.join(ASSET_DIR, "environment", "asteroid.png"), (round(r * ROCK_SPRITE),) * 2, (135, 120, 105)) for r in ROCK_SIZES}
         self.ore = safe_load(os.path.join(ASSET_DIR, "environment", "ore_asteroid.png"), (92, 92), ORANGE)
@@ -53,7 +55,12 @@ class Assets:
             "rail": safe_load(os.path.join(ASSET_DIR, "projectiles", "rail.png"), (90, 18), YELLOW),
             "void": safe_load(os.path.join(ASSET_DIR, "projectiles", "void.png"), (118, 25), TEAL),
         }
-        self.ui = {name: safe_load(os.path.join(ASSET_DIR, "ui", f"{name}.png"), (28, 28), CYAN) for name in ("hull", "shield", "energy", "cargo", "credits", "research")}
+
+    def disabled(self, kind) -> pygame.Surface:
+        """A hostile with its lights out."""
+        if kind not in self.dark:
+            self.dark[kind] = dyed(self.enemies[kind], (120, 128, 145))
+        return self.dark[kind]
 
     def crystal(self, color, turn: int) -> pygame.Surface:
         """A loot crystal in a color, at one of 16 steps of its spin."""

@@ -1,3 +1,9 @@
+# v3.71 planets, icons and panels
+
+All drawn by the game itself; no image files and no generated art. `visual_fx.py` paints the
+planets (a cloud, crater or band texture wrapped around a ball) and `ui_style.py` the shaded
+cards, their outlines and the button icons.
+
 # v3.66 stealth ship, carrier and command ship
 
 `tools/make_hull_art.py` puts these together from parts of ships already in the game and
@@ -50,7 +56,7 @@ Use case: background-extraction / precise-object-edit. Asset type: single transp
 
 Superseded: `atmosphere.py` was replaced by `visual_fx.py`, which paints a
 per-system sky in code (no image files): fractal gas clouds tinted by hazard,
-baked far stars, an optional lit planet and a soft vignette. Each system's sky
+baked far stars, often a lit planet and a soft vignette. Each system's sky
 is generated once from its seed when you arrive and cached.
 
 

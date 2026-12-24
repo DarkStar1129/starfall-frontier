@@ -9,6 +9,7 @@ from gamepad import layout_rows
 from warlord_data import MOVES
 from achievements import ACHIEVEMENTS
 from elites import ELITE_TRAITS
+from fleet_data import BUILDS
 from pilot_skills import BATTLE_XP, DISCOVERY_XP, SKILLS
 from weapon_upgrades import MARK_COSTS, MARKS, SPECIALTIES, SPECIALTY_COST
 
@@ -104,6 +105,7 @@ def content(d):
                 ('Upper center', 'System, difficulty, hazard, credits, cargo, speed, and contextual travel or interaction guidance.'),
                 ('Upper right', 'Minimap: local orientation, contacts, and your position. Click for a waypoint; right-click to select.'),
                 ('Selected contact', 'Target details, scan intel for encounter sites, and Approach / Orbit / Range controls. Extraction adds its own panel.'),
+                ('Below the top line', 'Notices: the newest two. They disappear by themselves.'),
                 ('Bottom bar', 'Three weapon slots with cooldown strips, plus Travel, Nav, Map, Orders, and Help. Buttons show mapped shortcuts.'),
             ], [1, 3.6]),
             ('p', 'The basic loop: choose an objective, travel to it, scan before you engage, fight or extract, recover '
@@ -182,6 +184,9 @@ def content(d):
                 ('N', 'Sector news: battles, takeovers, unrest and market shortages.'),
                 ('P', 'Pilot skills: spend skill points; retrain for credits.'),
                 ('U', 'Weapon upgrades: raise a weapon to Mk V and give it a specialty.'),
+                ('T / X', 'Combat simulator / what mystery signals have left you with.'),
+                ('F / Y', 'Hire freighter captains / take passengers aboard.'),
+                ('V', 'Warlords: accept a rematch.'),
                 ('S / L', 'Save browser / load browser.'),
                 ('K / O', 'Journal and fabrication / story operation.'),
                 ('Esc', 'Undock or go back.'),
@@ -718,18 +723,7 @@ def content(d):
         chapter('Complete fits to preview', 'Specialist builds',
             ('p', 'Open Shipyard &gt; Specialist builds, or reach it from Saved loadouts. Role and stats compares the '
                   'result; Equipment and cost lists every included item, ownership, missing unlocks, and the total invoice.'),
-            ('table', ['Build', 'Hull', 'Purpose'], [
-                ('Frontier Starter', 'Rustwing Scout', 'Affordable first mining fit. Keep the scanner and all three starter weapons.'),
-                ('Laser Skirmisher', 'Viper Interceptor', 'Mobile energy-weapon fighter with a larger capacitor. Use orbit and manual thrust.'),
-                ('Wreck Runner', 'Mule Salvager', 'Accessible salvage fit with extra cargo. Slow down and start extraction near a wreck.'),
-                ('Armor Brawler', 'Bulwark Gunship', 'Close combat with reinforced armor and kinetic damage. Heavy fitting reduces speed.'),
-                ('Deep Survey', 'Horizon Explorer', 'Long expeditions using earned discovery equipment, a salvage tool, and extra cargo.'),
-                ('Signal Runner', 'Kestrel Pathfinder', 'Fast scanning and light salvage. Fragile armor makes range control important.'),
-                ('Belt Harvester', 'Prospector Mining Barge', 'Strip mining with a large hold and rapid cycles. Higher throughput consumes more energy.'),
-                ('Wreck Reclaimer', 'Magpie Recovery Tug', 'Fast salvage cycles, loot attraction, and a large hold. Tools still need manual activation.'),
-                ('Rail Siege', 'Bastion Siege Cruiser', 'Heavy railgun platform with capacitor support. Slow pursuit; use keep-at-range.'),
-                ('Missile Kiter', 'Shrike Missile Corvette', 'Missile damage and speed bonuses with capacitor support. Hold distance from heavy guns.'),
-            ], [1.2, 1.5, 2.8]),
+            ('table', ['Build', 'Hull', 'Purpose'], [(b['name'], hulls[b['hull']]['name'], b['purpose']) for b in BUILDS], [1.2, 1.5, 2.8]),
             ('p', 'Assemble build buys missing purchasable gear and changes the complete fit in one transaction. Any '
                   'blocker cancels the whole operation. Owned gear is reused; it is not repurchased. The invoice '
                   'reflects local reputation prices.'),
@@ -853,14 +847,12 @@ def content(d):
                      '5, trading level 4 and mining level 3. Training every skill to rank 3 takes 24 points.')),
 
         chapter('Goals beyond the first flight', 'Contracts and major bosses',
-            ('image', 'contracts', 'The mission board: four station contracts (bounty, survey, haulage and a special '
-                                   'contract) above the standing missions.', 380),
-            ('p', 'Open <b>Mission board [3]</b>. Each station posts four <b>contracts</b> above its standing missions, '
+            ('image', 'contracts', 'The mission board: station contracts above the standing missions.', 380),
+            ('p', 'Open <b>Mission board [3]</b>. Each station posts five <b>contracts</b> above its standing missions, '
                   'built from what the sector really holds: a <b>bounty</b> on hostiles flying in a nearby system, a '
                   '<b>survey</b> of a site that exists there (or one an uncharted system can contain), a '
                   '<b>haulage</b> run of ore, scrap or parts to another station that is short of them (never goods '
-                  'it sells), and one <b>special contract</b> '
-                  '(next chapter).'),
+                  'it sells), one <b>special contract</b> (next chapter), and one more of the kind its faction favors.'),
             ('p', 'Rewards include the round-trip fuel. Offers refresh after three jumps; accepted contracts stay at the '
                   'top of every board until claimed. You can hold four open contracts at once. Haulage is handed in at '
                   'the destination from your hold plus its hangar and never takes Silent Forge reserves; bounties and '
@@ -1140,7 +1132,7 @@ def content(d):
                 ('Controls', 'Select an action, press a key. Conflicts swap bindings; Esc cancels.'),
                 ('Flight help', 'Optional paused control pages. Close with Esc, the mapped Help key, or the mouse button.'),
                 ('Aim assist', 'L in flight; off by default; remembered in preferences.'),
-                ('Map layers', 'Labels, cleared sites, hostiles, loot; remembered.'),
+                ('Map layers', 'Labels, cleared sites, hostiles, loot, traffic; remembered.'),
                 ('Maneuver preferences', 'Z: orbit/range distance and orbit direction; remembered.'),
             ], [1.3, 3.5]),
             ('p', 'Esc, F5, F9, F11, weapon keys 1-3, and arrow keys remain reserved. Arrow keys always provide movement '
@@ -1199,8 +1191,8 @@ def content(d):
                 ('Balanced', 'Matches the viewport up to 2560x1440.'),
                 ('Performance', 'Renders at 1280x720, then scales to the display. Halves particle effects and turns bloom off.'),
             ], [1.3, 3.5]),
-            ('p', 'Every system has its own painted sky (gas clouds tinted by its hazard, dense starfields, often a '
-                  'distant planet) drawn at your rendering resolution. Engines, shots, loot, mines and anomalies glow; '
+            ('p', 'Every system has its own painted sky (gas clouds tinted by its hazard, dense starfields, often an '
+                  'ice, ocean, rock or gas planet) drawn at your rendering resolution. Behind menus the view stands still and out of focus. Engines, shots, loot, mines and anomalies glow; '
                   'hits spark and ships explode with debris and smoke. All of this is cosmetic and never saved. '
                   'Ultrawide or other aspect ratios use black bars rather than stretching the game.'),
             ('p', 'If a saved mode is unusable, close the game and launch with a 960x540 safe window and Performance '
@@ -1400,7 +1392,8 @@ def content(d):
                   'Silent Forge milestones. A timed checkpoint runs every five minutes of active flight by default.'),
             ('p', 'Saves retain visited-system encounters, scan intel, resources and partial extraction, your wrecks, '
                   'mission progress and contract boards, fittings, owned hulls, loadouts, station stock, discoveries, '
-                  'reputation, route stops, targets, and active flight commands. Inactive systems remain frozen.'),
+                  'reputation, route stops, targets, and active flight commands. '
+                  'Systems you left do not run in the background; what has changed there is worked out when you return.'),
             ('p', '<b>After loading:</b> restart mining/salvage yourself with F. A valid saved flight command can resume '
                   'when flight resumes; press X to stop it. Scanner rings, particles and floating text are not saved.'),
             ('note', 'Quit during a session offers Save to Quicksave and quit, Quit without saving, or Cancel. '
@@ -1419,6 +1412,7 @@ def content(d):
                 ('save_names.json', 'Names given to manual slots in Save / Load &gt; Manage.'),
                 ('settings.json', 'Video, audio, controls, accessibility and other preferences.'),
                 ('achievements.json', 'Achievements earned in any campaign, with their dates.'),
+                ('challenges.json', 'Finished challenge runs.'),
             ], [2, 2.8]),
             ('p', 'Close the game before copying this entire directory for backup. When upgrading, extract into a fresh '
                   'folder and run setup there; do not copy an old .venv. Saves/settings are detected automatically. '

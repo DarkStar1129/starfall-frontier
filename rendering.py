@@ -4,12 +4,16 @@ Canvas is a real Surface (screenshots and SDL still work). Only drawing calls
 use logical coordinates. The draw adapter never modifies pygame globally.
 """
 from collections import OrderedDict
+import weakref
+
 import pygame
+
+import ui_style
 
 LOGICAL_SIZE = (1280, 720)
 QUALITY_LABELS = {'native': 'Native / up to 4K', 'balanced': 'Balanced / up to 1440p',
                   'performance': 'Performance / 720p'}
-CACHE_BYTES = 48 * 1024 * 1024
+CACHE_BYTES = 96 * 1024 * 1024
 
 
 def render_size(viewport_size, quality='native'):
@@ -27,8 +31,37 @@ class Artwork(pygame.Surface):
         self.base_size = tuple(size)
         self.rotation = 0
 
+    def copy(self):
+        """A copy to fade with set_alpha. To recolor one, use ``dyed``: at high resolutions the original is drawn."""
+        result = super().copy()
+        result.original, result.base_size, result.rotation = self.original, self.base_size, self.rotation
+        return result
+
+
+def dyed(source, color):
+    """The same sprite with every color multiplied by this one."""
+    original = source.original.copy()
+    original.fill(color, special_flags=pygame.BLEND_RGB_MULT)
+    return Artwork(original, source.base_size)
+
+
+TURNED = weakref.WeakKeyDictionary()     # Sprite: {degrees: the turned sprite}. Goes when the sprite does.
+TURNS_KEPT = 90                          # For each sprite.
+
 
 def rotate_artwork(source, angle):
+    """The sprite turned to the nearest degree. Turned sprites are shared: copy one before changing it."""
+    angle = round(angle) % 360
+    turned = TURNED.setdefault(source, {})
+    image = turned.get(angle)
+    if image is None:
+        if len(turned) >= TURNS_KEPT:
+            del turned[next(iter(turned))]
+        image = turned[angle] = turn_artwork(source, angle)
+    return image
+
+
+def turn_artwork(source, angle):
     # Keep the same logical bounds/heading as the original game.
     rotated = pygame.transform.rotate(source, angle)
     if not isinstance(source, Artwork):
@@ -66,7 +99,7 @@ class Font:
         result = (Artwork(self.high.render(text, antialias, color, background), low.get_size())
                   if self.density > 1 and low.get_width() else low)
         self.cache[key] = result
-        if len(self.cache) > 128:
+        if len(self.cache) > 256:
             self.cache.popitem(last=False)
         return result
 
@@ -77,10 +110,12 @@ class Canvas(pygame.Surface):
         self.density = size[0] / 1280
         self.cache = OrderedDict()
         self.cache_bytes = 0
+        self.veil = None
         self.logical_clip = pygame.Rect(0, 0, *LOGICAL_SIZE)
 
     def point(self, point):
-        return tuple(round(n*self.density) for n in point)
+        density = self.density
+        return round(point[0]*density), round(point[1]*density)
 
     def rect(self, rect):
         rect = pygame.Rect(rect)
@@ -93,6 +128,14 @@ class Canvas(pygame.Surface):
 
     def fill(self, color, rect=None, special_flags=0):
         return super().fill(color, self.rect(rect) if rect is not None else None, special_flags)
+
+    def shade(self, color, alpha):
+        """Darken or tint the whole picture."""
+        if self.veil is None:
+            self.veil = pygame.Surface(self.get_size()).convert()
+        self.veil.fill(color)
+        self.veil.set_alpha(alpha)
+        super().blit(self.veil, (0, 0))
 
     def set_clip(self, rect=None):
         self.logical_clip = pygame.Rect(rect) if rect is not None else pygame.Rect(0, 0, *LOGICAL_SIZE)
@@ -129,6 +172,12 @@ class Canvas(pygame.Surface):
                     self.cache_bytes += cost
             else:
                 self.cache.move_to_end(key)
+            alpha = source.get_alpha()
+            if alpha not in (None, 255):          # A ghost: the kept picture is only faded for a moment.
+                image.set_alpha(alpha)
+                area = super().blit(image, self.point(position), self.rect(area) if area is not None else None, special_flags)
+                image.set_alpha(255)
+                return area
         else:
             image = pygame.transform.smoothscale(source, size)
         return super().blit(image, self.point(position), self.rect(area) if area is not None else None, special_flags)
@@ -141,6 +190,9 @@ class Draw:
         if isinstance(surface, Canvas):
             rect, width = surface.rect(rect), surface.width(width)
             corners = {key: round(value*surface.density) if value > 0 else value for key, value in corners.items()}
+            radius = corners.get('border_radius', 0)
+            if radius >= 4 * surface.density and rect.w >= ui_style.MIN_CARD[0] * surface.density and rect.h >= ui_style.MIN_CARD[1] * surface.density:
+                return ui_style.outline(surface, color, rect, radius, width) if width else ui_style.card(surface, color, rect, radius)
         return pygame.draw.rect(surface, color, rect, width, **corners)
 
     @staticmethod

@@ -5,7 +5,6 @@ from rendering import draw
 from interface import PANEL, WHITE, DIM, CYAN, RED, YELLOW
 
 DESTRUCTION_SECONDS = 2.5
-WRECK_SHARE = .5          # Standard share of unreserved trade cargo left in the wreck (see campaign_mode)
 WRECK_MARKER = ':lost:'   # resource identities of the player's own wrecks
 MAX_WRECK_STOCK = 1000    # resource-site stock limit (see industry.validate_resource_fields)
 MIN_WRECK_UNITS = 2       # smaller leftovers are not worth a trip back
@@ -147,8 +146,7 @@ class CombatMixin:
             self.draw_simulation_status()
             return
         if self.player.hull<=0:
-            shade=pygame.Surface((1280,720),pygame.SRCALPHA);shade.fill((3,8,16,175))
-            self.screen.blit(shade,(0,0))
+            self.screen.shade((3,8,16),175)
             draw.rect(self.screen,PANEL,(260,224,760,240),border_radius=14)
             self.text('SHIP DESTROYED',294,250,692,RED,self.big)
             self.text(f'Emergency recovery in {max(0,self.player.dead_timer):.1f}s',294,298,692,WHITE)

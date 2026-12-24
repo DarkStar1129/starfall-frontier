@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 import random
-from typing import Dict, List, Tuple
+from typing import List, Tuple
 
 import pygame
 
-from game_data import Vec2, WHITE, WORLD_H, WORLD_W
+from game_data import Vec2, WORLD_H, WORLD_W
 from rendering import Artwork, draw, rotate_artwork
 
 
@@ -43,16 +43,6 @@ def random_point_away_from(center: Vec2, min_dist: float, margin: int = 420) -> 
     return Vec2(random.randint(margin, WORLD_W - margin), random.randint(margin, WORLD_H - margin))
 
 
-def draw_bar(surf: pygame.Surface, rect: pygame.Rect, value: float, max_value: float, color: Tuple[int, int, int], label: str, font: pygame.font.Font) -> None:
-    draw.rect(surf, (35, 42, 58), rect, border_radius=5)
-    ratio = clamp(value / max_value if max_value else 0, 0, 1)
-    fill = pygame.Rect(rect.x, rect.y, int(rect.w * ratio), rect.h)
-    draw.rect(surf, color, fill, border_radius=5)
-    draw.rect(surf, (82, 98, 130), rect, 1, border_radius=5)
-    text = font.render(f"{label}: {int(value)}/{int(max_value)}", True, WHITE)
-    surf.blit(text, (rect.x + 8, rect.y + 2))
-
-
 def safe_load(path: str, size: Tuple[int, int], color: Tuple[int, int, int]) -> pygame.Surface:
     try:
         image = pygame.image.load(path).convert_alpha()
@@ -77,7 +67,3 @@ def rotate_sprite(surface: pygame.Surface, angle_degrees: float) -> pygame.Surfa
 
 def resource_label(kind: str) -> str:
     return kind.replace("_", " ").title()
-
-
-def fmt_cost(cost: Dict[str, int]) -> str:
-    return ", ".join(f"{v} {resource_label(k)}" for k, v in cost.items()) if cost else "Free"

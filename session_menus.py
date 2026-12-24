@@ -5,8 +5,14 @@ from datetime import datetime
 import pygame
 
 from interface import CARD, CYAN, DIM, WHITE
-from rendering import draw
+from rendering import draw, rotate_artwork
+from ui_style import CACHE
+from utils import resized
 from version import VERSION
+
+
+MENU_ICONS = {"Resume current session": "play", "Continue latest save": "play", "New game": "new", "Load game": "load",
+              "Achievements": "medal", "Settings": "settings", "Quit": "quit"}
 
 
 class SessionMenusMixin:
@@ -84,8 +90,10 @@ class SessionMenusMixin:
         from visual_fx import title_backdrop, engine_glow
         pygame.Surface.blit(self.screen, title_backdrop(self.screen.get_size(), getattr(self.screen, "density", 1)), (0, 0))
         pulse = 0.9 if self.settings["reduce_flashes"] else 0.8 + 0.2 * math.sin(pygame.time.get_ticks() / 90)
-        engine_glow(self.screen, (292, 340), -90, 34, 10, (110, 185, 255), 0.9, pulse)
-        self.screen.blit(self.assets.ships["horizon"], (254, 302))
+        ship = CACHE.get("hero", lambda: resized(self.assets.ships["horizon"], (168, 168)))
+        turned = rotate_artwork(ship, -38)
+        engine_glow(self.screen, (505, 340), -52, 66, 24, (110, 185, 255), 0.9, pulse)
+        self.screen.blit(turned, turned.get_rect(center=(505, 340)))
         self.text("STARFALL", 84, 105, 600, font=self.title_font)
         self.text("FRONTIER", 84, 170, 600, CYAN, self.title_font)
         self.text("Your next expedition starts here.", 86, 480, 540, WHITE, self.big, 2)
@@ -101,7 +109,7 @@ class SessionMenusMixin:
                         ("Settings", self.open_settings, True), ("Quit", self.request_quit, True)])
         step = 72 if len(actions) <= 6 else 64
         for index, (label, action, enabled) in enumerate(actions):
-            self.button((735, 140 + index * step, 450, step - 12), label, action, enabled=enabled, accent=index == 0)
+            self.button((735, 140 + index * step, 450, step - 12), label, action, enabled=enabled, accent=index == 0, icon=MENU_ICONS[label])
 
     def menu_pause(self):
         from campaign_mode import campaign_label
