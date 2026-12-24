@@ -1,4 +1,17 @@
-# Starfall Frontier v3.71 — validation
+# Starfall Frontier v3.72 — validation
+
+## v3.72 a clearer station menu (2026-12-24 UTC)
+
+- `check.sh` passed: compile, lint, 900 tests in 76 modules and the smoke test (47 menu views).
+- 9 new tests (`tests/test_station_menu.py`): every key has a card that does the same, what marks
+  a card and what does not, wording that fits at 130% text, and moving between the groups.
+- Two older tests were changed because they looked for the old button labels.
+- Random play, one run at 960x540 and one at 1920x1080 of 50 seconds each, raised no errors.
+- The screen was inspected at 100% and 130% text and in high contrast, with and without a
+  battle for the station.
+- Time to draw the menu at 2560x1440: 10 ms, about 1 ms more than in v3.71.
+- Saves, combat, prices and rewards were not touched.
+- Not tested: hands-on play, a real controller.
 
 ## v3.71 review, speed and polish (2026-12-24 UTC)
 

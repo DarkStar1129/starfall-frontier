@@ -100,6 +100,12 @@ def capture(folder, save_dir):
     g.setup_combat_log(); g.wingmen['pilots'] = []; g.play_seconds = 0.0
     g.open_menu('flight')
 
+    # The station menu with a few things to see to.
+    g = new_game(save_dir)
+    dock(g); g.player.hull = 60; g.pilot['xp'] = 900; g.player.inventory.update(ore=40, scrap=32)
+    g.player.credits = 5200; g.missions[0].active = g.missions[0].completed = True; g.player.recalculate_stats()
+    g.draw(); save(g, folder, 'station', shots, crop=(48, 28, 1184, 658))
+
     # Sector travel and the equipment bay.
     g = new_game(save_dir)
     dock(g); g.open_menu('sector'); save(g, folder, 'travel', shots)

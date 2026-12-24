@@ -131,6 +131,7 @@ from special_contracts import SpecialContractsMixin
 from sector import SectorMixin
 from ships import Enemy, Player
 from station import StationMixin
+from station_menu import StationMenuMixin
 from travel import TravelMixin
 from varied_sites import VariedSitesMixin
 from version import APP_TITLE
@@ -160,7 +161,7 @@ class Game(
         ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin,
         CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin,
         ManeuverMixin, LogisticsMixin, AccessibilityMixin, ExpeditionMixin, LongEchoMixin, IndustryMixin,
-        FittingMixin, ExplorationMixin, NavigationMixin, FlightLoopMixin, SessionMenusMixin, MenusMixin,
+        FittingMixin, ExplorationMixin, NavigationMixin, FlightLoopMixin, SessionMenusMixin, StationMenuMixin, MenusMixin,
         MenuInputMixin, InterfaceMixin):
     resource_factory = staticmethod(POI)
     enemy_factory = staticmethod(Enemy)

@@ -65,7 +65,7 @@ class UsabilityTests(unittest.TestCase):
         self.game.player.pos = self.game.station_pos.copy()
         self.key(main.pygame.K_e)
         self.assertTrue(self.game.docked)
-        self.click('Save game  [S]')
+        self.click('Save [S]')
         self.click('Save here')
         path = self.game.save_path('slot_1')
         original = path.read_bytes()
