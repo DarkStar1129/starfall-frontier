@@ -95,12 +95,15 @@ class FleetMixin:
         if candidate.ship_id == self.player.ship_id and capture_loadout(candidate) == capture_loadout(self.player):
             self.notify('This hull and fitting are already active.', 3, DIM)
             return False
+        bought = candidate.ship_id not in self.player.owned_ships
         candidate.credits -= sum(cost for _, cost, _ in invoice)
         candidate.owned_ships.add(candidate.ship_id)
         # Replacing a fit preserves all owned gear, stock, damage, cooldowns and
         # custom presets. recalculate_stats only caps current health/energy.
         self.player = candidate
         self.link_pilot()
+        if bought:
+            self.write_log('ship', f'Bought the {self.hull_name()}.')
         self.cancel_maneuver()
         self.stop_extraction()
         self.reset_fitting_ui(keep_fleet=True)

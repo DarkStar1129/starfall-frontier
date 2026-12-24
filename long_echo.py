@@ -299,6 +299,7 @@ class LongEchoMixin:
         return True
 
     def set_operation_stage(self, stage):
+        self.log_story('Operation Long Echo', TITLES[stage - 1], stage - 1)
         self.operation['stage'] = stage
         self.sync_operation_sites()
         self.player.recalculate_stats()
@@ -430,7 +431,7 @@ class LongEchoMixin:
     def choose_operation_ending(self, choice):
         if self.operation['stage'] != 6 or choice not in CHOICES or self.operation_problem():
             return False
-        title, _, credits, standing, module = CHOICES[choice]
+        title, effect, credits, standing, module = CHOICES[choice]
         self.player.credits += credits
         self.record_stat('credits_earned', credits, check=False)
         if module:
@@ -442,6 +443,7 @@ class LongEchoMixin:
         self.gain_xp(COMPLETION_XP)
         self.play_sound('reward')
         self.set_operation_stage(FINAL_STAGE)
+        self.write_log('story', f'Operation Long Echo: {title}. {effect}')
         self.check_achievements()
         return True
 

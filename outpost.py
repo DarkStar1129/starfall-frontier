@@ -170,6 +170,7 @@ class OutpostMixin:
         self.rock_field = None      # Asteroid belts keep clear of it.
         self.set_waypoint('Your outpost', Vec2(self.outpost['pos']))
         self.play_sound('reward')
+        self.write_log('ship', f'Built an outpost in {system.name}.')
         self.autosave('outpost built')
         self.notify(f'Outpost built in {system.name}. Fly to it and press Interact to use it.', 6, GREEN)
         return True
@@ -257,6 +258,7 @@ class OutpostMixin:
             self.target = None
         self.player.credits += BUILD_COST['credits'] // 2
         self.open_menu('flight')
+        self.write_log('ship', 'Dismantled the outpost.')
         self.autosave('outpost dismantled')
         self.notify('Outpost dismantled.', 4, CYAN)
         return True
@@ -350,6 +352,7 @@ class OutpostMixin:
 
     def report_raid(self, text, color):
         self.post_news('battle', text)
+        self.write_log('battle', text)
         self.notify(text, 7, color)
 
     # ------------------------------------------------------------------

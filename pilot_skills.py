@@ -105,6 +105,7 @@ class PilotSkillsMixin:
         self.pilot['xp'] = min(MAX_XP, self.pilot['xp'] + whole)
         after = self.pilot_level()
         if after > before:
+            self.write_log('milestone', f'Pilot level {after} reached.')
             self.play_sound('reward')
             points = self.skill_points()
             self.notify(f'Pilot level {after}! {points} skill point{"s" if points != 1 else ""} to spend: '

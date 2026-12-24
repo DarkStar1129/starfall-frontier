@@ -199,6 +199,7 @@ class ReputationMixin:
             return False
         self.player.owned_modules.add(FACTIONS[faction]['module'])
         self.reputation['claimed'].append(faction)
+        self.write_log('ship', f'{FACTIONS[faction]["name"]} gave you its faction module.')
         self.autosave('faction equipment claimed')
         self.notify('Faction module claimed. Fit it in a utility slot at the equipment bay.', 5, GREEN)
         return True

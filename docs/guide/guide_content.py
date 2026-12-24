@@ -685,6 +685,20 @@ def content(d):
             ('small', 'Artwork is shown from the source sprites. Flight orientation follows your aim; shots leave the '
                       'nose. In flight your engines also show a glowing plume and a short exhaust trail.')),
 
+        chapter('The story so far', "Captain's log",
+            ('p', 'The game keeps a diary of your campaign. Open it from Pause, or with the button at the top of the '
+                  'exploration journal. Every entry has the time into the campaign and the system you were in.'),
+            ('image', 'log', "A captain's log, newest entry first.", 290),
+            ('table', ['Kind', 'What is written down'], [
+                ('Travel', 'Your first visit to each system.'),
+                ('Battles', 'Bosses defeated, ships lost and to what, offensives you joined and raids on your outpost.'),
+                ('Stories', 'Every step and ending of the stories you follow.'),
+                ('Ship', 'New hulls, research, wingmen, your outpost and special equipment.'),
+                ('Milestones', 'Achievements, pilot levels, challenge results and round numbers of kills, contracts and more.'),
+            ], [1, 3.6]),
+            ('p', 'It holds 500 entries; the first always stays. New Game+ starts a new log. A campaign from an older '
+                  'version starts its log when you first load it.')),
+
         chapter('Make it yours', 'Paint shop',
             ('p', 'Dock and open Shipyard &gt; Paint shop. Paint is free and changes nothing but looks. Every ship you own '
                   'keeps its own finish, and your paint comes along into New Game+.'),

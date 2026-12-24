@@ -67,6 +67,9 @@ class AchievementTests(unittest.TestCase):
         s = self.g.statistics
         self.assertEqual((s['missions'], s['hard_missions']), (1, 1))
         self.assertEqual(s['credits_earned'], credits + credits // 4)
+        # Now and then a board has no special offer (a duplicate is dropped), so refresh until there is one.
+        while not self.g.contract_board['terms']:
+            self.g.refresh_contract_board(force=True)
         special = next(m for m in self.g.missions if m.mission_id in self.g.contract_board['terms'] and not m.claimed)
         special.active = special.completed = True
         self.g.accept_or_claim_mission(self.g.board_missions().index(special))

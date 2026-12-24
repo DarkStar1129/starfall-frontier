@@ -110,12 +110,12 @@ class SessionMenusMixin:
         actions = [("Resume", self.back, True), ("Save game", lambda: self.open_saves("save"), not ironman),
                    ("Load game", lambda: self.open_saves("load"), not ironman), ("Settings", self.open_settings, True),
                    ("Difficulty: " + self.difficulty()["name"], self.cycle_difficulty, not ironman and not self.challenge_on()),
-                   ("Exploration journal", self.open_journal, True),
+                   ("Exploration journal", self.open_journal, True), ("Captain's log", self.open_log, True),
                    ("Statistics / achievements", self.open_statistics, True), ("Pilot skills", self.open_pilot, True),
                    ("Flight help", self.toggle_help, True), ("Faction reputation", self.open_reputation, True),
                    ("Main menu" + (" (saves)" if ironman else ""), self.leave_to_main_menu, True), ("Quit game", self.request_quit, True)]
         if self.session_active and self.first_flight_active():
-            actions.insert(8, ("Skip first flight", self.request_skip_first_flight, True))
+            actions.insert(9, ("Skip first flight", self.request_skip_first_flight, True))
         if self.new_game_plus_unlocked():
             actions.insert(len(actions) - 2, ("New Game+", self.open_new_game_plus, True))
         if self.challenge['state'] != 'none':

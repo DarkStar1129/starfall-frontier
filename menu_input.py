@@ -171,6 +171,8 @@ class MenuInputMixin:
             self.navigation_page = max(0, min((len(self.navigation_items())-1)//5, self.navigation_page + step))
         elif self.state == "news":
             self.news_page_step(step)
+        elif self.state == "captains_log":
+            self.log_page_step(step)
         elif self.state == "statistics" and self.stats_tab == "fights":
             self.fight_page_step(step)
         elif self.state == "statistics" and self.stats_tab == "achievements":

@@ -118,6 +118,8 @@ class WeaponUpgradesMixin:
         from game_data import GREEN
         self.player.weapon_upgrades[wid] = {'mark': mark, 'specialty': specialty}
         self.play_sound('reward')
+        if mark == 5 and not specialty:
+            self.write_log('ship', f'Raised the {self.catalog["weapons"][wid]["name"]} to Mk V.')
         self.autosave('weapon upgraded')
         self.notify(message, 4, GREEN)
         self.ui_state = None

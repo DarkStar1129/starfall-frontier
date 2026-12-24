@@ -243,6 +243,8 @@ class FlightLoopMixin:
             self.progress_missions("kill", e.kind, 1, system.system_id)
             self.ease_unrest(1)
             self.unlock_blueprint_from_boss(e.kind)
+            if e.boss:
+                self.log_boss(e)
             self.expedition_enemy_defeated(e)
             self.operation_enemy_defeated(e)
             self.story_enemy_defeated(e)
