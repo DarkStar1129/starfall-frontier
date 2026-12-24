@@ -188,6 +188,7 @@ class StationMixin:
         self.leave_ashfall_fight()
         self.leave_warlord()
         self.leave_hunters()
+        self.leave_signal()
         self.store_current_system_state()
         self.stop_extraction()
         self.cancel_maneuver()
@@ -232,6 +233,7 @@ class StationMixin:
         self.audio.reset()
         self.play_sound("jump")
         self.advance_route()
+        self.tick_mystery()
         self.autosave("system travel")
         self.notify(f"Jumped to {target.name}. Difficulty {target.difficulty}, Faction {target.faction}, Hazard {target.hazard}.", 4, CYAN)
         if target.hazard != "Clear":

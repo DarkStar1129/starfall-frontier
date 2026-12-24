@@ -67,6 +67,7 @@ class FlightLoopMixin:
             self.begin_destruction()
             return
         self.update_passengers(dt)
+        self.update_mystery(dt)
         self.update_ashfall(dt)
         self.tick_combat_log(dt)
         self.update_special_contracts(dt)

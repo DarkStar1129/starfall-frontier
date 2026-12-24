@@ -1,3 +1,13 @@
+# v3.70 — mystery signals
+
+Save format 48. Older saves load; v3.69 cannot open saves made here.
+
+- Now and then an unknown signal turns up where you arrive. Fly to it, scan it for a clue
+  and choose what to do. There are eight, each found once per campaign.
+- Some results come jumps later, and some stay with you: Signals [X] at a station lists them.
+- New achievement: Good listener.
+- Player's guide: now `docs/Starfall_Frontier_v3.70_Players_Guide.pdf`, with a new chapter.
+
 # v3.69 — passengers
 
 Save format 47. Older saves load; v3.68 cannot open saves made here.

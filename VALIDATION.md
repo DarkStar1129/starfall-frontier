@@ -1,4 +1,17 @@
-# Starfall Frontier v3.69 — validation
+# Starfall Frontier v3.70 — validation
+
+## v3.70 mystery signals (2026-12-24 UTC)
+
+- Compile, lint, 876 tests in 74 modules and the smoke test (47 menu views) passed. The
+  modules ran in parallel rather than through `check.sh`.
+- 17 new tests (`tests/test_mystery.py`). One plays every choice of every signal, honest and
+  not, through its later consequences and a save. Others cover how rare signals are,
+  attackers, each lasting consequence, costs, damaged saves and older saves.
+- A save made by v3.69 loaded in v3.70 and flew on. All 12 systems of the old frontier
+  have the same sites and hostiles, and contract and bounty
+  income of a bot that ignores the signals is the same (two 15-minute runs each).
+- New and changed screens inspected at 100% and 130% text.
+- Not tested: hands-on play.
 
 ## v3.69 passengers (2026-12-24 UTC)
 

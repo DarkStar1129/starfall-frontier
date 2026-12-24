@@ -18,6 +18,7 @@ import pygame
 
 from game_data import contract_pay
 from interface import CARD, CYAN, DIM, GREEN, RED, WHITE, YELLOW
+from mystery_signals import HEALER_FARE
 from rendering import draw
 from reputation import FACTIONS, FACTION_ORDER
 from route_planner import JUMP_REACH, jump_cost
@@ -138,6 +139,8 @@ class PassengersMixin:
             stop = self.market_system(about)
             detour = jump_cost(here, stop) + jump_cost(stop, goal) - jump_cost(here, goal)
         fare = contract_pay(BASE_FARE + extra + DANGER_PAY * goal.difficulty) + round(FUEL_SHARE * (jump_cost(here, goal) + max(0, detour)))
+        if self.mark('healer'):
+            fare = round(fare * HEALER_FARE)
         return {'id': key, 'name': f'{rng.choice(FIRST_NAMES)} {rng.choice(LAST_NAMES)}', 'who': rng.choice(who), 'wish': wish, 'about': about,
                 'from': here.system_id, 'to': goal.system_id, 'fare': fare, 'boarded': 0, 'progress': 0.0, 'broken': False}
 

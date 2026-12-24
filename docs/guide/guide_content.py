@@ -1293,6 +1293,16 @@ def content(d):
                 ('Leave.', 'When the cloak is ready again, use it to get away.')]),
             ('small', 'A patrol cannot scan a cloaked ship. Mines, hazards and shots already on their way still hurt you.')),
 
+        chapter('Rare finds', 'Mystery signals',
+            ('p', 'Every six to nine jumps an unknown signal turns up in the system you arrive in, marked with violet rings. Fly to it and '
+                  'press <b>Interact</b>. There are eight, and each happens once in a campaign.'),
+            ('image', 'signal', 'Are they what they seem? A scan gives a clue, not a verdict.', 300),
+            ('p', 'A scan costs 40 energy. Then choose. Some results come at once, others several jumps later: thanks, a reward, bad news or a theft.'),
+            ('p', 'Some consequences stay with you. A crew member, a voice or a good name can help you for the rest of the campaign, while a '
+                  'grudge brings raiders until you have beaten them off. <b>Signals [X]</b> at a station lists what is with you now.'),
+            ('small', 'You can close the screen and decide later. Jumping away without an answer counts as moving on, which can have '
+                      'consequences too.')),
+
         chapter('People to carry', 'Passengers',
             ('p', 'People at stations pay for a flight, and each wants something of their own. Open <b>Passengers [Y]</b> at a station '
                   'and take them aboard. They pay when you dock where they are going.'),

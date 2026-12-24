@@ -141,7 +141,7 @@ class FlightHudMixin:
         travel=pygame.key.name(self.settings['bindings']['Sector map']).upper()
         origin=self.player.pos-self.camera
         safe=pygame.Rect(28,145,890,394)
-        urgent=self.inspection_line() or self.boarding_line()
+        urgent=self.inspection_line() or self.boarding_line() or self.signal_prompt()
         if self.waypoint and self.waypoint['system_id']==self.systems[self.current_system].system_id:
             delta=pygame.Vector2(self.waypoint['x'],self.waypoint['y'])-self.player.pos
             marker,offscreen=edge_indicator(origin+delta,origin,safe)
@@ -174,6 +174,8 @@ class FlightHudMixin:
                 self.text(self.traffic_line(),274,78,650,ORANGE,self.small)
             elif self.ship_in_reach():
                 self.text(f'[{interact}] Hail the {self.ship_in_reach().name}',274,78,650,GREEN,self.small)
+            elif self.signal_line():
+                self.text(self.signal_line(),274,78,650,CYAN,self.small)
             elif self.freighter_line():
                 self.text(self.freighter_line(),274,78,650,YELLOW,self.small)
             elif self.outpost_line():
