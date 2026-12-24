@@ -1205,18 +1205,27 @@ def content(d):
             ('code', 'bash run_linux.sh --safe-video\nbash run_linux.sh --window-size 1600x900')),
 
         chapter('Audio preferences', 'Sound and atmosphere',
-            ('p', 'The game includes 31 bundled stereo sounds: exploration, station, combat, and boss music; '
-                  'space/hazard ambience; engines, mining and salvage; weapons, impacts, scanner pulses, travel, '
-                  'pickups, and rewards. Normal play works offline after setup.'),
+            ('p', 'The game includes ten pieces of original music and 27 stereo sounds: space and hazard ambience, engines, '
+                  'mining and salvage, weapons, impacts, scanner pulses, travel, pickups and rewards. All of it works offline.'),
+            ('table', ['Where', 'Music'], [
+                ('Title screen', 'The main theme.'),
+                ('In flight', 'A theme each for Union, Helix and Belt space and for the Ashfall.'),
+                ('At a station', 'A piece for each faction, by who holds the station now.'),
+                ('In a fight', 'More of the band joins as the fight gets harder: with 3 or more hostiles near you, and again with 5. '
+                               'Elites count twice, and a hull below half counts as two more. It calms down step by step.'),
+                ('Against a warlord', 'A piece that grows when the warlord is below half its hull.'),
+            ], [1.2, 3.6]),
+            ('p', 'Cloaked hostiles do not change the music, so listening will not give them away. <b>Listen to the music</b> in '
+                  'Settings &gt; Sound / atmosphere plays every piece; the arrows step through them.'),
             ('table', ['Control', 'Default / use'], [
-                ('Master volume', '70%; overall output.'), ('Music', '35%; exploration, station, combat, and boss score.'),
+                ('Master volume', '70%; overall output.'), ('Music', '35%; at 0 the music is not loaded.'),
                 ('Ambience', '45%; environmental atmosphere.'), ('Effects', '75%; action and feedback sounds.'),
                 ('Mute', 'Off by default; silence all audio without changing balances.'),
                 ('Mute when unfocused', 'On by default.'),
                 ('Test playback / Retry audio', 'Check output or retry device initialization after fixing the desktop device.'),
             ], [1.5, 3.3]),
-            ('p', 'Nearby combat changes the score. Distant effects fade and pan relative to the ship. Menus pause flight '
-                  'sounds and soften exploration music. Extraction also has visual feedback, so mining and salvage '
+            ('p', 'Distant effects fade and pan relative to the ship. Menus pause flight '
+                  'sounds and soften the music. Extraction also has visual feedback, so mining and salvage '
                   'remain usable silently.'),
             ('p', 'Settings &gt; Sound / atmosphere contains these controls. Audio uses your default desktop output. For '
                   'optical/TOSLINK, select the optical device in Linux sound settings first.'),

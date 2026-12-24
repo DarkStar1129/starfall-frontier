@@ -1,4 +1,25 @@
-# Starfall Frontier v3.72 — validation
+# Starfall Frontier v3.73 — validation
+
+## v3.73 more music (2026-12-24 UTC)
+
+- `check.sh` passed: compile, lint, 919 tests in 77 modules and the smoke test (47 menu views).
+- 19 new tests (`tests/test_music.py`): the files, how their parts join, which piece plays where,
+  how a fight builds and calms down, fading, pausing, missing files, memory and the music player.
+  Four older audio tests were changed for the new files and channels.
+- A staged flight of 74 seconds was recorded from the mixer itself. It had no gaps, the layers of
+  the combat and warlord music were in step to the sample, and each stage was louder than
+  the one before.
+- The joins between the short files were compared with other moments of each piece: no more of a
+  click there than elsewhere.
+- Reading music in the background held up a frame by less than 10 ms in about 2,200 updates. Reading
+  a whole minute at once, as first tried, held it up by 60 to 100 ms, long enough to hear.
+- Every tune was checked against its chords, and every piece for loudness, balance and clipping.
+- Random play with sound on, two runs at 960x540 and one at 1920x1080 of 50 seconds each, found no
+  fault in the game.
+- The sound screen was inspected at 100% and 130% text.
+- Saves, combat, prices and rewards were not touched.
+- Not tested: listening. The music was written and checked by measurement, so how it sounds
+  is for the player to judge. No real sound device was used.
 
 ## v3.72 a clearer station menu (2026-12-24 UTC)
 

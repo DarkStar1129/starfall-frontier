@@ -1,10 +1,21 @@
-# Starfall Frontier v3.72 — A clearer station menu
+# Starfall Frontier v3.73 — More music
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.72 player’s guide](docs/Starfall_Frontier_v3.72_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.73 player’s guide](docs/Starfall_Frontier_v3.73_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## More music
+
+- Union, Helix and Belt space and the Ashfall each have their own theme, and so do the
+  stations of each faction. The music follows whoever holds a station now.
+- The combat music builds in three stages as a fight gets harder, and calms down again. A
+  warlord has a piece that grows when the warlord is badly damaged.
+- A new main theme plays on the title screen.
+- **Settings → Sound / atmosphere → Listen to the music** plays every piece.
+
+[Sound and atmosphere](#sound-and-atmosphere) tells what the music listens to.
 
 ## The station menu
 
@@ -1523,23 +1534,40 @@ and departure checks. Existing travel data remains compatible.
 
 ## Sound and atmosphere
 
-31 original, bundled stereo sounds provide exploration, station, combat, and
-boss scores; space and hazard ambience; engine, mining, and salvage loops;
-weapon, impact, explosion, scanner, boost, travel, pickup, and reward effects.
-Nearby combat changes the score, with smooth music transitions. Distant effects
-fade and pan relative to your ship. Gameplay and all feedback remain usable silently.
+Ten pieces of original music, 27 stereo sound effects and background loops, all bundled.
+
+| Where | Music |
+|---|---|
+| Title screen | The main theme. The other pieces borrow its tune. |
+| Flight in the frontier | A theme each for Union, Helix and Belt space, by who runs the area |
+| Flight in the Ashfall | Its own, darker theme |
+| Stations | A calmer piece each for Union, Helix and Belt stations, by who holds the station now |
+| A fight | One piece that builds: more of the band joins as the fight gets harder |
+| A warlord | A second piece, which grows when the warlord is below half its hull |
+
+**How a fight builds.** The music counts hostiles within 900 units, elites twice, and two more
+when your own hull is below half. Up to 2 is the first stage, 3 or 4 adds drums and strings,
+and 5 or more adds the rest. It rises at once and steps down after 6 seconds of less
+danger. It does not count hostiles that are cloaked, so listening will not give them away.
+In flight, the tune of a theme rests every second time around.
 
 Open **Settings → Sound / atmosphere** for separate master, music, ambience,
-and effects levels, mute, test playback, and retry audio. Defaults are 70%, 35%,
-45%, and 75%. Losing focus mutes audio by default; this can be switched off.
-Menus pause flight sounds and soften the exploration score. Preferences persist
-separately from campaign saves.
+and effects levels, mute, test playback, and retry audio. **Listen to the music** at the
+bottom plays each piece with all its layers; `<` and `>` step through them. Defaults are
+70%, 35%, 45%, and 75%. Losing focus mutes audio by default; this can be switched off.
+Pausing stops flight sounds and softens the music. Distant effects fade and pan relative to
+your ship. Preferences persist separately from campaign saves, and the game can be played silently.
 
 Audio follows the default desktop output. For optical/TOSLINK, select that output
 in your Linux sound settings. If no audio device is available, play continues
 silently. Use Retry audio after fixing the device, or launch `python main.py
---no-audio` to skip audio initialization entirely. Audio assets work offline;
-`generate_audio.py` recreates them using only Python's standard library.
+--no-audio` to skip audio initialization entirely. Audio works offline and needs up to
+100 MB of memory for music; at music volume 0 the music is not loaded.
+
+`generate_audio.py` recreates the effects and background loops using only Python's standard
+library. `tools/make_music.py` holds every note of the music and renders it; it needs numpy
+(`requirements-art.txt`) and ffmpeg. The music is stored in files of three seconds because the
+sound would stop briefly while a longer one is read.
 
 ## Install or upgrade on CachyOS / Arch / Manjaro
 
@@ -1598,7 +1626,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.72 writes save format 48 and imports formats 2–48** (v3.70 and v3.71 also wrote 48; v3.69 wrote 47; v3.68 wrote 46; v3.67 wrote 45; v3.66 wrote 44; v3.65 wrote 43; v3.64 wrote 42; v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.73 writes save format 48 and imports formats 2–48** (v3.70 to v3.72 also wrote 48; v3.69 wrote 47; v3.68 wrote 46; v3.67 wrote 45; v3.66 wrote 44; v3.65 wrote 43; v3.64 wrote 42; v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -1660,7 +1688,7 @@ settings or change your key bindings.
   before pressing it again to shoot.
 
 The main menu, window title, launch output, and save metadata now use one release
-value. Both menu and title should show **v3.72**. To check the extracted copy:
+value. Both menu and title should show **v3.73**. To check the extracted copy:
 
 ```sh
 bash run_linux.sh --version
@@ -2655,7 +2683,8 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `hostile_roles.py` | Specialist hostiles: where they appear, cloaks, repairs, energy drain and beams |
 | `ui_style.py` | The shared look of panels and buttons: shaded cards, smooth outlines, icons |
 | `rendering.py` | The canvas: logical layout to real pixels, full-resolution sprites and text, shared turned sprites |
-| `audio_system.py` | Music, ambience, loops and effects: loading, mixing, fading and panning |
+| `audio_system.py` | Ambience, loops and effects: loading, mixing, fading and panning; the sound settings |
+| `music.py` | Which music plays, how its layers follow a fight, and reading and fading the pieces |
 | `route_planner.py` | Multi-stop routes: search, preferences, the planner screen and save validation |
 | `mining_feedback.py` | The extraction panel, beams and yield labels |
 | `varied_sites.py` | Optional survey sites: the six types, their choices, rewards and records |
@@ -2672,6 +2701,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `wingmen.py` | Hired wingmen: station rosters, hiring and wages, orders, flight, ranks, repairs and the Wingmen screen |
 | `wing_tactics.py` | How wingmen decide: targets, falling back, guarding, steering around rocks, aiming, fetching loot |
 | `territory.py` | Faction territory: station owners and holds, contract and unrest shifts, takeovers, contested prices and the owner's extra contract |
+| `tools/make_music.py` | Composes and renders the music (not used by the game) |
 | `tools/economy_sim.py` | Headless economy simulation and exploit checks (not used by the game) |
 | `main.py` | `Game` class: startup, main loop, flight keys and drawing; command-line options |
 | `flight_loop.py` | One frame of the game as named steps: timers, your ship, hostiles, mines, shots, losses, loot, autosave clock |

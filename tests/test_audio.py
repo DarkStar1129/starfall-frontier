@@ -13,7 +13,8 @@ from pathlib import Path
 from unittest.mock import patch
 import pygame
 import main
-from audio_system import AudioEngine
+from audio_system import AudioEngine, EFFECTS, ENGINE
+import music
 from preferences import DEFAULT_SETTINGS, load_settings
 
 class AudioTests(unittest.TestCase):
@@ -26,7 +27,7 @@ class AudioTests(unittest.TestCase):
         self.addCleanup(self.a.close)
 
     def test_assets(self):
-        self.assertEqual(len(self.a.sounds),31)
+        self.assertEqual(len(self.a.sounds),27)
         for path in self.a.asset_dir.glob('*.wav'):
             with wave.open(str(path)) as f:
                 self.assertEqual((f.getnchannels(),f.getsampwidth(),f.getframerate()),(2,2,22050))
@@ -56,7 +57,7 @@ class AudioTests(unittest.TestCase):
         self.assertTrue(self.a.play('scan'))
         self.g.settings['audio_muted']=True
         self.a.update(self.g,.1)
-        self.assertFalse(any(c.get_busy() for c in self.a.channels[5:]))
+        self.assertFalse(any(c.get_busy() for c in self.a.channels[EFFECTS:]))
         self.g.settings['audio_muted']=False
         self.a.focused=False
         self.assertFalse(self.a.play('reward'))
@@ -66,7 +67,7 @@ class AudioTests(unittest.TestCase):
     def test_bus_volumes(self):
         self.g.settings['music_volume']=0
         self.a.update(self.g,2)
-        self.assertEqual(self.a.channels[self.a.music_slot].get_volume(),0)
+        self.assertFalse(any(c.get_busy() for c in self.a.channels[:music.CHANNELS]))
         self.assertTrue(self.a.play('scan'))
 
     def test_rate_and_distance(self):
@@ -76,7 +77,7 @@ class AudioTests(unittest.TestCase):
 
     def test_scenes(self):
         from types import SimpleNamespace
-        e=SimpleNamespace(alive=True,pos=self.g.player.pos+pygame.Vector2(2000,0),boss=True)
+        e=SimpleNamespace(alive=True,pos=self.g.player.pos+pygame.Vector2(2000,0),boss=True,hull=100,hull_max=100)
         self.g.enemies=[e];self.a.update(self.g,2)
         self.assertEqual(self.a.scene,'explore')
         e.pos=self.g.player.pos.copy();self.a.update(self.g,.1)
@@ -89,9 +90,9 @@ class AudioTests(unittest.TestCase):
     def test_engine_pauses(self):
         self.g.player.vel=pygame.Vector2(100,0)
         self.a.update(self.g,.1)
-        self.assertTrue(self.a.channels[3].get_busy())
+        self.assertTrue(self.a.channels[ENGINE].get_busy())
         self.g.open_menu('audio');self.a.update(self.g,.1)
-        self.assertFalse(self.a.channels[3].get_busy())
+        self.assertFalse(self.a.channels[ENGINE].get_busy())
 
     def test_scan_cooldown(self):
         with patch.object(self.g,'play_sound') as sound:
