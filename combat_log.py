@@ -148,6 +148,10 @@ class CombatLogMixin:
         """A wingman's shot, or with no name an outpost turret's, hit a hostile."""
         self._log_dealt([self._pilot_row(name) if name else self.combat_stats['turrets']], enemy, before, 'wing')
 
+    def log_ability_hit(self, enemy, before):
+        """A ship ability of yours, such as a drone or a blast charge, hurt a hostile."""
+        self._log_dealt([self._row('hulls', self.player.ship_id, HULL_KEYS)], enemy, before, 'dealt')
+
     def _log_dealt(self, rows, enemy, before, part):
         damage = max(0.0, before - vitality(enemy))
         self.note_fought(enemy.kind)

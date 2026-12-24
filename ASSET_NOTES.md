@@ -1,3 +1,14 @@
+# v3.66 stealth ship, carrier and command ship
+
+`tools/make_hull_art.py` puts these together from parts of ships already in the game and
+recolors them. No new art was generated.
+
+| Sprite | Parts |
+|---|---|
+| assets/ships/umbra.png | Flat wing plates cut from the Bastion's armor around the Kestrel's hull |
+| assets/ships/hive.png | Grim Voss's flagship with a hatch over its skull, the Prospector's booms, and small Vipers as drones |
+| assets/ships/paragon.png | The Horizon's upper deck on the Bulwark, with the Shrike's pods |
+
 # v3.59 civilian ships
 
 `tools/make_hostile_art.py` recolors three existing hulls for each faction: the Mule for
@@ -50,7 +61,8 @@ tool using `assets/source_sheets/futuristic_spacecraft_lineup_showcase.png` as
 an art-style reference. Each generated PNG was copied directly into the game,
 retaining its full-resolution pixels and alpha channel. No atlas slicing or
 background-key removal was used. The existing Rustwing, Viper, Bulwark, and
-Horizon sprites are retained. HULL_GUIDE.png is a labeled Pygame contact sheet.
+Horizon sprites are retained. HULL_GUIDE.png is a labeled Pygame contact sheet; it has shown all
+thirteen hulls since v3.66.
 
 | Project asset | Design brief | Generated source filename |
 |---|---|---|

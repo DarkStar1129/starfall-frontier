@@ -11,10 +11,10 @@ from rendering import Artwork
 
 
 class HullArtTests(unittest.TestCase):
-    def test_all_ten_hulls_have_different_real_art_files(self):
+    def test_all_hulls_have_different_real_art_files(self):
         sprites = [hull['sprite'] for hull in main.SHIP_HULLS.values()]
-        self.assertEqual(len(sprites), 10)
-        self.assertEqual(len(set(sprites)), 10)
+        self.assertEqual(len(sprites), 13)
+        self.assertEqual(len(set(sprites)), 13)
         hashes = set()
         for name in sprites:
             path = Path(main.ASSET_DIR)/'ships'/name
@@ -23,13 +23,13 @@ class HullArtTests(unittest.TestCase):
             mask = main.pygame.mask.from_surface(image, 127)
             self.assertGreater(mask.count(), 100)
             self.assertFalse(mask.get_at((0, 0)))
-        self.assertEqual(len(hashes), 10)
+        self.assertEqual(len(hashes), 13)
 
     def test_specialist_art_loads_at_source_resolution_with_unclipped_portraits(self):
         with tempfile.TemporaryDirectory() as directory:
             g = main.Game(data_dir=directory)
             self.addCleanup(main.pygame.quit)
-            for sid in ('mule','kestrel','prospector','magpie','bastion','shrike'):
+            for sid in ('mule','kestrel','prospector','magpie','bastion','shrike','umbra','hive','paragon'):
                 sprite = g.assets.ships[sid]
                 self.assertIsInstance(sprite, Artwork)  # No silently substituted placeholder.
                 self.assertGreaterEqual(min(sprite.original.get_size()), 512)

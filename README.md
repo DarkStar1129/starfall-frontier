@@ -1,10 +1,50 @@
-# Starfall Frontier v3.65 — Combat simulator
+# Starfall Frontier v3.66 — Ship abilities
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.65 player’s guide](docs/Starfall_Frontier_v3.65_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.66 player’s guide](docs/Starfall_Frontier_v3.66_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Ship abilities and three new ships
+
+Every ship has a special move on its own key: **5** (rebindable as *Ship ability*). The Umbra
+has a second one on **6** (*Second ability*). The buttons above the flight controls show
+whether it is ready, and can be clicked too.
+
+| Ship | Ability | What it does | Energy | Ready again after |
+|---|---|---|---:|---:|
+| Rustwing | Patch up | Mends hull for 4 seconds, up to 60% of the full hull. | 15 | 45 s |
+| Viper | Overdrive | 6 seconds: 35% faster, fires much faster, shots cost half the energy. | 15 | 32 s |
+| Mule | Decoy | Drops a decoy that hostiles attack instead of you, for 9 seconds or until it breaks. Bosses ignore it. | 20 | 30 s |
+| Bulwark | Brace | 5 seconds: only a third of all damage gets through, at half speed. | 15 | 30 s |
+| Horizon | Flash pulse | Silences hostile guns within 700 m for 3.5 seconds (bosses half as long) and breaks cloaks. | 30 | 34 s |
+| Kestrel | Blink | Jumps 420 m the way you fly, or the way you aim when you are still. | 25 | 13 s |
+| Prospector | Blast charge | Drops a mining charge. After 1.5 seconds it blasts every hostile within 210 m. | 20 | 18 s |
+| Magpie | Tractor beam | 5 seconds: pulls in loot within 1200 m and holds the nearest hostile within 550 m still. Bosses resist. | 20 | 26 s |
+| Bastion | Siege mode | 8 seconds: +50% damage, +35% range and 30% less damage taken, but you cannot move. | 20 | 30 s |
+| Shrike | Missile salvo | Fires six missiles at once, spread over the hostiles in front of you within 900 m. | 20 | 24 s |
+| Umbra | Cloak | 9 seconds unseen: hostiles lose you, bosses too. Firing ends it, and that first shot does double damage. | 30 | 26 s |
+| Umbra | Jammer | 9 seconds: hostiles within 900 m aim wide, so most of their shots miss. | 25 | 30 s |
+| Hive | Launch drones | Three fighter drones attack hostiles near you for 20 seconds, or until they are shot down. | 30 | 38 s |
+| Paragon | Rally | Restores 35% of all shields, yours and your wing's. 8 seconds: +20% damage for you, +60% for wingmen. | 30 | 42 s |
+
+- Press the key again to end Brace, Siege mode or Cloak early.
+- The waiting time starts when you use the ability. Docking makes every ability ready.
+- The shipyard's **Ability** tab describes each ship's move before you buy it, and the
+  combat simulator lets you try any of them for free.
+- On a controller, clicking the right stick uses the ship ability. Return beacon moved to
+  Back / View, and Help has no button. If you have changed your controller buttons before,
+  they stay as they were: assign the new actions under Settings.
+
+**New ships**, at every shipyard:
+
+- **Umbra Stealth Cutter:** hostiles notice it at 60% of the usual range, less still in a
+  nebula. Its cloak makes everyone lose sight of it, and its jammer spoils their aim. Patrols
+  cannot scan a cloaked ship. Bosses, hunters, raiders and story attackers that already
+  expect you are not fooled by the small signature, only by the cloak.
+- **Hive Drone Carrier:** tough and slow, with three fighter drones that do much of its fighting.
+- **Paragon Command Ship:** its wingmen hit 15% harder, and Rally helps the whole wing.
 
 ## Combat simulator
 
@@ -755,7 +795,7 @@ cannot read it; format 2–22 saves load as a first run (cycle 0).
 
 ## Controller remap and map cursor
 
-**Settings > Controller / gamepad > Remap buttons** lists the 22 flight actions
+**Settings > Controller / gamepad > Remap buttons** lists the 25 flight actions
 a button can carry. Select one, then press a controller button: that button now
 does it. A button carries one action, so taking a used button swaps the two
 actions (or leaves the old one keyboard-only if the new action had no button);
@@ -922,8 +962,8 @@ same positions. Mouse and keyboard keep working alongside it.
 | A / B / X / Y | Interact / mine or salvage / scan / cycle weapon | Select / back / — / — |
 | LB / RB | Nearest hostile / cycle hostile | Previous / next page |
 | D-pad up / right / down / left | System map / travel / navigation / flight commands | Previous item / next page / next item / previous page |
-| Start / Back (View) | Pause / flight help | Back / — |
-| Left / right stick click | Stop ship / return beacon | — |
+| Start / Back (View) | Pause / return beacon | Back / — |
+| Left / right stick click | Stop ship / ship ability | — |
 
 Until you use the right stick, the ship faces where it flies; moving the mouse
 returns aiming to the pointer. In menus the first press shows a highlight before
@@ -1370,7 +1410,7 @@ the Frontier Union, Helix Research, and Belt Cooperative through contracts,
 discoveries, and protected supply deliveries. Reputation changes station prices
 and unlocks three permanent faction modules. Existing campaigns receive credit
 for completed achievements when imported. The v3.10.1 launch and help fixes remain.
-The fleet retains ten hulls, role bonuses, five specialist rigs, and ten complete
+The fleet has thirteen hulls, role bonuses, five specialist rigs, and thirteen complete
 builds you can preview and assemble at a station.
 Approach, Orbit, Keep at range, Stop, and manual flight remain available.
 The complete Operation Silent Forge mission chain, station hangars, mission cargo
@@ -1435,7 +1475,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.65 writes save format 43 and imports formats 2–42** (v3.64 wrote 42; v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.66 writes save format 44 and imports formats 2–43** (v3.65 wrote 43; v3.64 wrote 42; v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -1947,7 +1987,7 @@ increase capacity before collecting additional ordinary cargo.
 
 Dock, open **Shipyard [4]**, and click a hull or press **1–4** to preview it.
 Use **N/B**, Page Down/Page Up, the mouse wheel, or the page buttons to browse
-all ten hulls. **Role and stats** compares your current fitted ship with the
+all thirteen hulls. **Role and stats** compares your current fitted ship with the
 proposal, including power/CPU and utility/rig limits. **Buy / board hull**
 purchases an unowned hull or boards an owned hull with your current equipment.
 No credits are spent by selecting a card.
@@ -1964,10 +2004,13 @@ No credits are spent by selecting a card.
 | Magpie Recovery Tug | 1800 | 200 / 85 | 195 | 460 | +50% salvage rate; -15% weapon damage. |
 | Bastion Siege Cruiser | 2800 | 320 / 140 | 145 | 220 | +25% kinetic damage. Heavy defenses; very slow. |
 | Shrike Missile Corvette | 2350 | 120 / 105 | 285 | 160 | +25% missile damage; +20% missile speed. |
+| Umbra Stealth Cutter | 2900 | 105 / 95 | 295 | 130 | Hostiles notice it at 60% of the usual range. Light armor, small hold. |
+| Hive Drone Carrier | 3300 | 240 / 150 | 175 | 260 | Carries three fighter drones. -15% weapon damage; slow. |
+| Paragon Command Ship | 3100 | 190 / 165 | 225 | 240 | +15% wingman damage. -10% weapon damage. |
 
 Prices are for bare hull ownership; stats above are before fitted equipment or
-research. All hulls retain three weapon hardpoints. All ten hulls have unique
-ship artwork as of v3.21, with thumbnails in the shipyard and build browser.
+research. All hulls retain three weapon hardpoints. All hulls have unique
+ship artwork, with thumbnails in the shipyard and build browser.
 
 From **Shipyard → Specialist builds** (also available from **Saved loadouts**),
 select one of these authored recipes:
@@ -1984,6 +2027,9 @@ select one of these authored recipes:
 | Wreck Reclaimer | Magpie Recovery Tug | Fast salvage cycles, loot attraction, and a large hold. Tools still need manual activation. |
 | Rail Siege | Bastion Siege Cruiser | Heavy railgun platform with capacitor support. Slow pursuit; use keep-at-range. |
 | Missile Kiter | Shrike Missile Corvette | Missile damage and speed bonuses with capacitor support. Hold distance from heavy guns. |
+| Silent Hunter | Umbra Stealth Cutter | Opens with a railgun shot from the cloak, then jams what is left. Do not trade shots. |
+| Drone Mother | Hive Drone Carrier | Lets the drones fight while strong shields hold. Stay close: drones only attack near you. |
+| Wing Leader | Paragon Command Ship | Best with two wingmen. Rally when shields run low; the wing hits hardest while it lasts. |
 
 Open **Equipment and cost** to see every included item, what you already own,
 and which entries are locked. Hover a locked row for its requirement. The total
@@ -2447,6 +2493,8 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `offensives.py` | Faction offensives: starting them at contested stations, picking a side, the waves, rewards, the deadline and the Battle screen |
 | `faction_stories.py` | Faction stories: their text, steps, sites, defences, named ships, decisions, screen and save validation |
 | `simulator.py` | The combat simulator: choices, the arena, putting the campaign back, results |
+| `abilities.py` | Ship abilities: keys, waiting times, the cloak, jammer, decoy and drones, and their drawing |
+| `ability_data.py` | What each hull's ability is called, does and costs |
 | `captains_log.py` | The captain's log: writing entries, milestones, its screen and save validation |
 | `paint.py` | Ship paint: colors, markings and trails, painting the hull art, the Paint shop and save validation |
 | `outpost.py` | Your outpost: building, storage, modules, refining, raids, turrets and its screen |
@@ -2461,6 +2509,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `smuggling_data.py` | The contraband goods and the Smuggler's Hold |
 | `hostile_roles.py` | Specialist hostiles: where they appear, cloaks, repairs, energy drain and beams |
 | `tools/extract_art.py` | Cuts the sprites out of `assets/source_sheets` at full resolution |
+| `tools/make_hull_art.py` | Builds the Umbra's, Hive's and Paragon's sprites from parts of existing ships |
 | `tools/make_hostile_art.py` | Builds the specialists', civilian ships', minelayer's, drone controller's and probe's sprites from existing art |
 | `hazards.py` | System hazards: asteroid rocks, nebula stealth, radiation waves, signal pulses, their warnings and drawing |
 | `weapon_upgrades.py` | Weapon marks and specialties: costs, effects, validation and the Weapon upgrades screen |
@@ -2498,7 +2547,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `menu_input.py` | Mouse and keyboard input for menus, station shortcuts and the keys that work everywhere |
 | `session_menus.py` | Main menu, pause, save list and confirmations; starting, saving, loading and quitting |
 | `menus.py` | Settings, key bindings, flight help, station menu and catalog screens |
-| `fleet_data.py` | Ten hull roles, five new hulls, specialist rigs, and complete build recipes |
+| `fleet_data.py` | Hull roles, the hulls added since the first five, specialist rigs, and complete build recipes |
 | `reputation.py` | Faction standings, station prices, rank equipment, deliveries, history, and migration |
 | `fleet.py` | Shipyard/build previews, cost and unlock checks, atomic assembly |
 | `fitting.py` | Hull fitting limits, rig/utility tradeoffs, stat previews, saved loadouts |

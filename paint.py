@@ -35,7 +35,7 @@ WORK_SIZE = 420          # Pixels: enough for a 4K screen in flight, and for the
 PLATE_LEVEL = 128        # Brightness every hull's plating is brought to before it is tinted, so that dark hulls take paint too.
 WEAR = .2                # Share of bare metal that shows through.
 ENGINES_FROM, FLAMES_FROM = .8, .82      # Shares of the picture's height below which nozzles and open flame are.
-BLUE_PLATING = ('shrike',)      # Hulls whose own paint is blue, which must not be taken for glass.
+BLUE_PLATING = ('shrike', 'paragon')      # Hulls whose own paint is blue, which must not be taken for glass.
 
 
 def empty_paint():

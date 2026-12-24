@@ -159,7 +159,7 @@ class HostileRolesMixin:
         tender.goal = friend.pos + away.normalize() * 220 if away.length_squared() > 1 else None
 
     def siphoning(self, enemy):
-        return (enemy.alive and self.player.hull > 0 and self.player.recovery_timer <= 0
+        return (enemy.alive and self.player.hull > 0 and self.player.recovery_timer <= 0 and not self.hidden()
                 and enemy.pos.distance_to(self.player.pos) <= SIPHON_RANGE)
 
     def draw_roles(self):

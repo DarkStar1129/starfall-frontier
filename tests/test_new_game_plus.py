@@ -154,11 +154,14 @@ class NewGamePlusTests(unittest.TestCase):
 
         def hull_buttons():
             return [label for label in self.labels() if label in names or label.startswith('Keep: ')]
-        # Ten hulls, cheapest first: the current one opens on its own page (the second).
+        # Thirteen hulls, six a page: the current one opens on its own page.
         self.assertEqual(g.ng_page, 1)
         self.assertIn('Keep: Horizon Explorer', hull_buttons())
-        self.assertEqual(len(hull_buttons()), 10 - HULLS_PER_PAGE)
+        self.assertEqual(len(hull_buttons()), HULLS_PER_PAGE)
+        self.press('Next')
+        self.assertEqual(len(hull_buttons()), 13 - 2 * HULLS_PER_PAGE)
         self.assertFalse(self.labels()['Next']['enabled'])
+        self.press('Previous')
         self.press('Previous')
         self.assertEqual(len(hull_buttons()), HULLS_PER_PAGE)
         self.press('Viper Interceptor')

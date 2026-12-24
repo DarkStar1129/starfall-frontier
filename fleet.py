@@ -5,6 +5,7 @@ import pygame
 from rendering import draw
 from fitting import HULL_FITTING, capture_loadout, fitting_budget, fitting_errors, with_loadout
 from fleet_data import HULL_ROLES, BUILDS
+from ability_data import ABILITIES, HULL_ABILITIES
 from interface import CARD, WHITE, DIM, CYAN, GREEN, YELLOW
 
 
@@ -100,15 +101,19 @@ class FleetMixin:
         candidate.owned_ships.add(candidate.ship_id)
         # Replacing a fit preserves all owned gear, stock, damage, cooldowns and
         # custom presets. recalculate_stats only caps current health/energy.
+        changed = candidate.ship_id != self.player.ship_id
         self.player = candidate
         self.link_pilot()
+        self.ready_abilities()
         if bought:
             self.write_log('ship', f'Bought the {self.hull_name()}.')
         self.cancel_maneuver()
         self.stop_extraction()
         self.reset_fitting_ui(keep_fleet=True)
         self.autosave('specialist build assembled' if kind == 'builds' else 'ship hull changed')
-        self.notify('Now flying ' + self.catalog['ships'][candidate.ship_id]['name'] + '. Previous hull and gear remain owned.', 5, GREEN)
+        moves = ', '.join(f"{ABILITIES[key]['name']} [{self.ability_key_name(slot)}]" for slot, key in enumerate(HULL_ABILITIES[candidate.ship_id]))
+        self.notify('Now flying ' + self.catalog['ships'][candidate.ship_id]['name'] + '. '
+                    + (f'Special: {moves}.' if changed else 'Previous hull and gear remain owned.'), 6, GREEN)
         return True
 
     def draw_fleet(self):
@@ -142,8 +147,9 @@ class FleetMixin:
         draw.rect(self.screen, CARD, (500, 182, 698, 372), border_radius=8)
         self.text(hull['name'], 515, 190, 574, CYAN, self.font, 2)
         self.screen.blit(self.assets.livery.sprite(sid, (64, 64)), (1122, 184))
-        self.button((515, 252, 265, 34), 'Role and stats', lambda: setattr(self, 'fleet_tab', 'stats'), accent=self.fleet_tab=='stats')
-        self.button((794, 252, 388, 34), 'Equipment and cost', lambda: setattr(self, 'fleet_tab', 'equipment'), accent=self.fleet_tab=='equipment')
+        self.button((515, 252, 220, 34), 'Role and stats', lambda: setattr(self, 'fleet_tab', 'stats'), accent=self.fleet_tab=='stats')
+        self.button((743, 252, 160, 34), 'Ability', lambda: setattr(self, 'fleet_tab', 'ability'), accent=self.fleet_tab=='ability')
+        self.button((911, 252, 271, 34), 'Equipment and cost', lambda: setattr(self, 'fleet_tab', 'equipment'), accent=self.fleet_tab=='equipment')
         if self.fleet_tab == 'equipment':
             if not builds:
                 self.text('Your existing fitting transfers to the selected hull.', 515, 294, 660, DIM, self.small, 2)
@@ -157,6 +163,12 @@ class FleetMixin:
             if not builds:
                 self.text('Use Specialist builds to replace the full fitting, or adjust slots in Equipment.', 515, 401, 655, DIM, self.small, 3)
                 self.button((515, 496, 667, 40), 'Open fitting', lambda: self.open_menu('equipment'))
+        elif self.fleet_tab == 'ability':
+            for slot, key in enumerate(HULL_ABILITIES[sid]):
+                data, y = ABILITIES[key], 296 + slot * 124
+                self.text(f"{data['name']} [{self.ability_key_name(slot)}]", 515, y, 660, CYAN)
+                self.text(data['text'], 515, y + 30, 660, WHITE, self.small, 3)
+                self.text(f"{data['energy']} energy. Ready again after {data['wait']} s, or when you dock.", 515, y + 90, 660, DIM, self.small)
         else:
             self.text(HULL_ROLES[sid]['text'], 515, 294, 660, CYAN, self.small, 2)
             self.text(entry['purpose'] if builds else hull['description'], 515, 346, 660, DIM, self.small, 2)

@@ -50,6 +50,7 @@ class Player:
         self.time_since_hit = 999.0
         self.stats: Dict[str, float] = {}
         self.skills: Dict[str, int] = {}   # Pilot skill ranks (pilot_skills); saved with the pilot, not the ship.
+        self.effects: Dict[str, float] = {}   # What a running ship ability multiplies (abilities); never saved.
         self.weapon_upgrades: Dict[str, Dict[str, Any]] = {}   # Marks and specialties (weapon_upgrades).
         self.recalculate_stats(reset=True)
 
@@ -139,10 +140,10 @@ class Player:
         return weapon_title(self, wid)
 
     def weapon_cooldown(self, wid: str) -> float:
-        return WEAPONS[wid]["cooldown"] * upgrade_factor(self, wid, "cooldown")
+        return WEAPONS[wid]["cooldown"] * upgrade_factor(self, wid, "cooldown") * self.effects.get("reload", 1)
 
     def weapon_range(self, wid: str) -> float:
-        return WEAPONS[wid]["range"] * upgrade_factor(self, wid, "range")
+        return WEAPONS[wid]["range"] * upgrade_factor(self, wid, "range") * self.effects.get("range", 1)
 
     def weapon_energy_cost(self, wid: str) -> float:
         return WEAPONS[wid]["energy"] * self.stats.get("weapon_energy_mult", 1.0) * upgrade_factor(self, wid, "energy")
@@ -172,6 +173,7 @@ class Player:
             return 0.0
         if self.dead_timer > 0 or self.recovery_timer > 0 or not math.isfinite(amount) or amount <= 0:
             return 0.0
+        amount *= self.effects.get("taken", 1)
         before = self.hull + self.shield
         self.time_since_hit = 0
         absorbed = min(self.shield, amount)

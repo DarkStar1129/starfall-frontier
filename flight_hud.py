@@ -47,6 +47,11 @@ class FlightHudMixin:
                 if event.button==1:self.player.selected_weapon=i
                 self.suppress_fire=True
                 return True
+        for slot,rect in self.ability_chips():
+            if rect.collidepoint(point):
+                if event.button==1:self.use_ability(slot)
+                self.suppress_fire=True
+                return True
         contact=self.selected_contact()
         resource=contact and contact.kind=='poi' and contact.obj.resource_id
         if (resource or self.extraction_target) and TOOL_RECT.collidepoint(point):
@@ -75,6 +80,7 @@ class FlightHudMixin:
         self.text(f'{self.player.credits} credits | Cargo {int(self.player.cargo_used)}/{int(self.player.stats["cargo_max"])} | Speed {int(self.player.vel.length())} m/s',274,48,760,DIM,self.small)
         self.draw_minimap()
         self.draw_wingmen_hud()
+        self.draw_ability_chips()
         for i,wid in enumerate(self.player.weapons):
             rect=pygame.Rect(16+i*198,666,190,38)
             draw.rect(self.screen,CARD if i==self.player.selected_weapon else PANEL,rect,border_radius=6)

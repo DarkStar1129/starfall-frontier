@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pygame
 
+from abilities import empty_waits, validate_waits
 from achievements import empty_statistics, validate_statistics
 from first_flight import empty_first_flight, validate_first_flight
 from boss_gear import empty_trophies, validate_trophies
@@ -157,7 +158,7 @@ class SaveGameMixin:
             "reason": reason, "session_id": self.session_id, "play_seconds": self.play_seconds,
             "current_system": self.current_system, "systems": [object_data(s) for s in self.systems],
             "system_states": self.system_states, "missions": [object_data(m) for m in self.missions],
-            "player": object_data(self.player, exclude=("stats", "skills")),
+            "player": object_data(self.player, exclude=("stats", "skills", "effects")),
             "rng_state": encode(random.getstate()), "waypoint": self.waypoint,
             "tracked_mission": self.tracked_mission, "docked": self.docked,
             "target_ref": self.target_record(),
@@ -184,6 +185,7 @@ class SaveGameMixin:
             "paint": self.paint,
             "log": self.log,
             "fought": self.fought,
+            "ability_wait": self.ability_wait,
             "faction_stories": self.faction_stories,
             "pilot": self.pilot,
             "trophies": self.trophies,
@@ -269,7 +271,7 @@ class SaveGameMixin:
         current = data.get("current_system", 0)
         if type(current) is not int or not 0 <= current < len(systems):
             raise ValueError("Invalid current system.")
-        player = restore_object(Player(), data.get("player"), required=complete, exclude=("stats", "recovery_timer", "skills") + (() if version >= 6 else ("extra_utilities", "rigs")) + (() if version >= 31 else ("weapon_upgrades",)))
+        player = restore_object(Player(), data.get("player"), required=complete, exclude=("stats", "recovery_timer", "skills", "effects") + (() if version >= 6 else ("extra_utilities", "rigs")) + (() if version >= 31 else ("weapon_upgrades",)))
         recovery = data['player'].get('recovery_timer', 0.0)
         if type(recovery) not in (int, float) or not math.isfinite(recovery) or not 0 <= recovery <= RECOVERY_SECONDS:
             raise ValueError('Invalid recovery shield timer.')
@@ -399,6 +401,7 @@ class SaveGameMixin:
             raw_trophies = {"stoker": 0, **raw_trophies}
         trophies = validate_trophies(raw_trophies, player)
         fought = validate_fought(data.get("fought", older_fought(combat_stats, trophies, decoded) if version < 43 else None))
+        ability_wait = validate_waits(data.get("ability_wait", empty_waits() if version < 44 else None))
         paint = validate_paint(data.get("paint", empty_paint() if version < 41 else None))
         ashfall = validate_ashfall(data.get("ashfall", empty_ashfall() if version < 40 else None), decoded, systems, player)
         territory = validate_territory(data.get("territory", initial_territory(systems) if version < 24 else None), systems)
@@ -426,7 +429,7 @@ class SaveGameMixin:
         return dict(systems=systems, current_system=current, player=player, missions=missions,
                     system_states=states, entities=decoded[systems[current].system_id],
                     rng_state=rng_state, waypoint=waypoint, play_seconds=play_seconds,
-                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, operation=operation, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, outpost=outpost, traffic=traffic, traffic_ships=traffic_ships, smuggling=smuggling, boarding=boarding, hulks=hulks, ashfall=ashfall, paint=paint, log=log, fought=fought, faction_stories=stories, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, combat_stats=combat_stats, challenge=challenge, first_flight=first_flight)
+                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, operation=operation, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, outpost=outpost, traffic=traffic, traffic_ships=traffic_ships, smuggling=smuggling, boarding=boarding, hulks=hulks, ashfall=ashfall, paint=paint, log=log, fought=fought, ability_wait=ability_wait, faction_stories=stories, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, combat_stats=combat_stats, challenge=challenge, first_flight=first_flight)
 
     def load_game(self, path=None):
         if path is None:
@@ -544,6 +547,7 @@ class SaveGameMixin:
         self.paint = empty_paint()
         self.fought = []
         self.setup_simulator()
+        self.setup_abilities()
         self.faction_stories = empty_stories()
         self.pilot = empty_pilot()
         self.player.skills = self.pilot['skills']

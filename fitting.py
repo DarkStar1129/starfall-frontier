@@ -76,6 +76,8 @@ def calculate_stats(player,ships,modules):
     engine=modules['engine'][player.modules['engine']]
     speed=engine.get('speed_mult',1)*(1.05 if 'efficient_thrusters' in player.unlocked_research else 1)
     speed*=max(.25,1-add('speed_penalty'))
+    effects=getattr(player,'effects',{})      # What a running ship ability multiplies (abilities.py).
+    speed*=effects.get('speed',1)
     cargo=(100 if 'expanded_cargo' in player.unlocked_research else 0)+(180 if 'advanced_cargo' in player.unlocked_research else 0)
     scanner=max((item.get('scan_mult',1) for item in items),default=1)
     stats = {
@@ -86,8 +88,8 @@ def calculate_stats(player,ships,modules):
         'scan_range':float(640*scanner*role.get('scan_mult',1)),
         'shield_regen':float(max(0,12+add('shield_regen'))),
         'energy_regen':float(max(0,26+add('energy_regen'))),
-        'damage_mult':factor('damage_mult'),
-        'weapon_energy_mult':1+add('energy_cost_bonus'),
+        'damage_mult':factor('damage_mult')*effects.get('damage',1),
+        'weapon_energy_mult':(1+add('energy_cost_bonus'))*effects.get('cost',1),
     }
     for key in ('energy_damage_mult','kinetic_damage_mult','missile_damage_mult','missile_speed_mult',
                 'mining_rate_mult','salvage_rate_mult','mining_energy_mult','salvage_energy_mult','scan_cooldown_mult'):

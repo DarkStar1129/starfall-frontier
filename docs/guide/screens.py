@@ -8,6 +8,7 @@ import random
 import pygame
 
 import main
+from ability_data import ABILITIES, HULL_ABILITIES
 from fleet_data import HULL_ROLES
 from industry import SELL_PRICES
 from market import demand_label
@@ -149,6 +150,18 @@ def capture(folder, save_dir):
     ship = b.add_traffic_ship('patrol'); ship.pos = b.player.pos + main.Vec2(300, -110); ship.angle = 160
     settle(b, 100)
     save(b, folder, 'smuggling', shots)
+
+    # Ship abilities: the Umbra's jammer.
+    b = new_game(save_dir)
+    b.player.owned_ships.add('umbra'); b.player.ship_id = 'umbra'; b.player.recalculate_stats(reset=True)
+    b.player.pos = main.Vec2(1900, 1700); b.player.vel = main.Vec2(); b.player.angle = 0; b.traffic_ships = []; b.enemies = []
+    for i, kind in enumerate(('raider_gunship', 'raider_scout', 'raider_gunship')):
+        b.enemies.append(main.Enemy(kind, b.player.pos + main.Vec2(330 - 30 * i, 150 * i - 120), 3))
+    b.use_ability(1)
+    for _ in range(50):
+        b.update(1 / 30); b.player.angle = 0
+    b.notifications = []
+    save(b, folder, 'abilities', shots)
 
     # The combat simulator.
     b = new_game(save_dir)
@@ -350,7 +363,7 @@ def collect_data(g, intel_example):
     hulls = {}
     for key, ship in cat['ships'].items():
         fit = main.HULL_FITTING[key]
-        hulls[key] = dict(name=ship['name'], price=ship['price'], hull=ship['hull'], shield=ship['shield'],
+        hulls[key] = dict(abilities=[ABILITIES[a] for a in HULL_ABILITIES[key]], name=ship['name'], price=ship['price'], hull=ship['hull'], shield=ship['shield'],
                           energy=ship['energy'], speed=ship['speed'], cargo=ship['cargo'], sprite=ship['sprite'],
                           role=HULL_ROLES[key]['role'], role_text=HULL_ROLES[key]['text'],
                           power=fit['power'], cpu=fit['cpu'], utilities=fit['utilities'], rigs=fit['rigs'])

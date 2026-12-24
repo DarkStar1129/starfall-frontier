@@ -408,12 +408,13 @@ class WingmenMixin:
         """Hostiles go after whichever is closest: you, an escorted freighter, a wingman, a raided outpost, a guarded site
         or civilian traffic."""
         target = self.escort_target(enemy)
-        best = enemy.pos.distance_to(target.pos)
+        best = math.inf if target is self.player and self.hidden() else enemy.pos.distance_to(target.pos)
         for _, ship in self.active_wingmen():
             gap = enemy.pos.distance_to(ship.pos)
             if gap < best and gap < 900:
                 target, best = ship, gap
-        return self.traffic_target(enemy, self.story_target(enemy, self.raid_target(enemy, target)))
+        target = self.traffic_target(enemy, self.story_target(enemy, self.raid_target(enemy, target)))
+        return self.ability_target(enemy, target)
 
     def wingman_pick_target(self, ship):
         if self.wing_order == 'form_up':
@@ -518,7 +519,7 @@ class WingmenMixin:
         if aim is None:
             return
         life = stats['range'] / 780
-        self.wing_shots.append([Projectile(ship.pos + aim * 30, aim * 780, stats['damage'], 'wingman', SHOT_COLOR,
+        self.wing_shots.append([Projectile(ship.pos + aim * 30, aim * 780, stats['damage'] * self.wing_power(), 'wingman', SHOT_COLOR,
                                            life, 3, 'pulse_laser'), ship.pilot])
         ship.cooldown = stats['cooldown'] * random.uniform(0.9, 1.15)
         self.play_sound('laser', ship.pos)
@@ -532,7 +533,10 @@ class WingmenMixin:
                     passed = enemy.damage_taken(shot.vel)
                     before = vitality(enemy)
                     enemy.take_damage(shot.damage, shot.vel)
-                    self.log_wing_hit(enemy, before, pilot.get('name'))
+                    if pilot.get('drone'):
+                        self.log_ability_hit(enemy, before)
+                    else:
+                        self.log_wing_hit(enemy, before, pilot.get('name'))
                     self.note_engaged(enemy)
                     self.fx.impact(shot.pos, shot.color, 0.8)
                     self.floaters.append(FloatingText(str(int(shot.damage * passed)), Vec2(enemy.pos), WHITE, 0.6))

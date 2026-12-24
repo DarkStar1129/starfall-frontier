@@ -200,7 +200,7 @@ class Builder:
     def hull_gallery(self):
         rows = []
         for key, hull in self.data['hulls'].items():
-            img = Image(str(self.thumbnail(ROOT / 'assets' / 'ships' / hull['sprite'])), width=0.62 * inch, height=0.62 * inch)
+            img = Image(str(self.thumbnail(ROOT / 'assets' / 'ships' / hull['sprite'])), width=0.5 * inch, height=0.5 * inch)
             rows.append([img, self.para(f"<b>{hull['name']}</b>", 'cell'), self.para(hull['role'], 'cell')])
         header = [[self.para(h, 'head') for h in ('Hull silhouette', 'Ship', 'Role')]]
         t = Table(header + rows, colWidths=[BODY_W * .22, BODY_W * .45, BODY_W * .33], repeatRows=1)

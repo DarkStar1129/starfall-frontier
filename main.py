@@ -59,6 +59,7 @@ except ImportError:
     print("On Linux run: bash setup_linux.sh, then bash run_linux.sh")
     sys.exit(1)
 
+from abilities import AbilitiesMixin
 from audio_system import AudioEngine, AudioMixin
 from boss_gear import BossGearMixin, empty_trophies
 from campaign_mode import CampaignModeMixin, default_campaign
@@ -149,7 +150,7 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 
 class Game(
         FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin,
-        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, HazardsMixin, GravityMixin, AshfallMixin, PaintMixin, CaptainsLogMixin, SimulatorMixin, HostileRolesMixin, OutpostMixin, ChallengesMixin, CombatLogMixin, WingTacticsMixin, FactionStoriesMixin, SmugglingMixin, BoardingMixin, TrafficMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
+        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, HazardsMixin, GravityMixin, AshfallMixin, PaintMixin, CaptainsLogMixin, SimulatorMixin, AbilitiesMixin, HostileRolesMixin, OutpostMixin, ChallengesMixin, CombatLogMixin, WingTacticsMixin, FactionStoriesMixin, SmugglingMixin, BoardingMixin, TrafficMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
         BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin,
         ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin,
         CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin,
@@ -219,6 +220,7 @@ class Game(
         self.log = []
         self.fought = []
         self.setup_simulator()
+        self.setup_abilities()
         self.clear_traffic()
         self.faction_stories = empty_stories()
         self.pilot = empty_pilot()
@@ -382,6 +384,7 @@ class Game(
                 self.stop_extraction()
                 self.cancel_maneuver()
                 self.docked = True
+                self.ready_abilities()
                 self.end_fight()
                 self.player.vel = Vec2()
                 self.refresh_contract_board()
@@ -405,6 +408,8 @@ class Game(
             self.open_travel()
         elif key == pygame.K_4:
             self.cycle_wing_order()
+        elif key in (pygame.K_5, pygame.K_6):
+            self.use_ability(key - pygame.K_5)
 
     # ------------------------------------------------------------------
     # Drawing
@@ -467,11 +472,11 @@ class Game(
         self.draw_hulks()
         self.draw_inspection()
         self.draw_traffic()
+        self.draw_abilities()
         self.draw_wingmen()
         self.draw_extraction_effects()
         if self.player.hull > 0:
-            self.player.draw(self.screen, self.camera, self.assets,
-                             0.85 if self.settings["reduce_flashes"] else 0.75 + 0.25 * math.sin(self.fx.time * 37))
+            self.draw_ship(0.85 if self.settings["reduce_flashes"] else 0.75 + 0.25 * math.sin(self.fx.time * 37))
         self.fx.draw(self.screen, self.camera, 1)
         if self.scan_ring > 0:
             draw.circle(self.screen, CYAN, (int(self.player.pos.x - self.camera.x), int(self.player.pos.y - self.camera.y)), int(self.scan_reach() - self.scan_ring), 2)

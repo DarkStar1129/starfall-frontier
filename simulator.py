@@ -239,6 +239,7 @@ class SimulatorMixin:
         self.reset_maneuvers()
         self.reset_industry()
         self.reset_hazards()
+        self.ready_abilities()
         self.reset_fight()
         self.elite_calm = {}
         for i in range(setup['count']):
@@ -301,6 +302,7 @@ class SimulatorMixin:
         self.update_rocks(dt)
         self.update_gravity(dt)
         self.update_projectiles(dt)
+        self.update_abilities(dt)
         self.wage_clock = 0.0
         self.update_wingmen(dt)
         self.resolve_simulated()
@@ -311,6 +313,7 @@ class SimulatorMixin:
             self.player.hull = self.player.shield = 0
             self.player.vel = Vec2()
             self.target = None
+            self.clear_abilities()
             self.fx.explosion(self.player.pos, 48, (255, 170, 90))
             self.play_sound('explosion')
             sim['outcome'] = 'lost'

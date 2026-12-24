@@ -1,4 +1,21 @@
-# Starfall Frontier v3.65 — validation
+# Starfall Frontier v3.66 — validation
+
+## v3.66 ship abilities (2026-12-24 UTC)
+
+- Compile, lint, 807 tests in 70 modules and the smoke test (43 menu views)
+  passed. The modules ran in parallel rather than through `check.sh`.
+- 25 new tests (`tests/test_abilities.py`). They cover what each ability does, its cost and
+  waiting time, docking, jumping and losing the ship, saves, the simulator and the shared
+  random stream. In one test fight the jammer cut the damage taken by more than half.
+- A bot fought six simulated fights with every specialist build, with and without its
+  abilities. Most abilities changed the damage dealt or taken in the intended direction.
+  Patch, Blink, Blast charge and Tractor beam made little difference in the bot's hands; it does not
+  dodge or choose its moment.
+- A save made by v3.65 loaded in v3.66 and flew on. All 12 systems of the old frontier
+  have the same sites and hostiles, and contract and bounty income is the same (two
+  15-minute runs each).
+- New and changed screens inspected at 100% and 130% text.
+- Not tested: hands-on play, and the new controller layout on a real controller.
 
 ## v3.65 combat simulator (2026-12-24 UTC)
 

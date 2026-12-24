@@ -337,7 +337,7 @@ class GamepadMixin:
             name = 'Travel / sector map' if action == 'Sector map' else action
             button = self.pad_button_name(action) or '-'
             label = f'{name}:  PRESS A BUTTON...' if self.pad_capture == action else f'{name}:  {button}'
-            self.button((76 + column * 566, 140 + row * 38, 554, 34), label, lambda a=action: self.start_pad_capture(a),
+            self.button((76 + column * 566, 138 + row * 35, 554, 32), label, lambda a=action: self.start_pad_capture(a),
                         accent=self.pad_capture == action)
         self.button((76, 604, 170, 44), 'Back', self.back)
         self.button((267, 604, 300, 44), 'Reset buttons', self.reset_pad_buttons)

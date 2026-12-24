@@ -2,8 +2,8 @@
 
 Kept free of game imports so preferences.py can validate saved assignments.
 Start always opens Pause and the sticks and triggers keep their roles (move,
-aim, fire, boost); the other thirteen buttons can each carry one flight action (Wingman orders has
-no button until you give it one).
+aim, fire, boost); the other thirteen buttons can each carry one flight action (Help, Wingman orders
+and Second ability have no button until you give them one).
 """
 import pygame
 
@@ -31,7 +31,7 @@ DEFAULT_PAD_BUTTONS = {
     'a': 'Interact', 'b': 'Mine / salvage', 'x': 'Scan', 'y': 'Cycle weapon',
     'lb': 'Nearest hostile', 'rb': 'Cycle hostile',
     'dpad_up': 'System map', 'dpad_right': 'Sector map', 'dpad_down': 'Navigation', 'dpad_left': 'Flight commands',
-    'back': 'Help', 'ls': 'Stop ship', 'rs': 'Return beacon',
+    'back': 'Return beacon', 'ls': 'Stop ship', 'rs': 'Ship ability',
 }
 # Actions a button can carry: everything bound to a key except what sticks, triggers and Start do.
 FIXED_ACTIONS = ('Move up', 'Move down', 'Move left', 'Move right', 'Fire', 'Boost', 'Pause')
@@ -40,6 +40,7 @@ PAD_ACTIONS = (
     'System map', 'Sector map', 'Navigation', 'Flight commands', 'Help', 'Stop ship', 'Return beacon',
     'Approach', 'Orbit', 'Keep at range', 'Clear waypoint', 'Waypoint to target', 'Discovery journal',
     'Expedition', 'Aim assist', 'Wingman orders',
+    'Ship ability', 'Second ability',
 )
 
 

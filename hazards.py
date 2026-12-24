@@ -1,7 +1,7 @@
 """System hazards: what a system's hazard label does while you fly there.
 
 * Asteroid Belt   drifting rocks stop every shot, so they are cover; hitting one fast hurts.
-* Nebula          scans and sensors reach less far, but hostiles notice you later (`notice_factor`).
+* Nebula          scans and sensors reach less far, but hostiles notice you later (`notice_factor`, which also covers stealthy hulls).
 * Radiation       waves after a warning: shields drain, then hull. Stations shelter ships near them.
 * Ancient Signal  pulses after a warning: your energy is drained and every gun nearby falls silent.
 
@@ -119,6 +119,7 @@ class HazardsMixin:
         self.reset_gravity()
         self.alerted = WeakSet()
         self.reset_roles()
+        self.clear_abilities()
 
     def hazard(self):
         return self.systems[self.current_system].hazard
@@ -145,7 +146,12 @@ class HazardsMixin:
     # ------------------------------------------------------------------
     def notice_factor(self, enemy, target):
         """The share of its usual range at which a hostile engages its target."""
-        if self.hazard() != 'Nebula' or enemy.boss or civilian(enemy.kind) or enemy.name.startswith(HUNT_TAG):
+        yours = target is self.player and not civilian(enemy.kind) and enemy.behavior != 'runner'
+        if yours and self.hidden():
+            self.alerted.discard(enemy)
+            return 0.0
+        sight = (NEBULA_NOTICE if self.hazard() == 'Nebula' else 1.0) * (self.signature() if yours else 1.0)
+        if sight >= 1 or enemy.boss or civilian(enemy.kind) or enemy.name.startswith(HUNT_TAG):
             return 1.0
         distance = enemy.pos.distance_to(target.pos)
         if enemy in self.alerted:
@@ -153,13 +159,13 @@ class HazardsMixin:
                 return 1.0
             self.alerted.discard(enemy)     # You got away.
         hurt = enemy.hull < enemy.hull_max or enemy.shield < enemy.shield_max
-        if distance <= NOTICE_RANGE * NEBULA_NOTICE or (hurt and distance <= NOTICE_RANGE) or self.expected_here():
+        if distance <= NOTICE_RANGE * sight or (hurt and distance <= NOTICE_RANGE) or self.expected_here():
             self.alerted.add(enemy)
             return 1.0
-        return NEBULA_NOTICE
+        return sight
 
     def expected_here(self):
-        """Battle waves, raiders, story hostiles and escort ambushes come for you, so a nebula does not hide you from them."""
+        """Battle waves, raiders, story hostiles and escort ambushes come for you, so neither a nebula nor a stealthy hull hides you from them."""
         record = self.offensive()
         if record and record['wave_active'] and record['station'] == self.systems[self.current_system].system_id:
             return True
@@ -170,7 +176,7 @@ class HazardsMixin:
 
     def unnoticed(self):
         """Whether a hostile that would normally attack has not seen you."""
-        return self.hazard() == 'Nebula' and any(
+        return (self.hazard() == 'Nebula' or self.signature() < 1) and any(
             e.alive and not e.boss and e not in self.alerted and e.pos.distance_to(self.player.pos) <= NOTICE_RANGE for e in self.enemies)
 
     # ------------------------------------------------------------------
@@ -328,6 +334,8 @@ class HazardsMixin:
             return pulled
         if hazard == 'Nebula' and self.unnoticed():
             return 'Nebula: hostiles have not noticed you', GREEN
+        if hazard == 'Clear' and self.unnoticed():
+            return 'Hostiles have not noticed you', GREEN
         if hazard == 'Radiation':
             phase, left = self.wave_phase()
             if phase != 'calm' and self.sheltered():

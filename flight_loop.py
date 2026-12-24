@@ -56,6 +56,7 @@ class FlightLoopMixin:
         self.update_outpost(dt)
         self.update_stories(dt)
         self.update_projectiles(dt)
+        self.update_abilities(dt)
         self.update_wingmen(dt)
         self.update_traffic(dt)
         self.update_boarding(dt)
@@ -123,6 +124,7 @@ class FlightLoopMixin:
         if firing and self.player.can_fire():
             shot = self.player.fire()
             if shot:
+                self.leave_cloak(shot)
                 self.projectiles.append(shot)
                 self.log_shot(shot)
                 self.fx.muzzle(shot.pos, self.player.angle, shot.color)
@@ -133,7 +135,7 @@ class FlightLoopMixin:
 
     def emit_engine_trail(self, dt: float) -> None:
         speed = self.player.vel.length()
-        if speed < 40:
+        if speed < 40 or self.hidden():
             return
         livery, sid = self.assets.livery, self.player.ship_id
         self._trail_debt = getattr(self, "_trail_debt", 0.0) + dt * (70 if self.fx.level >= 2 else 35) * min(1.0, speed / 300)
@@ -158,13 +160,14 @@ class FlightLoopMixin:
             old_charge = enemy.charge_time
             target = self.enemy_target(enemy)
             before = vitality(target) if target is self.player or target in self.wing_ships.values() else None
-            shot, summons, mines = enemy.update(dt, target, self.hostile_damage_scale(), self.hostile_lead(),
+            shot, summons, mines = enemy.update(dt, target, self.hostile_damage_scale(), 0.0 if self.jammed(enemy) else self.hostile_lead(),
                                                 self.notice_factor(enemy, target))
             if before is not None:             # Ramming hurts during the hostile's own update.
                 self.log_contact(enemy, target, before - vitality(target))
             if enemy.boss and enemy.charge_time > old_charge:
                 self.play_sound("boss_charge", enemy.pos)
             if shot:
+                self.jam(enemy, shot)
                 self.projectiles.append(shot)
                 self.play_sound(WEAPON_SOUNDS.get(shot.weapon_id, "laser"), shot.pos)
             room = max(0, MAX_HOSTILES - len(self.enemies) - len(new_enemies))

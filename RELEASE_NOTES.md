@@ -1,3 +1,17 @@
+# v3.66 — ship abilities
+
+Save format 44. Older saves load; v3.65 cannot open saves made here.
+
+- Every ship has a special move on key 5, from the Rustwing's Patch up to the Shrike's
+  Missile salvo.
+- Three new ships: the Umbra Stealth Cutter (small signature, a cloak on 5 and a jammer on
+  6), the Hive Drone Carrier and the Paragon Command Ship, each with a specialist build.
+- The shipyard has an Ability tab. The simulator lets you try every ability for free.
+- Controller: clicking the right stick is now Ship ability, Back / View is Return beacon and
+  Help has no button. Layouts you have changed yourself stay as they are.
+- Player's guide: now `docs/Starfall_Frontier_v3.66_Players_Guide.pdf`, with a new Ship
+  abilities chapter.
+
 # v3.65 — combat simulator
 
 Save format 43. Older saves load; v3.64 cannot open saves made here.
