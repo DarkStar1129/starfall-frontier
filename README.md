@@ -1,10 +1,38 @@
-# Starfall Frontier v3.67 — Warlord rematches
+# Starfall Frontier v3.68 — Your own freighters
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.67 player’s guide](docs/Starfall_Frontier_v3.67_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.68 player’s guide](docs/Starfall_Frontier_v3.68_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Your own freighters
+
+Hulls you own but are not flying can earn credits. Open **Freighters [F]** at a station to
+hire a captain, choose a ship and a route, and set sail.
+
+- **Captains are earned.** Each faction lends you one captain once it respects you
+  (standing 50). Hire at one of its stations for 1,000 credits. If your standing falls below
+  50, the captain finishes the trip and stays in dock until you win it back.
+
+| Faction | Captain | Strength |
+|---|---|---|
+| Frontier Union | Convoy captain | Half the risk of raids |
+| Helix Research | Broker | Earns 15% more |
+| Belt Cooperative | Hauler | Fits 25% more cargo |
+
+- A route starts at a station the captain's faction holds and goes to any other station you
+  know. Pay depends on the hull's hold and speed, the distance and the real price differences
+  between the two stations. The screen shows it before you set sail.
+- The captain keeps 40% of the profit, or 25% once you are allied (standing 80).
+- Voyages advance while you fly, for up to five minutes in each system. Docked or idle time
+  does not count.
+- Raiders attack some trips, more often where there is unrest. You have three jumps to reach
+  the system, marked **SOS** on the travel chart. Your ship is crippled there and cannot run.
+  Drive the raiders off and the trip goes on, with +3 standing. If you stay away, the captain fights alone; tough hulls do better.
+- A lost fight costs the cargo and a repair bill. You never lose the hull.
+- You cannot fly a hull while a captain has it. Recall it at any station.
+- Freighters stay behind when you start New Game+.
 
 ## Warlord rematches
 
@@ -944,7 +972,7 @@ described under [Combat log](#combat-log); the other two are:
   scanner pulses, jumps, distance flown, systems discovered, journal records,
   boss trophies and hulls owned. These are saved with the campaign; saves from
   before v3.35 start counting from zero.
-- **Achievements**: 30 goals kept across every campaign in your profile
+- **Achievements**: 31 goals kept across every campaign in your profile
   (`achievements.json` beside `settings.json`), shown with a star and unlock
   date, or a progress bar while the current campaign works toward them. A
   notice announces each unlock. Loading an older campaign that already meets a
@@ -954,6 +982,7 @@ described under [Combat log](#combat-log); the other two are:
 |---|---|
 | First blood / Ace | Destroy 1 / 100 hostile ships |
 | Boss hunter / Trophy case | Defeat a boss / earn the trophies of four different warlords |
+| Shipping line | Have three freighters under way at once |
 | Round two / Nemesis | Win a rematch against a warlord / win a rank 5 rematch |
 | Contractor / Special operations / Hard bargain | Claim 10 contracts / 5 escorts, rushes or strikes / 10 contracts on Hard |
 | Wanderer / Cartographer / Archivist | 25 jumps / every system discovered / 20 journal records |
@@ -1510,7 +1539,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.67 writes save format 45 and imports formats 2–44** (v3.66 wrote 44; v3.65 wrote 43; v3.64 wrote 42; v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.68 writes save format 46 and imports formats 2–45** (v3.67 wrote 45; v3.66 wrote 44; v3.65 wrote 43; v3.64 wrote 42; v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -2530,6 +2559,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `simulator.py` | The combat simulator: choices, the arena, putting the campaign back, results |
 | `abilities.py` | Ship abilities: keys, waiting times, the cloak, jammer, decoy and drones, and their drawing |
 | `ability_data.py` | What each hull's ability is called, does and costs |
+| `freighters.py` | Your own freighters: captains, routes, pay, raids, the Freighters screen and save validation |
 | `warlords.py` | Warlord rematches: challenges, the two phases, rewards, the Warlords screen and save validation |
 | `warlord_moves.py` | The moves warlords use in rematches: warnings, damage and drawing |
 | `warlord_data.py` | What each warlord does and says, rematch pay and the Mk III trophies |

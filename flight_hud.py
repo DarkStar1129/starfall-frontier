@@ -174,6 +174,8 @@ class FlightHudMixin:
                 self.text(self.traffic_line(),274,78,650,ORANGE,self.small)
             elif self.ship_in_reach():
                 self.text(f'[{interact}] Hail the {self.ship_in_reach().name}',274,78,650,GREEN,self.small)
+            elif self.freighter_line():
+                self.text(self.freighter_line(),274,78,650,YELLOW,self.small)
             elif self.outpost_line():
                 self.text(self.outpost_line(),274,78,650,YELLOW,self.small)
             elif self.offensive_line():

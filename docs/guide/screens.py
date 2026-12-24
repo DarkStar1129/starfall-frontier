@@ -151,6 +151,15 @@ def capture(folder, save_dir):
     settle(b, 100)
     save(b, folder, 'smuggling', shots)
 
+    # Freighters: a Union captain about to sail.
+    f = new_game(save_dir)
+    f.player.credits = 6400; f.player.owned_ships |= {'mule', 'prospector'}; f.reputation['standings']['union'] = 62
+    for system in f.systems[:8]:
+        system.discovered = True
+    f.docked = True; f.player.pos = main.Vec2(f.station_pos); f.state = 'station'
+    f.hire_captain('union'); f.open_freighters(); f.notifications = []
+    save(f, folder, 'freighters', shots)
+
     # A warlord's rematch: Grim Voss about to ram.
     r = new_game(save_dir)
     r.player.owned_ships.add('bulwark'); r.player.ship_id = 'bulwark'; r.player.recalculate_stats(reset=True)

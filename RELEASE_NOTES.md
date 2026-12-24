@@ -1,3 +1,16 @@
+# v3.68 — your own freighters
+
+Save format 46. Older saves load; v3.67 cannot open saves made here.
+
+- Hire captains to run trade routes in hulls you own but are not flying: station >
+  Freighters [F]. Each faction lends one captain once it respects you (standing 50), and takes a smaller
+  share once you are allied (80).
+- Pay follows the hull's hold and speed, the distance and real station prices.
+- Raiders attack some trips. Answer the distress call within three jumps, or leave the fight
+  to the captain. A lost fight costs the cargo and a repair bill, never the hull.
+- New achievement: Shipping line.
+- Player's guide: now `docs/Starfall_Frontier_v3.68_Players_Guide.pdf`, with a new chapter.
+
 # v3.67 — warlord rematches
 
 Save format 45. Older saves load; v3.66 cannot open saves made here.

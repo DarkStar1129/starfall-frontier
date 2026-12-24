@@ -1,4 +1,22 @@
-# Starfall Frontier v3.67 — validation
+# Starfall Frontier v3.68 — validation
+
+## v3.68 your own freighters (2026-12-24 UTC)
+
+- Compile, lint, 844 tests in 72 modules and the smoke test (45 menu views) passed. The
+  modules ran in parallel rather than through `check.sh`.
+- 17 new tests (`tests/test_freighters.py`): earning and losing a captain, pay and terms,
+  one place per hull, distress calls, saving, losing and ignoring a freighter, saves during
+  a raid, damaged saves and older saves.
+- Income measured for every route and five hulls at standing 50: a Mule earns 34 to 138
+  credits per minute of flight, a combat hull such as the Bastion 15 to 63.
+- Raids left alone while the player watched from afar, four per case: in the calm first
+  system local patrols always saved the freighter; in a difficulty 4 system a Mule was lost
+  in three of four, after 81 to 113 seconds, and a Bastion in two of four.
+- A save made by v3.67 loaded in v3.68 and flew on. All 12 systems of the old frontier
+  have the same sites and hostiles, and contract and bounty income without freighters is
+  the same (two 15-minute runs each).
+- New and changed screens inspected at 100% and 130% text.
+- Not tested: hands-on play.
 
 ## v3.67 warlord rematches (2026-12-24 UTC)
 

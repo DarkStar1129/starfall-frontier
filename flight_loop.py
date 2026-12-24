@@ -60,6 +60,7 @@ class FlightLoopMixin:
         self.update_abilities(dt)
         self.update_wingmen(dt)
         self.update_traffic(dt)
+        self.update_freighters(dt)
         self.update_boarding(dt)
         self.resolve_destroyed_hostiles()
         if self.player.hull <= 0:

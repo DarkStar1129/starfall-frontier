@@ -64,6 +64,7 @@ AMBUSH_REACH = (450, 2700)      # How far from you the ship under attack is.
 AMBUSH_LEFT = 2200              # It still has at least this far to go.
 HUNT_OFFSET = (560, 700)
 HUNTED_SPEED = .5
+CRIPPLED_SPEED = .15            # Your own freighter, its engines hit: it cannot outrun its hunters.
 HUNTER_LEAVES = 1300            # Hunters with nothing left to hunt go when they are this far from you.
 RESCUE_STANDING = 3
 ARMOUR = .9                     # Share of hostile damage that traffic takes.
@@ -364,7 +365,7 @@ class TrafficMixin:
     def fly_ship(self, ship, dt):
         ship.cooldown = max(0.0, ship.cooldown - dt)
         ship.shield = min(ship.shield_max, ship.shield + 3 * dt)
-        speed = ROLES[ship.role]['speed'] * (HUNTED_SPEED if ship is self.prey() else 1)
+        speed = ROLES[ship.role]['speed'] * (CRIPPLED_SPEED if self.own_freighter(ship) else HUNTED_SPEED if ship is self.prey() else 1)
         target = self.patrol_target(ship) if ship.role == 'patrol' else None
         if target is not None:
             gap = target.pos - ship.pos
@@ -471,12 +472,16 @@ class TrafficMixin:
 
     def lose_traffic(self):
         for ship in [s for s in self.traffic_ships if s.hull <= 0]:
+            mine = self.own_freighter(ship)
             self.traffic_ships.remove(ship)
             self.fx.explosion(ship.pos, 40, engine_color(ship.kind))
             self.play_sound('explosion', ship.pos)
             self.spill_cargo(ship.pos, ship.good, ship.amount // 2)
             if self.traffic['ambush'] and self.traffic['ambush']['prey'] == ship.number:
                 self.traffic['ambush'] = None
+                if mine:
+                    self.freighter_lost(mine)
+                    continue
                 self.notify(f'The {ship.name} was destroyed.' + (' Some of its cargo is adrift.' if ship.amount > 1 else ''), 5, RED)
                 self.post_news('unrest', f'Hostiles destroyed the {FACTIONS[ship.faction]["short"]} {ship.role} {ship.name} in {self.systems[self.current_system].name}.')
 
@@ -529,7 +534,6 @@ class TrafficMixin:
 
     def start_ambush(self):
         """Hostiles set on a trader or miner within your reach. True when they did."""
-        from game_data import ENEMY_STATS
         low, high = AMBUSH_REACH
         if self.busy_skies() or self.hunters():
             return False
@@ -537,8 +541,13 @@ class TrafficMixin:
                    and self.distance_left(s) >= AMBUSH_LEFT and s.pos.distance_to(WORLD_SIZE / 2) > 700]
         if not choices:
             return False
-        rng, system = self.traffic_rng, self.systems[self.current_system]
         prey = min(choices, key=lambda s: s.pos.distance_to(self.player.pos))
+        self.send_hunters(prey, f'Distress call: the {prey.name} is under attack')
+        return True
+
+    def send_hunters(self, prey, call):
+        from game_data import ENEMY_STATS
+        rng, system = self.traffic_rng, self.systems[self.current_system]
         self.traffic['ambush'] = {'prey': prey.number, 'helped': False}
         heading = rng.uniform(0, 360)
         for i in range(2 + (system.difficulty >= 4)):
@@ -550,8 +559,7 @@ class TrafficMixin:
             self.spawn_enemy(kind, spot, max(1, system.difficulty - 1), elite=False)
             self.enemies[-1].name = HUNT_TAG + ENEMY_STATS[kind]['name']
         self.play_sound('alarm')
-        self.notify(f'Distress call: the {prey.name} is under attack {self.bearing_to(prey.pos)}. Follow the orange marker to help.', 7, ALARM_COLOR)
-        return True
+        self.notify(f'{call} {self.bearing_to(prey.pos)}. Follow the orange marker to help.', 7, ALARM_COLOR)
 
     def bearing_to(self, pos):
         offset = Vec2(pos) - self.player.pos
@@ -561,6 +569,10 @@ class TrafficMixin:
     def end_ambush(self, how, prey=None):
         helped = self.traffic['ambush']['helped']
         self.traffic['ambush'] = None
+        mine = next((f for f, e in self.freighters['fleet'].items() if e['raid'] and e['raid']['active']), '')
+        if mine and (prey is None or self.own_freighter(prey)):
+            self.freighter_saved(mine, helped)
+            return
         if prey is None:
             self.notify('The ship under attack reached safety.', 4, CYAN)
             return
@@ -600,6 +612,8 @@ class TrafficMixin:
             return f'You are wanted by {name}. The crew will not talk to you.'
         if tier(self.reputation['standings'][ship.faction])[1] == 'Disfavored':
             return f'{name} distrusts you. The crew will not talk to you.'
+        if self.own_freighter(ship):
+            return 'This is your own freighter.'
         if ship is self.prey():
             return 'They are under attack and have no time to talk.'
         return ''
@@ -656,7 +670,7 @@ class TrafficMixin:
                  lambda: self.rob_ship(ship))
 
     def rob_ship(self, ship):
-        if ship not in self.traffic_ships or ship.role == 'patrol' or ship.amount <= 0:
+        if ship not in self.traffic_ships or ship.role == 'patrol' or ship.amount <= 0 or self.own_freighter(ship):
             return False
         self.open_menu('flight')
         self.traffic['alarm'] = True
@@ -816,7 +830,8 @@ class TrafficMixin:
                 draw.circle(self.screen, (255, 225, 150), site + Vec2(pulse, -pulse), 5)
             thrust = min(1.0, ship.vel.length() / ROLES[ship.role]['speed'])
             engine_glow(self.screen, screen, ship.angle, 26, 7, engine_color(ship.kind), .25 + .6 * thrust)
-            sprite = rotate_sprite(self.assets.enemies[ship.kind], ship.angle)
+            mine = self.freighter(self.own_freighter(ship))
+            sprite = rotate_sprite(self.assets.livery.sprite(mine['ship']) if mine else self.assets.enemies[ship.kind], ship.angle)
             self.screen.blit(sprite, sprite.get_rect(center=screen))
             if ship.hull < ship.hull_max or ship is prey:
                 ratio = ship.hull / ship.hull_max

@@ -142,6 +142,8 @@ class ReputationMixin:
             self.notify('A faction story is open: dock at its station, then Reputation [8] > Story.', 6, CYAN)
         if old < 50 <= new and faction not in self.reputation['claimed']:
             self.notify('Faction equipment available. Claim it at a matching station.', 5, CYAN)
+        if old < 50 <= new and not self.freighter(faction):
+            self.notify(f'{FACTIONS[faction]["name"]} will lend you a freighter captain: Freighters [F] at its stations.', 6, CYAN)
 
     def open_reputation(self):
         self.reputation_return = self.state
@@ -255,7 +257,7 @@ class ReputationMixin:
         cost = ', '.join(f'{amount} {material.replace("_", " ")}' for material, amount in faction['supplies'].items())
         self.text('Supply delivery: ' + cost + ' for +5. Mission reserves excluded.', 92, 402, 650, DIM, self.small, 2)
         module = REWARD_MODULES[faction['module']]
-        self.text('Respected reward: ' + module['name'], 92, 458, 650, GREEN, self.small)
+        self.text('Respected: a freighter captain, and ' + module['name'], 92, 458, 650, GREEN, self.small)
         self.text(module['desc'], 92, 488, 650, DIM, self.small, 2)
         self.text(self.faction_reward_problem(key) or 'Ready to claim: free, permanent equipment.', 92, 548, 650, CYAN, self.small)
         self.text('Recent standing changes', 784, 198, 410, WHITE)
