@@ -85,6 +85,7 @@ from sector_news import SectorNewsMixin, empty_news
 from elites import EliteMixin
 from gravity import GravityMixin
 from hazards import HazardsMixin
+from freighters import FreightersMixin
 from outpost import OutpostMixin
 from paint import PaintMixin, empty_paint
 from ashfall import AshfallMixin, empty_ashfall
@@ -152,7 +153,7 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 
 class Game(
         FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin,
-        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, HazardsMixin, GravityMixin, AshfallMixin, PaintMixin, CaptainsLogMixin, SimulatorMixin, AbilitiesMixin, WarlordsMixin, WarlordMovesMixin, HostileRolesMixin, OutpostMixin, ChallengesMixin, CombatLogMixin, WingTacticsMixin, FactionStoriesMixin, SmugglingMixin, BoardingMixin, TrafficMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
+        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, HazardsMixin, GravityMixin, AshfallMixin, PaintMixin, CaptainsLogMixin, SimulatorMixin, AbilitiesMixin, WarlordsMixin, WarlordMovesMixin, FreightersMixin, HostileRolesMixin, OutpostMixin, ChallengesMixin, CombatLogMixin, WingTacticsMixin, FactionStoriesMixin, SmugglingMixin, BoardingMixin, TrafficMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
         BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin,
         ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin,
         CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin,
@@ -224,6 +225,7 @@ class Game(
         self.setup_simulator()
         self.setup_abilities()
         self.setup_warlords()
+        self.setup_freighters()
         self.clear_traffic()
         self.faction_stories = empty_stories()
         self.pilot = empty_pilot()
@@ -560,7 +562,7 @@ def main():
                 game.handle_events()
                 game.update(1 / FPS)
                 game.draw()
-            for state in ("main_menu", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "pause", "settings", "controls", "saves", "navigation", "journal", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "flight_help", "reputation", "video", "audio", "new_campaign", "gamepad", "statistics", "accessibility", "weapon_upgrades", "outpost", "faction_story", "challenge_setup", "challenge_runs", "challenge", "hail", "inspection", "black_market", "board", "ashfall", "paint", "captains_log", "simulator", "warlords"):
+            for state in ("main_menu", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "pause", "settings", "controls", "saves", "navigation", "journal", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "flight_help", "reputation", "video", "audio", "new_campaign", "gamepad", "statistics", "accessibility", "weapon_upgrades", "outpost", "faction_story", "challenge_setup", "challenge_runs", "challenge", "hail", "inspection", "black_market", "board", "ashfall", "paint", "captains_log", "simulator", "warlords", "freighters"):
                 game.state = state
                 game.draw()
             game.open_route_planner()
@@ -574,7 +576,7 @@ def main():
             game.state = "flight"
             game.show_map = True
             game.draw()
-            print("PASS: 120 gameplay frames, 44 menu views (including exploration sites and route planner), and the tactical map rendered.")
+            print("PASS: 120 gameplay frames, 45 menu views (including exploration sites and route planner), and the tactical map rendered.")
             temporary.cleanup()
         else:
             game.run()

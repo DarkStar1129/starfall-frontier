@@ -82,6 +82,7 @@ class FleetMixin:
             errors.append('Cargo will not fit. Store supplies in the station hangar first.')
         total = sum(cost for _, cost, _ in invoice)
         if total > self.player.credits: errors.append(f'Need {total-self.player.credits} more credits.')
+        if self.hull_captain(sid): errors.insert(0, f'Captain {self.hull_captain(sid)} is flying this hull. Recall it at Freighters [F].')
         if self.rule_problem('faithful') and candidate.ship_id != 'rustwing': errors.insert(0, self.rule_problem('faithful'))
         if not self.at_fitting_station(): errors.append('Dock at a station to buy or assemble ships.')
         return candidate, errors, invoice
@@ -135,7 +136,7 @@ class FleetMixin:
             self.button(rect, '', lambda i=index: self.select_fleet_entry(i), hull['description'], accent=selected==index)
             self.text(f"{row+1}. {entry['name'] if builds else hull['name']}", 89, rect.y+7, 300, WHITE, self.small, 2)
             self.screen.blit(self.assets.livery.sprite(sid, (64, 64)), (410, rect.y+11))
-            status = 'Current hull' if sid == self.player.ship_id else 'Hull owned' if sid in self.player.owned_ships else f"Hull {hull['price']} cr"
+            status = 'Current hull' if sid == self.player.ship_id else 'Freighter' if self.hull_captain(sid) else 'Hull owned' if sid in self.player.owned_ships else f"Hull {hull['price']} cr"
             self.text(HULL_ROLES[sid]['role']+' / '+status, 89, rect.y+58, 300, CYAN, self.small)
         self.button((76, 578, 115, 30), 'Prev', lambda: self.change_page(-1), enabled=self.catalog_page>0)
         self.text(f'{self.catalog_page+1}/{(len(entries)+3)//4}', 208, 580, 90, DIM, self.small)

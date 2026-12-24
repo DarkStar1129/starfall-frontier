@@ -1293,6 +1293,19 @@ def content(d):
                 ('Leave.', 'When the cloak is ready again, use it to get away.')]),
             ('small', 'A patrol cannot scan a cloaked ship. Mines, hazards and shots already on their way still hurt you.')),
 
+        chapter('Captains for hire', 'Your own freighters',
+            ('p', 'Hulls you own but are not flying can trade for you. Open <b>Freighters [F]</b> at a station, hire a captain, '
+                  'choose a ship and a route, and set sail.'),
+            ('image', 'freighters', 'What a trip brings, how long it takes and how risky it is.', 300),
+            ('table', ['Faction', 'Its captain'], [['Frontier Union', 'Half the risk of raids.'], ['Helix Research', 'Earns 15% more.'],
+                                                   ['Belt Cooperative', 'Fits 25% more cargo in any hull.']], [1.4, 4.3]),
+            ('p', 'You earn captains: each faction lends you one once it respects you (standing 50). Hiring costs 1,000 credits. The captain '
+                  'keeps 40% of the profit, or 25% once you are allied (80). Below 50 the captain stays in dock.'),
+            ('p', 'Raiders attack some trips. Reach the system marked SOS on the travel chart within three jumps and drive them off, or '
+                  'leave the fight to the captain. A lost fight costs the cargo and a repair bill, never the hull.'),
+            ('small', 'Voyages advance while you fly, for up to five minutes in each system. You cannot fly a hull while a captain has '
+                      'it; recall it at any station.')),
+
         chapter('They come back', 'Warlord rematches',
             ('p', 'A warlord you have beaten wants a rematch. Open <b>Warlords [V]</b> at any station and accept the challenge. '
                   'Go to the system it names and fly to the marked spot. The warlord attacks when you come close.'),

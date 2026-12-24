@@ -201,6 +201,7 @@ class StationMixin:
         self.tick_offensive()
         self.tick_news()
         self.tick_outpost()
+        self.tick_freighters()
         self.tick_stories()
         self.tick_traffic()
         target.discovered = True
