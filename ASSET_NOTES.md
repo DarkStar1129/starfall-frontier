@@ -1,3 +1,9 @@
+# v3.73 music
+
+`tools/make_music.py` holds the notes of all ten pieces and synthesizes every instrument. No
+recordings, samples, generated audio or outside compositions. `assets/music/README.md` tells
+how the files are laid out. The four older music loops in `assets/audio` were removed.
+
 # v3.71 planets, icons and panels
 
 All drawn by the game itself; no image files and no generated art. `visual_fx.py` paints the

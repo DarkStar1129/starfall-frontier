@@ -1,3 +1,17 @@
+# v3.73 — more music
+
+Save format 48, the same as v3.70 to v3.72.
+
+- Ten new pieces of music replace the four short loops: a main theme, flight themes for
+  Union, Helix and Belt space and the Ashfall, a station piece for each faction, combat and
+  warlords.
+- Combat music has three stages. More of the band joins as a fight gets harder or your hull
+  gets low, and leaves again when the danger falls. The warlord's piece has two stages.
+- Settings > Sound / atmosphere can play every piece.
+- Changing a volume no longer restarts the music.
+- The download grows by about 7 MB, and music can use up to 100 MB of memory.
+- Player's guide: now `docs/Starfall_Frontier_v3.73_Players_Guide.pdf`.
+
 # v3.72 — a clearer station menu
 
 Save format 48, the same as v3.70 and v3.71.

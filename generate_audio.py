@@ -1,7 +1,8 @@
-"""Rebuild original Starfall audio using only Python's standard library.
+"""Rebuild the original Starfall sound effects and ambience using only Python's standard library.
 
 No sampled recordings, external compositions, downloads or runtime synthesis.
 Run manually from the project directory; normal play uses bundled WAV files.
+The music comes from tools/make_music.py.
 """
 from array import array
 import math
@@ -23,28 +24,6 @@ def write(name, duration, sample, peak=.45):
     with wave.open(str(OUT/(name+'.wav')), 'wb') as wav:
         wav.setparams((2,2,RATE,0,'NONE','not compressed'))
         wav.writeframes(data.tobytes())
-
-
-def score(name, chords, pulse=False, dark=False):
-    duration=12.0
-    def sample(t):
-        chord=chords[int(t/3)%4];local=t%3
-        swell=math.sin(math.pi*local/3)**2
-        # Integer cycles across the loop keep drone and modulation seams continuous.
-        drone=.14*math.sin(TAU*55*t)+.055*math.sin(TAU*82.5*t)
-        left=right=drone
-        for i,midi in enumerate(chord):
-            hz=440*2**((midi-69)/12)
-            tone=swell*(.17*math.sin(TAU*hz*t)+.04*math.sin(TAU*hz*2*t))
-            left+=tone*(.7 if i%2 else 1)
-            right+=tone*(1 if i%2 else .7)
-        if pulse:
-            beat=t%.5;env=math.exp(-beat*(15 if dark else 9))*min(1,beat/.012)
-            bass=.24*env*math.sin(TAU*(55 if dark else 110)*t)
-            tick=.025*math.exp(-beat*50)*math.sin(TAU*880*t)
-            left+=bass+tick;right+=bass+tick
-        return left,right
-    write(name,duration,sample,peak=.38)
 
 
 def loop(name, base, gritty=0):
@@ -72,10 +51,6 @@ def effect(name,duration,start,end,noise=0,steps=None):
 
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
-    score('music_explore',[(50,57,64),(48,55,62),(53,60,67),(50,57,62)])
-    score('music_station',[(50,57,66),(55,62,69),(52,59,66),(57,64,69)])
-    score('music_combat',[(38,50,57),(36,48,55),(41,53,60),(38,50,57)],pulse=True)
-    score('music_boss',[(26,38,45),(25,37,44),(29,41,48),(26,38,45)],pulse=True,dark=True)
     for name,base,grit in [('ambient_space',44,.03),('ambient_station',60,.08),
                            ('ambient_nebula',38,.15),('ambient_signal',72,.25),
                            ('engine',88,.12),('mining',132,.42),('salvage',96,.7)]:loop(name,base,grit)

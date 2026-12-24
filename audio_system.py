@@ -1,9 +1,15 @@
-"""Optional offline audio; never part of saved gameplay state."""
+"""Optional offline audio; never part of saved gameplay state. music.py picks and fades the music."""
 from pathlib import Path
 import pygame
+import music
 from interface import WHITE, DIM
 
 VOLUMES = {'master_volume': 70, 'music_volume': 35, 'ambience_volume': 45, 'effects_volume': 75}
+EFFECT_FILES = 27
+# Channels: the music first, then the loops, then free ones for effects.
+AMBIENCE, ENGINE, EXTRACTION = (music.CHANNELS + i for i in range(3))
+EFFECTS = EXTRACTION + 1
+ALL_CHANNELS = 24
 WEAPON_SOUNDS = dict(zip(('pulse_laser','kinetic_cannon','missile_rack','plasma_launcher','railgun','void_lance'), ('laser','cannon','missile','plasma','railgun','void')))
 
 class AudioEngine:
@@ -20,8 +26,8 @@ class AudioEngine:
         self.last = {}
         self.scene = None
         self.combat_until = 0
-        self.music_slot = 0
-        self.fade = 1
+        self.music = music.Music(self.asset_dir.parent / 'music')
+        self.listening = ''          # A piece chosen in the music player.
         self.loops = {}
         self.retry()
 
@@ -29,11 +35,14 @@ class AudioEngine:
         if not self.enabled:
             return
         try:
-            if not pygame.mixer.get_init():
-                pygame.mixer.init(frequency=22050, size=-16, channels=2, buffer=512)
-            pygame.mixer.set_num_channels(20)
-            pygame.mixer.set_reserved(5)
-            self.channels = [pygame.mixer.Channel(i) for i in range(20)]
+            self.music.library.drop()
+            if pygame.mixer.get_init() != music.FORMAT:
+                pygame.mixer.quit()
+                pygame.mixer.init(*music.FORMAT, buffer=1024, allowedchanges=0)      # SDL converts it for the device.
+            pygame.mixer.set_num_channels(ALL_CHANNELS)
+            pygame.mixer.set_reserved(EFFECTS)
+            self.channels = [pygame.mixer.Channel(i) for i in range(ALL_CHANNELS)]
+            self.music.attach(self.channels[:music.CHANNELS])
             self.sounds = {}
             for path in self.asset_dir.glob('*.wav'):
                 try:
@@ -41,7 +50,8 @@ class AudioEngine:
                 except (pygame.error, OSError):
                     pass
             self.available = bool(self.sounds)
-            self.status = 'Audio ready.' if len(self.sounds) == 31 else 'Some audio assets are missing; available sounds will play.'
+            complete = len(self.sounds) == EFFECT_FILES and not self.music.library.missing()
+            self.status = 'Audio ready.' if complete else 'Some audio assets are missing; available sounds will play.'
             self.reset()
         except (pygame.error, OSError):
             self.available = False
@@ -56,6 +66,7 @@ class AudioEngine:
         if pygame.mixer.get_init():
             for channel in self.channels:
                 channel.stop()
+            self.music.silence()
         self.scene = None
         self.loops.clear()
         self.last.clear()
@@ -74,7 +85,7 @@ class AudioEngine:
             pan = max(-1, min(1, delta.x/700))
         if not attenuation:
             return False
-        channel = next((c for c in self.channels[5:] if not c.get_busy()), None)
+        channel = next((c for c in self.channels[EFFECTS:] if not c.get_busy()), None)
         if channel is None:
             return False
         volume = .45*self.gain('effects')*attenuation
@@ -100,33 +111,17 @@ class AudioEngine:
             return
         try:
             flight = game.state == 'flight' and not game.show_map and game.player.hull > 0
-            nearby = [e for e in game.enemies if e.alive and e.pos.distance_to(game.player.pos)<900] if flight else []
-            if nearby:
-                self.combat_until = self.clock+5
-            scene = 'station' if game.docked else ('boss' if any(e.boss for e in nearby) else 'combat' if flight and self.clock < self.combat_until else 'explore')
-            if scene != self.scene:
-                self.music_slot = 1-self.music_slot
-                self.channels[self.music_slot].stop()
-                sound = self.sounds.get('music_'+scene)
-                if sound:
-                    self.channels[self.music_slot].play(sound, loops=-1)
-                self.scene, self.fade = scene, 0
-            self.fade = min(1, self.fade+dt/1.5)
-            level = self.gain('music')*.6*(1 if flight or game.docked else .6)
-            self.channels[self.music_slot].set_volume(level*self.fade)
-            self.channels[1-self.music_slot].set_volume(level*(1-self.fade))
-            if self.fade == 1:
-                self.channels[1-self.music_slot].stop()
+            self.play_music(game, dt, flight)
             hazard = game.systems[game.current_system].hazard.lower()
             ambient = 'station' if game.docked else 'nebula' if 'nebula' in hazard else 'signal' if 'ancient' in hazard or 'gravity' in hazard else 'space'
-            self.loop(2, 'ambient_'+ambient, self.gain('ambience')*.4)
+            self.loop(AMBIENCE, 'ambient_'+ambient, self.gain('ambience')*.4)
             speed = min(1,game.player.vel.length()/250) if flight else 0
-            self.loop(3, 'engine', self.gain('ambience')*.4*speed)
+            self.loop(ENGINE, 'engine', self.gain('ambience')*.4*speed)
             target = game.extraction_target if flight else None
             name = ('salvage' if target.resource_kind == 'salvage' else 'mining') if target else None
-            self.loop(4, name, self.gain('effects')*.35)
+            self.loop(EXTRACTION, name, self.gain('effects')*.35)
             if not self.gain('effects'):
-                for c in self.channels[5:]:
+                for c in self.channels[EFFECTS:]:
                     c.stop()
             if flight and game.player.hull < game.player.stats['hull_max']*.25:
                 self.play('alarm')
@@ -134,8 +129,38 @@ class AudioEngine:
             self.available = False
             self.status = 'Audio disconnected. Check desktop output, then Retry audio.'
 
+    def play_music(self, game, dt, flight):
+        """The scene decides the piece. A pause or a map holds the scene and plays it more softly."""
+        if game.state != 'audio':
+            self.listening = ''
+        if flight:
+            hostiles = music.close_hostiles(game)
+            if hostiles:
+                self.combat_until = self.clock + 5
+            self.music.feel(dt, hostiles, game.player)
+        if game.state == 'main_menu':
+            self.scene = 'title'
+        elif game.docked:
+            self.scene = 'station'
+        elif flight:
+            self.scene = 'boss' if any(e.boss for e in hostiles) else 'combat' if self.clock < self.combat_until else 'explore'
+        elif self.scene not in ('boss', 'combat', 'explore'):
+            self.scene = 'explore' if game.session_active else 'title'
+        else:
+            self.combat_until += dt
+        piece = self.listening or {'station': music.station_piece, 'explore': music.space_piece}.get(self.scene, lambda _: self.scene)(game)
+        full = flight or game.docked or self.listening or self.scene == 'title'
+        level = self.gain('music')*.6*(1 if full else .6)
+        if not level and self.focused:
+            self.music.silence()          # Switched off: nothing to unpack.
+            return
+        self.music.update(dt, piece, level, bool(self.listening))
+        if flight:
+            self.music.library.request('combat')          # Ready before the first shot.
+
     def close(self):
         self.reset()
+        self.music.library.drop()
 
 class AudioMixin:
     def play_sound(self, name, position=None):
@@ -150,7 +175,8 @@ class AudioMixin:
 
     def audio_setting(self, key, delta=None):
         self.settings[key] = not self.settings[key] if delta is None else max(0,min(100,self.settings[key]+delta))
-        self.audio.reset()
+        if delta is None:
+            self.audio.reset()
         self.persist_preferences()
 
     def menu_audio(self):
@@ -165,5 +191,15 @@ class AudioMixin:
         self.button((645,425,410,48),'Mute when unfocused: '+('On' if self.settings['mute_unfocused'] else 'Off'),lambda:self.audio_setting('mute_unfocused'))
         self.button((225,490,400,48),'Test sound',lambda:self.play_sound('reward'))
         self.button((645,490,410,48),'Retry audio',self.audio.retry)
-        self.text('Uses your desktop audio output. All sound cues also have visual feedback.',225,553,830,DIM,self.small,2)
+        self.text('Uses your desktop audio output. All sound cues also have visual feedback.',225,549,830,DIM,self.small,2)
         self.button((76,604,210,44),'Back',lambda:self.open_menu('settings'))
+        chosen = self.audio.listening
+        self.button((645,604,60,44),'<',lambda:self.step_music_player(-1))
+        self.button((715,604,410,44),'Listen: '+music.PIECES[chosen][0] if chosen else 'Listen to the music',lambda:self.step_music_player(0 if chosen else 1),accent=bool(chosen))
+        self.button((1135,604,60,44),'>',lambda:self.step_music_player(1))
+
+    def step_music_player(self, step):
+        """Play the next or previous piece while this screen is open; 0 returns to the music of the moment."""
+        order = list(music.PIECES)
+        now = order.index(self.audio.listening) if self.audio.listening else -1 if step > 0 else 0
+        self.audio.listening = order[(now + step) % len(order)] if step else ''

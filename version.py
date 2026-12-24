@@ -1,4 +1,4 @@
 """Single release identity for the menu, window, CLI and save metadata."""
-VERSION = '3.72'
+VERSION = '3.73'
 SAVE_VERSION = 48
 APP_TITLE = f'Starfall Frontier v{VERSION}'
