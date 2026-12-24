@@ -84,7 +84,7 @@ UPGRADES = {
     'wait': Upgrade('Quick systems', 'research', 'Ship abilities are ready again 20% sooner.', 3, lambda n: f'-{round((1 - .8 ** n) * 100)}%', lambda n: {'wait': .8 ** n}),
     'nanites': Upgrade('Salvage nanites', 'repair', 'Every hostile destroyed repairs 4% of your hull.', 4, lambda n: f'{4 * n}% each'),
     'siphon': Upgrade('Shield siphon', 'people', 'Every hostile destroyed restores 10% of your shield.', 3, lambda n: f'{10 * n}% each'),
-    'blast': Upgrade('Chain reaction', 'new', f'Destroyed hostiles explode. Others within {BLAST_RANGE} m take a share of their hull as damage.', 3, lambda n: f'{round(BLAST_SHARE * n * 100)}%'),
+    'blast': Upgrade('Chain reaction', 'new', f'Destroyed hostiles explode and deal {round(BLAST_SHARE * 100)}% of their hull as damage within {BLAST_RANGE} m.', 3, lambda n: f'{round(BLAST_SHARE * n * 100)}%'),
     'spare': Upgrade('Emergency core', 'hangar', f'Once, when your ship would be lost, it survives with {round(SPARE_HULL * 100)}% hull.', 1, lambda n: 'ready'),
     'repair': Upgrade('Full repair', 'repair', 'Restores your whole hull now.', 0),
 }
