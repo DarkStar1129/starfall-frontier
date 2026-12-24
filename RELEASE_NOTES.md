@@ -1,3 +1,15 @@
+# v3.69 — passengers
+
+Save format 47. Older saves load; v3.68 cannot open saves made here.
+
+- Carry passengers: station > Passengers [Y]. Each has a wish: a smooth ride, a deadline,
+  staying out of a faction's territory, seeing a place, watching a fight or escaping bounty
+  hunters.
+- Two to four berths by hull, so you can combine people whose wishes fit together.
+- The full fare and +2 standing for a wish that came true, 40% of the fare otherwise.
+- New achievement: Five stars.
+- Player's guide: now `docs/Starfall_Frontier_v3.69_Players_Guide.pdf`, with a new chapter.
+
 # v3.68 — your own freighters
 
 Save format 46. Older saves load; v3.67 cannot open saves made here.

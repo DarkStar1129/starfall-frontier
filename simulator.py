@@ -30,6 +30,7 @@ from interface import CARD, CYAN, DIM, GREEN, RED, WHITE, YELLOW
 from rendering import draw
 from traffic_data import civilian
 from freighters import empty_freighters
+from passengers import empty_passengers
 from warlords import empty_rematches, rank_of, rank_threat
 
 Vec2 = pygame.Vector2
@@ -233,6 +234,7 @@ class SimulatorMixin:
         self.travel_route = empty_route()
         self.rematches = empty_rematches()
         self.freighters = empty_freighters()
+        self.passengers = empty_passengers()
         self.boarding, self.hulks, self.board_hulk = empty_boarding(), [], None
         self.combat_stats = empty_combat_stats()
         if not wing:

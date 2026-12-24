@@ -62,6 +62,7 @@ from scan_intel import INTEL_FIELD, validate_intel_field
 from ships import Enemy, Player
 from varied_sites import SITE_FIELDS, add_varied_sites, validate_site_fields, validate_site_systems
 from version import SAVE_VERSION, VERSION
+from passengers import empty_passengers, validate_passengers
 from freighters import empty_freighters, validate_freighters
 from warlords import empty_rematches, valid_marks, validate_rematches
 from world import Mission, POI, SectorSystem
@@ -194,6 +195,7 @@ class SaveGameMixin:
             "ability_wait": self.ability_wait,
             "rematches": self.rematches,
             "freighters": self.freighters,
+            "passengers": self.passengers,
             "faction_stories": self.faction_stories,
             "pilot": self.pilot,
             "trophies": self.trophies,
@@ -412,6 +414,7 @@ class SaveGameMixin:
         ability_wait = validate_waits(data.get("ability_wait", empty_waits() if version < 44 else None))
         rematches = validate_rematches(data.get("rematches", empty_rematches() if version < 45 else None), trophies, decoded, systems, current, sector_activity["jumps"], player)
         freighters = validate_freighters(data.get("freighters", empty_freighters() if version < 46 else None), systems, player, sector_activity["jumps"])
+        passengers = validate_passengers(data.get("passengers", empty_passengers() if version < 47 else None), systems, sector_activity["jumps"])
         paint = validate_paint(data.get("paint", empty_paint() if version < 41 else None))
         ashfall = validate_ashfall(data.get("ashfall", empty_ashfall() if version < 40 else None), decoded, systems, player)
         territory = validate_territory(data.get("territory", initial_territory(systems) if version < 24 else None), systems)
@@ -439,7 +442,7 @@ class SaveGameMixin:
         return dict(systems=systems, current_system=current, player=player, missions=missions,
                     system_states=states, entities=decoded[systems[current].system_id],
                     rng_state=rng_state, waypoint=waypoint, play_seconds=play_seconds,
-                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, operation=operation, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, outpost=outpost, traffic=traffic, traffic_ships=traffic_ships, smuggling=smuggling, boarding=boarding, hulks=hulks, ashfall=ashfall, paint=paint, log=log, fought=fought, ability_wait=ability_wait, rematches=rematches, freighters=freighters, faction_stories=stories, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, combat_stats=combat_stats, challenge=challenge, first_flight=first_flight)
+                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, operation=operation, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, outpost=outpost, traffic=traffic, traffic_ships=traffic_ships, smuggling=smuggling, boarding=boarding, hulks=hulks, ashfall=ashfall, paint=paint, log=log, fought=fought, ability_wait=ability_wait, rematches=rematches, freighters=freighters, passengers=passengers, faction_stories=stories, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, combat_stats=combat_stats, challenge=challenge, first_flight=first_flight)
 
     def load_game(self, path=None):
         if path is None:
@@ -560,6 +563,7 @@ class SaveGameMixin:
         self.setup_abilities()
         self.setup_warlords()
         self.setup_freighters()
+        self.setup_passengers()
         self.faction_stories = empty_stories()
         self.pilot = empty_pilot()
         self.player.skills = self.pilot['skills']

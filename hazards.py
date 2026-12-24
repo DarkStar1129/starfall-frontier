@@ -121,6 +121,7 @@ class HazardsMixin:
         self.reset_roles()
         self.clear_abilities()
         self.reset_warlords()
+        self.reset_ride()
 
     def hazard(self):
         return self.systems[self.current_system].hazard
