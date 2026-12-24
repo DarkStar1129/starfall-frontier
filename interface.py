@@ -24,7 +24,7 @@ RED = pygame.Color(255, 127, 119)
 HELP_LAUNCH_RECT = pygame.Rect(1140, 666, 124, 38)
 HELP_PAGE_SIZE = 16
 MENU_STATES = {"main_menu", "pause", "settings", "controls", "pad_buttons", "saves", "save_rename", "save_copy", "confirm", "navigation", "flight_help",
-               "new_campaign", "new_game_plus", "challenge_setup", "challenge_runs", "challenge", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "reputation", "wingmen", "outpost", "faction_story", "ashfall", "paint", "captains_log", "simulator", "warlords", "freighters", "passengers", "mystery", "hail", "board", "inspection", "black_market", "offensive", "news", "pilot", "weapon_upgrades", "video", "video_confirm", "audio", "accessibility"}
+               "new_campaign", "new_game_plus", "challenge_setup", "challenge_runs", "challenge", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "reputation", "wingmen", "outpost", "faction_story", "ashfall", "paint", "captains_log", "simulator", "arena", "warlords", "freighters", "passengers", "mystery", "hail", "board", "inspection", "black_market", "offensive", "news", "pilot", "weapon_upgrades", "video", "video_confirm", "audio", "accessibility"}
 ICON_SIZE, ICON_SPACE = 22, 32
 CATALOGS = {"research", "equipment", "weapon_select", "missions", "shipyard", "builds"}
 
@@ -41,7 +41,7 @@ BACK_TO_CALLER = {"pause": "pause_return", "settings": "settings_return", "video
                   "discovery": "discovery_return"}
 # Screens where leaving does something more: the method to call.
 BACK_ACTIONS = {"confirm": "cancel_confirmation", "main_menu": "request_quit", "video_confirm": "revert_video",
-                "flight_help": "close_help", "save_rename": "close_rename", "station": "undock", "inspection": "close_inspection"}
+                "flight_help": "close_help", "save_rename": "close_rename", "station": "undock", "inspection": "close_inspection", "arena": "back_from_arena"}
 
 
 class InterfaceMixin:

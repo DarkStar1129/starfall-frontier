@@ -219,6 +219,14 @@ def capture(folder, save_dir):
     b.sim_setup.update(kind='raider_gunship', count=3, threat=4, elite='swift', ship=1, weapons=['', 'kinetic_cannon', ''])
     b.notifications = []
     save(b, folder, 'simulator', shots)
+    b.sim_setup.update(ship=-1, weapons=['', '', ''])
+    b.arena_rng.seed(12); b.start_arena()
+    b.arena.update(wave=7, points=8420, clock=48, upgrades={'damage': 2, 'hull': 1, 'nanites': 1, 'shield': 1, 'rate': 1})
+    b.link_effects(); b.player.hull = b.player.stats['hull_max'] * .6; b.arena['bonus'] = 1050
+    b.offer_upgrades(); b.arena['offer'] = ['damage', 'blast', 'spare']
+    b.notifications = []
+    save(b, folder, 'arena', shots)
+    b.end_simulation()
 
     # The captain's log.
     b = new_game(save_dir)

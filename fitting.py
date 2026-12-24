@@ -76,7 +76,7 @@ def calculate_stats(player,ships,modules):
     engine=modules['engine'][player.modules['engine']]
     speed=engine.get('speed_mult',1)*(1.05 if 'efficient_thrusters' in player.unlocked_research else 1)
     speed*=max(.25,1-add('speed_penalty'))
-    effects=getattr(player,'effects',{})      # What a running ship ability multiplies (abilities.py).
+    effects=getattr(player,'effects',{})      # What running abilities and arena upgrades multiply (abilities.py, arena.py).
     speed*=effects.get('speed',1)
     cargo=(100 if 'expanded_cargo' in player.unlocked_research else 0)+(180 if 'advanced_cargo' in player.unlocked_research else 0)
     scanner=max((item.get('scan_mult',1) for item in items),default=1)
@@ -94,6 +94,8 @@ def calculate_stats(player,ships,modules):
     for key in ('energy_damage_mult','kinetic_damage_mult','missile_damage_mult','missile_speed_mult',
                 'mining_rate_mult','salvage_rate_mult','mining_energy_mult','salvage_energy_mult','scan_cooldown_mult'):
         stats[key]=factor(key)
+    for key in ('hull_max','shield_max','energy_max','shield_regen','energy_regen'):
+        stats[key]*=effects.get(key,1)
     return apply_skills(stats,getattr(player,'skills',{}))
 
 

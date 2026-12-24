@@ -1,4 +1,28 @@
-# Starfall Frontier v3.73 — validation
+# Starfall Frontier v3.74 — validation
+
+## v3.74 survival arena (2026-12-24 UTC)
+
+- `check.sh` passed: compile, lint, 947 tests in 78 modules and the smoke test (48 menu views).
+- 28 new tests (`tests/test_arena.py`): how waves grow, who appears when, points, late arrivals, every
+  upgrade, the emergency core, the table of best runs with damaged files, keys and large text. A whole
+  run leaves the campaign, its random numbers and the ship's figures exactly as they were.
+- A test pilot flew 52 runs with six hulls, choosing upgrades well, at random or badly. Every run ended by
+  itself:
+
+  | Ship | Waves cleared | Minutes a run |
+  |---|---|---|
+  | Rustwing Scout | 7 to 15 | 4 to 5 |
+  | Viper Interceptor | 9 to 13 | 4 |
+  | Bulwark, Paragon, Horizon | 6 to 18 | 8 to 11 |
+  | Bastion Siege Cruiser | 20 to 24 | 6 to 7 |
+
+- With the starting ship, choosing upgrades well cleared 11.3 waves on average and choosing badly 8.7.
+- Random play inside the arena (93 runs in two sessions, up to wave 40) and in the campaign found no
+  fault in the game.
+- Campaign income from bounties and contracts is the same as in v3.73 to the credit, and saves of v3.73 load.
+- The new screens were inspected at 100% and 130% text and in high contrast.
+- Not tested: nobody has played the arena by hand. The test pilot aims better than most people
+  but flies more simply, so how hard it feels is for the player to judge.
 
 ## v3.73 more music (2026-12-24 UTC)
 

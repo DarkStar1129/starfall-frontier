@@ -175,7 +175,7 @@ class FlightLoopMixin:
                 self.jam(enemy, shot)
                 self.projectiles.append(shot)
                 self.play_sound(WEAPON_SOUNDS.get(shot.weapon_id, "laser"), shot.pos)
-            room = max(0, MAX_HOSTILES - len(self.enemies) - len(new_enemies))
+            room = max(0, (self.arena_room() if self.arena else MAX_HOSTILES) - len(self.enemies) - len(new_enemies))
             new_enemies.extend(self.scale_hostile(s) for s in summons[:room])
             new_mines.extend(mines)
         self.enemies.extend(new_enemies)

@@ -61,8 +61,8 @@ class StationMenuMixin:
             Card(2, 'people', 'Passengers', 'Y', self.open_passengers, *self.berth_status(), help_text='Carry people who each want something different.'),
             Card(2, 'standing', 'Faction reputation', '8', self.open_reputation, *self.standing_status(),
                  help_text='Your standing, faction equipment and faction stories.'),
-            Card(2, 'simulator', 'Combat simulator', 'T', self.open_simulator, count(len(self.sim_opponents()), 'opponent'),
-                 help_text='Practise against hostiles you have fought, with borrowed ships and weapons if you like.'),
+            Card(2, 'simulator', 'Combat simulator', 'T', self.open_simulator, self.arena_best(),
+                 help_text='Practise against hostiles you have fought, or see how long you last in the survival arena.'),
             Card(3, 'missions', 'Mission board', '3', lambda: self.open_menu('missions'), *self.mission_status(),
                  help_text='Accept missions, track an objective, and claim rewards.'),
             Card(3, 'story', self.story_label(), 'O', self.open_story, *self.story_status(), help_text='Your story operation.'),
@@ -132,6 +132,9 @@ class StationMenuMixin:
     def pilot_status(self):
         points = self.skill_points()
         return (count(points, 'point') + ' to spend' if points > 0 else f'Level {self.pilot_level()}'), points > 0
+
+    def arena_best(self):
+        return f'Arena: {count(self.arena_runs[0]["waves"], "wave")}' if self.arena_runs else count(len(self.sim_opponents()), 'opponent')
 
     def crew_status(self):
         pilots = self.wingmen['pilots']

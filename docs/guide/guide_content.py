@@ -1360,6 +1360,21 @@ def content(d):
             ], [1, 3.6]),
             ('p', 'Pause to restart or end the fight. Results compares your last five fights: time, damage and hits per weapon.')),
 
+        chapter('How long can you last?', 'Survival arena',
+            ('p', 'Combat simulator [T] &gt; <b>Survival arena</b>: waves of hostiles that get harder without end. Fly your own '
+                  'ship or a borrowed one, alone. As in practice fights, nothing changes in your campaign.'),
+            ('image', 'arena', 'After each wave choose one of three upgrades: click, or press 1 to 3.', 290),
+            ('table', ['', 'What to expect'], [
+                ('Hostiles', 'Raiders and drones first, cultists from wave 3, sentinels from wave 4, two groups together from wave 8.'),
+                ('Leaders', 'Every fifth wave: a strong elite, or from wave 10 a warlord you have already fought.'),
+                ('Upgrades', '15 kinds that last for the run. Most can be taken several times.'),
+                ('Recovery', 'After a wave your shield and energy are full and 15% of your hull is repaired.'),
+                ('Points', 'Each hostile pays its usual score. Clearing a wave pays 100 times its number, half as much again within 60 seconds.'),
+            ], [1, 3.6]),
+            ('p', 'The next wave is announced while you choose. Ships that others summon pay nothing. After two minutes in one '
+                  'wave hostiles hit harder every second. The table keeps your best runs across all campaigns; a run '
+                  'counts once you have cleared a wave.')),
+
         chapter('Combat log', 'What works, and what hurts',
             ('p', 'Pause &gt; Statistics / achievements &gt; <b>Weapons and ships</b> adds up the whole campaign: how '
                   'often each weapon hits, its damage and kills, how each hull and wingman does, and what hurts you most.'),

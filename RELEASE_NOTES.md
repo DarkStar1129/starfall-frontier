@@ -1,3 +1,14 @@
+# v3.74 — survival arena
+
+Save format 48, the same as v3.70 to v3.73.
+
+- New: a survival arena in the combat simulator [T]. Waves of hostiles get harder without end,
+  and every fifth has a leader.
+- After each wave you choose one of three upgrades, 15 in all, that last for the run.
+- Points for hostiles, waves and speed, and a table of your best runs in every campaign.
+- Nothing in the arena changes your campaign.
+- Player's guide: now `docs/Starfall_Frontier_v3.74_Players_Guide.pdf`.
+
 # v3.73 — more music
 
 Save format 48, the same as v3.70 to v3.72.

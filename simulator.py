@@ -184,14 +184,15 @@ class SimulatorMixin:
     # ------------------------------------------------------------------
     # Starting and ending
     # ------------------------------------------------------------------
-    def start_simulation(self):
+    def start_simulation(self, arena=False):
+        """A practice fight with the choices made, or a run in the survival arena (arena.py)."""
         if self.simulation or not self.docked or not self.at_fitting_station():
             return False
         ship, errors = self.sim_ship()
         if errors:
             self.notify(errors[0], 4, YELLOW)
             return False
-        wing = self.sim_choice('wing')
+        wing = not arena and self.sim_choice('wing')
         try:
             campaign = json.dumps(self.snapshot('Simulator'), allow_nan=False)
             self.validate_save(json.loads(campaign))
@@ -199,12 +200,16 @@ class SimulatorMixin:
             print(f'Simulator not started: the campaign failed its load check: {exc}', file=sys.stderr)
             self.notify('The simulator could not make a safe copy of your campaign, so it did not start.', 6, RED)
             return False
-        setup = {field: self.sim_choice(field) for field in ('count', 'threat', 'elite', 'hazard')}
+        setup = ({'count': 0, 'threat': 1, 'elite': '', 'hazard': 'Clear'} if arena else
+                 {field: self.sim_choice(field) for field in ('count', 'threat', 'elite', 'hazard')})
         self.simulation = {'campaign': campaign, 'clocks': (self.autosave_elapsed, self.distance_carry, self.wage_clock),
-                           'text': self.sim_opponent_text(), 'seconds': 0.0, 'outcome': '', 'tail': TAIL, 'start': 0.0}
+                           'text': 'Survival arena' if arena else self.sim_opponent_text(), 'seconds': 0.0, 'outcome': '', 'tail': TAIL, 'start': 0.0}
         self.session_active = False
         self.enter_arena(ship, wing, setup)
         self.simulation['start'] = max(1.0, self.player.hull + self.player.shield)
+        if arena:
+            self.begin_arena(self.sim_choice('ship') >= 0)
+            return True
         self.open_menu('flight')
         self.notify(f'Simulation: {self.simulation["text"]}. Nothing here counts.', 5, CYAN)
         return True
@@ -281,13 +286,16 @@ class SimulatorMixin:
 
     def finish_simulation(self, outcome):
         """Put the campaign back as it was and show how the fight went."""
-        run = self.simulation_result(outcome)
+        run, arena, self.arena = self.simulation_result(outcome), self.arena, None      # Its upgrades must not reach the campaign's ship.
         campaign, clocks = json.loads(self.simulation['campaign']), self.simulation['clocks']
         self.simulation = None
         self.install_save(self.prepare_load(campaign))
         self.autosave_elapsed, self.distance_carry, self.wage_clock = clocks
-        self.sim_runs = [run, *self.sim_runs][:MAX_RUNS]
-        self.sim_tab = 'results'
+        if arena:
+            self.finish_arena(arena, run)
+        else:
+            self.sim_runs = [run, *self.sim_runs][:MAX_RUNS]
+            self.sim_tab = 'results'
         self.open_menu('simulator')
 
     def simulation_result(self, outcome):
@@ -296,7 +304,7 @@ class SimulatorMixin:
         worst = max(stats['sources'], key=lambda k: stats['sources'][k]['damage'], default='')
         weapons = sorted(((wid, r['damage'], r['hits'] / r['shots'] if r['shots'] else 0.0) for wid, r in stats['weapons'].items()),
                          key=lambda row: -row[1])
-        return {'outcome': outcome, 'text': sim['text'], 'seconds': sim['seconds'], 'ship': self.catalog['ships'][ship.ship_id]['name'],
+        return {'outcome': outcome, 'text': sim['text'], 'seconds': sim['seconds'], 'ship': self.catalog['ships'][ship.ship_id]['name'], 'ship_id': ship.ship_id,
                 'weapons': weapons, 'dealt': hull['damage'], 'wing': sum(r['damage'] for r in stats['wingmen'].values()),
                 'taken': hull['taken'], 'worst': source_name(worst) if worst else '',
                 'left': max(0.0, ship.hull + ship.shield) / sim['start'] if ship.hull > 0 else 0.0}
@@ -330,7 +338,7 @@ class SimulatorMixin:
         sim['seconds'] += dt
         self.play_seconds += dt
         self.tick_combat_log(dt)
-        if self.player.hull <= 0:
+        if self.player.hull <= 0 and not self.arena_spared():
             self.player.hull = self.player.shield = 0
             self.player.vel = Vec2()
             self.target = None
@@ -338,10 +346,12 @@ class SimulatorMixin:
             self.fx.explosion(self.player.pos, 48, (255, 170, 90))
             self.play_sound('explosion')
             sim['outcome'] = 'lost'
-        elif not self.enemies:
+        elif not self.enemies and not self.arena:
             sim['outcome'] = 'won'
         else:
             self.play_hit_sounds(shield, hull)
+            if self.arena:
+                self.update_arena(dt)
         self.update_navigation()
 
     def resolve_simulated(self):
@@ -351,6 +361,8 @@ class SimulatorMixin:
             self.fx.explosion(enemy.pos, enemy.radius * (1.4 if enemy.boss else 1.0), engine_color(enemy.kind))
             self.play_sound('explosion', enemy.pos)
             self.elite_blast(enemy)
+            if self.arena:
+                self.arena_kill(enemy)
         self.enemies = [e for e in self.enemies if e.alive]
 
     def route_simulator_event(self, event):
@@ -373,20 +385,26 @@ class SimulatorMixin:
             won = sim['outcome'] == 'won'
             self.text('ALL HOSTILES DESTROYED' if won else 'SHIP LOST', 440, 250, 460, GREEN if won else RED, self.big)
         pause = pygame.key.name(self.settings['bindings']['Pause']).upper()
+        if self.arena:
+            self.draw_arena_banner()
+            self.text(f'{self.arena_status()} | [{pause}] Pause', 274, 78, 650, CYAN, self.small)
+            return
         self.text(f'Simulation / {len(self.enemies)} hostile{"s" if len(self.enemies) != 1 else ""} left / {sim["seconds"]:.0f} s | '
                   f'[{pause}] End or restart', 274, 78, 650, CYAN, self.small)
 
     def sim_pause_actions(self):
+        if self.arena:
+            return self.arena_pause_actions()
         return [('Resume', self.back, True), ('Restart the fight', self.restart_simulation, True),
                 ('End the simulation', self.end_simulation, True), ('Settings', self.open_settings, True),
                 ('Flight help', self.toggle_help, True), ('Quit game', self.request_quit, True)]
 
     def menu_simulator(self):
         self.page_panel('Combat simulator', 'Practice only: no loot, credits, experience or damage. Your campaign waits here.')
-        for i, (tab, label) in enumerate((('setup', 'Set up a fight'), ('results', f'Results ({len(self.sim_runs)})'))):
-            self.button((740 + i * 232, 45, 226, 40), label, lambda t=tab: self.choose_sim_tab(t), accent=self.sim_tab == tab)
+        for i, (tab, label) in enumerate((('setup', 'Practice fight'), ('results', f'Results ({len(self.sim_runs)})'), ('arena', 'Survival arena'))):
+            self.button((560 + i * 216, 45, 206, 40), label, lambda t=tab: self.choose_sim_tab(t), accent=self.sim_tab == tab)
         self.button((76, 604, 205, 44), 'Back [Esc]', self.back)
-        (self.draw_sim_setup if self.sim_tab == 'setup' else self.draw_sim_results)()
+        {'setup': self.draw_sim_setup, 'results': self.draw_sim_results, 'arena': self.draw_arena_tab}[self.sim_tab]()
 
     def choose_sim_tab(self, tab):
         self.sim_tab = tab
@@ -407,28 +425,36 @@ class SimulatorMixin:
             self.text(f'{self.sim_page + 1} / {pages}', 262, 547, 90, DIM, self.small)
             self.button((386, 540, 130, 38), 'Next', lambda: self.change_page(1), enabled=self.sim_page < pages - 1)
         ship, errors = self.sim_ship()
-        hull = self.catalog['ships'][ship.ship_id]['name']
-        borrowed = self.sim_choice('ship')
         elite = self.sim_choice('elite')
         rows = [('Number', 'count', str(self.sim_choice('count'))), ('Threat', 'threat', str(self.sim_choice('threat'))),
                 (('Rematch', 'elite', f'Rank {elite}' if elite else 'No') if self.sim_boss() else
                  ('Elite', 'elite', ELITE_TRAITS[elite][0] if elite else 'None')),
                 ('Hazard', 'hazard', self.sim_choice('hazard')),
-                ('Wingmen', 'wing', 'With you' if self.sim_choice('wing') else 'Alone'),
-                ('Ship', 'ship', f'Yours: {hull}' if borrowed < 0 else f'Borrowed: {hull}')]
+                ('Wingmen', 'wing', 'With you' if self.sim_choice('wing') else 'Alone'), *self.sim_ship_rows(ship)]
+        for i, (label, field, value) in enumerate(rows):
+            self.sim_choice_row((540, 124 + i * 44, 658, 40), label, field, value, 136)
+        self.text(errors[0] if errors else self.sim_opponent_text() + '.', 554, 528, 640, YELLOW if errors else GREEN, self.small, 2)
+        self.button((858, 604, 340, 44), 'Start the fight', self.start_simulation, enabled=not errors, accent=True)
+
+    def sim_ship_rows(self, ship):
+        """The ship and its weapons as (label, field, value) rows."""
+        hull = self.catalog['ships'][ship.ship_id]['name']
+        rows = [('Ship', 'ship', f'Yours: {hull}' if self.sim_choice('ship') < 0 else f'Borrowed: {hull}')]
         for slot, wid in enumerate(ship.weapons):
             loan = '' if wid in self.player.owned_weapons else ' (borrowed)'
             rows.append((f'Weapon {slot + 1}', slot, SHORT_NAMES.get(wid, wid) + loan))
-        for i, (label, field, value) in enumerate(rows):
-            y = 124 + i * 44
-            several = len(self.sim_options(field)) > 1
-            draw.rect(self.screen, CARD, (540, y, 658, 40), border_radius=8)
-            self.text(label, 554, y + 9, 140, DIM, self.small)
-            self.button((690, y + 2, 56, 36), '<', lambda f=field: self.step_sim_choice(f, -1), enabled=several)
-            self.text(value, 762, y + 9, 366, WHITE, self.small)
-            self.button((1138, y + 2, 56, 36), '>', lambda f=field: self.step_sim_choice(f, 1), enabled=several)
-        self.text(errors[0] if errors else self.sim_opponent_text() + '.', 554, 528, 640, YELLOW if errors else GREEN, self.small, 2)
-        self.button((858, 604, 340, 44), 'Start the fight', self.start_simulation, enabled=not errors, accent=True)
+        return rows
+
+    def sim_choice_row(self, rect, label, field, value, label_width, arrow=56):
+        """One choice with buttons for the previous and the next option."""
+        x, y, w, h = rect
+        several, middle = len(self.sim_options(field)) > 1, y + (h - self.small.get_linesize()) // 2
+        left = x + label_width + 14
+        draw.rect(self.screen, CARD, rect, border_radius=8)
+        self.text(label, x + 14, middle, label_width, DIM, self.small)
+        self.button((left, y + 2, arrow, h - 4), '<', lambda: self.step_sim_choice(field, -1), enabled=several)
+        self.text(value, left + arrow + 16, middle, x + w - left - 2 * arrow - 28, WHITE, self.small)
+        self.button((x + w - arrow - 4, y + 2, arrow, h - 4), '>', lambda: self.step_sim_choice(field, 1), enabled=several)
 
     def draw_sim_results(self):
         colors = {'won': GREEN, 'lost': RED, 'left': YELLOW}
