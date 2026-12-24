@@ -18,7 +18,10 @@ class FlightHudMixin:
         buttons=[]
         entries=[('Travel','Sector map',self.open_travel),('Nav','Navigation',lambda:self.open_menu('navigation')),
                  ('Map','System map',self.toggle_system_map),('Orders','Flight commands',self.open_flight_commands),('Help','Help',self.toggle_help)]
-        for i,(name,key,action) in enumerate(entries):
+        if self.simulation:entries[:3]=[None]*3
+        for i,entry in enumerate(entries):
+            if entry is None:continue
+            name,key,action=entry
             rect=pygame.Rect(620+i*130,666,124,38)
             buttons.append((rect,f'{name} [{pygame.key.name(self.settings["bindings"][key]).upper()}]',action))
         return buttons
@@ -147,7 +150,7 @@ class FlightHudMixin:
             self.text(urgent,274,78,650,YELLOW,self.small)
         elif self.raid_active():
             self.text(self.outpost_line(),274,78,650,RED,self.small)
-        else:
+        elif not self.simulation:
             poi,station=self.nearest_interactable()
             interact=pygame.key.name(self.settings['bindings']['Interact']).upper()
             if self.ship_in_reach(chosen=True):

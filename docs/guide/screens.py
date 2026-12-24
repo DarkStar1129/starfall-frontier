@@ -150,6 +150,16 @@ def capture(folder, save_dir):
     settle(b, 100)
     save(b, folder, 'smuggling', shots)
 
+    # The combat simulator.
+    b = new_game(save_dir)
+    b.player.pos = b.station_pos.copy(); b.docked = True; b.state = 'station'
+    b.fought = ['cult_beamship', 'cutter_drone', 'grim_voss', 'mining_drone', 'missile_boat', 'raider_gunship', 'raider_scout', 'sentinel_probe']
+    b.statistics['elites'] = 1
+    b.open_simulator()
+    b.sim_setup.update(kind='raider_gunship', count=3, threat=4, elite='swift', ship=1, weapons=['', 'kinetic_cannon', ''])
+    b.notifications = []
+    save(b, folder, 'simulator', shots)
+
     # The captain's log.
     b = new_game(save_dir)
     b.log = []

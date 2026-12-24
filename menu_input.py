@@ -46,7 +46,7 @@ class MenuInputMixin:
         if event.type == pygame.QUIT:
             self.request_quit()
             return True
-        if event.type == pygame.WINDOWFOCUSLOST and self.session_active and self.state == "flight":
+        if event.type == pygame.WINDOWFOCUSLOST and (self.session_active or self.simulation) and self.state == "flight":
             self.open_pause()
             return True
         if event.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED):
@@ -148,7 +148,8 @@ class MenuInputMixin:
                 pygame.K_7: self.open_hangar, pygame.K_8: self.open_reputation, pygame.K_9: self.open_wingmen,
                 pygame.K_0: self.open_offensive, pygame.K_s: lambda: self.open_saves("save"),
                 pygame.K_l: lambda: self.open_saves("load"), pygame.K_k: self.open_journal, pygame.K_o: self.open_story,
-                pygame.K_n: self.open_news, pygame.K_p: self.open_pilot, pygame.K_u: self.open_weapon_upgrades}
+                pygame.K_n: self.open_news, pygame.K_p: self.open_pilot, pygame.K_u: self.open_weapon_upgrades,
+                pygame.K_t: self.open_simulator}
 
     def change_page(self, step):
         if self.state == 'video':
@@ -171,6 +172,8 @@ class MenuInputMixin:
             self.navigation_page = max(0, min((len(self.navigation_items())-1)//5, self.navigation_page + step))
         elif self.state == "news":
             self.news_page_step(step)
+        elif self.state == "simulator":
+            self.sim_page_step(step)
         elif self.state == "captains_log":
             self.log_page_step(step)
         elif self.state == "statistics" and self.stats_tab == "fights":

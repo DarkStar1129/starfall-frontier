@@ -133,13 +133,13 @@ class NavigationMixin:
         return Contact('beacon',None,WORLD_SIZE/2,'Jump beacon','Return here to open sector travel and leave this system.',CYAN,45)
 
     def near_beacon(self):
-        return not self.systems[self.current_system].has_station and self.player.pos.distance_to(WORLD_SIZE/2)<=240
+        return not self.simulation and not self.systems[self.current_system].has_station and self.player.pos.distance_to(WORLD_SIZE/2)<=240
 
     def contacts(self):
         from industry import resource_summary
         from varied_sites import site_status
         from scan_intel import is_encounter_site
-        contacts=[self.home_contact()]
+        contacts=[] if self.simulation else [self.home_contact()]
         if self.outpost_here():
             contacts.append(Contact('outpost',None,pygame.Vector2(self.outpost['pos']),'Your outpost',f'Hull {self.outpost_condition()} | Store materials, repair and save.',CYAN,70))
         contacts += [Contact('poi',p,p.pos,p.name,resource_summary(p) if p.resource_id else site_status(p) if p.survey_site else self.encounter_status(p) if is_encounter_site(p) else (('Archived' if p.resolved else 'Surveyed' if p.surveyed else 'Scan to decode') if p.discovery_id else ('Cleared' if p.resolved else f'Threat {p.threat}'))+' | '+p.reward_hint,GREEN if p.resolved else YELLOW,38) for p in self.pois if p.discovered]
@@ -542,7 +542,7 @@ class NavigationMixin:
             self.map_buttons.append((command,self.open_flight_commands))
 
     def draw_jump_beacon(self):
-        if not self.systems[self.current_system].has_station:
+        if not self.systems[self.current_system].has_station and not self.simulation:
             pos=WORLD_SIZE/2-self.camera
             self.screen.blit(self.assets.beacon,self.assets.beacon.get_rect(center=pos))
             draw.circle(self.screen,CYAN,pos,100,1)

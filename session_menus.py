@@ -19,6 +19,7 @@ class SessionMenusMixin:
         if self.state == "confirm" and self.pending_confirmation:
             self.state = self.pending_confirmation["return"]
             self.pending_confirmation = None
+        self.end_simulation()     # Back to the real campaign first, so that it can be saved.
         if not self.session_active:
             self.quit_requested = True
         elif self.ironman():
@@ -105,7 +106,8 @@ class SessionMenusMixin:
     def menu_pause(self):
         from campaign_mode import campaign_label
         ironman = self.session_active and self.ironman()
-        self.page_panel("Flight paused", f"{campaign_label(self.campaign)}{self.challenge_label()}. Esc resumes. " +
+        self.page_panel("Simulation paused" if self.simulation else "Flight paused",
+                        "Your campaign waits at the station." if self.simulation else f"{campaign_label(self.campaign)}{self.challenge_label()}. Esc resumes. " +
                         ("This ironman campaign saves itself." if ironman else "F5 quicksaves; F9 loads Quicksave."))
         actions = [("Resume", self.back, True), ("Save game", lambda: self.open_saves("save"), not ironman),
                    ("Load game", lambda: self.open_saves("load"), not ironman), ("Settings", self.open_settings, True),
@@ -120,6 +122,8 @@ class SessionMenusMixin:
             actions.insert(len(actions) - 2, ("New Game+", self.open_new_game_plus, True))
         if self.challenge['state'] != 'none':
             actions.insert(len(actions) - 2, ('Challenge run', self.open_challenge, True))
+        if self.simulation:
+            actions = self.sim_pause_actions()
         step = min(46, 520 // len(actions))
         for i, (label, action, enabled) in enumerate(actions):
             self.button((345, 132+i*step, 590, step - 6), label, action, enabled=enabled, accent=i == 0)

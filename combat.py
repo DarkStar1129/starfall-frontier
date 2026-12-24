@@ -140,6 +140,9 @@ class CombatMixin:
 
     def draw_combat_status(self):
         if self.state!='flight' or self.show_map:return
+        if self.simulation:
+            self.draw_simulation_status()
+            return
         if self.player.hull<=0:
             shade=pygame.Surface((1280,720),pygame.SRCALPHA);shade.fill((3,8,16,175))
             self.screen.blit(shade,(0,0))

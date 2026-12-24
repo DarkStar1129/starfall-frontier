@@ -51,6 +51,7 @@ from outpost import validate_outpost
 from paint import empty_paint, validate_paint
 from ashfall import empty_ashfall, validate_ashfall
 from boarding import empty_boarding, validate_boarding
+from simulator import older_fought, validate_fought
 from smuggling import empty_smuggling, validate_smuggling
 from traffic import empty_traffic, validate_traffic
 from pilot_skills import empty_pilot, validate_pilot
@@ -182,6 +183,7 @@ class SaveGameMixin:
             "ashfall": self.ashfall,
             "paint": self.paint,
             "log": self.log,
+            "fought": self.fought,
             "faction_stories": self.faction_stories,
             "pilot": self.pilot,
             "trophies": self.trophies,
@@ -396,6 +398,7 @@ class SaveGameMixin:
         if version < 40 and isinstance(raw_trophies, dict):
             raw_trophies = {"stoker": 0, **raw_trophies}
         trophies = validate_trophies(raw_trophies, player)
+        fought = validate_fought(data.get("fought", older_fought(combat_stats, trophies, decoded) if version < 43 else None))
         paint = validate_paint(data.get("paint", empty_paint() if version < 41 else None))
         ashfall = validate_ashfall(data.get("ashfall", empty_ashfall() if version < 40 else None), decoded, systems, player)
         territory = validate_territory(data.get("territory", initial_territory(systems) if version < 24 else None), systems)
@@ -423,7 +426,7 @@ class SaveGameMixin:
         return dict(systems=systems, current_system=current, player=player, missions=missions,
                     system_states=states, entities=decoded[systems[current].system_id],
                     rng_state=rng_state, waypoint=waypoint, play_seconds=play_seconds,
-                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, operation=operation, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, outpost=outpost, traffic=traffic, traffic_ships=traffic_ships, smuggling=smuggling, boarding=boarding, hulks=hulks, ashfall=ashfall, paint=paint, log=log, faction_stories=stories, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, combat_stats=combat_stats, challenge=challenge, first_flight=first_flight)
+                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, operation=operation, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, outpost=outpost, traffic=traffic, traffic_ships=traffic_ships, smuggling=smuggling, boarding=boarding, hulks=hulks, ashfall=ashfall, paint=paint, log=log, fought=fought, faction_stories=stories, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, combat_stats=combat_stats, challenge=challenge, first_flight=first_flight)
 
     def load_game(self, path=None):
         if path is None:
@@ -446,6 +449,15 @@ class SaveGameMixin:
             print(f"Load failed ({path}): {error}", file=sys.stderr)
             self.notify("Could not load this save or its backup. Current game unchanged.", 6, RED)
             return False
+        self.setup_simulator()
+        self.install_save(candidate)
+        self.check_achievements()
+        self.notify("Backup recovered. Save to a manual slot to keep this recovery." if recovered else "Game loaded.", 5, GREEN)
+        self.refresh_saves()
+        return True
+
+    def install_save(self, candidate):
+        """Replace the campaign with one that prepare_load has checked."""
         self.audio.reset()
         self.defeat_active = False
         entities = candidate.pop("entities")
@@ -491,13 +503,9 @@ class SaveGameMixin:
         self.session_active = True
         self.autosave_elapsed = 0.0
         self.distance_carry = 0.0
-        self.check_achievements()
         self.state = "station" if self.docked else "flight"
         self.pending_confirmation = None
         self.suppress_fire = True
-        self.notify("Backup recovered. Save to a manual slot to keep this recovery." if recovered else "Game loaded.", 5, GREEN)
-        self.refresh_saves()
-        return True
 
     def continue_game(self):
         self.refresh_saves()
@@ -534,6 +542,8 @@ class SaveGameMixin:
         self.reset_boarding()
         self.ashfall = empty_ashfall()
         self.paint = empty_paint()
+        self.fought = []
+        self.setup_simulator()
         self.faction_stories = empty_stories()
         self.pilot = empty_pilot()
         self.player.skills = self.pilot['skills']

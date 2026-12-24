@@ -1,4 +1,19 @@
-# Starfall Frontier v3.64 — validation
+# Starfall Frontier v3.65 — validation
+
+## v3.65 combat simulator (2026-12-24 UTC)
+
+- Compile, lint, 782 tests in 69 modules and the smoke test (43 menu views)
+  passed. The modules ran in parallel rather than through `check.sh`.
+- 16 new tests (`tests/test_simulator.py`). They compare the whole campaign, the random
+  stream and the files on disk before and after won, lost, stopped and restarted fights,
+  in ironman campaigns too.
+- A bot fought all 24 opponents once with random settings. The campaign was unchanged after
+  every fight.
+- A save made by v3.64 loaded in v3.65 and flew on. All 12 systems of the old frontier
+  have the same sites and hostiles, and contract and bounty income is the same (two
+  15-minute runs each).
+- New and changed screens inspected at 100% and 130% text.
+- Not tested: hands-on play.
 
 ## v3.64 captain's log (2026-12-24 UTC)
 
