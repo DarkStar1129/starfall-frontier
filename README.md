@@ -1,10 +1,28 @@
-# Starfall Frontier v3.69 — Passengers
+# Starfall Frontier v3.70 — Mystery signals
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.69 player’s guide](docs/Starfall_Frontier_v3.69_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.70 player’s guide](docs/Starfall_Frontier_v3.70_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Mystery signals
+
+Every six to nine jumps an unknown signal turns up in the system you arrive in, marked with
+violet rings. Fly to it and press Interact. Each of the eight finds asks you to choose, and
+each happens only once in a campaign.
+
+- **Not everything is what it seems.** A stranded crew may be bait. A scan costs 40 energy
+  and gives you a clue, but no verdict.
+- **Choices come back.** Some results arrive several jumps later: thanks, a reward, bad news
+  or a theft.
+- **Some stay.** You can gain an engineer who repairs your hull, a voice that marks hidden
+  sites, a better name with passengers or a recording that saves your ship once. You can also
+  gain a raider grudge or a relic that cultists want back. **Signals [X]** at a station lists
+  what is with you now.
+- You can close the screen and decide later. Jumping away without an answer counts as moving
+  on, which can have consequences too.
+- New Game+ starts with new signals and without the old consequences.
 
 ## Passengers
 
@@ -999,7 +1017,7 @@ described under [Combat log](#combat-log); the other two are:
   scanner pulses, jumps, distance flown, systems discovered, journal records,
   boss trophies and hulls owned. These are saved with the campaign; saves from
   before v3.35 start counting from zero.
-- **Achievements**: 32 goals kept across every campaign in your profile
+- **Achievements**: 33 goals kept across every campaign in your profile
   (`achievements.json` beside `settings.json`), shown with a star and unlock
   date, or a progress bar while the current campaign works toward them. A
   notice announces each unlock. Loading an older campaign that already meets a
@@ -1009,6 +1027,7 @@ described under [Combat log](#combat-log); the other two are:
 |---|---|
 | First blood / Ace | Destroy 1 / 100 hostile ships |
 | Boss hunter / Trophy case | Defeat a boss / earn the trophies of four different warlords |
+| Good listener | Find 5 mystery signals in one campaign |
 | Five stars | Bring 10 satisfied passengers to their stations |
 | Shipping line | Have three freighters under way at once |
 | Round two / Nemesis | Win a rematch against a warlord / win a rank 5 rematch |
@@ -1567,7 +1586,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.69 writes save format 47 and imports formats 2–46** (v3.68 wrote 46; v3.67 wrote 45; v3.66 wrote 44; v3.65 wrote 43; v3.64 wrote 42; v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.70 writes save format 48 and imports formats 2–47** (v3.69 wrote 47; v3.68 wrote 46; v3.67 wrote 45; v3.66 wrote 44; v3.65 wrote 43; v3.64 wrote 42; v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -2587,6 +2606,8 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `simulator.py` | The combat simulator: choices, the arena, putting the campaign back, results |
 | `abilities.py` | Ship abilities: keys, waiting times, the cloak, jammer, decoy and drones, and their drawing |
 | `ability_data.py` | What each hull's ability is called, does and costs |
+| `mystery_signals.py` | Mystery signals: when they appear, choices, later and lasting consequences, screens and save validation |
+| `signal_data.py` | What each signal says, its choices and what comes of them |
 | `passengers.py` | Passengers: offers, wishes, fares, bounty hunters, the Passengers screen and save validation |
 | `freighters.py` | Your own freighters: captains, routes, pay, raids, the Freighters screen and save validation |
 | `warlords.py` | Warlord rematches: challenges, the two phases, rewards, the Warlords screen and save validation |

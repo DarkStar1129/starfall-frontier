@@ -151,6 +151,13 @@ def capture(folder, save_dir):
     settle(b, 100)
     save(b, folder, 'smuggling', shots)
 
+    # A mystery signal: a stranded crew, scanned.
+    m = new_game(save_dir)
+    m.enemies, m.traffic_ships = [], []
+    m.mystery['seen'] = ['stranded']; m.mystery['signal'] = {'event': 'stranded', 'pos': [1600.0, 1100.0], 'honest': True, 'scanned': True}
+    m.player.pos = main.Vec2(1500, 1160); m.open_signal(); m.notifications = []
+    save(m, folder, 'signal', shots)
+
     # Passengers: two aboard, three waiting.
     t = new_game(save_dir)
     t.session_id = 'passengers'; t.player.credits = 4200

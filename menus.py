@@ -90,12 +90,13 @@ class MenusMixin:
                    ("Weapon upgrades [U]", self.open_weapon_upgrades, "Raise a weapon to Mk V and give it a specialty."),
                    ("Combat simulator [T]", self.open_simulator, "Practise against hostiles you have fought, with borrowed ships and weapons if you like.")]
         beside = {"Wingmen [9]": ("Freighters [F]", self.open_freighters, "Hire captains to trade in your spare hulls.", bool(self.freighter_in_trouble())),
-                  "Weapon upgrades [U]": ("Passengers [Y]", self.open_passengers, "Carry people who each want something different.", False)}
+                  "Weapon upgrades [U]": ("Passengers [Y]", self.open_passengers, "Carry people who each want something different.", False),
+                  "Combat simulator [T]": ("Signals [X]", self.open_signal, "What mystery signals have left you with.", False)}
         for i, (label, action, help_text) in enumerate(entries):
             other = beside.get(label.split("  ")[0])        # Two buttons share this place.
-            self.button((76+(i%2)*572, 136+(i//2)*60, 290 if other else 550, 52), label, action, help_text)
+            self.button((76+(i%2)*572, 136+(i//2)*60, 300 if other else 550, 52), label, action, help_text)
             if other:
-                self.button((76+(i%2)*572+300, 136+(i//2)*60, 250, 52), *other[:3], accent=other[3])
+                self.button((76+(i%2)*572+310, 136+(i//2)*60, 240, 52), *other[:3], accent=other[3])
         self.button((76, 566, 216, 62), "Undock  [Esc]", self.back, accent=True)
         self.button((304, 566, 214, 62), "Journal [K]", self.open_journal, "Exploration journal, discoveries and equipment fabrication.")
         self.button((530, 566, 214, 62), "Warlords [V]", self.open_warlords, "Rematches with the warlords you have beaten.",

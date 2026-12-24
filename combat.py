@@ -46,7 +46,7 @@ class CombatMixin:
         return self.player.take_damage(amount*self.hostile_damage_scale())
 
     def begin_destruction(self):
-        if getattr(self,'defeat_active',False):return
+        if getattr(self,'defeat_active',False) or self.second_chance():return
         self.defeat_active=True
         self.record_stat('ships_lost')
         self.log_ship_lost()
