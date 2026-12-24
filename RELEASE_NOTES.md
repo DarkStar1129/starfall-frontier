@@ -1,3 +1,15 @@
+# v3.64 — captain's log
+
+Save format 42. Older saves load; v3.63 cannot open saves made here.
+
+- A diary of your campaign that writes itself: first visits, warlords, lost ships, story
+  steps, new hulls, wingmen, achievements and milestones. Pause > Captain's log, or the
+  button on the exploration journal.
+- Older campaigns start their log when first loaded.
+- An ironman campaign's log can still be read when it ends.
+- Player's guide: now `docs/Starfall_Frontier_v3.64_Players_Guide.pdf`, with a new
+  Captain's log chapter.
+
 # v3.63 — ship paint
 
 Save format 41. Older saves load; v3.62 cannot open saves made here.

@@ -42,6 +42,7 @@ class StationMixin:
         if node_id == "void_lance_research": self.player.owned_weapons.add("void_lance")
         self.player.recalculate_stats()
         self.play_sound("reward")
+        self.write_log("ship", f"Research finished: {node['name']}.")
         self.autosave("research completed")
         self.notify(f"Research unlocked: {node['name']}", 3, GREEN)
 
@@ -215,6 +216,7 @@ class StationMixin:
             self.store_current_system_state()
         else:
             self.activity_record(target.system_id)
+            self.log_first_visit(target)
         self.start_traffic()
         self.player.vel = Vec2()
         self.state = "flight"

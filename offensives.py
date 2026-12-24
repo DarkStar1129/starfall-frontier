@@ -105,6 +105,8 @@ class OffensivesMixin:
     def end_offensive(self, attacker_won, message, color, headline=None):
         record = self.offensive()
         self.post_news('battle', headline or message)
+        if record['side']:
+            self.write_log('battle', message)
         self.offensives['active'] = None
         self.offensives['cooldowns'][record['station']] = self.contract_board['jumps'] + COOLDOWN_JUMPS
         self.remove_wave_hostiles(record)

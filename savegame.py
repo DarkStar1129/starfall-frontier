@@ -41,6 +41,7 @@ from territory import initial_territory, validate_territory
 from wingmen import empty_wingmen, validate_wingmen
 from offensives import empty_offensives, validate_offensives
 from combat_log import empty_combat_stats, validate_combat_stats
+from captains_log import older_log, validate_log
 from challenges import empty_challenge, new_challenge, validate_challenge
 from sector_news import empty_news, validate_news
 from elites import ELITE_TRAITS
@@ -180,6 +181,7 @@ class SaveGameMixin:
             "boarding": self.boarding_record(),
             "ashfall": self.ashfall,
             "paint": self.paint,
+            "log": self.log,
             "faction_stories": self.faction_stories,
             "pilot": self.pilot,
             "trophies": self.trophies,
@@ -354,6 +356,7 @@ class SaveGameMixin:
         play_seconds = data.get("play_seconds", 0.0)
         if type(play_seconds) not in (int, float) or play_seconds < 0:
             raise ValueError("Invalid play time.")
+        log = validate_log(data.get("log", older_log(systems, current, play_seconds, len(decoded)) if version < 42 else None), systems, play_seconds)
         tracked = data.get("tracked_mission")
         if tracked is not None and tracked not in {m.mission_id for m in missions}:
             raise ValueError("Invalid tracked mission.")
@@ -420,7 +423,7 @@ class SaveGameMixin:
         return dict(systems=systems, current_system=current, player=player, missions=missions,
                     system_states=states, entities=decoded[systems[current].system_id],
                     rng_state=rng_state, waypoint=waypoint, play_seconds=play_seconds,
-                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, operation=operation, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, outpost=outpost, traffic=traffic, traffic_ships=traffic_ships, smuggling=smuggling, boarding=boarding, hulks=hulks, ashfall=ashfall, paint=paint, faction_stories=stories, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, combat_stats=combat_stats, challenge=challenge, first_flight=first_flight)
+                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, operation=operation, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, outpost=outpost, traffic=traffic, traffic_ships=traffic_ships, smuggling=smuggling, boarding=boarding, hulks=hulks, ashfall=ashfall, paint=paint, log=log, faction_stories=stories, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, combat_stats=combat_stats, challenge=challenge, first_flight=first_flight)
 
     def load_game(self, path=None):
         if path is None:
@@ -575,6 +578,7 @@ class SaveGameMixin:
         self.reset_reputation_ui()
         self.reset_maneuvers()
         self.generate_campaign_start()
+        self.begin_log()
         self.start_traffic()
         keys = {action: pygame.key.name(self.settings["bindings"][action]).upper() for action in
                 ("Move up", "Move left", "Move down", "Move right", "Sector map", "Interact")}

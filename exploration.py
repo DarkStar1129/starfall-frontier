@@ -218,6 +218,7 @@ class ExplorationMixin:
             self.exploration['materials'][material]-=cost
         self.exploration['fabricated'].append(key)
         self.player.owned_modules.add(key)
+        self.write_log('ship', f"Fabricated the {project['name']}.")
         self.autosave('exploration equipment fabricated')
         self.notify(f"Built {project['name']}. Fit it in the station equipment bay.",5,GREEN)
         return True
@@ -266,6 +267,7 @@ class ExplorationMixin:
         interact=pygame.key.name(self.settings['bindings']['Interact']).upper()
         local_sites=[p for p in self.pois if p.survey_site and p.discovered]
         self.page_panel('Exploration journal',f"{len(self.exploration['journal'])} records | {sum(p.resolved for p in local_sites)}/{len(local_sites)} local surveys complete | Scan [{scan}], approach, interact [{interact}].")
+        self.button((912,45,286,40),"Captain's log",self.open_log)
         for i,tab in enumerate(('Records','Sites','Blueprints','Samples')):
             def choose(value=tab):
                 self.journal_tab=value;self.journal_page=0;self.ui_state=None

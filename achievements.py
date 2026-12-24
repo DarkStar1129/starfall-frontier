@@ -129,7 +129,9 @@ class AchievementsMixin:
     def record_stat(self, key, amount=1, check=True):
         if amount <= 0 or not self.session_active:
             return
-        self.statistics[key] = min(STAT_LIMIT, self.statistics[key] + int(amount))
+        before = self.statistics[key]
+        self.statistics[key] = min(STAT_LIMIT, before + int(amount))
+        self.log_milestone(key, before, self.statistics[key])
         self.stat_xp(key, amount)
         if check:
             self.check_achievements()
@@ -149,6 +151,7 @@ class AchievementsMixin:
         now = datetime.now(timezone.utc).isoformat()
         for key in new:
             self.achievements[key] = now
+            self.write_log('milestone', f'Achievement: {ACHIEVEMENTS[key][0]}. {ACHIEVEMENTS[key][1]}')
         try:
             write_save(self.achievements_path(), {'version': 1, 'unlocked': self.achievements})
         except OSError as exc:

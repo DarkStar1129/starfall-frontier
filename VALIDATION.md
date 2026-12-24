@@ -1,4 +1,21 @@
-# Starfall Frontier v3.63 — validation
+# Starfall Frontier v3.64 — validation
+
+## v3.64 captain's log (2026-12-24 UTC)
+
+- Compile, lint, 766 tests in 68 modules and the smoke test (42 menu views)
+  passed. The modules ran in parallel rather than through `check.sh`.
+- 13 new tests (`tests/test_captains_log.py`) cover each kind of entry, milestones, the
+  500-entry limit, the screen, ironman, New Game+, older saves and invalid records.
+- A save made by v3.63 loaded in v3.64 and flew on. All 12 systems of the old frontier
+  have the same sites and hostiles, and contract and bounty income is the same (two
+  15-minute runs each).
+- Two simulated campaigns of 26 jumps through The Last Lantern made only valid saves.
+- New and changed screens inspected at 100% and 130% text.
+- `test_achievements` assumed every first board has a special offer; about 1 campaign in 60
+  has none, in v3.63 too, so the test failed at random. The test now refreshes the board.
+- `test_station_trade` failed in about 3 of 90 campaigns, in v3.63 too, when a random shortage
+  took the tested good off the shelf. The game was right; the test now runs without shortages.
+- Not tested: hands-on play.
 
 ## v3.63 ship paint (2026-12-23 UTC)
 

@@ -150,6 +150,21 @@ def capture(folder, save_dir):
     settle(b, 100)
     save(b, folder, 'smuggling', shots)
 
+    # The captain's log.
+    b = new_game(save_dir)
+    b.log = []
+    for minutes, system, kind, text in (
+            (0, 0, 'travel', 'Campaign started in Vesper-9, flying the Rustwing Scout.'),
+            (9, 1, 'travel', 'First visit to Kharon Belt: difficulty 2, Asteroid Belt.'),
+            (31, 1, 'ship', 'Bought the Viper Interceptor.'),
+            (58, 4, 'battle', 'Lost the Viper Interceptor. Brought down by: Raider Gunship.'),
+            (74, 0, 'story', 'New story: Operation Silent Forge.'),
+            (96, 3, 'milestone', '100 hostiles destroyed.'),
+            (127, 5, 'battle', 'Defeated Grim Voss, Clan Reaver. Trophy: Reaver Fire Control.')):
+        b.log.append({'at': minutes * 60.0, 'system': f'sys_{system}', 'kind': kind, 'text': text})
+    b.play_seconds = 7700.0; b.notifications = []; b.open_log()
+    save(b, folder, 'log', shots)
+
     # The Paint shop.
     b = new_game(save_dir)
     b.player.owned_ships.add('viper'); b.docked = True; b.player.pos = main.Vec2(b.station_pos)

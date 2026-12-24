@@ -49,6 +49,7 @@ class CombatMixin:
         if getattr(self,'defeat_active',False):return
         self.defeat_active=True
         self.record_stat('ships_lost')
+        self.log_ship_lost()
         self.end_fight(lost=True)
         self.special_player_lost()
         self.traffic_player_lost()

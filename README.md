@@ -1,10 +1,31 @@
-# Starfall Frontier v3.63 — Ship paint
+# Starfall Frontier v3.64 — Captain's log
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.63 player’s guide](docs/Starfall_Frontier_v3.63_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.64 player’s guide](docs/Starfall_Frontier_v3.64_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Captain's log
+
+The game now keeps a diary of your campaign. Open it from **Pause > Captain's log** or the
+button at the top of the exploration journal **[K]**. Each entry has the time into the
+campaign and the system you were in.
+
+| Kind | What is written down |
+|---|---|
+| Travel | The start of the campaign and your first visit to each system |
+| Battles | Warlords and other bosses you defeat, ships you lose and to what, offensives you joined, raids on your outpost |
+| Stories | Every step and ending of Silent Forge, Long Echo, the faction stories and The Last Lantern |
+| Ship | New hulls, finished research, wingmen who join or leave, your outpost, Mk V weapons, fabricated and faction modules |
+| Milestones | Achievements, pilot levels, challenge results, and round numbers of kills, contracts, jumps, credits and more |
+
+Show one kind or all of them, newest or oldest first. The log holds 500 entries; after that
+the oldest make room, but the first always stays. New Game+ starts a new log. When an ironman campaign
+ends, you can still read its log from the "Campaign over" screen before you leave it.
+
+A campaign from an older version starts its log when you first load it. What happened
+before is not filled in.
 
 ## Ship paint
 
@@ -1395,7 +1416,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.63 writes save format 41 and imports formats 2–40** (v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.64 writes save format 42 and imports formats 2–41** (v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -2406,6 +2427,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `new_game_plus.py` | New Game+: unlock, the carry-over screen, starting the next cycle and its hostile and pay scaling |
 | `offensives.py` | Faction offensives: starting them at contested stations, picking a side, the waves, rewards, the deadline and the Battle screen |
 | `faction_stories.py` | Faction stories: their text, steps, sites, defences, named ships, decisions, screen and save validation |
+| `captains_log.py` | The captain's log: writing entries, milestones, its screen and save validation |
 | `paint.py` | Ship paint: colors, markings and trails, painting the hull art, the Paint shop and save validation |
 | `outpost.py` | Your outpost: building, storage, modules, refining, raids, turrets and its screen |
 | `traffic.py` | Civilian traffic: routes, patrols, ambushes, hailing, trade, piracy and fines |

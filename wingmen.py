@@ -252,6 +252,7 @@ class WingmenMixin:
         price = self.wingman_hire_price(pilot)
         self.player.credits -= price
         self.wingmen['pilots'].append(pilot)
+        self.write_log('ship', f'{pilot["name"]} joined your wing as {ROLES[pilot["role"]]["name"].lower()}.')
         self.notify(f'{pilot["name"]} signed on as your {ROLES[pilot["role"]]["name"].lower()} for {price} credits.', 4, GREEN)
         self.play_sound('reward')
         return True
@@ -268,6 +269,7 @@ class WingmenMixin:
         if pilot in self.wingmen['pilots']:
             self.wingmen['pilots'].remove(pilot)
             self.wing_ships.pop(pilot['name'], None)
+            self.write_log('ship', f'{pilot["name"]} left your wing after {pilot["kills"]} kills.')
             self.notify(f'{pilot["name"]} has left your wing.', 3, DIM)
 
     def toggle_wingman_stance(self):

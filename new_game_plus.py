@@ -103,6 +103,7 @@ class NewGamePlusMixin:
         player.owned_ships.add(hull_id)
         player.owned_modules |= earned_modules(trophies)
         player.recalculate_stats(reset=True)
+        self.begin_log(f'{cycle_label(self.ng_cycle())} started')
         self.autosave('New Game+ start')
         self.check_achievements()
         self.notify(f'{cycle_label(self.ng_cycle())}: hostiles are tougher and missions pay more. '

@@ -288,6 +288,7 @@ class AshfallMixin:
         """Pay for the current stage and begin the next."""
         record = self.ashfall
         stage = record['stage']
+        self.log_story('The Last Lantern', TITLES[stage], stage)
         self.pay_ashfall(CREDITS.get(stage, 0), DONE.get(stage))
         record.update(stage=stage + 1, active=False)
         if record['stage'] == FOUND:
@@ -414,6 +415,7 @@ class AshfallMixin:
         self.gain_xp(FINISH_XP)
         self.play_sound('reward')
         self.post_news('territory', effect)
+        self.write_log('story', f'The Last Lantern: {title}. {effect}')
         self.notify(effect, 8, GREEN)
         self.autosave('The Last Lantern finished')
         self.check_achievements()

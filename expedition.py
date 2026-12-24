@@ -165,6 +165,7 @@ class ExpeditionMixin:
 
     def check_expedition_log(self):
         if self.expedition['stage'] == 1 and self.discovery_entry(self.expedition['home'] + ':log'):
+            self.log_story('Operation Silent Forge', TITLES[1], 1)
             self.expedition['stage'] = 2
             self.notify('Silent Forge: survey route decoded. Mine SF-01, then deliver 20 ore.', 5, GREEN)
             return True
@@ -198,6 +199,7 @@ class ExpeditionMixin:
             self.notify(problem, 5, YELLOW); return False
         stage = self.expedition['stage']
         if stage == 0:
+            self.log_story('Operation Silent Forge', '', 0)
             self.player.owned_modules.update(('mining_laser', 'salvage_cutter'))
             self.player.credits += 100
             self.expedition['stage'] = 1
@@ -233,6 +235,8 @@ class ExpeditionMixin:
             for faction in self.reputation['standings']:
                 self.change_reputation(faction, 15, 'Operation Silent Forge completed')
         self.player.recalculate_stats()
+        if stage:
+            self.log_story('Operation Silent Forge', TITLES[stage], stage)
         self.autosave('Silent Forge milestone')
         self.notify('Silent Forge: ' + TITLES[self.expedition['stage']] + '.', 5, GREEN)
         if self.expedition['stage'] == 8:
@@ -253,6 +257,7 @@ class ExpeditionMixin:
         if enemy.kind == 'forge_warden' and self.expedition['stage'] == 6:
             self.expedition['stage'] = 7
             relay = self.expedition_site('relay'); relay.resolved = True
+            self.log_story('Operation Silent Forge', TITLES[6], 6)
             self.autosave('Forge Warden defeated')
             self.notify('Warden defeated. Archive secured. Return to the home station for your reward.', 6, GREEN)
 

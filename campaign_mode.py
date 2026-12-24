@@ -180,4 +180,5 @@ class CampaignModeMixin:
                  'The ironman save has been deleted. Your other save slots are untouched.']
         for i, line in enumerate(lines):
             self.text(line, 120, 230 + i * 48, 1040, GREEN if i == 1 else WHITE if i < 3 else DIM)
+        self.button((440, 450, 400, 58), "Read the captain's log", self.open_log)
         self.button((440, 520, 400, 58), 'Main menu', lambda: self.open_menu('main_menu'), accent=True)

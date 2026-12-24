@@ -22,6 +22,8 @@ class StationTradeTests(unittest.TestCase):
         self.g = main.Game((960, 540), data_dir=Path(self.temp.name), start_menu=False)
         self.g.settings['autosave'] = False
         self.g.player.credits = 5000
+        # A random shortage (sector_news.py) takes a good off the shelf; those have their own tests.
+        self.g.shortage_price = lambda key, system_id, price: price
         for system in self.g.systems:
             system.discovered = True
         main.pygame.event.clear(); self.addCleanup(main.pygame.quit)

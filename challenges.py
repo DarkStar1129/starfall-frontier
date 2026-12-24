@@ -200,12 +200,14 @@ class ChallengesMixin:
         self.notify('Challenge complete! All four warlords are beaten. Its rules are lifted.', 6, GREEN)
         self.play_sound('reward')
         self.check_achievements()
+        self.write_log('milestone', 'Challenge complete: all four warlords beaten.')
         self.autosave('challenge complete')
 
     def end_challenge(self, message):
         from interface import YELLOW
         self.challenge['state'] = 'failed'
         self.notify(message, 6, YELLOW)
+        self.write_log('milestone', message)
         self.autosave('challenge over')
 
     def request_give_up_challenge(self):

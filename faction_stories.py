@@ -372,6 +372,8 @@ class FactionStoriesMixin:
         if data and 'system' in data:
             next(s for s in self.systems if s.system_id == data['system']).discovered = True
         self.sync_story_sites()
+        title = STORIES[faction]['title']
+        self.log_story(title, step(faction, stage - 1)['title'] if stage > 1 else '', stage - 1)
         self.autosave('faction story')
         self.notify(f'{STORIES[faction]["title"]}: {data["title"] if data else "Your decision"}.', 5, GREEN)
 
@@ -564,6 +566,7 @@ class FactionStoriesMixin:
         self.gain_xp(FINISH_XP)
         self.play_sound('reward')
         self.post_news('territory', story[choice][1])
+        self.write_log('story', f'{story["title"]}: {story[choice][0]}. {story[choice][1]}')
         self.notify(story[choice][1], 8, GREEN)
         self.autosave('faction story finished')
         self.check_achievements()
