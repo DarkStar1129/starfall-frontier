@@ -10,7 +10,7 @@ os.environ.setdefault('SDL_AUDIODRIVER', 'dummy')
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import main  # noqa: E402
-from passengers import (BROKEN_SHARE, HUNTER_TAG, HURRY_TIME, MAX_HURT, MAX_JUMPS, OFFERS, REFRESH, SIGHT_TIME, STANDING, THRILLS, WISHES,  # noqa: E402
+from passengers import (BROKEN_SHARE, HUNTER_LEAD, HUNTER_TAG, HUNTERS, HURRY_TIME, MAX_HURT, MAX_JUMPS, OFFERS, REFRESH, SIGHT_TIME, STANDING, THRILLS, WISHES,  # noqa: E402
                         empty_passengers)
 
 pg, Vec2 = main.pygame, main.Vec2
@@ -45,7 +45,7 @@ class PassengerTests(unittest.TestCase):
         for i in range(60):
             g.sector_activity['jumps'] = i * REFRESH
             for p in g.passenger_offers():
-                seen.add(p['wish']); self.assertNotEqual(p['to'], p['from']); self.assertTrue(80 < p['fare'] < 800, p); self.assertTrue(g.wish_text(p))
+                seen.add(p['wish']); self.assertNotEqual(p['to'], p['from']); self.assertTrue(80 < p['fare'] < 900, p); self.assertTrue(g.wish_text(p))
                 if p['wish'] == 'hiding': self.assertNotEqual(g.area_faction(p['to']), p['about'])
         self.assertEqual(seen, set(WISHES))
 
@@ -95,6 +95,14 @@ class PassengerTests(unittest.TestCase):
         for _ in range(3): g.update_passengers(3)
         for e in g.bounty_hunters(): e.take_damage(10 ** 6)
         g.update_passengers(DT); self.assertEqual(p['progress'], 2); self.assertTrue(g.wish_done(p))
+
+    def test_hunters_grow_with_the_system_and_aim_well(self):
+        g = self.g; p = self.rider('hunted'); system = g.systems[g.current_system]; g.player.pos = Vec2(2000, 2000)
+        for difficulty, ships in HUNTERS.items():
+            g.enemies = []; system.difficulty = difficulty; p['progress'] = 1.0; g.send_bounty_hunters(p); came = g.bounty_hunters(); self.assertEqual([e.kind for e in came], list(ships))
+            self.assertEqual([bool(e.elite) for e in came], [difficulty >= 2] + [False] * (len(ships) - 1)); self.assertTrue(all(e.name.startswith(HUNTER_TAG) for e in came)); g.state = 'flight'; g.docked = False; g.draw()
+            self.assertAlmostEqual(g.hostile_lead(came[0]), g.hostile_lead(main.Enemy('raider_scout', Vec2(), 1)) + HUNTER_LEAD)
+        self.assertTrue(g.save_game('slot_1')); names = [e.name for e in g.enemies]; self.assertTrue(g.load_game(self.path / 'slot_1.json')); self.assertEqual([e.name for e in g.enemies], names)
 
     def test_docking_shakes_hunters_off_but_the_wish_stays_open(self):
         g = self.g; p = self.rider('hunted'); p['progress'] = 1.0; g.send_bounty_hunters(p); self.assertEqual(self.arrive(p), round(300 * BROKEN_SHARE)); self.assertFalse(any(e.name.startswith(HUNTER_TAG) for e in g.enemies))

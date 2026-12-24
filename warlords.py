@@ -213,6 +213,10 @@ class WarlordsMixin:
         from ships import Enemy
         boss = self.scale_hostile(Enemy(kind, pos, rank_threat(rank)))
         boss.rank = rank
+        boss.damage_mult *= WARLORDS[kind].get('guns', 1)
+        bulk = WARLORDS[kind].get('bulk', 1)
+        boss.hull_max, boss.shield_max = boss.hull_max * bulk, boss.shield_max * bulk
+        boss.hull, boss.shield = boss.hull_max, boss.shield_max
         boss.name = f'{WARLORDS[kind]["short"]}, rematch {rank}'
         return boss
 
@@ -264,7 +268,7 @@ class WarlordsMixin:
         self.next_move -= dt
         if self.next_move <= 0:
             every = FIRST_EVERY if boss.phase == 1 else SECOND_EVERY
-            self.next_move = every * (1 - .07 * (boss.rank - 1))
+            self.next_move = every * (1 - .07 * (boss.rank - 1)) * WARLORDS[boss.kind].get('haste', 1)
             moves = WARLORDS[boss.kind]['first' if boss.phase == 1 else 'second']
             self.last_move = moves[(moves.index(self.last_move) + 1) % len(moves)] if self.last_move in moves else moves[0]
             self.start_move(boss, self.last_move)

@@ -1315,7 +1315,7 @@ def content(d):
             ('image', 'passengers', 'Your berths on the left, the people waiting on the right.', 290),
             ('table', ['Wish', 'What they want'], [['Smooth ride', 'Lose no more than 15% of your hull in total.'], ['In a hurry', 'Arrive within 3 minutes of flight.'],
                                                    ['In hiding', 'Do not enter one faction\'s territory.'], ['Sightseeing', 'Fly around a certain system for 45 seconds.'],
-                                                   ['A show', 'See you destroy 3 hostiles.'], ['Hunted', 'Beat the bounty hunters who follow them.']], [1.4, 4.3]),
+                                                   ['A show', 'See you destroy 3 hostiles.'], ['Hunted', 'Beat the bounty hunters who follow them: two to five, more in dangerous systems.']], [1.4, 4.3]),
             ('p', 'Ships have two to four berths by the size of their hold, so you can combine passengers whose wishes fit together. A wish '
                   'that came true brings the full fare and +2 standing. Otherwise they pay 40%.'),
             ('small', 'Everybody wants to arrive within 8 jumps. The travel chart marks destinations (Passenger), places to see (Sights) and '
@@ -1341,7 +1341,7 @@ def content(d):
             ('table', ['Move', 'What to do'], [row for row in MOVES.values()], [1.1, 4.6]),
             ('p', 'Badly damaged, a warlord turns: its shield returns, two escorts arrive and it uses a harder move. The Hollow '
                   'Prophet is shielded until both of its beamships are gone.'),
-            ('p', 'There are five ranks, each harder and better paid (1,500 to 5,500 credits). The third win against a warlord '
+            ('p', 'There are five ranks, each harder and better paid (1,500 to 5,500 credits). Warlords aim further ahead of you with each rank, so change direction often. The third win against a warlord '
                   'earns its Mk III trophy, which also makes ship abilities ready 10% sooner. After a win the warlord rebuilds for four jumps.'),
             ('small', 'Jumping, docking or losing your ship ends the fight, but the challenge stays open. The combat simulator lets '
                       'you practise every rank you have reached.')),

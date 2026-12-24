@@ -1,4 +1,40 @@
-# Starfall Frontier v3.74 — validation
+# Starfall Frontier v3.75 — validation
+
+## v3.75 difficulty tuning (2026-12-24 UTC)
+
+- `check.sh` passed: compile, lint, 953 tests in 78 modules and the smoke test (48 menu views).
+- 6 new tests: a rail or void shot does the damage that is shown and hits a ship once, hostiles with those
+  weapons are unchanged, warlords aim by rank, who hunts passengers, Blink's shield and the thrown charge.
+  Nine older tests were changed for the new values.
+- A test pilot flew rematches with five ships (Viper, Bulwark, Paragon, Umbra, Bastion), late-game gear
+  and standard difficulty, 10 fights for each figure. Share of the ship left on average, a loss counting as 0:
+
+  | Warlord | Pilot who dodges, rank 1 / 3 / 5 | Pilot who circles | Pilot who drifts |
+  |---|---|---|---|
+  | Excavator Prime | 97 / 92 / 77% | 97 / 70 / 55% | 77 / 38 / 16% |
+  | Grim Voss | 97 / 87 / 82% | 95 / 65 / 52% | 63 / 33 / 4% |
+  | Hollow Prophet | 96 / 95 / 90% | 97 / 82 / 50% | 66 / 25 / 0% |
+  | Stoker | 94 / 83 / 64% | 95 / 47 / 12% | 48 / 9 / 0% |
+  | Warden of Axiom | 96 / 73 / 61% | 95 / 73 / 57% | 80 / 49 / 33% |
+
+  Before, the Viper lost every Warden rematch from rank 3 and the Kestrel all of them, while circling was
+  safe against the other four at any rank.
+- Light ships still have the hardest time: the Viper lost the rank 5 Warden in every fight.
+- The first Warden fight, late-game gear: won in 100% of fights by a pilot who dodges (67% before).
+  With starting gear the Viper and Rustwing still lose it.
+- Bounty hunters, 300 fights with five ships: before, every ship ended the fight with at least 88% of
+  its hull and shield, even at difficulty 5. Now ships that keep moving always win but take real damage from difficulty 3 on, and
+  one that drifts loses about a quarter of its fights at difficulty 5.
+- Abilities, with and without, in five kinds of fight: Blast charge adds about 40% to the Prospector's
+  damage (3% before). Flash pulse, Blink and Tractor beam cut the damage taken by 7 to 12% for the pilot they
+  help most. The Magpie's stays the weakest in a fight; its use is loot.
+- Survival arena, three runs each: Bastion 22 waves on average (20 before), Umbra 20 (23), Viper 13 (12),
+  Bulwark 15, Hive 16, Prospector 10.
+- Campaign income from bounties and contracts is the same as in v3.74 to the credit, and saves of v3.74 load.
+- The changed screens were inspected at 130% text, and the changed pages of the guide.
+- Not tested: nobody has played these fights by hand. The test pilot aims better than most people but flies
+  more simply. Relaxed and hard difficulty were measured with values slightly different from the final ones:
+  relaxed never lost, hard is much harder for a pilot who only circles.
 
 ## v3.74 survival arena (2026-12-24 UTC)
 

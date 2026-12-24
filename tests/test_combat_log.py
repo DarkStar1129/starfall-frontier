@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import main  # noqa: E402
 from combat_log import (FIGHTS_PER_PAGE, MAX_FIGHTS, MAX_WINGMEN_KEPT, blank, empty_combat_stats, short,  # noqa: E402
                         validate_combat_stats, PILOT_KEYS)
+from flight_loop import PIERCE_KEEP  # noqa: E402
 from game_data import ENEMY_STATS, SHIP_HULLS, WEAPONS, WHITE  # noqa: E402
 from objects import Mine, Projectile  # noqa: E402
 from wingmen import new_pilot  # noqa: E402
@@ -69,10 +70,25 @@ class CombatLogTests(unittest.TestCase):
     def test_piercing_shots_hit_once(self):
         first, second = self.enemy(), self.enemy()
         for e in (first, second): e.hull = 500
+        self.g.enemies = [first, second]; third = self.enemy(); third.hull = 500; self.g.enemies.append(third)
+        for e in (first, second, third): e.shield = 0
         shot = self.shoot(first, 10, 'railgun', pierce=1)
-        self.g.projectiles = [shot]; first.alive = False
-        self.g.update_projectiles(0)
-        self.assertEqual(self.stats['weapons']['railgun'], {'shots': 1, 'hits': 1, 'damage': 20, 'kills': 0})
+        for _ in range(3): self.g.update_projectiles(0)          # Still inside the ships: no further damage.
+        self.assertEqual([e.hull for e in (first, second, third)], [490, 500 - 10 * PIERCE_KEEP, 500]); self.assertLessEqual(shot.life, 0)
+        self.assertEqual(self.stats['weapons']['railgun'], {'shots': 1, 'hits': 1, 'damage': 16, 'kills': 0})
+
+    def test_a_rail_or_void_shot_does_the_damage_that_equipment_shows(self):
+        g = self.g
+        for weapon in ('railgun', 'void_lance'):
+            g.enemies, g.projectiles = [], []; enemy = self.enemy('raider_gunship'); enemy.hull = 900; enemy.shield = 0; g.player.angle = 0
+            g.player.current_weapon = lambda weapon=weapon: weapon; g.player.weapon_cooldowns[weapon] = 0; g.player.energy = 99
+            shot = g.player.fire(); self.assertEqual((shot.weapon_id, shot.pierce), (weapon, 1)); g.projectiles = [shot]; shown = g.player.weapon_damage(weapon)
+            for _ in range(40): g.update_projectiles(1 / 60)
+            self.assertAlmostEqual(900 - enemy.hull, shown, delta=.01)
+
+    def test_hostiles_with_a_railgun_or_void_lance_hit_as_hard_as_before(self):
+        for weapon, damage in (('railgun', 58), ('void_lance', 88)):
+            enemy = self.enemy(); enemy.weapon_id = weapon; enemy.damage_mult = 1.0; self.assertEqual(enemy.make_projectile(Vec2(1, 0)).damage, damage); self.assertGreater(WEAPONS[weapon]['damage'], damage)
 
     def test_firing_counts_shots(self):
         g = self.g

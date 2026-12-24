@@ -4,6 +4,8 @@ import pygame
 from rendering import draw
 from interface import PANEL, WHITE, DIM, CYAN, RED, YELLOW
 from arena import wave_damage, wave_lead
+from passengers import HUNTER_LEAD, HUNTER_TAG
+from warlord_data import rematch_lead
 
 DESTRUCTION_SECONDS = 2.5
 WRECK_MARKER = ':lost:'   # resource identities of the player's own wrecks
@@ -36,9 +38,16 @@ class CombatMixin:
         difficulty = self.systems[self.current_system].difficulty
         return HOSTILE_DAMAGE[max(0,min(len(HOSTILE_DAMAGE)-1,difficulty-1))]*self.difficulty()['damage']*self.ng_hostile_damage()
 
-    def hostile_lead(self):
+    def hostile_lead(self, enemy=None):
+        """How far ahead of a moving ship hostiles aim: 0 where it is, 1 where it will be."""
         lead = self.difficulty()['lead']
-        return min(1.0,lead+wave_lead(self.arena['wave'])) if self.arena else lead
+        if enemy is not None and enemy.rank:
+            lead += rematch_lead(enemy.rank)
+        elif enemy is not None and enemy.name.startswith(HUNTER_TAG):
+            lead += HUNTER_LEAD
+        elif self.arena:
+            lead += wave_lead(self.arena['wave'])
+        return min(1.0,lead)
 
     def recovery_fee(self):
         """Credits a recovery here would cost (before the cap at the credits on hand)."""

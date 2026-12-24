@@ -1,3 +1,23 @@
+# v3.75 — difficulty tuning
+
+Save format 48, the same as v3.70 to v3.74.
+
+- Fixed: Railgun and Void Lance shots hit the same ship twice and did twice the damage shown.
+  Each shot now hits a ship once and flies on to one more ship behind it with 60% of its force.
+  Their damage was raised from 58 to 90 and from 88 to 140, so against a single ship they are
+  about a fifth weaker than before. Hostiles that use them hit as hard as before.
+- The Warden of Axiom's shots, which cannot be dodged, do a third less damage in the first fight and
+  40% less in rematches, where it also has 15% less hull and shield.
+- The Hollow Prophet fires more than twice as often and hits harder. In rematches its moves come
+  sooner and void rain hurts a little more.
+- Warlords aim further ahead of you with each rank of a rematch.
+- Bounty hunters who chase a passenger now fit the system: two to five ships, led by an elite from
+  difficulty 2. These passengers pay more.
+- Stronger abilities: Patch up (40% of the hull, up to 70%, ready after 36 s), Blast charge (thrown
+  the way you aim), Tractor beam (the held hostile cannot fire), Blink (restores 15% shield), Flash
+  pulse (800 m, 5 s).
+- Player's guide: now `docs/Starfall_Frontier_v3.75_Players_Guide.pdf`.
+
 # v3.74 — survival arena
 
 Save format 48, the same as v3.70 to v3.73.

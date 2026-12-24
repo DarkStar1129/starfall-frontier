@@ -31,7 +31,7 @@ BEAM_LENGTH, BEAM_WIDTH = 820, 24
 LANCE_SWEEP, CROSS_RATE = 110, 25             # Degrees in all, and degrees a second.
 IMMUNE = .7                                   # Seconds before the same beam can hurt again.
 LEAD = {'broadside': 1.2, 'firestorm': 1.5}      # Seconds ahead of you that these are aimed.
-DAMAGE = {'broadside': 17, 'charge': 44, 'mines': 30, 'ring': 17, 'rain': 32, 'lance': 34, 'cross': 34, 'firestorm': 32}
+DAMAGE = {'broadside': 17, 'charge': 44, 'mines': 30, 'ring': 17, 'rain': 36, 'lance': 34, 'cross': 34, 'firestorm': 32}
 
 
 @dataclass

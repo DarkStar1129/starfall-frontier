@@ -402,7 +402,7 @@ class Enemy:
         data = WEAPONS[self.weapon_id]
         spread = 0.03 if self.boss else 0.08
         aim = direction.rotate_rad(random.uniform(-spread, spread))
-        dmg = data["damage"] * self.damage_mult * charge_bonus
+        dmg = data.get("hostile_damage", data["damage"]) * self.damage_mult * charge_bonus
         spd = self.projectile_speed()
         life = data["range"] / max(1, spd)
         radius = 6 if self.weapon_id in ("missile_rack", "plasma_launcher") else 4

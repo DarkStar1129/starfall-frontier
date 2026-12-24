@@ -223,7 +223,7 @@ class FleetTests(unittest.TestCase):
         self.assertAlmostEqual(aim.distance_to(p.pos),44+p.projectile_speed('missile_rack')*time)
         self.assertTrue(self.build('bastion'))
         p=self.g.player;p.energy=100;shot=p.fire()
-        self.assertAlmostEqual(shot.damage,58*1.1*1.25*1.15)
+        self.assertAlmostEqual(shot.damage,main.WEAPONS['railgun']['damage']*1.1*1.25*1.15)
         self.assertAlmostEqual(p.weapon_damage('missile_rack'),35*1.1*1.25)
 
     def test_new_hulls_presets_stock_and_commands_save_load_and_recover_backup(self):
