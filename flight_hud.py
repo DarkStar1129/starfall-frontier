@@ -180,6 +180,8 @@ class FlightHudMixin:
                 self.text(self.outpost_line(),274,78,650,YELLOW,self.small)
             elif self.offensive_line():
                 self.text(self.offensive_line(),274,78,650,ORANGE,self.small)
+            elif self.passenger_line():
+                self.text(self.passenger_line(),274,78,650,CYAN,self.small)
             else:
                 self.text(f'[{travel}] Travel: select system; approach station/beacon to jump',274,78,650,DIM,self.small)
         self.draw_distress_marker()

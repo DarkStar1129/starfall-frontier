@@ -56,6 +56,7 @@ class CombatMixin:
         self.traffic_player_lost()
         self.smuggling_player_lost()
         self.boarding_player_lost()
+        self.passengers_player_lost()
         self.player.hull=0
         self.player.shield=0
         self.player.vel=pygame.Vector2()

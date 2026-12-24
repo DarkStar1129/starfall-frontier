@@ -82,6 +82,7 @@ class FleetMixin:
             errors.append('Cargo will not fit. Store supplies in the station hangar first.')
         total = sum(cost for _, cost, _ in invoice)
         if total > self.player.credits: errors.append(f'Need {total-self.player.credits} more credits.')
+        if len(self.passengers['aboard']) > self.berths(sid): errors.insert(0, f'This hull has only {self.berths(sid)} berths for your passengers.')
         if self.hull_captain(sid): errors.insert(0, f'Captain {self.hull_captain(sid)} is flying this hull. Recall it at Freighters [F].')
         if self.rule_problem('faithful') and candidate.ship_id != 'rustwing': errors.insert(0, self.rule_problem('faithful'))
         if not self.at_fitting_station(): errors.append('Dock at a station to buy or assemble ships.')

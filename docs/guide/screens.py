@@ -151,6 +151,18 @@ def capture(folder, save_dir):
     settle(b, 100)
     save(b, folder, 'smuggling', shots)
 
+    # Passengers: two aboard, three waiting.
+    t = new_game(save_dir)
+    t.session_id = 'passengers'; t.player.credits = 4200
+    t.player.owned_ships.add('prospector'); t.player.ship_id = 'prospector'; t.player.recalculate_stats(reset=True)
+    for system in t.systems[:8]:
+        system.discovered = True
+    t.docked = True; t.player.pos = main.Vec2(t.station_pos); t.state = 'station'; t.open_passengers()
+    for offer in t.passenger_offers()[:2]:
+        t.board_passenger(offer['id'])
+    t.sector_activity['jumps'] += 6; t.notifications = []
+    save(t, folder, 'passengers', shots)
+
     # Freighters: a Union captain about to sail.
     f = new_game(save_dir)
     f.player.credits = 6400; f.player.owned_ships |= {'mule', 'prospector'}; f.reputation['standings']['union'] = 62

@@ -1,10 +1,37 @@
-# Starfall Frontier v3.68 — Your own freighters
+# Starfall Frontier v3.69 — Passengers
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.68 player’s guide](docs/Starfall_Frontier_v3.68_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.69 player’s guide](docs/Starfall_Frontier_v3.69_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Passengers
+
+People at stations pay for a flight, and each wants something of their own. Open
+**Passengers [Y]** at a station and take them aboard. They pay when you dock where they are
+going.
+
+| Wish | What they want |
+|---|---|
+| Smooth ride | Lose no more than 15% of your hull in total |
+| In a hurry | Arrive within 3 minutes of flight |
+| In hiding | Do not enter one faction's territory |
+| Sightseeing | Fly around a certain system for 45 seconds |
+| A show | See you destroy 3 hostiles |
+| Hunted | Beat the bounty hunters who follow them |
+
+- Ships have two to four berths by the size of the hull's hold (220 and 400 units), so you
+  can combine passengers. Their wishes may not fit together.
+- Everybody also wants to arrive within 8 jumps.
+- A satisfied passenger pays the full fare and gives +2 standing with the faction where they
+  boarded. Break the wish, or arrive before it came true, and they pay 40%.
+- The travel chart marks destinations (**Passenger**), places to see (**Sights**) and
+  territory to stay out of (**Avoid**).
+- Bounty hunters come after your first jump. If you jump away they find you again.
+- If you lose your ship, your passengers are rescued but do not pay.
+- Three people wait at each station; new ones arrive every 6 jumps. You need to know at least
+  two stations.
 
 ## Your own freighters
 
@@ -972,7 +999,7 @@ described under [Combat log](#combat-log); the other two are:
   scanner pulses, jumps, distance flown, systems discovered, journal records,
   boss trophies and hulls owned. These are saved with the campaign; saves from
   before v3.35 start counting from zero.
-- **Achievements**: 31 goals kept across every campaign in your profile
+- **Achievements**: 32 goals kept across every campaign in your profile
   (`achievements.json` beside `settings.json`), shown with a star and unlock
   date, or a progress bar while the current campaign works toward them. A
   notice announces each unlock. Loading an older campaign that already meets a
@@ -982,6 +1009,7 @@ described under [Combat log](#combat-log); the other two are:
 |---|---|
 | First blood / Ace | Destroy 1 / 100 hostile ships |
 | Boss hunter / Trophy case | Defeat a boss / earn the trophies of four different warlords |
+| Five stars | Bring 10 satisfied passengers to their stations |
 | Shipping line | Have three freighters under way at once |
 | Round two / Nemesis | Win a rematch against a warlord / win a rank 5 rematch |
 | Contractor / Special operations / Hard bargain | Claim 10 contracts / 5 escorts, rushes or strikes / 10 contracts on Hard |
@@ -1539,7 +1567,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.68 writes save format 46 and imports formats 2–45** (v3.67 wrote 45; v3.66 wrote 44; v3.65 wrote 43; v3.64 wrote 42; v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.69 writes save format 47 and imports formats 2–46** (v3.68 wrote 46; v3.67 wrote 45; v3.66 wrote 44; v3.65 wrote 43; v3.64 wrote 42; v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -2559,6 +2587,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `simulator.py` | The combat simulator: choices, the arena, putting the campaign back, results |
 | `abilities.py` | Ship abilities: keys, waiting times, the cloak, jammer, decoy and drones, and their drawing |
 | `ability_data.py` | What each hull's ability is called, does and costs |
+| `passengers.py` | Passengers: offers, wishes, fares, bounty hunters, the Passengers screen and save validation |
 | `freighters.py` | Your own freighters: captains, routes, pay, raids, the Freighters screen and save validation |
 | `warlords.py` | Warlord rematches: challenges, the two phases, rewards, the Warlords screen and save validation |
 | `warlord_moves.py` | The moves warlords use in rematches: warnings, damage and drawing |

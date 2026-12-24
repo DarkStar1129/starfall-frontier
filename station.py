@@ -187,6 +187,7 @@ class StationMixin:
         self.hulks = []
         self.leave_ashfall_fight()
         self.leave_warlord()
+        self.leave_hunters()
         self.store_current_system_state()
         self.stop_extraction()
         self.cancel_maneuver()
@@ -202,6 +203,7 @@ class StationMixin:
         self.tick_news()
         self.tick_outpost()
         self.tick_freighters()
+        self.tick_passengers()
         self.tick_stories()
         self.tick_traffic()
         target.discovered = True

@@ -1,4 +1,19 @@
-# Starfall Frontier v3.68 — validation
+# Starfall Frontier v3.69 — validation
+
+## v3.69 passengers (2026-12-24 UTC)
+
+- Compile, lint, 859 tests in 73 modules and the smoke test (46 menu views) passed. The
+  modules ran in parallel rather than through `check.sh`.
+- 15 new tests (`tests/test_passengers.py`): offers, berths, every wish, both fares, bounty
+  hunters, docking, losing the ship, saves during a hunt, damaged saves and older saves.
+- Income measured over 150 direct jumps carrying only the three easy wishes: 191
+  credits per jump after fuel with two berths, 219 with four. All fares were between 219
+  and 701 credits.
+- A save made by v3.68 loaded in v3.69 and flew on. All 12 systems of the old frontier
+  have the same sites and hostiles, and contract and bounty income without passengers is
+  the same (two 15-minute runs each).
+- New and changed screens inspected at 100% and 130% text.
+- Not tested: hands-on play.
 
 ## v3.68 your own freighters (2026-12-24 UTC)
 

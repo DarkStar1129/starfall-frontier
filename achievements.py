@@ -54,6 +54,7 @@ ACHIEVEMENTS = {
                     lambda g: sum(1 for n in g.trophies.values() if n), 4),
     'rematch': ('Round two', 'Win a rematch against a warlord.', lambda g: max(g.rematches['wins'].values()), 1),
     'nemesis': ('Nemesis', 'Win a rank 5 rematch.', lambda g: max(g.rematches['wins'].values()), 5),
+    'chauffeur': ('Five stars', 'Bring 10 satisfied passengers to their stations.', lambda g: g.passengers['served'], 10),
     'shipping_line': ('Shipping line', 'Have three freighters under way at once.',
                       lambda g: sum(e['state'] == 'sailing' for e in g.freighters['fleet'].values()), 3),
     'guardian': ('Guardian', 'Save 10 ships from ambushes.', _stat('rescues'), 10),

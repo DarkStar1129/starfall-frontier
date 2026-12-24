@@ -84,17 +84,18 @@ class MenusMixin:
                    ("Load game  [L]", lambda: self.open_saves("load"), "Open a save or recover its backup."),
                    ("Cargo exchange [6]", lambda: self.open_menu("cargo"), "Buy and sell goods, or visit the black market. Mission materials are reserved."),
                    ("Station hangar [7]", self.open_hangar, "Store materials locally, retrieve cargo, and inspect other station stocks."),
-                   ("Wingmen [9]", self.open_wingmen, "Hire pilots to fly beside you."),   # Shares its place with the freighters.
+                   ("Wingmen [9]", self.open_wingmen, "Hire pilots to fly beside you."),
                    ("Sector news [N]" + (f"  /  {unread} new" if (unread := self.unread_news()) else ""), self.open_news,
                     "Battles, takeovers, unrest and market shortages across the frontier."),
                    ("Weapon upgrades [U]", self.open_weapon_upgrades, "Raise a weapon to Mk V and give it a specialty."),
                    ("Combat simulator [T]", self.open_simulator, "Practise against hostiles you have fought, with borrowed ships and weapons if you like.")]
+        beside = {"Wingmen [9]": ("Freighters [F]", self.open_freighters, "Hire captains to trade in your spare hulls.", bool(self.freighter_in_trouble())),
+                  "Weapon upgrades [U]": ("Passengers [Y]", self.open_passengers, "Carry people who each want something different.", False)}
         for i, (label, action, help_text) in enumerate(entries):
-            half = label.startswith("Wingmen")
-            self.button((76+(i%2)*572, 136+(i//2)*60, 270 if half else 550, 52), label, action, help_text)
-            if half:
-                self.button((76+(i%2)*572+280, 136+(i//2)*60, 270, 52), "Freighters [F]", self.open_freighters, "Hire captains to trade in your spare hulls.",
-                            accent=bool(self.freighter_in_trouble()))
+            other = beside.get(label.split("  ")[0])        # Two buttons share this place.
+            self.button((76+(i%2)*572, 136+(i//2)*60, 290 if other else 550, 52), label, action, help_text)
+            if other:
+                self.button((76+(i%2)*572+300, 136+(i//2)*60, 250, 52), *other[:3], accent=other[3])
         self.button((76, 566, 216, 62), "Undock  [Esc]", self.back, accent=True)
         self.button((304, 566, 214, 62), "Journal [K]", self.open_journal, "Exploration journal, discoveries and equipment fabrication.")
         self.button((530, 566, 214, 62), "Warlords [V]", self.open_warlords, "Rematches with the warlords you have beaten.",

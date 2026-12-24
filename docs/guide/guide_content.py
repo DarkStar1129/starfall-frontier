@@ -1293,6 +1293,18 @@ def content(d):
                 ('Leave.', 'When the cloak is ready again, use it to get away.')]),
             ('small', 'A patrol cannot scan a cloaked ship. Mines, hazards and shots already on their way still hurt you.')),
 
+        chapter('People to carry', 'Passengers',
+            ('p', 'People at stations pay for a flight, and each wants something of their own. Open <b>Passengers [Y]</b> at a station '
+                  'and take them aboard. They pay when you dock where they are going.'),
+            ('image', 'passengers', 'Your berths on the left, the people waiting on the right.', 290),
+            ('table', ['Wish', 'What they want'], [['Smooth ride', 'Lose no more than 15% of your hull in total.'], ['In a hurry', 'Arrive within 3 minutes of flight.'],
+                                                   ['In hiding', 'Do not enter one faction\'s territory.'], ['Sightseeing', 'Fly around a certain system for 45 seconds.'],
+                                                   ['A show', 'See you destroy 3 hostiles.'], ['Hunted', 'Beat the bounty hunters who follow them.']], [1.4, 4.3]),
+            ('p', 'Ships have two to four berths by the size of their hold, so you can combine passengers whose wishes fit together. A wish '
+                  'that came true brings the full fare and +2 standing. Otherwise they pay 40%.'),
+            ('small', 'Everybody wants to arrive within 8 jumps. The travel chart marks destinations (Passenger), places to see (Sights) and '
+                      'territory to stay out of (Avoid). If you lose your ship, your passengers are rescued but do not pay.')),
+
         chapter('Captains for hire', 'Your own freighters',
             ('p', 'Hulls you own but are not flying can trade for you. Open <b>Freighters [F]</b> at a station, hire a captain, '
                   'choose a ship and a route, and set sail.'),
