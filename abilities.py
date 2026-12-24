@@ -125,7 +125,7 @@ class AbilitiesMixin:
             return False
         data = ABILITIES[key]
         self.player.energy -= data['energy']
-        self.ability_wait[slot] = float(data['wait'])
+        self.ability_wait[slot] = data['wait'] * self.player.ability_wait_factor()
         if data['time']:
             self.ability_on[key] = data['time']
         self.link_effects()
@@ -173,6 +173,7 @@ class AbilitiesMixin:
         self.play_sound('jump')
         self.reveal_cloaked(FLASH_RANGE)
         self.ability_ring(FLASH_RANGE, (190, 225, 255))
+        self.interrupt_moves()
         for enemy in self.enemies:
             if enemy.alive and enemy.pos.distance_to(self.player.pos) <= FLASH_RANGE:
                 enemy.cooldown += FLASH_SILENCE / (2 if enemy.boss else 1)

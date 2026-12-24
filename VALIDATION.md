@@ -1,4 +1,21 @@
-# Starfall Frontier v3.66 — validation
+# Starfall Frontier v3.67 — validation
+
+## v3.67 warlord rematches (2026-12-24 UTC)
+
+- Compile, lint, 827 tests in 71 modules and the smoke test (44 menu views)
+  passed. The modules ran in parallel rather than through `check.sh`.
+- 20 new tests (`tests/test_warlords.py`). They cover every move (it warns, it hurts a ship
+  that stays), avoiding five of them, both phases, leaving a fight in three ways, pay and trophies, New Game+,
+  saves in the middle of a fight, older saves and the simulator.
+- A bot fought all five warlords at ranks 1, 3 and 5 with four specialist builds, without
+  using ship abilities. It won 18 of 20 fights at rank 1, 13 at rank 3 and 8 at rank 5; five
+  fights were unfinished after 100 seconds. The Warden beat it every time above rank 1.
+  A fast ship finds the Hollow Prophet easy.
+- A save made by v3.66 loaded in v3.67 and flew on. All 12 systems of the old frontier
+  have the same sites and hostiles, and contract and bounty income is the same (two
+  15-minute runs each).
+- New and changed screens inspected at 100% and 130% text.
+- Not tested: hands-on play.
 
 ## v3.66 ship abilities (2026-12-24 UTC)
 

@@ -151,6 +151,19 @@ def capture(folder, save_dir):
     settle(b, 100)
     save(b, folder, 'smuggling', shots)
 
+    # A warlord's rematch: Grim Voss about to ram.
+    r = new_game(save_dir)
+    r.player.owned_ships.add('bulwark'); r.player.ship_id = 'bulwark'; r.player.recalculate_stats(reset=True)
+    r.trophies['grim_voss'] = 1; r.traffic_ships = []; r.enemies = []; r.settings['aim_assist'] = False
+    r.player.pos = main.Vec2(2050, 1850); r.player.vel = main.Vec2(); r.player.angle = -110
+    r.rematches['challenge'] = {'kind': 'grim_voss', 'system': r.systems[r.current_system].system_id, 'spot': [1960.0, 1610.0]}
+    r.begin_rematch(); warlord = r.rematch_boss(); r.turn_warlord(warlord); warlord.speed = 0; warlord.cooldown = 9; r.gather = 0; r.next_move = 9
+    r.target = None; r.start_move(warlord, 'charge')
+    for _ in range(18):
+        r.update(1 / 30)
+    r.notifications = r.notifications[-1:]
+    save(r, folder, 'warlord', shots)
+
     # Ship abilities: the Umbra's jammer.
     b = new_game(save_dir)
     b.player.owned_ships.add('umbra'); b.player.ship_id = 'umbra'; b.player.recalculate_stats(reset=True)

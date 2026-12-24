@@ -120,6 +120,7 @@ class HazardsMixin:
         self.alerted = WeakSet()
         self.reset_roles()
         self.clear_abilities()
+        self.reset_warlords()
 
     def hazard(self):
         return self.systems[self.current_system].hazard

@@ -1,3 +1,17 @@
+# v3.67 — warlord rematches
+
+Save format 45. Older saves load; v3.66 cannot open saves made here.
+
+- Beaten warlords want a rematch: station > Warlords [V]. Each has new moves, all marked
+  before they hurt, and a second phase with a fresh shield and two escorts.
+- Five ranks, each harder and better paid. The third win against a warlord earns a Mk III
+  trophy that also makes ship abilities ready 10% sooner.
+- Practise any rank you have reached in the combat simulator.
+- Two achievements: Round two and Nemesis.
+- The Horizon's Flash pulse breaks off a move that is still being aimed.
+- Player's guide: now `docs/Starfall_Frontier_v3.67_Players_Guide.pdf`, with a new Warlord
+  rematches chapter.
+
 # v3.66 — ship abilities
 
 Save format 44. Older saves load; v3.65 cannot open saves made here.

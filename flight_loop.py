@@ -48,6 +48,7 @@ class FlightLoopMixin:
         self.update_hazard(dt)
         self.update_roles(dt)
         self.update_hostiles(dt)
+        self.update_warlord(dt)
         self.update_elites(dt)
         self.update_operation(dt)
         self.update_mines(dt)
@@ -252,7 +253,10 @@ class FlightLoopMixin:
                 self.reward_kill(e, system, drops=e is not disabled)
             self.progress_missions("kill", e.kind, 1, system.system_id)
             self.ease_unrest(1)
-            self.unlock_blueprint_from_boss(e.kind)
+            if e.rank:
+                self.win_rematch(e)
+            else:
+                self.unlock_blueprint_from_boss(e.kind)
             if e.boss:
                 self.log_boss(e)
             self.expedition_enemy_defeated(e)
@@ -271,7 +275,7 @@ class FlightLoopMixin:
         """Wreck, loot and score, except for hostiles a patrol destroyed on its own."""
         if drops:
             self.spawn_salvage_wreck(e)
-            bonus = 2 if e.boss else (ELITE_LOOT_BONUS if e.elite else 0) + (ROLE_LOOT_BONUS if e.kind in ROLE_STATS else 0)
+            bonus = 2 + e.rank if e.boss else (ELITE_LOOT_BONUS if e.elite else 0) + (ROLE_LOOT_BONUS if e.kind in ROLE_STATS else 0)
             self.spawn_loot_bundle(e.pos, e.loot_table, system.difficulty, bonus)
         self.elite_destroyed(e, blast=drops)
         self.player.score += e.score

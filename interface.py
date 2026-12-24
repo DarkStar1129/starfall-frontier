@@ -23,13 +23,13 @@ RED = pygame.Color(255, 127, 119)
 HELP_LAUNCH_RECT = pygame.Rect(1140, 666, 124, 38)
 HELP_PAGE_SIZE = 16
 MENU_STATES = {"main_menu", "pause", "settings", "controls", "pad_buttons", "saves", "save_rename", "save_copy", "confirm", "navigation", "flight_help",
-               "new_campaign", "new_game_plus", "challenge_setup", "challenge_runs", "challenge", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "reputation", "wingmen", "outpost", "faction_story", "ashfall", "paint", "captains_log", "simulator", "hail", "board", "inspection", "black_market", "offensive", "news", "pilot", "weapon_upgrades", "video", "video_confirm", "audio", "accessibility"}
+               "new_campaign", "new_game_plus", "challenge_setup", "challenge_runs", "challenge", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "reputation", "wingmen", "outpost", "faction_story", "ashfall", "paint", "captains_log", "simulator", "warlords", "hail", "board", "inspection", "black_market", "offensive", "news", "pilot", "weapon_upgrades", "video", "video_confirm", "audio", "accessibility"}
 CATALOGS = {"research", "equipment", "weapon_select", "missions", "shipyard", "builds"}
 
 # Where Back leads from each screen; screens not listed return to the station or to flight.
 BACK_TO = {"audio": "settings", "controls": "settings", "gamepad": "settings", "accessibility": "settings",
            "pad_buttons": "gamepad", "save_copy": "saves", "new_campaign": "main_menu", "campaign_over": "main_menu", "challenge_setup": "new_campaign",
-           "new_game_plus": "pause", "wingmen": "station", "offensive": "station", "news": "station", "simulator": "station", "black_market": "cargo",
+           "new_game_plus": "pause", "wingmen": "station", "offensive": "station", "news": "station", "simulator": "station", "warlords": "station", "black_market": "cargo",
            "route_planner": "sector", "flight_commands": "flight", "navigation": "flight"}
 # Screens that return to wherever they were opened from: the attribute that remembers it.
 BACK_TO_CALLER = {"pause": "pause_return", "settings": "settings_return", "video": "video_return", "saves": "modal_return",
