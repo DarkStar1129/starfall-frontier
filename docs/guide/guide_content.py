@@ -1270,6 +1270,20 @@ def content(d):
             ('note', 'Giving up, or running out of time, lifts the rules and the run is not recorded. Difficulty is '
                      'locked while a run is on, and New Game+ starts without a challenge.')),
 
+        chapter('Practice fights', 'Combat simulator',
+            ('p', 'Every station has a simulator: Combat simulator [T] in the station menu. Practise against hostiles you have '
+                  'fought. Nothing counts there: your ship, wingmen, cargo, credits and statistics are the same afterwards, even '
+                  'in an ironman campaign.'),
+            ('image', 'simulator', 'Choose opponents on the left, conditions and your ship on the right.', 290),
+            ('table', ['Choice', 'What you can pick'], [
+                ('Hostiles', 'Any you have fought, bosses included. A Raider Scout is always available.'),
+                ('Number, threat', 'One to six at threat 1 to 10; bosses come alone. Threat matches system difficulty.'),
+                ('Elite', 'The first one can be an elite, once you have destroyed an elite.'),
+                ('Hazard', 'None, or a hazard of a system you have discovered.'),
+                ('Ship, weapons', 'Your own, or borrow any hull with its specialist fit. Try any weapon the ship has power and CPU for.'),
+            ], [1, 3.6]),
+            ('p', 'Pause to restart or end the fight. Results compares your last five fights: time, damage and hits per weapon.')),
+
         chapter('Combat log', 'What works, and what hurts',
             ('p', 'Pause &gt; Statistics / achievements &gt; <b>Weapons and ships</b> adds up the whole campaign: how '
                   'often each weapon hits, its damage and kills, how each hull and wingman does, and what hurts you most.'),

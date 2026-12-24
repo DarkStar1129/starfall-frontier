@@ -1,3 +1,16 @@
+# v3.65 — combat simulator
+
+Save format 43. Older saves load; v3.64 cannot open saves made here.
+
+- Combat simulator at every station [T]: practise against hostiles you have fought, with
+  nothing to lose and nothing to gain.
+- Choose number, threat, an elite, a hazard and your wingmen. Borrow any hull or weapon to
+  try it before you pay for it.
+- Results of your last five fights, side by side.
+- The station menu has a new layout: Weapon upgrades moved up into the main list.
+- Player's guide: now `docs/Starfall_Frontier_v3.65_Players_Guide.pdf`, with a new Combat
+  simulator chapter.
+
 # v3.64 — captain's log
 
 Save format 42. Older saves load; v3.63 cannot open saves made here.

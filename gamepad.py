@@ -171,7 +171,7 @@ class GamepadMixin:
         if name is None:
             return
         self.notify(f'Controller disconnected: {name}.', 4, YELLOW)
-        if self.session_active and self.state == 'flight' and not self.pad_devices:
+        if (self.session_active or self.simulation) and self.state == 'flight' and not self.pad_devices:
             self.open_pause()
 
     # ------------------------------------------------------------------

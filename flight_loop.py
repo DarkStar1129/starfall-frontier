@@ -37,6 +37,9 @@ class FlightLoopMixin:
         self.tick_extraction_feedback(dt)
         self.fx.level = effects_level(self.settings["graphics_quality"])
         self.fx.update(dt)
+        if self.simulation:
+            self.update_simulation(dt)
+            return
         if self.player.hull <= 0:
             self.update_destruction(dt)
             return
@@ -66,10 +69,7 @@ class FlightLoopMixin:
         self.update_offensive(dt)
         self.update_industry(dt, firing=firing)
         self.update_loot(dt)
-        if self.player.hull < hull:
-            self.play_sound("hull_hit")
-        elif self.player.shield < shield:
-            self.play_sound("shield_hit")
+        self.play_hit_sounds(shield, hull)
         self.update_navigation()
         self.update_clocks(dt)
         self.tick_challenge(dt)
@@ -221,6 +221,13 @@ class FlightLoopMixin:
             proj.passed = enemy
         else:
             proj.life = 0
+
+    def play_hit_sounds(self, shield: float, hull: float) -> None:
+        """`shield` and `hull` are what the ship had at the start of the frame."""
+        if self.player.hull < hull:
+            self.play_sound("hull_hit")
+        elif self.player.shield < shield:
+            self.play_sound("shield_hit")
 
     def show_player_damage(self, amount: float, seconds: float) -> None:
         if amount:

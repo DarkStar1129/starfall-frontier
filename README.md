@@ -1,10 +1,29 @@
-# Starfall Frontier v3.64 — Captain's log
+# Starfall Frontier v3.65 — Combat simulator
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.64 player’s guide](docs/Starfall_Frontier_v3.64_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.65 player’s guide](docs/Starfall_Frontier_v3.65_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Combat simulator
+
+Every station has a combat simulator: **Combat simulator [T]** in the station menu. Pick a
+hostile you have fought before and practise against it. Nothing there counts. Your ship,
+wingmen, cargo, credits and statistics are the same afterwards, whether you win or lose,
+and a loss does not end an ironman campaign.
+
+- **Opponents:** any hostile or boss you have fought, one to six of them, at threat 1 to 10.
+  One can be an elite, once you have destroyed an elite. A Raider Scout is always available.
+- **Hazards:** those of the systems you have discovered, or none.
+- **Ship and weapons:** fly your own ship, or borrow any hull with its specialist fit. Any
+  weapon can be tried in any slot, owned or not, if the ship has the power and CPU for it.
+- **Wingmen:** bring yours or fight alone. Pilots who are disabled stay out.
+- **Results:** time, damage dealt and taken, and hits per weapon for your last five fights,
+  so you can compare. They are gone when you close the game or load another campaign.
+
+Pause to restart the fight or end it. Scanning, the maps, travel and saving are off until
+then. If you quit during a fight, the game returns to your campaign first, so you can save.
 
 ## Captain's log
 
@@ -1416,7 +1435,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.64 writes save format 42 and imports formats 2–41** (v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.65 writes save format 43 and imports formats 2–42** (v3.64 wrote 42; v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -2427,6 +2446,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `new_game_plus.py` | New Game+: unlock, the carry-over screen, starting the next cycle and its hostile and pay scaling |
 | `offensives.py` | Faction offensives: starting them at contested stations, picking a side, the waves, rewards, the deadline and the Battle screen |
 | `faction_stories.py` | Faction stories: their text, steps, sites, defences, named ships, decisions, screen and save validation |
+| `simulator.py` | The combat simulator: choices, the arena, putting the campaign back, results |
 | `captains_log.py` | The captain's log: writing entries, milestones, its screen and save validation |
 | `paint.py` | Ship paint: colors, markings and trails, painting the hull art, the Paint shop and save validation |
 | `outpost.py` | Your outpost: building, storage, modules, refining, raids, turrets and its screen |

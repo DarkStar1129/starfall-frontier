@@ -150,6 +150,7 @@ class CombatLogMixin:
 
     def _log_dealt(self, rows, enemy, before, part):
         damage = max(0.0, before - vitality(enemy))
+        self.note_fought(enemy.kind)
         fight = self.join_fight()
         fight[part] += damage
         for row in rows:
@@ -164,6 +165,7 @@ class CombatLogMixin:
         if amount <= 0:
             return
         source = source if source in ENEMY_STATS or source in DANGERS else 'other'
+        self.note_fought(source)
         self._row('sources', source, SOURCE_KEYS)['damage'] += amount
         self._row('hulls', self.player.ship_id, HULL_KEYS)['taken'] += amount
         self.finished_by = source
