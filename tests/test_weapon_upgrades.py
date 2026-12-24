@@ -129,7 +129,7 @@ class WeaponUpgradeTests(unittest.TestCase):
         self.assertTrue(g.apply_fitting('kinetic_cannon', 'weapon', 0))
         self.assertEqual(g.player.weapon_upgrades, {LASER: {'mark': 2, 'specialty': ''}})
         g.projectiles.append(g.player.fire()); g.projectiles[-1].passes = 1
-        g.projectiles[-1].passed = Enemy('raider_scout', Vec2(), 1)     # Mid-flight shots save too.
+        g.projectiles[-1].passed = [Enemy('raider_scout', Vec2(), 1)]     # Mid-flight shots save too.
         self.assertTrue(g.save_game()); g.upgrade_weapon(LASER)
         g.load_game(g.save_path())
         self.assertEqual(g.player.weapon_upgrades[LASER]['mark'], 2)

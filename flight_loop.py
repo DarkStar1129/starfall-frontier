@@ -28,6 +28,7 @@ PICKUP_RADIUS = 42
 HOLD_FULL = "Cargo hold full. Return to station or research Expanded Cargo."
 HEAVY_IMPACTS = ("railgun", "void_lance", "missile_rack")
 PIERCING = ("railgun", "void_lance")
+PIERCE_KEEP = .6             # Share of its damage that a rail or void shot has left for the ship behind.
 
 
 class FlightLoopMixin:
@@ -165,7 +166,7 @@ class FlightLoopMixin:
             old_charge = enemy.charge_time
             target = self.enemy_target(enemy)
             before = vitality(target) if target is self.player or target in self.wing_ships.values() else None
-            shot, summons, mines = enemy.update(dt, target, self.hostile_damage_scale(), 0.0 if self.jammed(enemy) else self.hostile_lead(),
+            shot, summons, mines = enemy.update(dt, target, self.hostile_damage_scale(), 0.0 if self.jammed(enemy) else self.hostile_lead(enemy),
                                                 self.notice_factor(enemy, target))
             if before is not None:             # Ramming hurts during the hostile's own update.
                 self.log_contact(enemy, target, before - vitality(target))
@@ -208,7 +209,7 @@ class FlightLoopMixin:
 
     def hit_hostile(self, proj) -> None:
         """Damage the first hostile this shot of yours touches."""
-        enemy = next((e for e in self.enemies if e.alive and e is not proj.passed and proj.pos.distance_to(e.pos) < e.radius + proj.radius), None)
+        enemy = next((e for e in self.enemies if e.alive and not any(e is p for p in proj.passed) and proj.pos.distance_to(e.pos) < e.radius + proj.radius), None)
         if enemy is None:
             return
         passed = enemy.damage_taken(proj.vel)
@@ -222,11 +223,12 @@ class FlightLoopMixin:
         self.play_sound("impact", enemy.pos)
         self.floaters.append(FloatingText(str(int(proj.damage * passed)), Vec2(enemy.pos),
                                           YELLOW if proj.weapon_id in PIERCING else WHITE, 0.75))
+        proj.passed.append(enemy)            # A shot that flies on never hits the same ship again.
         if proj.pierce > 0:
             proj.pierce -= 1
+            proj.damage *= PIERCE_KEEP
         elif proj.passes > 0:
             proj.passes -= 1
-            proj.passed = enemy
         else:
             proj.life = 0
 

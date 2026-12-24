@@ -26,12 +26,14 @@ from visual_fx import add_glow, engine_glow, flashes_reduced
 Vec2 = pygame.Vector2
 
 ACTIONS = ('Ship ability', 'Second ability')
-PATCH_LIMIT, PATCH_RATE = .6, .07          # Shares of the full hull: where it stops, and mended a second.
+PATCH_LIMIT, PATCH_RATE = .7, .1           # Shares of the full hull: where it stops, and mended a second.
 DECOY_HULL, DECOY_REACH, DECOY_RADIUS = 160, 950, 30
-FLASH_RANGE, FLASH_SILENCE = 700, 3.5
-BLINK_RANGE = 420
-CHARGE_FUSE, CHARGE_RANGE, CHARGE_DAMAGE = 1.5, 210, 190
-TRACTOR_RANGE, TRACTOR_PULL, HOLD_RANGE = 1200, 620, 550
+FLASH_RANGE, FLASH_SILENCE = 800, 5.0
+BLINK_RANGE, BLINK_SHIELD = 420, .15       # The share of the full shield that a blink restores.
+CHARGE_FUSE, CHARGE_RANGE, CHARGE_DAMAGE = 1.5, 210, 170
+CHARGE_SPEED, CHARGE_TOUCH = 480, 60       # How fast it is thrown, and how close to a hostile it goes off early.
+TRACTOR_RANGE, TRACTOR_PULL, HOLD_RANGE = 1200, 620, 650
+HOLD_SILENCE = .3                          # A held hostile cannot fire, nor for this long after.
 SALVO_SHOTS, SALVO_RANGE, SALVO_ARC = 6, 900, 70
 AMBUSH = 2.0                               # Damage of the shot that ends a cloak.
 JAM_RANGE, JAM_SPREAD = 900, (7, 20)       # Degrees that shots go wide, to either side.
@@ -80,7 +82,7 @@ class AbilitiesMixin:
         """End whatever is running. Waiting times go on."""
         self.ability_on = {}
         self.decoy = None
-        self.blast_charges = []       # [position, seconds left]
+        self.blast_charges = []       # [position, seconds left, velocity]
         self.drones = []
         self.held = None              # (hostile, where the tractor beam holds it)
         self.player.effects = self.arena_effects()
@@ -108,7 +110,7 @@ class AbilitiesMixin:
         if self.player.energy < ABILITIES[key]['energy']:
             return f'{ABILITIES[key]["name"]} needs {ABILITIES[key]["energy"]} energy.'
         if key == 'patch' and self.player.hull >= self.patch_limit() - .5:
-            return 'Patch up works only below 60% hull.' if self.player.hull < self.player.stats['hull_max'] else 'Your hull is whole.'
+            return f'Patch up works only below {PATCH_LIMIT:.0%} hull.' if self.player.hull < self.player.stats['hull_max'] else 'Your hull is whole.'
         if key == 'salvo' and not self.salvo_targets():
             return 'No hostile within 900 m in front of you.'
         return ''
@@ -191,12 +193,14 @@ class AbilitiesMixin:
             if all(spot.distance_to(rock.pos) > rock.radius + 34 for rock in rocks):
                 break
         player.pos = spot
+        player.shield = max(player.shield, min(player.stats['shield_max'], player.shield + player.stats['shield_max'] * BLINK_SHIELD))
         self.play_sound('jump')
         for part in range(6):
             self.fx.impact(start.lerp(spot, part / 6), SMOKE, 1.2 if part in (0, 5) else .6)
 
     def start_charge(self):
-        self.blast_charges.append([Vec2(self.player.pos), CHARGE_FUSE])
+        way = Vec2(1, 0).rotate(self.player.angle)
+        self.blast_charges.append([self.player.pos + way * 30, CHARGE_FUSE, way * CHARGE_SPEED + self.player.vel * .25])
         self.play_sound('mining')
 
     def start_tractor(self):
@@ -322,6 +326,7 @@ class AbilitiesMixin:
             enemy, spot = self.held
             if enemy.alive and enemy in self.enemies:
                 enemy.pos, enemy.vel = Vec2(spot), Vec2()
+                enemy.cooldown, enemy.charge_time = max(enemy.cooldown, HOLD_SILENCE), 0.0
             else:
                 self.held = None
 
@@ -352,7 +357,10 @@ class AbilitiesMixin:
 
     def update_charges(self, dt):
         for charge in self.blast_charges:
+            charge[0] += charge[2] * dt
             charge[1] -= dt
+            if any(e.alive and e.pos.distance_to(charge[0]) <= CHARGE_TOUCH + e.radius for e in self.enemies):
+                charge[1] = 0.0
             if charge[1] <= 0:
                 self.fx.explosion(charge[0], CHARGE_RANGE * .5, (255, 190, 90))
                 self.play_sound('explosion', charge[0])
@@ -440,7 +448,7 @@ class AbilitiesMixin:
         if self.held:
             draw.line(surf, (110, 255, 200), self.player.pos - camera, self.held[0].pos - camera, 3)
             draw.circle(surf, (110, 255, 200), self.held[0].pos - camera, self.held[0].radius + 14, 2)
-        for spot, left in self.blast_charges:
+        for spot, left, _ in self.blast_charges:
             at = spot - camera
             draw.circle(surf, YELLOW, at, CHARGE_RANGE, 1)
             draw.circle(surf, YELLOW, at, int(CHARGE_RANGE * left / CHARGE_FUSE), 2)

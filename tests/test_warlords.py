@@ -12,9 +12,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import main  # noqa: E402
 import warlord_moves  # noqa: E402
+from ability_data import ABILITIES  # noqa: E402
 from boss_gear import TROPHIES, earned_modules  # noqa: E402
 from fitting import calculate_stats, fitting_errors  # noqa: E402
-from warlord_data import CATEGORY, MK3, MOVES, PAY, RANKS, REPEAT_PAY, REST, WARLORDS  # noqa: E402
+from warlord_data import AIM_STEP, CATEGORY, MK3, MOVES, PAY, RANKS, REPEAT_PAY, REST, WARLORDS  # noqa: E402
 from warlords import ESCORT_TAG, GATHER, empty_rematches, rank_of, rematch_pay, turning_point  # noqa: E402
 
 pg, Vec2 = main.pygame, main.Vec2
@@ -65,7 +66,7 @@ class WarlordTests(unittest.TestCase):
     def test_mk3_gear_fits_and_shortens_ability_waits(self):
         p = self.g.player; self.assertEqual(p.ability_wait_factor(), 1); p.owned_modules |= {k for k, _ in MK3.values()}; p.modules['shield'] = 'hollow_veil_mk3'; self.assertFalse(fitting_errors(p, main.MODULES, main.WEAPONS))
         self.assertAlmostEqual(p.ability_wait_factor(), .9); p.modules['engine'] = 'excavator_core_mk3'; self.assertAlmostEqual(p.ability_wait_factor(), .81); self.assertGreater(calculate_stats(p, main.SHIP_HULLS, main.MODULES)['shield_max'], 200)
-        p.recalculate_stats(reset=True); p.hull = 20; self.assertTrue(self.g.use_ability()); self.assertAlmostEqual(self.g.ability_wait[0], 45 * .81)
+        p.recalculate_stats(reset=True); p.hull = 20; self.assertTrue(self.g.use_ability()); self.assertAlmostEqual(self.g.ability_wait[0], ABILITIES['patch']['wait'] * .81)
 
     # Challenges ---------------------------------------------------------
     def test_a_warlord_must_be_beaten_and_rested_before_it_calls(self):
@@ -97,6 +98,12 @@ class WarlordTests(unittest.TestCase):
     # The fight ----------------------------------------------------------
     def test_higher_ranks_are_stronger_and_turn_earlier(self):
         a, b = self.g.make_rematch('grim_voss', Vec2(), 1), self.g.make_rematch('grim_voss', Vec2(), 5); self.assertGreater(b.hull_max, a.hull_max * 1.8); self.assertGreater(b.damage_mult, a.damage_mult); self.assertGreater(turning_point(3), turning_point(2)); self.assertEqual([rank_of(n) for n in (0, 3, 4, 90)], [1, 4, RANKS, RANKS])
+
+    def test_warlords_aim_better_with_rank_and_the_warden_has_less_armour(self):
+        g = self.g; usual = g.hostile_lead(main.Enemy('grim_voss', Vec2(), 5)); leads = [g.hostile_lead(g.make_rematch('grim_voss', Vec2(), rank)) for rank in range(1, RANKS + 1)]
+        self.assertAlmostEqual(leads[0], usual + AIM_STEP); self.assertAlmostEqual(leads[4], usual + 5 * AIM_STEP); g.campaign['difficulty'] = 'hard'; self.assertEqual(g.hostile_lead(g.make_rematch('grim_voss', Vec2(), 5)), 1)
+        warden, plain = g.make_rematch('warden_axiom', Vec2(), 3), g.make_rematch('grim_voss', Vec2(), 3); stats = main.ENEMY_STATS; share = lambda e: e.hull_max / stats[e.kind]['hull']
+        self.assertAlmostEqual(share(warden) / share(plain), WARLORDS['warden_axiom']['bulk']); self.assertEqual((warden.hull, warden.shield), (warden.hull_max, warden.shield_max))
 
     def test_the_second_phase_brings_a_shield_an_escort_and_new_moves(self):
         g = self.g; boss = self.engage(); boss.shield = 0; boss.hull = boss.hull_max * .49; g.update_warlord(DT); self.assertEqual(boss.phase, 2); self.assertGreater(boss.shield, boss.shield_max * .5); self.assertEqual(sum(e.name.startswith(ESCORT_TAG) for e in g.enemies), 2)

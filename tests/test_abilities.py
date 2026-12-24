@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import main  # noqa: E402
 from abilities import (  # noqa: E402
-    BLINK_RANGE, CHARGE_DAMAGE, CHARGE_FUSE, DECOY_HULL, DRONES, FLASH_SILENCE, JAM_SPREAD, SALVO_SHOTS, Decoy, empty_waits)
+    BLINK_RANGE, BLINK_SHIELD, CHARGE_DAMAGE, CHARGE_FUSE, DECOY_HULL, DRONES, FLASH_SILENCE, JAM_SPREAD, SALVO_SHOTS, Decoy, empty_waits)
 from ability_data import ABILITIES, HULL_ABILITIES, SLOTS, ability_lines  # noqa: E402
 from fleet_data import BUILDS, HULL_ROLES  # noqa: E402
 from pad_layout import DEFAULT_PAD_BUTTONS, PAD_ACTIONS  # noqa: E402
@@ -69,10 +69,10 @@ class AbilityTests(unittest.TestCase):
         p.energy = 99; p.hull = 0; self.assertFalse(g.use_ability())
 
     # Each ability -------------------------------------------------------
-    def test_patch_up_stops_at_sixty_percent_and_at_the_repair_limit(self):
-        g = self.g; p = self.fly('rustwing'); top = p.stats['hull_max']; self.assertFalse(g.use_ability()); p.hull = top * .7; self.assertFalse(g.use_ability())
-        p.hull = top * .2; self.assertTrue(g.use_ability()); self.step(4.2); self.assertAlmostEqual(p.hull, top * .48, delta=top * .02)
-        g.ready_abilities(); g.use_ability(); self.step(4.2); self.assertAlmostEqual(p.hull, top * .6, delta=.01)
+    def test_patch_up_stops_at_seventy_percent_and_at_the_repair_limit(self):
+        g = self.g; p = self.fly('rustwing'); top = p.stats['hull_max']; self.assertFalse(g.use_ability()); p.hull = top * .7; self.assertFalse(g.use_ability()); self.assertTrue(any('below 70%' in n.text for n in g.notifications))
+        p.hull = top * .1; self.assertTrue(g.use_ability()); self.step(4.2); self.assertAlmostEqual(p.hull, top * .5, delta=top * .02)
+        g.ready_abilities(); g.use_ability(); self.step(4.2); self.assertAlmostEqual(p.hull, top * .7, delta=.01)
         p.hull = top * .1; g.repair_limit = lambda: top * .15; g.ready_abilities(); g.use_ability(); self.step(4.2); self.assertAlmostEqual(p.hull, top * .15, delta=.01)
 
     def test_overdrive_brace_and_siege_change_the_ship_and_wear_off(self):
@@ -99,17 +99,23 @@ class AbilityTests(unittest.TestCase):
         g.rocks = lambda: [Rock]; start = Vec2(p.pos); g.use_ability(); self.assertGreater(p.pos.distance_to(Rock.pos), 94); self.assertGreater(p.pos.x, start.x + 200); g.ready_abilities()
         p.pos = Vec2(100, 100); p.angle = 180; g.use_ability(); self.assertGreaterEqual(p.pos.x, 38)
 
+    def test_blink_restores_some_shield_but_never_more_than_full(self):
+        g = self.g; p = self.fly('kestrel'); top = p.stats['shield_max']; p.shield = 0; g.use_ability(); self.assertAlmostEqual(p.shield, top * BLINK_SHIELD); g.ready_abilities(); p.shield = top - 1; p.energy = 99; g.use_ability(); self.assertEqual(p.shield, top)
+
     def test_blast_charge_hits_what_is_near_and_is_logged(self):
-        g = self.g; self.fly('prospector'); near, far = self.still(self.hostile(offset=(150, 0), threat=9)), self.still(self.hostile(offset=(600, 0))); whole = near.hull + near.shield
+        g = self.g; self.fly('prospector').angle = 0; near, far = self.still(self.hostile(offset=(700, 150), threat=9)), self.still(self.hostile(offset=(1100, 0))); whole = near.hull + near.shield
         g.use_ability(); self.step(CHARGE_FUSE - .2); self.assertEqual(near.hull + near.shield, whole); self.step(.4); self.assertAlmostEqual(whole - near.hull - near.shield, CHARGE_DAMAGE, delta=3); self.assertEqual(far.hull, far.hull_max)
         self.assertAlmostEqual(g.combat_stats['hulls']['prospector']['damage'], CHARGE_DAMAGE, delta=3); self.assertEqual(g.blast_charges, [])
 
+    def test_a_blast_charge_goes_off_early_near_a_hostile(self):
+        g = self.g; self.fly('prospector').angle = 0; near = self.still(self.hostile(offset=(250, 0), threat=9)); whole = near.hull + near.shield; g.use_ability(); self.step(.7); self.assertEqual(g.blast_charges, []); self.assertLess(near.hull + near.shield, whole)
+
     def test_a_kill_by_an_ability_counts_like_any_other(self):
-        g = self.g; self.fly('prospector'); e = self.still(self.hostile(offset=(100, 0))); e.hull, e.shield = 5, 0; score, kills = g.player.score, g.statistics['kills']; g.use_ability(); self.step(2); self.assertNotIn(e, g.enemies); self.assertGreater(g.player.score, score); self.assertEqual(g.statistics['kills'], kills + 1)
+        g = self.g; self.fly('prospector').angle = 0; e = self.still(self.hostile(offset=(100, 0))); e.hull, e.shield = 5, 0; score, kills = g.player.score, g.statistics['kills']; g.use_ability(); self.step(2); self.assertNotIn(e, g.enemies); self.assertGreater(g.player.score, score); self.assertEqual(g.statistics['kills'], kills + 1)
 
     def test_tractor_beam_pulls_loot_and_holds_a_hostile(self):
         g = self.g; self.fly('magpie'); boss = self.hostile('grim_voss', (200, 0)); e = self.hostile('raider_scout', (400, 0)); spot = Vec2(e.pos); g.loot = [main.Loot('scrap', 2, g.player.pos + Vec2(-800, 0))]; scrap = g.player.inventory['scrap']
-        g.enemies = [boss, e]; g.use_ability(); self.assertIs(g.held[0], e); g.enemies = [e]; self.step(1); self.assertLess(e.pos.distance_to(spot), 1); self.step(1); self.assertEqual(g.player.inventory['scrap'], scrap + 2); self.step(4); self.assertIsNone(g.held); self.assertGreater(e.pos.distance_to(spot), 5)
+        g.enemies = [boss, e]; g.use_ability(); self.assertIs(g.held[0], e); g.enemies = [e]; e.cooldown = 0; g.projectiles = []; self.step(1); self.assertFalse(g.projectiles, 'a held hostile cannot fire'); self.assertLess(e.pos.distance_to(spot), 1); self.step(1); self.assertEqual(g.player.inventory['scrap'], scrap + 2); self.step(4); self.assertIsNone(g.held); self.assertGreater(e.pos.distance_to(spot), 5)
 
     def test_salvo_spreads_over_hostiles_in_front(self):
         g = self.g; p = self.fly('shrike'); p.angle = 0; self.assertFalse(g.use_ability()); behind = self.still(self.hostile(offset=(-300, 0))); self.assertFalse(g.use_ability()); a, b = self.still(self.hostile(offset=(400, -150), threat=8)), self.still(self.hostile(offset=(400, 150), threat=8))

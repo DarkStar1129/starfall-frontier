@@ -21,6 +21,7 @@ from interface import CARD, CYAN, DIM, GREEN, RED, WHITE, YELLOW
 from mystery_signals import HEALER_FARE
 from rendering import draw
 from reputation import FACTIONS, FACTION_ORDER
+from elites import ELITE_TRAITS, apply_trait
 from route_planner import JUMP_REACH, jump_cost
 from utils import clamp
 from wingmen import FIRST_NAMES, LAST_NAMES
@@ -36,8 +37,15 @@ STANDING = 2                    # With the faction where they boarded, for a sat
 BASE_FARE, FUEL_SHARE, DANGER_PAY = 40, .8, 15
 MAX_HURT = .15                  # Of your hull: what a smooth ride allows.
 HURRY_TIME, SIGHT_TIME, THRILLS = 180.0, 45.0, 3
-HUNT_DELAY, HUNT_NEAR, HUNTERS = 6.0, (750, 900), 2
+HUNT_DELAY, HUNT_NEAR = 6.0, (750, 900)
 HUNTER_TAG = 'Bounty hunter: '
+HUNTER_LEAD = .3               # How much further ahead of a moving ship they aim than other hostiles.
+# Who comes, by system difficulty. The first leads them, and is an elite from ELITE_HUNTERS on.
+HUNTERS = {1: ('raider_gunship', 'raider_scout'), 2: ('raider_gunship', 'raider_gunship', 'raider_scout'),
+           3: ('raider_gunship', 'raider_gunship', 'missile_boat'), 4: ('raider_stalker', 'raider_gunship', 'raider_gunship', 'missile_boat'),
+           5: ('raider_stalker', 'raider_gunship', 'raider_gunship', 'missile_boat', 'missile_boat')}
+ELITE_HUNTERS = 2
+HUNTER_TRAITS = ('armored', 'deadeye', 'regenerating', 'swift')
 MAX_COUNT = 10 ** 9
 # kind: (who they are, extra pay)
 WISHES = {
@@ -46,7 +54,7 @@ WISHES = {
     'hiding': (('Runaway heir', 'Whistleblower', 'Defector'), 60),
     'sights': (('Painter', 'Tourist', 'Survey student'), 130),
     'thrill': (('Holo reporter', 'Bored heir', 'Prize fighter'), 200),
-    'hunted': (('Key witness', 'Debtor', 'Rogue scientist'), 280),
+    'hunted': (('Key witness', 'Debtor', 'Rogue scientist'), 360),
 }
 
 
@@ -300,16 +308,19 @@ class PassengersMixin:
             self.send_bounty_hunters(p)
 
     def send_bounty_hunters(self, p):
-        from game_data import ENEMY_STATS, WORLD_H, WORLD_W
-        system = self.systems[self.current_system]
+        from game_data import WORLD_H, WORLD_W
+        difficulty = max(1, min(len(HUNTERS), self.systems[self.current_system].difficulty))
         rng = random.Random(f'{self.session_id}:hunters:{p["id"]}:{self.sector_activity["jumps"]}')
         heading = rng.uniform(0, 360)
-        for i in range(HUNTERS + (system.difficulty >= 4)):
+        for i, kind in enumerate(HUNTERS[difficulty]):
             spot = self.player.pos + Vec2(rng.uniform(*HUNT_NEAR), 0).rotate(heading + i * 35)
             spot.update(clamp(spot.x, 60, WORLD_W - 60), clamp(spot.y, 60, WORLD_H - 60))
-            kind = 'raider_gunship' if i else 'raider_scout'
-            self.spawn_enemy(kind, spot, max(1, system.difficulty), elite=False)
-            self.enemies[-1].name = HUNTER_TAG + ENEMY_STATS[kind]['name']
+            self.spawn_enemy(kind, spot, difficulty + 1, elite=False)
+            hunter = self.enemies[-1]
+            if i == 0 and difficulty >= ELITE_HUNTERS:
+                apply_trait(hunter, rng.choice(HUNTER_TRAITS))
+                hunter.name = f'{ELITE_TRAITS[hunter.elite][0]} leader'
+            hunter.name = HUNTER_TAG + hunter.name
         self.play_sound('alarm')
         self.notify(f'Bounty hunters! They have come for {p["name"]}.', 6, RED)
 

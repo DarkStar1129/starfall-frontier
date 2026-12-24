@@ -75,11 +75,11 @@ WEAPONS: Dict[str, Dict[str, Any]] = {
         "range": 640, "color": PURPLE, "rarity": "rare", "projectile": "plasma", "slot": "energy"
     },
     "railgun": {
-        "name": "Railgun", "damage": 58, "cooldown": 1.25, "speed": 1050, "energy": 9,
+        "name": "Railgun", "damage": 90, "hostile_damage": 58, "cooldown": 1.25, "speed": 1050, "energy": 9,
         "range": 1180, "color": YELLOW, "rarity": "epic", "projectile": "rail", "slot": "kinetic"
     },
     "void_lance": {
-        "name": "Void Lance", "damage": 88, "cooldown": 1.8, "speed": 1100, "energy": 18,
+        "name": "Void Lance", "damage": 140, "hostile_damage": 88, "cooldown": 1.8, "speed": 1100, "energy": 18,
         "range": 1240, "color": TEAL, "rarity": "legendary", "projectile": "void", "slot": "energy"
     },
 }
@@ -174,8 +174,8 @@ ENEMY_STATS: Dict[str, Dict[str, Any]] = {
     "sentinel_guardian": {"name": "Sentinel Guardian", "hull": 190, "shield": 170, "speed": 105, "weapon": "railgun", "range": 760, "cooldown_mult": 1.1, "damage_mult": 1.1, "sprite": "sentinel_guardian.png", "loot": "sentinel", "behavior": "teleporter", "score": 340},
     "grim_voss": {"name": "Grim Voss, Clan Reaver", "hull": 480, "shield": 210, "speed": 75, "weapon": "kinetic_cannon", "range": 650, "cooldown_mult": 0.55, "damage_mult": 1.15, "sprite": "grim_voss.png", "loot": "boss_raider", "behavior": "boss_raider", "score": 900, "boss": True},
     "excavator_prime": {"name": "Excavator Prime", "hull": 620, "shield": 160, "speed": 50, "weapon": "plasma_launcher", "range": 650, "cooldown_mult": 0.9, "damage_mult": 1.25, "sprite": "excavator_prime.png", "loot": "boss_drone", "behavior": "boss_drone", "score": 1050, "boss": True},
-    "hollow_prophet": {"name": "The Hollow Prophet", "hull": 520, "shield": 360, "speed": 88, "weapon": "plasma_launcher", "range": 760, "cooldown_mult": 0.75, "damage_mult": 1.2, "sprite": "hollow_prophet.png", "loot": "boss_cult", "behavior": "boss_cult", "score": 1250, "boss": True},
-    "warden_axiom": {"name": "Warden of Axiom", "hull": 780, "shield": 520, "speed": 75, "weapon": "void_lance", "range": 900, "cooldown_mult": 0.8, "damage_mult": 1.35, "sprite": "warden_axiom.png", "loot": "boss_sentinel", "behavior": "boss_sentinel", "score": 2000, "boss": True},
+    "hollow_prophet": {"name": "The Hollow Prophet", "hull": 520, "shield": 360, "speed": 88, "weapon": "plasma_launcher", "range": 760, "cooldown_mult": 0.3, "damage_mult": 1.6, "sprite": "hollow_prophet.png", "loot": "boss_cult", "behavior": "boss_cult", "score": 1250, "boss": True},
+    "warden_axiom": {"name": "Warden of Axiom", "hull": 780, "shield": 520, "speed": 75, "weapon": "void_lance", "range": 900, "cooldown_mult": 0.8, "damage_mult": 0.9, "sprite": "warden_axiom.png", "loot": "boss_sentinel", "behavior": "boss_sentinel", "score": 2000, "boss": True},
 }
 
 install_expedition_data(MODULES, ENEMY_STATS)
