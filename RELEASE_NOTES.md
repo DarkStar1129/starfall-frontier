@@ -1,3 +1,14 @@
+# v3.72 — a clearer station menu
+
+Save format 48, the same as v3.70 and v3.71.
+
+- The station menu shows every service in four groups: Your ship, Trade, People, Operations.
+- A line on each card tells how things stand, from the price of a repair to passengers waiting.
+- Cards that need attention are highlighted and counted: rewards to claim, skill points, a
+  freighter under attack, a passenger who is due and more.
+- Left and Right move between the groups, also on a controller. All other keys are unchanged.
+- Player's guide: now `docs/Starfall_Frontier_v3.72_Players_Guide.pdf`.
+
 # v3.71 — review, speed and polish
 
 Save format 48, the same as v3.70. Saves move freely between the two.

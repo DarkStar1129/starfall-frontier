@@ -1,10 +1,28 @@
-# Starfall Frontier v3.71 — Review, speed and polish
+# Starfall Frontier v3.72 — A clearer station menu
 
 A native Python/Pygame space-exploration prototype for Linux.
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.71 player’s guide](docs/Starfall_Frontier_v3.71_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.72 player’s guide](docs/Starfall_Frontier_v3.72_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## The station menu
+
+Every station service is on one screen, in four groups: **Your ship**, **Trade**, **People**
+and **Operations**. All keys are the same as before; each card shows its key.
+
+- The line under a name tells how things stand: the price of a repair, free slots, how full
+  the hold is, passengers waiting, and so on.
+- **Highlighted cards need attention.** The top right corner counts them. A card is
+  highlighted when:
+  - your hull is below 60% or your hold is 90% full;
+  - a contract reward can be claimed, a delivery is complete here, or a story step is ready;
+  - you have skill points to spend, or a faction module or faction story is waiting;
+  - a freighter is under attack, damaged or waiting in dock;
+  - a wingman needs repairs, or a passenger is due within two jumps;
+  - patrols want you, or a battle for this station waits for you to pick a side.
+- **Left** and **Right** move between the groups, on the keyboard and on a controller's
+  directional pad. **Up** and **Down** move within them.
 
 ## Speed and polish
 
@@ -752,8 +770,7 @@ across the frontier, newest first, with how many jumps ago each report came in:
 | Unrest | A system you are away from turns Contested or Overrun |
 | Market | A charted station runs short of a trade good |
 
-The station menu counts the reports you have not read (Wingmen [9] has moved
-into the menu beside it), and new ones are marked on the news screen. The feed
+The station menu counts the reports you have not read, and new ones are marked on the news screen. The feed
 keeps the last 40 reports.
 
 **Market shortages.** After each jump there is a 30% chance that a charted
@@ -1581,7 +1598,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.71 writes save format 48 and imports formats 2–48** (v3.70 also wrote 48; v3.69 wrote 47; v3.68 wrote 46; v3.67 wrote 45; v3.66 wrote 44; v3.65 wrote 43; v3.64 wrote 42; v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.72 writes save format 48 and imports formats 2–48** (v3.70 and v3.71 also wrote 48; v3.69 wrote 47; v3.68 wrote 46; v3.67 wrote 45; v3.66 wrote 44; v3.65 wrote 43; v3.64 wrote 42; v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -1620,7 +1637,8 @@ Linux x86-64; distribution and physical-display limitations are in VALIDATION.md
   saving, or Cancel. If saving fails, the game stays open. The save-and-quit
   choice explicitly replaces Quicksave, retaining its previous valid backup.
 
-Menus support **mouse clicks**, **Tab / Shift+Tab**, **Up / Down**, and **Enter**.
+Menus support **mouse clicks**, **Tab / Shift+Tab**, **Up / Down**, and **Enter**
+(**Left / Right** too in the station menu).
 Esc returns or cancels. The mouse wheel or N/B changes paginated lists. A click
 used to close a menu does not also fire your weapon.
 
@@ -1642,7 +1660,7 @@ settings or change your key bindings.
   before pressing it again to shoot.
 
 The main menu, window title, launch output, and save metadata now use one release
-value. Both menu and title should show **v3.71**. To check the extracted copy:
+value. Both menu and title should show **v3.72**. To check the extracted copy:
 
 ```sh
 bash run_linux.sh --version
@@ -2680,7 +2698,8 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `interface.py` | Interface core: colors, text, buttons, panels, moving between screens and where Back leads, preferences, notices |
 | `menu_input.py` | Mouse and keyboard input for menus, station shortcuts and the keys that work everywhere |
 | `session_menus.py` | Main menu, pause, save list and confirmations; starting, saving, loading and quitting |
-| `menus.py` | Settings, key bindings, flight help, station menu and catalog screens |
+| `menus.py` | Settings, key bindings, flight help and catalog screens |
+| `station_menu.py` | The station menu: groups, status lines and what needs attention |
 | `fleet_data.py` | Hull roles, the hulls added since the first five, specialist rigs, and complete build recipes |
 | `reputation.py` | Faction standings, station prices, rank equipment, deliveries, history, and migration |
 | `fleet.py` | Shipyard/build previews, cost and unlock checks, atomic assembly |

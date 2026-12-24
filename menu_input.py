@@ -110,6 +110,8 @@ class MenuInputMixin:
             if button["enabled"]:
                 button["action"]()
                 self.ui_state = None
+        elif self.state == "station" and key in (pygame.K_LEFT, pygame.K_RIGHT, pygame.K_PAGEUP, pygame.K_PAGEDOWN):
+            self.move_focus_sideways(-1 if key in (pygame.K_LEFT, pygame.K_PAGEUP) else 1)
         elif key in (pygame.K_PAGEDOWN, pygame.K_n) and self.state != "station":
             self.change_page(1)
         elif key in (pygame.K_PAGEUP, pygame.K_b):

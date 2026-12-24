@@ -171,6 +171,10 @@ def content(d):
         chapter('Station services', 'Docking and menu controls',
             ('p', 'Approach the station within 240 m and press E. Station menus pause flight. Systems without stations '
                   'provide a central jump beacon for travel, but no station services.'),
+            ('image', 'station', 'Services in four groups. Highlighted cards need attention.', 285),
+            ('p', 'The line under each name tells how things stand. A card is highlighted when there is something to claim, '
+                  'spend or save: a finished contract, skill points, a freighter under attack, a passenger who is due, a badly '
+                  'damaged hull. The top right corner counts them.'),
             ('table', ['Station key', 'Service'], [
                 ('R', 'Repair hull and shields; review the displayed cost.'),
                 ('1', 'Research lab: spend materials on permanent upgrades or unlocks.'),
@@ -191,7 +195,8 @@ def content(d):
                 ('K / O', 'Journal and fabrication / story operation.'),
                 ('Esc', 'Undock or go back.'),
             ], [1, 3.6]),
-            ('p', 'Menus can be used with the mouse, Tab / Shift+Tab, Up / Down, and Enter. Esc cancels or returns. '
+            ('p', 'Menus can be used with the mouse, Tab / Shift+Tab, Up / Down, and Enter. Left / Right change group in the '
+                  'station menu. Esc cancels or returns. '
                   'Paginated lists also support page buttons, mouse wheel, and N/B; many catalog lists accept Page '
                   'Down / Page Up.'),
             ('p', 'In research, missions, and shipyard lists, 1-4 act on the visible cards. Equipment and build cards '
