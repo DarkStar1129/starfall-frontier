@@ -83,7 +83,7 @@ class AbilitiesMixin:
         self.blast_charges = []       # [position, seconds left]
         self.drones = []
         self.held = None              # (hostile, where the tractor beam holds it)
-        self.player.effects = {}
+        self.player.effects = self.arena_effects()
 
     def ready_abilities(self):
         """At a station, or in another ship."""
@@ -145,8 +145,8 @@ class AbilitiesMixin:
             self.play_sound('cycle')
 
     def link_effects(self):
-        """Give the ship the multipliers of everything that is running."""
-        effects = {}
+        """Give the ship the multipliers of everything that is running, and of upgrades in the survival arena."""
+        effects = self.arena_effects()
         for key in self.ability_on:
             for name, factor in ABILITIES[key]['effects'].items():
                 effects[name] = effects.get(name, 1.0) * factor

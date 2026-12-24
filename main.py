@@ -93,6 +93,7 @@ from paint import PaintMixin, empty_paint
 from ashfall import AshfallMixin, empty_ashfall
 from boarding import BoardingMixin
 from simulator import SimulatorMixin
+from arena import ArenaMixin
 from warlord_moves import WarlordMovesMixin
 from warlords import WarlordsMixin
 from smuggling import SmugglingMixin, empty_smuggling
@@ -156,7 +157,7 @@ REEXPORTS = (ASSET_DIR, ENEMY_STATS, DESTRUCTION_SECONDS, enemy_fire_delay, HULL
 
 class Game(
         FirstFlightMixin, SaveManagerMixin, NewGamePlusMixin, TerritoryMixin, WingmenMixin, OffensivesMixin,
-        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, HazardsMixin, GravityMixin, AshfallMixin, PaintMixin, CaptainsLogMixin, SimulatorMixin, AbilitiesMixin, WarlordsMixin, WarlordMovesMixin, FreightersMixin, PassengersMixin, MysteryMixin, HostileRolesMixin, OutpostMixin, ChallengesMixin, CombatLogMixin, WingTacticsMixin, FactionStoriesMixin, SmugglingMixin, BoardingMixin, TrafficMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
+        SectorNewsMixin, EliteMixin, PilotSkillsMixin, WeaponUpgradesMixin, HazardsMixin, GravityMixin, AshfallMixin, PaintMixin, CaptainsLogMixin, SimulatorMixin, ArenaMixin, AbilitiesMixin, WarlordsMixin, WarlordMovesMixin, FreightersMixin, PassengersMixin, MysteryMixin, HostileRolesMixin, OutpostMixin, ChallengesMixin, CombatLogMixin, WingTacticsMixin, FactionStoriesMixin, SmugglingMixin, BoardingMixin, TrafficMixin, SectorMixin, LivingSectorMixin, SpecialContractsMixin,
         BossGearMixin, CampaignModeMixin, GamepadMixin, AchievementsMixin, StationMixin, SaveGameMixin,
         ScanIntelMixin, MarketMixin, ContractBoardMixin, ContractMixin, RoutePlannerMixin, VariedSitesMixin,
         CombatMixin, FlightHudMixin, TravelMixin, AudioMixin, VideoMixin, ReputationMixin, FleetMixin,
@@ -225,6 +226,7 @@ class Game(
         self.paint = empty_paint()
         self.log = []
         self.fought = []
+        self.arena = None
         self.setup_simulator()
         self.setup_abilities()
         self.setup_warlords()
@@ -275,6 +277,7 @@ class Game(
         self.setup_achievements()
         self.setup_combat_log()
         self.setup_challenges()
+        self.setup_arena()
         self.start_traffic()
         self.distance_carry = 0.0
         from palette import apply_palette
@@ -587,10 +590,15 @@ def main():
             survey = next(p for p in game.pois if p.survey_site and p.discovered)
             game.open_survey(survey)
             game.draw()
-            game.state = "flight"
+            game.docked, game.player.pos = True, Vec2(game.station_pos)
+            game.start_arena()
+            game.offer_upgrades()
+            game.draw()
+            game.end_simulation()
+            game.docked, game.state = False, "flight"
             game.show_map = True
             game.draw()
-            print("PASS: 120 gameplay frames, 47 menu views (including exploration sites and route planner), and the tactical map rendered.")
+            print("PASS: 120 gameplay frames, 48 menu views (including exploration sites, route planner and survival arena), and the tactical map rendered.")
             temporary.cleanup()
         else:
             game.run()

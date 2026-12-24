@@ -120,6 +120,8 @@ class MenuInputMixin:
             action = self.station_keys().get(key)
             if action:
                 action()
+        elif self.state == "arena" and 0 <= number < 9:
+            self.take_upgrade(number)
         elif self.state in ("equipment", "weapon_select") and key == pygame.K_u:
             self.open_weapon_upgrades()
         elif self.state in ("equipment", "weapon_select") and 0 <= number < 4:

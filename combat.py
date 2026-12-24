@@ -3,6 +3,7 @@ import uuid
 import pygame
 from rendering import draw
 from interface import PANEL, WHITE, DIM, CYAN, RED, YELLOW
+from arena import wave_damage, wave_lead
 
 DESTRUCTION_SECONDS = 2.5
 WRECK_MARKER = ':lost:'   # resource identities of the player's own wrecks
@@ -30,11 +31,14 @@ def enemy_fire_delay(base, boss=False):
 
 class CombatMixin:
     def hostile_damage_scale(self):
+        if self.arena:
+            return wave_damage(self.arena['wave'],self.arena['clock'])*self.difficulty()['damage']
         difficulty = self.systems[self.current_system].difficulty
         return HOSTILE_DAMAGE[max(0,min(len(HOSTILE_DAMAGE)-1,difficulty-1))]*self.difficulty()['damage']*self.ng_hostile_damage()
 
     def hostile_lead(self):
-        return self.difficulty()['lead']
+        lead = self.difficulty()['lead']
+        return min(1.0,lead+wave_lead(self.arena['wave'])) if self.arena else lead
 
     def recovery_fee(self):
         """Credits a recovery here would cost (before the cap at the credits on hand)."""

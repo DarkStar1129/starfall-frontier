@@ -50,7 +50,7 @@ class Player:
         self.time_since_hit = 999.0
         self.stats: Dict[str, float] = {}
         self.skills: Dict[str, int] = {}   # Pilot skill ranks (pilot_skills); saved with the pilot, not the ship.
-        self.effects: Dict[str, float] = {}   # What a running ship ability multiplies (abilities); never saved.
+        self.effects: Dict[str, float] = {}   # What running ship abilities and arena upgrades multiply (abilities, arena); never saved.
         self.weapon_upgrades: Dict[str, Dict[str, Any]] = {}   # Marks and specialties (weapon_upgrades).
         self.recalculate_stats(reset=True)
 
@@ -70,8 +70,8 @@ class Player:
         return self.weapons[self.selected_weapon % len(self.weapons)]
 
     def ability_wait_factor(self) -> float:
-        """What Mk III trophies do to the waiting time of ship abilities."""
-        return math.prod(item.get('ability_wait_mult', 1.0) for item in fitted_items(self, MODULES))
+        """What Mk III trophies and arena upgrades do to the waiting time of ship abilities."""
+        return math.prod(item.get('ability_wait_mult', 1.0) for item in fitted_items(self, MODULES)) * self.effects.get('wait', 1)
 
     def has_module_trait(self, trait: str) -> bool:
         return any(item.get(trait) for item in fitted_items(self, MODULES))
