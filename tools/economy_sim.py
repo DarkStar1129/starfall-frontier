@@ -582,10 +582,6 @@ def run_bounty(bot, seconds, max_difficulty=2):
     return bot.result()
 
 
-def contract_target_system(g, mission):
-    return next(i for i, s in enumerate(g.systems) if s.system_id == mission.system_id)
-
-
 def run_contracts(bot, seconds, allow_buy_at_destination=True):
     """Take every board contract the bot can do, from whichever station it is at, and run them."""
     g = bot.g

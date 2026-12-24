@@ -106,7 +106,7 @@ from hostile_roles import HostileRolesMixin
 from pilot_skills import PilotSkillsMixin, empty_pilot
 from weapon_upgrades import WeaponUpgradesMixin
 from game_data import (
-    BLACK, CYAN, DIM, FPS, HEIGHT, MODULES, PANEL, RESEARCH_NODES, SHIP_HULLS,
+    BLACK, CYAN, DIM, FPS, HEIGHT, MODULES, RESEARCH_NODES, SHIP_HULLS,
     Vec2, WEAPONS, WHITE, WIDTH, WORLD_H, WORLD_W, YELLOW)
 from industry import IndustryMixin
 from flight_loop import FlightLoopMixin
@@ -314,6 +314,8 @@ class Game(
     # ------------------------------------------------------------------
 
     def notify(self, text: str, time: float = 3.2, color: Tuple[int, int, int] = WHITE) -> None:
+        if self.notifications and self.notifications[0].text == text:     # Said again: keep it, do not repeat it.
+            del self.notifications[0]
         self.notifications.insert(0, Notification(text, time * self.settings["notice_time"], color))
         self.notifications = self.notifications[:7]
 
@@ -446,6 +448,34 @@ class Game(
         self.prepare_renderer()
         self.assets.livery.records = self.paint
         self.aim_camera()
+        if self.state == "main_menu":
+            pass                    # It paints its own sky.
+        elif self.state != "flight" or self.show_map:
+            self.draw_backdrop()
+        else:
+            self.draw_space()
+            for ft in self.floaters:
+                text = self.small.render(ft.text, True, ft.color)
+                self.screen.blit(text, (int(ft.pos.x - self.camera.x), int(ft.pos.y - self.camera.y)))
+            self.draw_hazard()
+            self.draw_hud()
+        if self.show_map:
+            self.draw_map_overlay()
+            self.draw_pad_map_cursor()
+        elif self.state == "flight":
+            self.draw_navigation()
+            self.draw_industry()
+            self.draw_maneuvers()
+            self.draw_help_launcher()
+            self.draw_pad_reticle()
+            self.draw_captions()
+        self.draw_interface()
+        self.draw_notifications()
+        self.draw_combat_status()
+        self.present()
+
+    def draw_space(self) -> None:
+        """The system around the ship, without the flight display."""
         sys = self.systems[self.current_system]
         self.starfield.draw(self.screen, self.camera, sys.hazard, sys.seed)
         if self.settings["high_contrast"]:
@@ -498,31 +528,6 @@ class Game(
             draw.circle(self.screen, CYAN, (int(self.player.pos.x - self.camera.x), int(self.player.pos.y - self.camera.y)), int(self.scan_reach() - self.scan_ring), 2)
         if not self.settings['reduce_flashes']:
             bloom(self.screen, self.settings['graphics_quality'])
-        for ft in self.floaters:
-            text = self.small.render(ft.text, True, ft.color)
-            self.screen.blit(text, (int(ft.pos.x - self.camera.x), int(ft.pos.y - self.camera.y)))
-        self.draw_hazard()
-        self.draw_hud()
-        if self.show_map:
-            self.draw_map_overlay()
-            self.draw_pad_map_cursor()
-        elif self.state == "flight":
-            self.draw_navigation()
-            self.draw_industry()
-            self.draw_maneuvers()
-            self.draw_help_launcher()
-            self.draw_pad_reticle()
-            self.draw_captions()
-        self.draw_interface()
-        self.draw_notifications()
-        self.draw_combat_status()
-        self.present()
-
-    def draw_panel(self, rect: pygame.Rect, title: str) -> None:
-        draw.rect(self.screen, PANEL, rect, border_radius=10)
-        draw.rect(self.screen, (70, 92, 125), rect, 2, border_radius=10)
-        title_s = self.big.render(title, True, WHITE)
-        self.screen.blit(title_s, (rect.x + 18, rect.y + 14))
 
     def draw_hud(self) -> None:
         self.draw_compact_hud()

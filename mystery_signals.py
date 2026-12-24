@@ -34,6 +34,7 @@ RELIC_DATA = 3
 REPAIR_RATE, REPAIR_SHARE = 1.2, .6
 HEALER_FARE = 1.15
 SAVED_HULL = .4
+SAVED_SHIELD = 2.5               # Seconds in which nothing can hurt the ship after that.
 
 
 def empty_mystery():
@@ -267,6 +268,7 @@ class MysteryMixin:
         del self.mystery['marks']['foresight']
         self.player.hull = max(1.0, self.repair_limit() * SAVED_HULL)
         self.player.shield = self.player.stats['shield_max']
+        self.player.dead_timer, self.player.recovery_timer = 0.0, SAVED_SHIELD
         self.projectiles = [p for p in self.projectiles if p.owner == 'player']
         self.fx.arrival(self.player.pos)
         self.play_sound('reward')

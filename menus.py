@@ -69,10 +69,10 @@ class MenusMixin:
     def menu_station(self):
         self.page_panel("Frontier station", f"Credits {self.player.credits} | {self.station_terms()}")
         self.button((514, 45, 164, 40), "Pilot [P]", self.open_pilot, "Spend skill points and check your pilot level.",
-                    accent=self.skill_points() > 0)
+                    accent=self.skill_points() > 0, icon="pilot")
         if self.at_offensive_station():
-            self.button((694, 45, 172, 40), "Battle [0]", self.open_offensive, "Pick a side in the battle for this station.", accent=True)
-        self.button((882, 45, 316, 40), "Faction reputation [8]", self.open_reputation)
+            self.button((694, 45, 172, 40), "Battle [0]", self.open_offensive, "Pick a side in the battle for this station.", accent=True, icon="battle")
+        self.button((882, 45, 316, 40), "Faction reputation [8]", self.open_reputation, icon="standing")
         cost = self.station_repair_cost()
         entries = [(f"Repair ship  [R]  /  {cost} credits", self.repair_at_station, "Restore hull and shields at this station."),
                    ("Research lab  [1]", lambda: self.open_menu("research"), "Spend materials to unlock equipment and improvements."),
@@ -89,19 +89,20 @@ class MenusMixin:
                     "Battles, takeovers, unrest and market shortages across the frontier."),
                    ("Weapon upgrades [U]", self.open_weapon_upgrades, "Raise a weapon to Mk V and give it a specialty."),
                    ("Combat simulator [T]", self.open_simulator, "Practise against hostiles you have fought, with borrowed ships and weapons if you like.")]
-        beside = {"Wingmen [9]": ("Freighters [F]", self.open_freighters, "Hire captains to trade in your spare hulls.", bool(self.freighter_in_trouble())),
-                  "Weapon upgrades [U]": ("Passengers [Y]", self.open_passengers, "Carry people who each want something different.", False),
-                  "Combat simulator [T]": ("Signals [X]", self.open_signal, "What mystery signals have left you with.", False)}
+        beside = {"Wingmen [9]": ("Freighters [F]", self.open_freighters, "Hire captains to trade in your spare hulls.", bool(self.freighter_in_trouble()), "freighter"),
+                  "Weapon upgrades [U]": ("Passengers [Y]", self.open_passengers, "Carry people who each want something different.", False, "people"),
+                  "Combat simulator [T]": ("Signals [X]", self.open_signal, "What mystery signals have left you with.", False, "signal")}
+        icons = ("repair", "research", "equipment", "missions", "ship", "travel", "save", "load", "cargo", "hangar", "wing", "news", "upgrade", "simulator")
         for i, (label, action, help_text) in enumerate(entries):
             other = beside.get(label.split("  ")[0])        # Two buttons share this place.
-            self.button((76+(i%2)*572, 136+(i//2)*60, 300 if other else 550, 52), label, action, help_text)
+            self.button((76+(i%2)*572, 136+(i//2)*60, 314 if other else 550, 52), label, action, help_text, icon=icons[i])
             if other:
-                self.button((76+(i%2)*572+310, 136+(i//2)*60, 240, 52), *other[:3], accent=other[3])
-        self.button((76, 566, 216, 62), "Undock  [Esc]", self.back, accent=True)
-        self.button((304, 566, 214, 62), "Journal [K]", self.open_journal, "Exploration journal, discoveries and equipment fabrication.")
+                self.button((76+(i%2)*572+320, 136+(i//2)*60, 230, 52), *other[:3], accent=other[3], icon=other[4])
+        self.button((76, 566, 216, 62), "Undock [Esc]", self.back, accent=True, icon="undock")
+        self.button((304, 566, 214, 62), "Journal [K]", self.open_journal, "Exploration journal, discoveries and equipment fabrication.", icon="journal")
         self.button((530, 566, 214, 62), "Warlords [V]", self.open_warlords, "Rematches with the warlords you have beaten.",
-                    accent=bool(self.rematches["challenge"]))
-        self.button((756, 566, 442, 62), f"{self.story_label()} [O]", self.open_story)
+                    accent=bool(self.rematches["challenge"]), icon="warlord")
+        self.button((756, 566, 442, 62), f"{self.story_label()} [O]", self.open_story, icon="story")
 
     def catalog_items(self):
         if self.state in ("shipyard", "builds"):

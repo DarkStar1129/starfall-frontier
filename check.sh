@@ -67,13 +67,26 @@ step() {
     fi
 }
 
+run_tests() {  # every module in a process of its own, up to four at a time; with options, one plain run
+    if (( $# )); then "$PYTHON" -m unittest discover -s tests "$@"; return; fi
+    local jobs; jobs="$(nproc 2>/dev/null || echo 2)"; (( jobs > 4 )) && jobs=4
+    ls -S tests/test_*.py | sed 's|.*/||; s|\.py$||' | PYTHONPATH="tests:." xargs -P "$jobs" -I{} sh -c '
+        STARFALL_SAVE_DIR="$1/saves-$3" "$2" -m unittest "$3" >"$1/$3.log" 2>&1 || echo "$3" >>"$1/failed"' _ "$SCRATCH" "$PYTHON" {}
+    echo "Ran $(cat "$SCRATCH"/test_*.log | awk '/^Ran /{n+=$2} END{print n+0}') tests in $(ls tests/test_*.py | wc -l) modules"
+    if [[ -f "$SCRATCH/failed" ]]; then
+        while read -r module; do echo "== $module"; tail -n 25 "$SCRATCH/$module.log" | sed "s|^|  |"; done <"$SCRATCH/failed"
+        echo "FAILED"; return 1
+    fi
+    echo "OK"
+}
+
 summary_of() {  # the unittest result line, e.g. "Ran 442 tests ... OK"
     grep -E '^(Ran [0-9]+ tests?|OK|FAILED)' "$SCRATCH/$1.log" | tr '\n' ' '
 }
 
 step "compile" "$PYTHON" -m py_compile "${SOURCES[@]}"
 step "lint" "$PYTHON" -m pyflakes "${SOURCES[@]}"
-step "tests" "$PYTHON" -m unittest discover -s tests "$@"
+step "tests" run_tests "$@"
 [[ -f "$SCRATCH/tests.log" ]] && echo "             $(summary_of tests)"
 step "smoke test" "$PYTHON" main.py --smoke-test
 

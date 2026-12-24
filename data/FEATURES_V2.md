@@ -1,5 +1,7 @@
 # Starfall Frontier v2 Feature Summary
 
+> Kept as a record of version 2. For the current game see `README.md` and `RELEASE_NOTES.md`.
+
 ## Implemented gameplay improvements
 
 - Sector map with 12 named systems

@@ -5,7 +5,7 @@ import random
 import pygame
 from rendering import draw
 from industry import initialize_resource
-from interface import PANEL, CARD, WHITE, DIM, CYAN, GREEN, YELLOW
+from interface import CARD, WHITE, DIM, CYAN, GREEN, YELLOW
 
 STORY_FIELDS = ('story_id',)
 # Site types that belong to a story, and the marker in their identity (see also long_echo.SITE_TYPES and faction_stories).
@@ -334,13 +334,3 @@ class ExpeditionMixin:
             self.button((634, 604, 564, 44), 'Next: Operation Long Echo', self.open_operation, accent=True)
             return
         self.button((634, 604, 564, 44), labels.get(stage, 'Objective in progress'), self.advance_expedition, enabled=stage in labels and not self.expedition_problem(), accent=True)
-
-    def draw_expedition_tracker(self):
-        stage = self.expedition['stage']
-        if not 0 < stage < 8: return False
-        draw.rect(self.screen, PANEL, (18, 348, 450, 113), border_radius=8)
-        key = pygame.key.name(self.settings['bindings']['Expedition']).upper()
-        self.text(f'SILENT FORGE [{key}] / {stage}/7', 32, 358, 420, CYAN, self.small)
-        self.text(TITLES[stage], 32, 385, 420, WHITE, self.small)
-        self.text(self.expedition_progress(), 32, 413, 420, DIM, self.small, 2)
-        return True

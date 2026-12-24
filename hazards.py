@@ -319,9 +319,7 @@ class HazardsMixin:
         from game_data import TEAL
         hazard = self.hazard()
         if hazard == 'Radiation' and self.wave_phase()[0] == 'wave':
-            veil = pygame.Surface((1280, 720), pygame.SRCALPHA)
-            veil.fill((150, 190, 40, 26))
-            self.screen.blit(veil, (0, 0))
+            self.screen.shade((150, 190, 40), 26)
             for shelter in self.shelters():
                 draw.circle(self.screen, (150, 190, 40), shelter - self.camera, SHELTER, 2)
         elif hazard == 'Ancient Signal' and self.hazard_time > PULSE_EVERY and self.hazard_time % PULSE_EVERY < .9:

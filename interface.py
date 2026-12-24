@@ -4,6 +4,7 @@ The screens live in session_menus, menus and the feature modules; menu_input han
 """
 
 import pygame
+import ui_style
 from rendering import draw, Font
 from preferences import save_settings
 
@@ -24,6 +25,7 @@ HELP_LAUNCH_RECT = pygame.Rect(1140, 666, 124, 38)
 HELP_PAGE_SIZE = 16
 MENU_STATES = {"main_menu", "pause", "settings", "controls", "pad_buttons", "saves", "save_rename", "save_copy", "confirm", "navigation", "flight_help",
                "new_campaign", "new_game_plus", "challenge_setup", "challenge_runs", "challenge", "campaign_over", "gamepad", "statistics", "station", "research", "equipment", "weapon_select", "missions", "shipyard", "sector", "journal", "discovery", "survey_site", "route_planner", "loadouts", "cargo", "expedition", "operation", "hangar", "flight_commands", "builds", "reputation", "wingmen", "outpost", "faction_story", "ashfall", "paint", "captains_log", "simulator", "warlords", "freighters", "passengers", "mystery", "hail", "board", "inspection", "black_market", "offensive", "news", "pilot", "weapon_upgrades", "video", "video_confirm", "audio", "accessibility"}
+ICON_SIZE, ICON_SPACE = 22, 32
 CATALOGS = {"research", "equipment", "weapon_select", "missions", "shipyard", "builds"}
 
 # Where Back leads from each screen; screens not listed return to the station or to flight.
@@ -68,6 +70,7 @@ class InterfaceMixin:
         self.quit_requested = False
         self.preference_delay = 0.0
         self.last_saved = ""
+        self.backdrop = self.backdrop_key = self.page_picture = None
         self.refresh_fonts()
         self.refresh_saves()
 
@@ -98,7 +101,7 @@ class InterfaceMixin:
             self.screen.blit(font.render(line, True, color), (x, y + i * (font.get_linesize() + 2)))
         return len(rendered) * (font.get_linesize() + 2)
 
-    def button(self, rect, label, action, help_text="", enabled=True, accent=False):
+    def button(self, rect, label, action, help_text="", enabled=True, accent=False, icon=""):
         rect = pygame.Rect(rect)
         index = len(self.ui_buttons)
         hover = rect.collidepoint(self.mouse_position())
@@ -111,7 +114,12 @@ class InterfaceMixin:
         if lit or accent:
             draw.rect(self.screen, CYAN if lit else (62, 150, 160), (rect.x + 3, rect.y + 8, 3, rect.h - 16), border_radius=2)
         draw.rect(self.screen, CYAN if lit else EDGE if enabled else CARD, rect, 2 if focused else 1, border_radius=8)
-        self.text(label, rect.x + 14, rect.y + (rect.h - self.font.get_linesize()) // 2, rect.w - 28,
+        left = 14
+        if icon and self.font.size(label)[0] <= rect.w - 28 - ICON_SPACE:     # The words come first.
+            ui_style.icon(self.screen, icon, (rect.x + 14, rect.centery - ICON_SIZE / 2), ICON_SIZE,
+                          DISABLED if not enabled else WHITE if lit else CYAN)
+            left += ICON_SPACE
+        self.text(label, rect.x + left, rect.y + (rect.h - self.font.get_linesize()) // 2, rect.w - 14 - left,
                   WHITE if enabled else DISABLED)
         self.ui_buttons.append({"rect": rect, "action": action, "enabled": enabled, "label": label})
         if hover and help_text:
@@ -119,13 +127,35 @@ class InterfaceMixin:
 
     def page_panel(self, title, subtitle=""):
         rect = pygame.Rect(48, 28, 1184, 658)
-        draw.rect(self.screen, PANEL, rect, border_radius=16)
-        draw.rect(self.screen, EDGE, rect, 1, border_radius=16)
+        self.draw_page(rect)
         draw.rect(self.screen, CYAN, (76, rect.y, 180, 2))
         draw.rect(self.screen, (38, 96, 110), (256, rect.y, 260, 1))
         self.text(title, 76, 49, 1100, font=self.big)
         self.text(subtitle, 76, 94, 1090, DIM, self.small)
         return rect
+
+    def draw_page(self, rect):
+        """The panel behind a screen. Kept as one opaque picture with what is behind it, which is quick to draw."""
+        key = (self.backdrop_key, tuple(PANEL), tuple(EDGE))
+        if self.page_picture is None or self.page_picture[0] != key:
+            draw.rect(self.screen, PANEL, rect, border_radius=16)
+            draw.rect(self.screen, EDGE, rect, 1, border_radius=16)
+            self.page_picture = (key, self.screen.subsurface(self.screen.rect(rect)).copy())
+        pygame.Surface.blit(self.screen, self.page_picture[1], self.screen.rect(rect))
+
+    def draw_backdrop(self):
+        """Behind screens and the map: the view outside, out of focus. It stands still, so one picture is enough."""
+        size = self.screen.get_size()
+        key = (size, self.session_id, self.current_system, tuple(self.player.pos), bool(self.simulation), self.settings['high_contrast'])
+        if self.backdrop_key != key:
+            self.draw_space()
+            small = pygame.transform.smoothscale(self.screen, (size[0] // 10, size[1] // 10))
+            small = pygame.transform.smoothscale(pygame.transform.smoothscale(small, (size[0] // 20, size[1] // 20)), (size[0] // 4, size[1] // 4))
+            self.backdrop = pygame.transform.smoothscale(small, size)
+            pygame.Surface.blit(self.screen, self.backdrop, (0, 0))
+            self.screen.shade((3, 8, 16), 165)
+            self.backdrop, self.backdrop_key = pygame.Surface.copy(self.screen), key
+        pygame.Surface.blit(self.screen, self.backdrop, (0, 0))
 
     def open_menu(self, state):
         self.play_sound("dock" if state == "station" else "ui")
@@ -238,9 +268,6 @@ class InterfaceMixin:
         self.ui_state = self.state
         if self.state not in MENU_STATES:
             return
-        shade = pygame.Surface((1280, 720), pygame.SRCALPHA)
-        shade.fill((3, 8, 16, 210))
-        self.screen.blit(shade, (0, 0))
         if self.state in ("equipment", "weapon_select"):
             self.draw_fitting()
         elif self.state in ("shipyard", "builds"):
@@ -260,9 +287,10 @@ class InterfaceMixin:
                 self.text(notice.text, 78, 657, 1110, notice.color, self.small)
             return
         y=162
-        for notice in self.notifications[:1]:
+        for notice in self.notifications[:2]:
             font=self.small
-            height=2*(font.get_linesize()+2)+14
+            lines=1 if font.size(notice.text)[0]<=612 else 2
+            height=lines*(font.get_linesize()+2)+12
             draw.rect(self.screen,PANEL,(274,y,640,height),border_radius=8)
             self.text(notice.text,288,y+7,612,notice.color,font,2)
             y+=height+7

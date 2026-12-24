@@ -304,7 +304,8 @@ class WarlordsMixin:
         record['challenge'] = None
         self.rest_warlord(kind, REST)
         self.reset_warlords()
-        self.waypoint = None
+        if self.waypoint and self.waypoint['label'] == f'{WARLORDS[kind]["short"]} waits here':
+            self.waypoint = None          # One that you set yourself stays.
         self.player.credits += pay
         self.record_stat('credits_earned', pay, check=False)
         self.gain_xp(XP * boss.rank)

@@ -1,4 +1,26 @@
-# Starfall Frontier v3.70 — validation
+# Starfall Frontier v3.71 — validation
+
+## v3.71 review, speed and polish (2026-12-24 UTC)
+
+- `check.sh` passed: compile, lint, 891 tests in 75 modules and the smoke test (47 menu views).
+- 15 new tests (`tests/test_ui_style.py`). One draws cloaked ships and a disabled one at
+  1920x1080. In v3.70 a cloaked hostile, the player's cloak and a decoy each stopped the game
+  there; all three were reproduced in v3.70 and draw in v3.71.
+- Random play on the final game code, two runs at 960x540 and two at 1920x1080 of 55 seconds each,
+  raised no errors. Runs above 1280x720 are new, which is why the crash went unseen before.
+- Read line by line: drawing, effects, interface, flight, combat, stations, saving and most
+  of the ship code. The rest was checked by linters, tests and random play only.
+- Time to draw a frame, median of repeated runs without a real display, v3.70 then v3.71:
+  station at 1920x1080 12 and 6 ms, at 2560x1440 20 and 9 ms, at 3840x2160 (one run) 35 and 19 ms;
+  sector map at 1920x1080 13 and 5.5 ms, at 2560x1440 21 and 10 ms; flight at
+  1280x720 5.6 and 5.3 ms, at 1920x1080 14 and 13 ms, at 2560x1440 19 and 18 ms.
+- Memory at 2560x1440 levelled off at about 520 MB over 24 jumps.
+- A save made by v3.70 loaded in v3.71 and flew on, and one made by v3.71 loaded in v3.70.
+  All 12 systems of the old frontier have the same sites and hostiles, and contract and
+  bounty income is the same (two 15-minute runs each).
+- 60 screens inspected at 100% and 130% text, main scenes at 2560x1440, station and flight
+  in high contrast.
+- Not tested: hands-on play, a real display.
 
 ## v3.70 mystery signals (2026-12-24 UTC)
 

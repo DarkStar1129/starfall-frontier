@@ -25,6 +25,7 @@ from visual_fx import effects_level, engine_color
 MAX_HOSTILES = 24           # Summoned ships stop arriving above this.
 SHIP_HIT_RADIUS = 34
 PICKUP_RADIUS = 42
+HOLD_FULL = "Cargo hold full. Return to station or research Expanded Cargo."
 HEAVY_IMPACTS = ("railgun", "void_lance", "missile_rack")
 PIERCING = ("railgun", "void_lance")
 
@@ -297,7 +298,8 @@ class FlightLoopMixin:
 
     def collect_loot_item(self, item) -> None:
         if item.cargo_cost() != 0 and self.player.cargo_used + item.cargo_cost() > self.player.stats["cargo_max"]:
-            self.notify("Cargo hold full. Return to station or research Expanded Cargo.", 2.2, RED)
+            if not any(n.text == HOLD_FULL for n in self.notifications):     # Not every frame beside the item.
+                self.notify(HOLD_FULL, 2.2, RED)
             return
         item.picked = True
         self.play_sound("pickup", item.pos)

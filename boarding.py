@@ -316,8 +316,7 @@ class BoardingMixin:
                 continue
             if hulk.job and hulk.pos.distance_to(self.player.pos) <= BOARD_RANGE:
                 draw.line(self.screen, CYAN, self.player.pos - self.camera, at, 2)
-            sprite = rotate_sprite(self.assets.enemies[hulk.kind], hulk.angle).copy()
-            sprite.fill((120, 128, 145), special_flags=pygame.BLEND_RGB_MULT)
+            sprite = rotate_sprite(self.assets.disabled(hulk.kind), hulk.angle)
             self.screen.blit(sprite, sprite.get_rect(center=at))
             danger = hulk.fuse <= WARNING
             if danger:

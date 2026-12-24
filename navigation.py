@@ -135,24 +135,27 @@ class NavigationMixin:
     def near_beacon(self):
         return not self.simulation and not self.systems[self.current_system].has_station and self.player.pos.distance_to(WORLD_SIZE/2)<=240
 
-    def contacts(self):
+    def contacts(self, only=None):
+        """Everything your sensors show. With ``only``, a (kind, object) pair, just that one: much quicker."""
+        kind, one = only or (None, None)
+        among = lambda name, items: items if only is None else (one,) if kind == name and any(i is one for i in items) else ()
         from industry import resource_summary
         from varied_sites import site_status
         from scan_intel import is_encounter_site
         contacts=[] if self.simulation else [self.home_contact()]
         if self.outpost_here():
             contacts.append(Contact('outpost',None,pygame.Vector2(self.outpost['pos']),'Your outpost',f'Hull {self.outpost_condition()} | Store materials, repair and save.',CYAN,70))
-        contacts += [Contact('poi',p,p.pos,p.name,resource_summary(p) if p.resource_id else site_status(p) if p.survey_site else self.encounter_status(p) if is_encounter_site(p) else (('Archived' if p.resolved else 'Surveyed' if p.surveyed else 'Scan to decode') if p.discovery_id else ('Cleared' if p.resolved else f'Threat {p.threat}'))+' | '+p.reward_hint,GREEN if p.resolved else YELLOW,38) for p in self.pois if p.discovered]
-        contacts += [Contact('enemy',e,e.pos,e.name,('Elite / ' if e.elite else 'Hostile / ')+e.behavior.replace('_',' '),RED,e.radius+10) for e in self.enemies if e.alive and not e.cloaked and e.pos.distance_to(self.player.pos)<=self.sensor_range()]
-        contacts += [Contact('traffic',s,s.pos,s.name,self.traffic_detail(s),TRAFFIC_COLOR,s.radius+10) for s in self.traffic_ships if s.pos.distance_to(self.player.pos)<=self.sensor_range() or s is self.prey()]
-        contacts += [Contact('loot',item,item.pos,item.kind.replace('_',' ').title(),f'{item.amount} units | {item.rarity}',GREEN,18) for item in self.loot if not item.picked and item.pos.distance_to(self.player.pos)<=self.sensor_range()]
+        contacts += [Contact('poi',p,p.pos,p.name,resource_summary(p) if p.resource_id else site_status(p) if p.survey_site else self.encounter_status(p) if is_encounter_site(p) else (('Archived' if p.resolved else 'Surveyed' if p.surveyed else 'Scan to decode') if p.discovery_id else ('Cleared' if p.resolved else f'Threat {p.threat}'))+' | '+p.reward_hint,GREEN if p.resolved else YELLOW,38) for p in among('poi',self.pois) if p.discovered]
+        contacts += [Contact('enemy',e,e.pos,e.name,('Elite / ' if e.elite else 'Hostile / ')+e.behavior.replace('_',' '),RED,e.radius+10) for e in among('enemy',self.enemies) if e.alive and not e.cloaked and e.pos.distance_to(self.player.pos)<=self.sensor_range()]
+        contacts += [Contact('traffic',s,s.pos,s.name,self.traffic_detail(s),TRAFFIC_COLOR,s.radius+10) for s in among('traffic',self.traffic_ships) if s.pos.distance_to(self.player.pos)<=self.sensor_range() or s is self.prey()]
+        contacts += [Contact('loot',item,item.pos,item.kind.replace('_',' ').title(),f'{item.amount} units | {item.rarity}',GREEN,18) for item in among('loot',self.loot) if not item.picked and item.pos.distance_to(self.player.pos)<=self.sensor_range()]
         return contacts
 
     def selected_contact(self):
         if self.target is None:
             return None
         kind,obj=self.target
-        return next((c for c in self.contacts() if c.kind==kind and c.obj is obj),None)
+        return next((c for c in self.contacts((kind,obj)) if c.kind==kind and c.obj is obj),None)
 
     def select_contact(self, contact):
         chosen=(contact.kind,contact.obj) if contact else None
@@ -383,8 +386,8 @@ class NavigationMixin:
 
     def draw_minimap(self):
         rect=MINIMAP_RECT
-        draw.rect(self.screen,BG,rect)
-        draw.rect(self.screen,EDGE,rect,1)
+        draw.rect(self.screen,BG,rect,border_radius=8)
+        draw.rect(self.screen,EDGE,rect,1,border_radius=8)
         player=self.minimap_project(self.player.pos)
         if self.waypoint and self.waypoint['system_id']==self.systems[self.current_system].system_id:
             wp=self.minimap_project(pygame.Vector2(self.waypoint['x'],self.waypoint['y']))
