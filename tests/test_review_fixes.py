@@ -195,6 +195,7 @@ class StructureTests(unittest.TestCase):
         self.assertEqual(shadowed, {}, 'Two mixins define the same method; only the first ever runs.')
 
 
+@unittest.skipIf(sys.platform == 'win32', 'Windows always has a desktop.')
 class HeadlessLaunchTests(unittest.TestCase):
     def test_launch_without_a_desktop_exits_with_a_message(self):
         env = {k: v for k, v in os.environ.items()

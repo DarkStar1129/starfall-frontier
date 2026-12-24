@@ -24,7 +24,7 @@ def hostile(game, distance=300, **values):
 
 class MusicTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)      # Windows keeps a broken file open for a while.
         self.addCleanup(self.tmp.cleanup)
         self.g = main.Game((960, 540), data_dir=self.tmp.name, start_menu=False, audio_enabled=True)
         self.g.settings['autosave'] = False

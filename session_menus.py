@@ -5,6 +5,7 @@ from datetime import datetime
 import pygame
 
 from interface import CARD, CYAN, DIM, WHITE
+from platform_support import EDITION
 from rendering import draw, rotate_artwork
 from ui_style import CACHE
 from utils import resized
@@ -98,7 +99,7 @@ class SessionMenusMixin:
         self.text("FRONTIER", 84, 170, 600, CYAN, self.title_font)
         self.text("Your next expedition starts here.", 86, 480, 540, WHITE, self.big, 2)
         self.text("Explore. Upgrade. Find your way home.", 86, 590, 540, DIM)
-        self.text(f"v{VERSION}  /  Linux edition", 86, 657, 530, DIM, self.small)
+        self.text(f"v{VERSION}  /  {EDITION}", 86, 657, 530, DIM, self.small)
         actions = []
         if self.session_active:
             actions.append(("Resume current session", lambda: self.open_menu("station" if self.docked else "flight"), True))

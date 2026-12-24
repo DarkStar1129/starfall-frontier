@@ -14,6 +14,7 @@ os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = '1'
 import main
 from interface import HELP_LAUNCH_RECT, HELP_PAGE_SIZE
 from persistence import object_data
+from platform_support import EDITION
 from preferences import DEFAULT_BINDINGS, rebind
 from version import APP_TITLE, VERSION
 
@@ -67,8 +68,8 @@ class HelpTests(unittest.TestCase):
         with patch.object(self.g,'text',wraps=self.g.text) as draw_text:
             self.g.draw()
             labels=[str(c.args[0]) for c in draw_text.call_args_list]
-        self.assertIn(f'v{VERSION}  /  Linux edition',labels)
-        self.assertNotIn('v3.7  /  Linux edition',labels)
+        self.assertIn(f'v{VERSION}  /  {EDITION}',labels)
+        self.assertNotIn(f'v3.7  /  {EDITION}',labels)
         self.start();self.assertEqual(self.g.snapshot()['game_version'],VERSION)
         result=subprocess.run([sys.executable,str(Path(main.__file__)),'--version'],capture_output=True,text=True,check=True)
         self.assertEqual(result.stdout.strip(),APP_TITLE)

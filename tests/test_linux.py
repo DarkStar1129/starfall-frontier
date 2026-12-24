@@ -17,6 +17,7 @@ import platform_support as storage
 
 
 class StorageTests(unittest.TestCase):
+    @unittest.skipIf(sys.platform == "win32", "Linux folders")
     def test_linux_xdg_and_override(self):
         with patch.object(storage.sys, "platform", "linux"), patch.dict(os.environ, {}, clear=True):
             self.assertEqual(storage.save_directory(), Path.home() / ".local/share/starfall-frontier")

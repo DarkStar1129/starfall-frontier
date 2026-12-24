@@ -1,3 +1,17 @@
+# v3.76 — Windows version
+
+Save format 48, the same as v3.70 to v3.75.
+
+- New: a download for 64-bit Windows 10 and 11 that runs without installing Python. Extract
+  `Starfall_Frontier_v3.76_Windows.zip` from the [releases page](https://github.com/DarkStar1129/starfall-frontier/releases) and start
+  **Starfall Frontier**.
+- Windows may warn that the program is not signed: **More info**, then **Run anyway**.
+- Saves can be copied between Linux and Windows.
+- Errors on Windows are shown in a message, with the details in `game.log` in the save folder.
+- On both systems: the game brings its own font, the window has an icon, and the very first window
+  is larger on 1440p and 4K screens.
+- Player's guide: now `docs/Starfall_Frontier_v3.76_Players_Guide.pdf`.
+
 # v3.75 — difficulty tuning
 
 Save format 48, the same as v3.70 to v3.74.

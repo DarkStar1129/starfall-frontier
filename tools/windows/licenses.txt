@@ -1,0 +1,22 @@
+What comes with the Windows version of Starfall Frontier, besides the game
+
+Python            python.org                 PSF License, see Python.txt
+pygame-ce 2.5.8   pyga.me                    LGPL 2.1, see LGPL-2.1.txt. The source is at
+                                             https://github.com/pygame-community/pygame-ce/releases/tag/2.5.8
+                                             It is used unchanged and can be replaced: runtime/lib/pygame
+DejaVu fonts      dejavu-fonts.github.io     Bitstream Vera License, see DejaVu fonts.txt
+
+pygame-ce brings these libraries, also unchanged:
+
+SDL2, SDL2_image, SDL2_mixer, SDL2_ttf       libsdl.org                 zlib License
+FreeType                                     freetype.org               FreeType License
+  Portions of this software are copyright The FreeType Project (www.freetype.org). All rights reserved.
+libjpeg-turbo                                libjpeg-turbo.org          IJG and BSD Licenses
+  This software is based in part on the work of the Independent JPEG Group.
+libpng, zlib                                 libpng.org, zlib.net       libpng and zlib Licenses
+libtiff                                      libtiff.gitlab.io          libtiff License
+libwebp                                      developers.google.com       BSD License
+libogg, libopus, libopusfile                 xiph.org                   BSD Licenses
+libxmp                                       xmp.sourceforge.net        MIT License
+WavPack                                      wavpack.com                BSD License
+PortMidi                                     sourceforge.net            MIT License

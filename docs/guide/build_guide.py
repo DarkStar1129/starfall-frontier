@@ -135,7 +135,7 @@ class GuideDoc(BaseDocTemplate):
         canvas.saveState()
         canvas.setFont('Sans', 7)
         canvas.setFillColor(TEAL)
-        canvas.drawString(MARGIN, PAGE_H - 0.5 * inch, 'FIELD MANUAL  |  LINUX EDITION')
+        canvas.drawString(MARGIN, PAGE_H - 0.5 * inch, 'FIELD MANUAL  |  LINUX AND WINDOWS')
         canvas.restoreState()
         self.footer(canvas)
 
@@ -236,7 +236,7 @@ class Builder:
     def cover(self, cover):
         story = [Spacer(1, 6), self.para('STARFALL<br/>FRONTIER', 'cover_title'),
                  self.para("The complete player's guide", 'cover_sub'),
-                 self.para(f'LINUX EDITION / VERSION {VERSION}', 'cover_edition')]
+                 self.para(f'LINUX AND WINDOWS / VERSION {VERSION}', 'cover_edition')]
         story += self.image('cover', cover['caption'])
         story += [Spacer(1, 6), self.para(f"<font color='#127c8f'><b>{cover['headline']}</b></font>"),
                   self.para(cover['intro'])]

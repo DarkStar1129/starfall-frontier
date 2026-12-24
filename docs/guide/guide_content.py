@@ -73,9 +73,10 @@ def content(d):
                   'buying a larger hull. You begin in a Rustwing Scout with 160 credits, three weapons, and 12 scrap '
                   'in a 180-unit hold.'),
             ('steps', [
-                ('Launch and check the version.', 'Extract the current ZIP into a new folder. Python 3.10 or newer, '
-                 'pip, and venv support are required; initial setup needs internet. Open a terminal beside main.py, '
-                 f'then run the two commands below. The launch screen should say v{v}.')]),
+                ('Launch the game.', '<b>Windows 10 or 11:</b> right-click the ZIP, choose Extract All and double-click <b>Starfall '
+                 'Frontier</b> in the new folder. Nothing needs to be installed. If Windows warns about an unknown program, choose '
+                 'More info, then Run anyway. <b>Linux:</b> extract the ZIP into a new folder. Python 3.10 or newer, pip and venv are '
+                 f'required, and setup needs internet. Run the two commands below beside main.py. The title screen should say v{v}.')]),
             ('code', 'bash setup_linux.sh\nbash run_linux.sh'),
             ('p', '<b>2. Make the screen comfortable.</b> Open Settings &gt; Accessibility, choose 115% or 130% text if useful, and select '
                   'a comfortable resolution. Keep the tested display mode within 15 seconds. Start New game; help '
@@ -1202,7 +1203,8 @@ def content(d):
                   'Ultrawide or other aspect ratios use black bars rather than stretching the game.'),
             ('p', 'If a saved mode is unusable, close the game and launch with a 960x540 safe window and Performance '
                   'graphics, then choose a working mode and Keep it. You can also pick a launch window size:'),
-            ('code', 'bash run_linux.sh --safe-video\nbash run_linux.sh --window-size 1600x900')),
+            ('code', 'bash run_linux.sh --safe-video\nbash run_linux.sh --window-size 1600x900'),
+            ('small', 'Windows: start Safe window in the game\'s folder.')),
 
         chapter('Audio preferences', 'Sound and atmosphere',
             ('p', 'The game includes ten pieces of original music and 27 stereo sounds: space and hazard ambience, engines, '
@@ -1228,7 +1230,7 @@ def content(d):
                   'sounds and soften the music. Extraction also has visual feedback, so mining and salvage '
                   'remain usable silently.'),
             ('p', 'Settings &gt; Sound / atmosphere contains these controls. Audio uses your default desktop output. For '
-                  'optical/TOSLINK, select the optical device in Linux sound settings first.'),
+                  'optical/TOSLINK, select the optical device in the system\'s sound settings first.'),
             ('p', 'If audio initialization fails, gameplay continues silently. Fix the output, then Retry audio. To skip '
                   'audio initialization deliberately:'),
             ('code', 'bash run_linux.sh --no-audio')),
@@ -1431,7 +1433,7 @@ def content(d):
 
         chapter('Local data reference', 'Save files, upgrades, and profiles',
             ('p', 'By default, campaign files and settings live outside the extracted game folder:'),
-            ('code', '~/.local/share/starfall-frontier/'),
+            ('code', 'Linux:    ~/.local/share/starfall-frontier/\nWindows:  %LOCALAPPDATA%\\starfall-frontier\\'),
             ('table', ['File', 'Contains'], [
                 ('slot_1.json ... slot_3.json', 'Manual campaigns.'),
                 ('quicksave.json', 'Quicksave and save-and-quit checkpoint.'),
@@ -1441,10 +1443,12 @@ def content(d):
                 ('save_names.json', 'Names given to manual slots in Save / Load &gt; Manage.'),
                 ('settings.json', 'Video, audio, controls, accessibility and other preferences.'),
                 ('achievements.json', 'Achievements earned in any campaign, with their dates.'),
-                ('challenges.json', 'Finished challenge runs.'),
+                ('challenges.json, arena.json', 'Finished challenge runs; the best runs in the survival arena.'),
+                ('game.log, game.previous.log', 'Windows: what the game reported since its last start, and during the one before. Send them when you report a problem.'),
             ], [2, 2.8]),
             ('p', 'Close the game before copying this entire directory for backup. When upgrading, extract into a fresh '
-                  'folder and run setup there; do not copy an old .venv. Saves/settings are detected automatically. '
+                  'folder and, on Linux, run setup there; do not copy an old .venv. Saves/settings are detected automatically, and '
+                  'the files can be copied between Linux and Windows. '
                   f'The current release writes format {SAVE_VERSION} and imports formats 2-{SAVE_VERSION}. Builds '
                   f'from before format {SAVE_VERSION} cannot read it.'),
             ('p', 'For an original legacy campaign, use Load game &gt; Legacy v2/v3 save, then save to a manual slot. '
@@ -1465,11 +1469,12 @@ def content(d):
                 ('Cannot fit or board a hull', 'Check power, CPU, available slots, ownership/unlocks, and cargo capacity. Store surplus or remove extra slots.'),
                 ('Mission hand-in blocked', 'Correct station (haulage: the destination)? Extraction proof complete? Materials in ship or that hangar?'),
                 ('Cannot save', 'Check free space and write permission in the save folder; inspect the in-game and terminal error.'),
-                ('No window / bad display', 'Launch from a graphical Linux desktop. Try --safe-video. Do not use SDL dummy for normal play.'),
-                ('Missing Pygame / broken environment', 'Run bash setup_linux.sh, then bash run_linux.sh. After a Python upgrade, rename .venv and rerun setup.'),
+                ('No window / bad display', 'Windows: start Safe window. Linux: launch from a graphical desktop, and try --safe-video.'),
+                ('Windows: files are missing', 'Extract the whole ZIP; do not start the game inside it. A virus scanner may also have removed a file.'),
+                ('Linux: missing Pygame / broken .venv', 'Run bash setup_linux.sh, then bash run_linux.sh. After a Python upgrade, rename .venv and rerun setup.'),
                 ('No sound', 'Check desktop output, Master, Mute and focus; use Retry audio or --no-audio.'),
             ], [1.6, 3.4]),
-            ('small', 'Use bash run_linux.sh --version to confirm which extracted folder you are launching. Settings can '
+            ('small', 'The title screen shows which version you are launching. Settings can '
                       'be reset by renaming settings.json while closed; leave campaign slot files intact.')),
 
         chapter('Quick reference and sources', 'A practical progression plan',
@@ -1485,7 +1490,7 @@ def content(d):
             ('p', '<b>After returning:</b> repair; claim completed contracts; store or sell surplus; research/fabricate; '
                   'fit earned equipment; update loadouts; save.'),
             ('p', '<b>Guide scope and verification</b>'),
-            ('small', f"Prepared {d['date']} for Starfall Frontier v{v}, Linux edition, save format {SAVE_VERSION}. "
+            ('small', f"Prepared {d['date']} for Starfall Frontier v{v} on Linux and Windows, save format {SAVE_VERSION}. "
                       'This guide describes the included build, not planned features. Exact screens and available '
                       'actions take priority if you use a later release.'),
             ('small', 'Built by docs/guide/build_guide.py: screenshots were rendered from this build with headless SDL, '

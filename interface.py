@@ -76,12 +76,11 @@ class InterfaceMixin:
 
     def refresh_fonts(self):
         scale = self.settings["text_scale"]
-        fonts = "dejavusans,liberationsans,arial"
         density = getattr(self.screen, "density", 1)
-        self.font = Font(fonts, round(18 * scale), density=density)
-        self.small = Font(fonts, round(15 * scale), density=density)
-        self.big = Font(fonts, round(28 * scale), bold=True, density=density)
-        self.title_font = Font(fonts, 52, bold=True, density=density)
+        self.font = Font(round(18 * scale), density=density)
+        self.small = Font(round(15 * scale), density=density)
+        self.big = Font(round(28 * scale), bold=True, density=density)
+        self.title_font = Font(52, bold=True, density=density)
 
     def text(self, value, x, y, width, color=WHITE, font=None, lines=1):
         """Wrap without crossing the reserved rectangle; ellipsize the final line."""
