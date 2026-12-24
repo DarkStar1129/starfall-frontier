@@ -40,7 +40,7 @@ class FleetTests(unittest.TestCase):
         return self.g.apply_fleet('builds', self.build_index(hull))
 
     def fund(self):
-        self.g.player.credits = 20000
+        self.g.player.credits = 30000
         self.g.player.unlocked_research.update(main.RESEARCH_NODES)
 
     def key(self, key):
@@ -63,8 +63,8 @@ class FleetTests(unittest.TestCase):
         self.assertTrue(self.g.toggle_extraction())
         return poi
 
-    def test_ten_hulls_have_roles_budgets_renderable_art_and_valid_standard_fits(self):
-        self.assertEqual(len(main.SHIP_HULLS),10)
+    def test_all_hulls_have_roles_budgets_renderable_art_and_valid_standard_fits(self):
+        self.assertEqual(len(main.SHIP_HULLS),13)
         self.assertEqual(set(main.SHIP_HULLS),set(HULL_ROLES))
         self.assertEqual(set(main.SHIP_HULLS),set(HULL_FITTING))
         self.fund()
@@ -103,12 +103,12 @@ class FleetTests(unittest.TestCase):
 
     def test_purchase_only_missing_gear_and_reuse_owned_hulls_for_free(self):
         self.fund();self.assertTrue(self.build('prospector'))
-        self.assertEqual(self.g.player.credits,16460)
+        self.assertEqual(self.g.player.credits,26460)
         first=set(self.g.player.owned_modules)
         self.assertTrue(self.build('rustwing'))
-        self.assertEqual(self.g.player.credits,16340)
+        self.assertEqual(self.g.player.credits,26340)
         self.assertTrue(self.build('prospector'))
-        self.assertEqual(self.g.player.credits,16340)
+        self.assertEqual(self.g.player.credits,26340)
         self.assertTrue(first<=self.g.player.owned_modules)
         self.assertEqual(self.g.player.owned_ships,{'rustwing','prospector'})
 
@@ -279,7 +279,7 @@ class FleetTests(unittest.TestCase):
             self.g.open_menu(state)
             for page in range(3):
                 self.assertEqual(self.g.catalog_page,page)
-                for row in range(min(4,10-page*4)):
+                for row in range(min(4,13-page*4)):
                     self.key(main.pygame.K_1+row)
                     self.assertEqual(self.g.fleet_index(),page*4+row)
                     self.g.draw()

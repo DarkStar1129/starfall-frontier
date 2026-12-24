@@ -196,7 +196,7 @@ class GravityMixin:
     # ------------------------------------------------------------------
     def update_thrown(self, dt):
         boss = next((e for e in self.enemies if e.kind == STOKER and e.alive and e.pos.distance_to(self.player.pos) < THROW_RANGE), None)
-        if boss:
+        if boss and not self.hidden():
             self.throw_timer -= dt
             if self.throw_timer <= 0:
                 self.throw_timer = THROW_EVERY if boss.hull > boss.hull_max / 2 else THROW_FAST

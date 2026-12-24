@@ -51,6 +51,7 @@ class CombatMixin:
         self.record_stat('ships_lost')
         self.log_ship_lost()
         self.end_fight(lost=True)
+        self.clear_abilities()
         self.special_player_lost()
         self.traffic_player_lost()
         self.smuggling_player_lost()

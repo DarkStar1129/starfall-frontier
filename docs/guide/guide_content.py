@@ -126,6 +126,7 @@ def content(d):
                 ('L', 'Toggle aim assist; off by default.'),
                 ('B / N / I', 'Approach / orbit / keep at range.'),
                 ('Z / 4', 'Flight commands and preferred distances / next wingman order.'),
+                ('5 / 6', 'Ship ability / second ability (Umbra only).'),
                 ('Q / E', 'Scanner pulse (reveals sites and scan intel) / interact or dock.'),
                 ('F', 'Start or stop mining / salvage.'),
                 ('M / J', 'Paused system map / contacts and navigation.'),
@@ -154,7 +155,7 @@ def content(d):
                   'its target panel. A sets a waypoint there (or presses the button under it), X selects the object '
                   'under it as your target, the right stick pans, LB and RB zoom at the cursor, Y centers on your ship, '
                   'and B or D-pad up closes the map. A green ring shows which object the cursor would pick.'),
-            ('p', '<b>Remap buttons:</b> Settings &gt; Controller / gamepad &gt; Remap buttons lists 22 flight actions. '
+            ('p', '<b>Remap buttons:</b> Settings &gt; Controller / gamepad &gt; Remap buttons lists 25 flight actions. '
                   'Select one, then press a button to put it there; taking a used button swaps the two actions, and '
                   'Reset buttons restores the layout above. The sticks, triggers and Start (Pause) are fixed, and Start '
                   'cancels a pending assignment.'),
@@ -663,6 +664,7 @@ def content(d):
                 ('Exploration', 'Horizon offers a balanced expedition platform; Kestrel emphasizes scan range and speed.'),
                 ('Industry', 'Prospector specializes in mining; Magpie specializes in salvage; Mule is a cheaper large-hold option.'),
                 ('Combat', 'Viper favors energy skirmishing; Bulwark and Bastion favor kinetic guns; Shrike favors missiles.'),
+                ('Stealth and support', 'Umbra hides, jams and strikes first; Hive sends drones; Paragon strengthens a wing.'),
             ], [1, 3.5]),
             ('small', 'A more expensive hull is not automatically better for every job. Industrial specialists trade '
                       'weapon damage for throughput, while heavily armored ships give up pursuit speed.')),
@@ -1269,6 +1271,26 @@ def content(d):
                   'then the fastest.'),
             ('note', 'Giving up, or running out of time, lifts the rules and the run is not recorded. Difficulty is '
                      'locked while a run is on, and New Game+ starts without a challenge.')),
+
+        chapter('Your special move', 'Ship abilities',
+            ('p', 'Every ship has a special move on its own key: 5, or a click of the right stick. The Umbra has a second one on '
+                  '6. The buttons above the flight controls show whether it is ready.'),
+            ('table', ['Ship', 'Ability', 'What it does', 'Energy / wait'],
+             [(h['name'].split()[0], a['name'], a['text'], f"{a['energy']} / {a['wait']} s") for h in hulls.values() for a in h['abilities']],
+             [0.9, 1.05, 3.9, 0.95]),
+            ('p', 'Press the key again to end Brace, Siege mode or Cloak early. The wait starts when you use the ability. '
+                  'Docking makes it ready.')),
+
+        chapter('Hard to find', 'The stealth ship',
+            ('p', 'Hostiles notice the Umbra at 60% of the usual range, less still in a nebula. Bosses, and attackers that '
+                  'already expect you, notice you as usual.'),
+            ('image', 'abilities', 'The jammer at work. Hostiles with a zigzag above them aim wide.', 290),
+            ('steps', [
+                ('Get close.', 'Cloak before they see you, or while they are shooting: they lose you, bosses too.'),
+                ('Strike.', 'Your first shot ends the cloak and does double damage, so choose your strongest gun.'),
+                ('Jam.', 'For 9 seconds most shots from hostiles within 900 m miss.'),
+                ('Leave.', 'When the cloak is ready again, use it to get away.')]),
+            ('small', 'A patrol cannot scan a cloaked ship. Mines, hazards and shots already on their way still hurt you.')),
 
         chapter('Practice fights', 'Combat simulator',
             ('p', 'Every station has a simulator: Combat simulator [T] in the station menu. Practise against hostiles you have '

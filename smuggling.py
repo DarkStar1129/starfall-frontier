@@ -251,7 +251,7 @@ class SmugglingMixin:
         return self.player.vel * .9 if gap.length() <= CLOSE_IN else gap.normalize() * PURSUIT_SPEED
 
     def scan_distance(self):
-        return SCAN_RANGE * (NEBULA_NOTICE if self.hazard() == 'Nebula' else 1)
+        return 0 if self.hidden() else SCAN_RANGE * (NEBULA_NOTICE if self.hazard() == 'Nebula' else 1)
 
     def update_smuggling(self, dt):
         """Every flight frame, after traffic has moved."""
@@ -282,7 +282,7 @@ class SmugglingMixin:
         """A patrol close to you stops you if you carry contraband."""
         near = [s for s in self.traffic_ships if s.role == 'patrol' and s.number not in self.smuggling['checked']
                 and s.pos.distance_to(self.player.pos) <= STOP_RANGE * (NEBULA_NOTICE if self.hazard() == 'Nebula' else 1)]
-        if near and self.contraband() and near[0].faction not in self.traffic['wanted'] and not self.traffic['ambush'] \
+        if near and not self.hidden() and self.contraband() and near[0].faction not in self.traffic['wanted'] and not self.traffic['ambush'] \
                 and self.patrol_target(near[0]) is None and not self.busy_skies():
             self.start_inspection(near[0])
 
