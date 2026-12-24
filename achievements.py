@@ -52,6 +52,8 @@ ACHIEVEMENTS = {
     'elite_hunter': ('Elite hunter', 'Destroy 10 elite hostiles.', _stat('elites'), 10),
     'trophy_case': ('Trophy case', 'Earn the trophies of four different warlords.',
                     lambda g: sum(1 for n in g.trophies.values() if n), 4),
+    'rematch': ('Round two', 'Win a rematch against a warlord.', lambda g: max(g.rematches['wins'].values()), 1),
+    'nemesis': ('Nemesis', 'Win a rank 5 rematch.', lambda g: max(g.rematches['wins'].values()), 5),
     'guardian': ('Guardian', 'Save 10 ships from ambushes.', _stat('rescues'), 10),
     'pirate': ('Pirate', 'Demand the cargo of 5 ships.', _stat('robberies'), 5),
     'smuggler': ('Smuggler', 'Sell 100 units of contraband.', _stat('smuggled'), 100),

@@ -6,7 +6,8 @@ once earned. ``trophies`` (saved) counts defeats per boss kind, and owned trophy
 modules must match it, the same way fabricated exploration gear is checked.
 
 Bosses can be fought again: an Overrun system (see living_sector.py) can be
-taken over by its faction's warlord, which appears as a new boss site.
+taken over by its faction's warlord, which appears as a new boss site. Rematches,
+with new moves and a Mk III trophy, are in warlords.py.
 """
 from __future__ import annotations
 
@@ -88,7 +89,7 @@ def validate_trophies(raw, player):
 
 
 class BossGearMixin:
-    def award_boss_trophy(self, kind):
+    def award_boss_trophy(self, kind, rematch=False):
         """Count a boss defeat and grant the next trophy module. Returns the module key granted, if any."""
         from game_data import MODULES, YELLOW
         if kind not in TROPHIES:
@@ -97,6 +98,10 @@ class BossGearMixin:
         category, mk1, mk2 = TROPHIES[kind]
         count = self.trophies[kind]
         key = mk1 if count == 1 else mk2 if count == 2 else None
+        if count == 1:
+            self.rest_warlord(kind)
+        if key is None and rematch:
+            return None      # Rematches pay for themselves (warlords.py).
         if key is None:
             self.player.credits += 400
             self.notify('Boss defeated again: 400 credit bounty paid. Both trophies already earned.', 4, YELLOW)

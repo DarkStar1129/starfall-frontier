@@ -62,6 +62,7 @@ from scan_intel import INTEL_FIELD, validate_intel_field
 from ships import Enemy, Player
 from varied_sites import SITE_FIELDS, add_varied_sites, validate_site_fields, validate_site_systems
 from version import SAVE_VERSION, VERSION
+from warlords import empty_rematches, valid_marks, validate_rematches
 from world import Mission, POI, SectorSystem
 
 
@@ -80,7 +81,7 @@ class SaveGameMixin:
             "projectiles": [object_data(p, exclude=("passed")) for p in self.projectiles if p.life > 0],
         }
 
-    def decode_system(self, data, complete=True, resources_required=True, stories_required=True, sites_required=True, elites_required=True, combat_log_required=True):
+    def decode_system(self, data, complete=True, resources_required=True, stories_required=True, sites_required=True, elites_required=True, combat_log_required=True, ranks_required=True):
         if not isinstance(data, dict) or not isinstance(data.get("pois"), list):
             raise ValueError("Invalid system snapshot.")
         result = {"pois": []}
@@ -112,6 +113,8 @@ class SaveGameMixin:
                     template = Enemy(record["kind"], Vec2())
                     if not elites_required:
                         record = {"elite": "", **record}   # Saves before format 28 have no elites.
+                    if not ranks_required:
+                        record = {"rank": 0, "phase": 1, **record}   # Saves before format 45 have no rematches.
                 elif category == "loot":
                     template = Loot("scrap", 1, Vec2())
                 elif category == "mines":
@@ -127,6 +130,8 @@ class SaveGameMixin:
                     raise ValueError("Invalid loot data.")
                 if category == "enemies" and item.elite and (item.elite not in ELITE_TRAITS or item.boss):
                     raise ValueError("Invalid elite hostile.")
+                if category == "enemies" and not valid_marks(item):
+                    raise ValueError("Invalid rematch warlord.")
                 if category == "enemies" and (item.hull_max <= 0 or item.radius <= 0):
                     raise ValueError("Invalid enemy statistics.")
                 if category == "projectiles" and item.source and item.source not in ENEMY_STATS:
@@ -186,6 +191,7 @@ class SaveGameMixin:
             "log": self.log,
             "fought": self.fought,
             "ability_wait": self.ability_wait,
+            "rematches": self.rematches,
             "faction_stories": self.faction_stories,
             "pilot": self.pilot,
             "trophies": self.trophies,
@@ -312,7 +318,7 @@ class SaveGameMixin:
         raw_states = data.get("system_states", {})
         if not isinstance(raw_states, dict) or any(sid not in ids for sid in raw_states):
             raise ValueError("Invalid system history.")
-        decoded = {sid: self.decode_system(state, complete=complete, resources_required=version >= 7, stories_required=version >= 8, sites_required=version >= 13, elites_required=version >= 28, combat_log_required=version >= 35) for sid, state in raw_states.items()}
+        decoded = {sid: self.decode_system(state, complete=complete, resources_required=version >= 7, stories_required=version >= 8, sites_required=version >= 13, elites_required=version >= 28, combat_log_required=version >= 35, ranks_required=version >= 45) for sid, state in raw_states.items()}
         if systems[current].system_id not in decoded:
             raise ValueError("The current system has no snapshot.")
         if version < 5:
@@ -402,6 +408,7 @@ class SaveGameMixin:
         trophies = validate_trophies(raw_trophies, player)
         fought = validate_fought(data.get("fought", older_fought(combat_stats, trophies, decoded) if version < 43 else None))
         ability_wait = validate_waits(data.get("ability_wait", empty_waits() if version < 44 else None))
+        rematches = validate_rematches(data.get("rematches", empty_rematches() if version < 45 else None), trophies, decoded, systems, current, sector_activity["jumps"], player)
         paint = validate_paint(data.get("paint", empty_paint() if version < 41 else None))
         ashfall = validate_ashfall(data.get("ashfall", empty_ashfall() if version < 40 else None), decoded, systems, player)
         territory = validate_territory(data.get("territory", initial_territory(systems) if version < 24 else None), systems)
@@ -429,7 +436,7 @@ class SaveGameMixin:
         return dict(systems=systems, current_system=current, player=player, missions=missions,
                     system_states=states, entities=decoded[systems[current].system_id],
                     rng_state=rng_state, waypoint=waypoint, play_seconds=play_seconds,
-                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, operation=operation, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, outpost=outpost, traffic=traffic, traffic_ships=traffic_ships, smuggling=smuggling, boarding=boarding, hulks=hulks, ashfall=ashfall, paint=paint, log=log, fought=fought, ability_wait=ability_wait, faction_stories=stories, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, combat_stats=combat_stats, challenge=challenge, first_flight=first_flight)
+                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, operation=operation, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, outpost=outpost, traffic=traffic, traffic_ships=traffic_ships, smuggling=smuggling, boarding=boarding, hulks=hulks, ashfall=ashfall, paint=paint, log=log, fought=fought, ability_wait=ability_wait, rematches=rematches, faction_stories=stories, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, combat_stats=combat_stats, challenge=challenge, first_flight=first_flight)
 
     def load_game(self, path=None):
         if path is None:
@@ -548,6 +555,7 @@ class SaveGameMixin:
         self.fought = []
         self.setup_simulator()
         self.setup_abilities()
+        self.setup_warlords()
         self.faction_stories = empty_stories()
         self.pilot = empty_pilot()
         self.player.skills = self.pilot['skills']

@@ -92,7 +92,9 @@ class MenusMixin:
         for i, (label, action, help_text) in enumerate(entries):
             self.button((76+(i%2)*572, 136+(i//2)*60, 550, 52), label, action, help_text)
         self.button((76, 566, 216, 62), "Undock  [Esc]", self.back, accent=True)
-        self.button((304, 566, 440, 62), "Journal [K]", self.open_journal, "Exploration journal, discoveries and equipment fabrication.")
+        self.button((304, 566, 214, 62), "Journal [K]", self.open_journal, "Exploration journal, discoveries and equipment fabrication.")
+        self.button((530, 566, 214, 62), "Warlords [V]", self.open_warlords, "Rematches with the warlords you have beaten.",
+                    accent=bool(self.rematches["challenge"]))
         self.button((756, 566, 442, 62), f"{self.story_label()} [O]", self.open_story)
 
     def catalog_items(self):

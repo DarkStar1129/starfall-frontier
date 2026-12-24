@@ -29,6 +29,7 @@ from fleet_data import BUILDS
 from interface import CARD, CYAN, DIM, GREEN, RED, WHITE, YELLOW
 from rendering import draw
 from traffic_data import civilian
+from warlords import empty_rematches, rank_of, rank_threat
 
 Vec2 = pygame.Vector2
 
@@ -102,14 +103,22 @@ class SimulatorMixin:
         from game_data import ENEMY_STATS
         return bool(ENEMY_STATS[self.sim_setup['kind']].get('boss'))
 
+    def sim_rank(self):
+        """The rank of the rematch being practised, or 0."""
+        choice = self.sim_choice('elite')
+        return choice if type(choice) is int else 0
+
     def sim_options(self, field):
         """Every value a choice can take, in order."""
         if field == 'count':
             return [1] if self.sim_boss() else list(range(1, MAX_COUNT + 1))
         if field == 'threat':
-            return list(range(1, MAX_THREAT + 1))
+            return [rank_threat(self.sim_rank())] if self.sim_rank() else list(range(1, MAX_THREAT + 1))
+        if field == 'elite' and self.sim_boss():
+            wins = self.rematches['wins'].get(self.sim_setup['kind'], 0)
+            return ['', *(range(1, rank_of(wins) + 1) if self.trophies.get(self.sim_setup['kind']) else ())]
         if field == 'elite':
-            return ['', *(ELITE_TRAITS if self.statistics['elites'] and not self.sim_boss() else ())]
+            return ['', *(ELITE_TRAITS if self.statistics['elites'] else ())]
         if field == 'hazard':
             return ['Clear', *sorted({s.hazard for s in self.systems if s.discovered} - {'Clear'})]
         if field == 'wing':
@@ -163,7 +172,9 @@ class SimulatorMixin:
         count, elite = self.sim_choice('count'), self.sim_choice('elite')
         text = f'{count} x ' if count > 1 else ''
         text += ENEMY_STATS[self.sim_setup['kind']]['name'] + f', threat {self.sim_choice("threat")}'
-        if elite:
+        if self.sim_rank():
+            text += f', rematch {elite}'
+        elif elite:
             text += f', {ELITE_TRAITS[elite][0].lower()} {"leader" if count > 1 else "elite"}'
         return text + ('' if self.sim_choice('hazard') == 'Clear' else f', {self.sim_choice("hazard")}')
 
@@ -219,6 +230,7 @@ class SimulatorMixin:
         self.faction_stories, self.first_flight = empty_stories(), empty_first_flight()
         self.contract_board, self.offensives, self.smuggling = empty_board(), empty_offensives(), empty_smuggling()
         self.travel_route = empty_route()
+        self.rematches = empty_rematches()
         self.boarding, self.hulks, self.board_hulk = empty_boarding(), [], None
         self.combat_stats = empty_combat_stats()
         if not wing:
@@ -244,8 +256,10 @@ class SimulatorMixin:
         self.elite_calm = {}
         for i in range(setup['count']):
             spot = ship.pos + Vec2(0, -START_DISTANCE).rotate((i - (setup['count'] - 1) / 2) * 16)
-            enemy = self.scale_hostile(Enemy(self.sim_setup['kind'], spot, setup['threat']))
-            if setup['elite'] and i == 0:
+            rank = setup['elite'] if type(setup['elite']) is int else 0
+            enemy = (self.make_rematch(self.sim_setup['kind'], spot, rank) if rank
+                     else self.scale_hostile(Enemy(self.sim_setup['kind'], spot, setup['threat'])))
+            if setup['elite'] and i == 0 and not rank:
                 apply_trait(enemy, setup['elite'])
             self.enemies.append(enemy)
 
@@ -297,6 +311,7 @@ class SimulatorMixin:
         self.update_hazard(dt)
         self.update_roles(dt)
         self.update_hostiles(dt)
+        self.update_warlord(dt)
         self.update_elites(dt)
         self.update_mines(dt)
         self.update_rocks(dt)
@@ -390,7 +405,8 @@ class SimulatorMixin:
         borrowed = self.sim_choice('ship')
         elite = self.sim_choice('elite')
         rows = [('Number', 'count', str(self.sim_choice('count'))), ('Threat', 'threat', str(self.sim_choice('threat'))),
-                ('Elite', 'elite', ELITE_TRAITS[elite][0] if elite else 'None'),
+                (('Rematch', 'elite', f'Rank {elite}' if elite else 'No') if self.sim_boss() else
+                 ('Elite', 'elite', ELITE_TRAITS[elite][0] if elite else 'None')),
                 ('Hazard', 'hazard', self.sim_choice('hazard')),
                 ('Wingmen', 'wing', 'With you' if self.sim_choice('wing') else 'Alone'),
                 ('Ship', 'ship', f'Yours: {hull}' if borrowed < 0 else f'Borrowed: {hull}')]

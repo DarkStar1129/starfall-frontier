@@ -81,6 +81,7 @@ class CombatMixin:
             self.end_ironman_campaign()
             return
         death=self.player.pos.copy()
+        self.leave_warlord()
         lost=self.player.respawn(protected_scrap=self.reserved_material('scrap'))
         self.player.hull=self.repair_limit()
         fee=min(self.recovery_fee(),max(0,self.player.credits))

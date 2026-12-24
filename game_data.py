@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Tuple
 import pygame
 
 from boss_gear import install_boss_gear
+from warlord_data import install_rematch_gear
 from discovery_content import install_modules
 from expedition import install_expedition_data
 from long_echo import install_operation_data
@@ -135,6 +136,7 @@ install_fitting_data(MODULES, WEAPONS)
 install_industry_data(MODULES)
 install_fleet_data(SHIP_HULLS, MODULES)
 install_boss_gear(MODULES)
+install_rematch_gear(MODULES)
 install_smuggling_data(MODULES)
 install_boarding_data(MODULES)
 

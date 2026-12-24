@@ -179,7 +179,7 @@ class AchievementTests(unittest.TestCase):
         for key, (name, text, progress, goal) in ACHIEVEMENTS.items():
             self.assertTrue(name and text.endswith('.'), key)
             self.assertIsInstance(progress(self.g), int, key)
-        self.assertEqual(len(ACHIEVEMENTS), 28)
+        self.assertEqual(len(ACHIEVEMENTS), 30)
 
 
 if __name__ == '__main__':

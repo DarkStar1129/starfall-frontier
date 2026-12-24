@@ -149,7 +149,7 @@ class MenuInputMixin:
                 pygame.K_0: self.open_offensive, pygame.K_s: lambda: self.open_saves("save"),
                 pygame.K_l: lambda: self.open_saves("load"), pygame.K_k: self.open_journal, pygame.K_o: self.open_story,
                 pygame.K_n: self.open_news, pygame.K_p: self.open_pilot, pygame.K_u: self.open_weapon_upgrades,
-                pygame.K_t: self.open_simulator}
+                pygame.K_t: self.open_simulator, pygame.K_v: self.open_warlords}
 
     def change_page(self, step):
         if self.state == 'video':

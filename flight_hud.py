@@ -3,6 +3,7 @@ import math
 import pygame
 from rendering import draw
 from ashfall import TITLES as ASHFALL_TITLES
+from warlord_data import WARLORDS
 from faction_stories import STORIES
 from interface import PANEL, CARD, EDGE, WHITE, DIM, CYAN, GREEN, YELLOW, RED
 from visual_fx import add_glow
@@ -198,6 +199,8 @@ class FlightHudMixin:
         stage=self.expedition['stage']
         if self.draw_first_flight():
             pass
+        elif self.challenge_here():
+            self.draw_objective('Challenge / '+WARLORDS[self.rematches['challenge']['kind']]['short'],self.challenge_progress())
         elif self.faction_stories['followed']:
             faction=self.faction_stories['followed']
             self.draw_objective(STORIES[faction]['title'],self.story_progress(faction))

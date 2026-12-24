@@ -200,7 +200,7 @@ class GravityMixin:
             self.throw_timer -= dt
             if self.throw_timer <= 0:
                 self.throw_timer = THROW_EVERY if boss.hull > boss.hull_max / 2 else THROW_FAST
-                self.thrown_wells.append(Thrown(self.player.pos + self.player.vel * .5))
+                self.thrown_wells.append(Thrown(self.player.pos + self.player.vel * (1.1 if boss.rank else .5)))
                 self.play_sound('boss_charge', boss.pos)
         for well in self.thrown_wells:
             well.age += dt

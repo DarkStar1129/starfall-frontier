@@ -11,6 +11,7 @@ from __future__ import annotations
 import pygame
 
 from boss_gear import earned_modules
+from warlord_data import rematch_modules
 from campaign_mode import MAX_CYCLE
 from interface import CARD, CYAN, DIM, GREEN, WHITE, YELLOW
 from rendering import draw
@@ -89,19 +90,20 @@ class NewGamePlusMixin:
         """Replace the session with the next cycle. Returns False if it cannot start."""
         if not self.new_game_plus_unlocked() or hull_id not in self.player.owned_ships or hull_id not in self.catalog['ships']:
             return False
-        trophies = dict(self.trophies)
+        trophies, wins = dict(self.trophies), dict(self.rematches['wins'])
         pilot = {'xp': self.pilot['xp'], 'skills': dict(self.pilot['skills'])}     # The pilot's experience carries over.
         paint = self.paint
         campaign = dict(self.campaign, cycle=min(MAX_CYCLE, self.ng_cycle() + 1))
         self.new_game(campaign, first_flight=False)
         self.trophies = trophies
+        self.rematches['wins'] = wins
         self.pilot = pilot
         self.paint = paint
         self.link_pilot()
         player = self.player
         player.ship_id = hull_id
         player.owned_ships.add(hull_id)
-        player.owned_modules |= earned_modules(trophies)
+        player.owned_modules |= earned_modules(trophies) | rematch_modules(wins)
         player.recalculate_stats(reset=True)
         self.begin_log(f'{cycle_label(self.ng_cycle())} started')
         self.autosave('New Game+ start')

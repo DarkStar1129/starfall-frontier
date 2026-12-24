@@ -6,6 +6,7 @@ shot, caption); ('code', text); ('small', html); ('hulls',) hull gallery.
 """
 from version import VERSION, SAVE_VERSION
 from gamepad import layout_rows
+from warlord_data import MOVES
 from achievements import ACHIEVEMENTS
 from elites import ELITE_TRAITS
 from pilot_skills import BATTLE_XP, DISCOVERY_XP, SKILLS
@@ -1291,6 +1292,18 @@ def content(d):
                 ('Jam.', 'For 9 seconds most shots from hostiles within 900 m miss.'),
                 ('Leave.', 'When the cloak is ready again, use it to get away.')]),
             ('small', 'A patrol cannot scan a cloaked ship. Mines, hazards and shots already on their way still hurt you.')),
+
+        chapter('They come back', 'Warlord rematches',
+            ('p', 'A warlord you have beaten wants a rematch. Open <b>Warlords [V]</b> at any station and accept the challenge. '
+                  'Go to the system it names and fly to the marked spot. The warlord attacks when you come close.'),
+            ('image', 'warlord', 'Grim Voss is about to ram along the marked line. Step aside.', 250),
+            ('table', ['Move', 'What to do'], [row for row in MOVES.values()], [1.1, 4.6]),
+            ('p', 'Badly damaged, a warlord turns: its shield returns, two escorts arrive and it uses a harder move. The Hollow '
+                  'Prophet is shielded until both of its beamships are gone.'),
+            ('p', 'There are five ranks, each harder and better paid (1,500 to 5,500 credits). The third win against a warlord '
+                  'earns its Mk III trophy, which also makes ship abilities ready 10% sooner. After a win the warlord rebuilds for four jumps.'),
+            ('small', 'Jumping, docking or losing your ship ends the fight, but the challenge stays open. The combat simulator lets '
+                      'you practise every rank you have reached.')),
 
         chapter('Practice fights', 'Combat simulator',
             ('p', 'Every station has a simulator: Combat simulator [T] in the station menu. Practise against hostiles you have '

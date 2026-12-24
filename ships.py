@@ -69,6 +69,10 @@ class Player:
     def current_weapon(self) -> str:
         return self.weapons[self.selected_weapon % len(self.weapons)]
 
+    def ability_wait_factor(self) -> float:
+        """What Mk III trophies do to the waiting time of ship abilities."""
+        return math.prod(item.get('ability_wait_mult', 1.0) for item in fitted_items(self, MODULES))
+
     def has_module_trait(self, trait: str) -> bool:
         return any(item.get(trait) for item in fitted_items(self, MODULES))
 
@@ -250,6 +254,8 @@ class Enemy:
         self.guarded = False   # Protected by live Hush nodes (long_echo); recomputed in flight, never saved.
         self.goal = None       # Where a tender or cloaked stalker is heading (hostile_roles), or a ship on the run (traffic); never saved.
         self.elite = ""   # An elites.ELITE_TRAITS key for elite hostiles.
+        self.rank = 0     # Above 0 for a warlord in a rematch (warlords.py), which then has two phases.
+        self.phase = 1
 
     @property
     def cloaked(self) -> bool:
