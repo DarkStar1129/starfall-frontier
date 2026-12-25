@@ -208,6 +208,13 @@ class VideoTests(unittest.TestCase):
         self.assertEqual(self.g.state,'confirm');self.assertTrue(self.g.pending_confirmation['exit'])
         self.g.cancel_confirmation();self.assertEqual(self.g.state,'video')
 
+    def test_first_window_is_larger_on_a_large_screen(self):
+        for desktop,first in (((1366,768),[1152,648]),((1920,1080),[1152,648]),((2560,1440),[1600,900]),((3440,1440),[1600,900]),((3840,2160),[2560,1440]),((2560,300),[1152,648])):
+            with patch.object(self.g,'desktop_size',return_value=desktop):self.assertEqual(self.g.first_window_size(),first)
+        with patch.object(main.pygame.display,'get_desktop_sizes',return_value=[(3840,2160)]),tempfile.TemporaryDirectory() as fresh:
+            self.assertEqual(main.Game(data_dir=fresh,start_menu=False,audio_enabled=False).settings['window_size'],[2560,1440])
+            self.assertEqual(main.Game(data_dir=self.path,start_menu=False,audio_enabled=False).settings['window_size'],[960,540],'saved settings stay')
+
     def test_window_size_cli_bounds_and_startup_clamping(self):
         self.assertEqual(main.parse_window_size('2560x1440'),(2560,1440))
         for value in ('0x0','300x200','99999x1080','1920','abc'):

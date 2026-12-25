@@ -57,6 +57,7 @@ try:
 except ImportError:
     print("Pygame is required to run Starfall Frontier.")
     print("On Linux run: bash setup_linux.sh, then bash run_linux.sh")
+    print("For Windows there is a download that needs no setup. See README.md.")
     sys.exit(1)
 
 from abilities import AbilitiesMixin
@@ -173,9 +174,12 @@ class Game(
         pygame.font.init()
         self.data_dir = Path(data_dir) if data_dir is not None else save_directory()
         self.settings, preference_warning = load_settings(self.data_dir / "settings.json")
+        if not (self.data_dir / "settings.json").exists():
+            self.settings["window_size"] = self.first_window_size()
+        pygame.display.set_icon(pygame.image.load(Path(ASSET_DIR) / "ui" / "icon.png"))
+        pygame.display.set_caption(APP_TITLE)
         video_warning = self.initialize_video(window_size, safe_video)
         self.screen = Canvas(render_size(self.viewport().size, self.settings["graphics_quality"]))
-        pygame.display.set_caption(APP_TITLE)
         self.clock = pygame.time.Clock()
         self.catalog = {"weapons": WEAPONS, "ships": SHIP_HULLS, "research": RESEARCH_NODES, "modules": MODULES}
         self.save_labels = SLOTS
@@ -605,7 +609,8 @@ def main():
         return 0
     except pygame.error as exc:
         print(f"Pygame error: {exc}", file=sys.stderr)
-        print("Run from your desktop session. See README.md for Wayland/X11 troubleshooting.", file=sys.stderr)
+        print("Try 'Safe window' in the game's folder, or update the graphics driver." if sys.platform == "win32" else
+              "Run from your desktop session. See README.md for Wayland/X11 troubleshooting.", file=sys.stderr)
         return 1
     finally:
         pygame.quit()

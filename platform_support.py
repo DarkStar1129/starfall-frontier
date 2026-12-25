@@ -7,6 +7,7 @@ import tempfile
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
+EDITION = 'Windows edition' if sys.platform == 'win32' else 'Linux edition'
 LEGACY_SAVE_FILE = BASE_DIR / "save_data_v2.json"
 
 

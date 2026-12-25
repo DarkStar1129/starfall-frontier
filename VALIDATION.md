@@ -1,4 +1,25 @@
-# Starfall Frontier v3.75 — validation
+# Starfall Frontier v3.76 — validation
+
+## v3.76 Windows version (2026-12-24 UTC)
+
+**Nobody has started it on a real Windows computer yet.** Everything below about Windows was done with
+Wine 9.0 on Linux, which runs Windows programs without Windows.
+
+- `check.sh` passed: compile, lint, 965 tests in 79 modules and the smoke test (48 menu views).
+- 12 new tests: the log and the messages of the Windows start, where Windows saves go, that the download has
+  every module the game loads and nothing that makes the art, the font, and the first window on large screens.
+- The unit tests also ran with Python 3.13.17 for Windows and pygame-ce 2.5.8 for Windows: all 965 passed,
+  except two that are only for Linux and were skipped.
+- `tools/build_windows.py --test` unpacked the finished zip into a folder with spaces and an umlaut in its
+  name and ran the smoke test with `Starfall Frontier.exe`: passed.
+- Played with mouse and keyboard in a real window on a virtual screen: title screen, new game, flying,
+  shooting, quicksave, loading it after a restart, pause, fullscreen (also remembered), `Safe window.bat`.
+  That save loads on Linux.
+- Seen: the messages for wrong options, for the version, and for an exe without its files (started inside the zip).
+- The bundled font gives the same pixels as the system's DejaVu Sans did, in regular and bold from size 15 to 52.
+  The layout of all screens is the same as in v3.75, and saves of v3.75 load.
+- Not tested: a real Windows 10 or 11, its graphics drivers, sound, controllers, the warning for unsigned
+  programs, virus scanners, and scaled displays (125%, 150%).
 
 ## v3.75 difficulty tuning (2026-12-24 UTC)
 

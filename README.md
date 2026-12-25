@@ -1,10 +1,44 @@
-# Starfall Frontier v3.75 — Difficulty tuning
+# Starfall Frontier v3.76 — Windows version
 
-A native Python/Pygame space-exploration prototype for Linux.
+A native Python/Pygame space-exploration game for Linux and Windows.
+
+## Start on Windows
+
+For a 64-bit Windows 10 or 11. Nothing needs to be installed, Python included.
+
+1. Download `Starfall_Frontier_v3.76_Windows.zip` from the [releases page](https://github.com/DarkStar1129/starfall-frontier/releases).
+2. Right-click it and choose **Extract All**. The game does not run from inside the zip.
+3. Open the new folder and double-click **Starfall Frontier**.
+
+Windows may show "Windows protected your PC" the first time, because the game is not signed
+by a registered company: choose **More info**, then **Run anyway**. Some newer computers have
+Smart App Control turned on, which blocks every unsigned program without that choice.
+More is under [Windows version](#windows-version).
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.75 player’s guide](docs/Starfall_Frontier_v3.75_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.76 player’s guide](docs/Starfall_Frontier_v3.76_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## Windows version
+
+- The download has everything in one folder: the game, its own Python, the player's guide and
+  a read-me. Delete the folder to remove it.
+- **Saves and settings** are in `%LOCALAPPDATA%\starfall-frontier` and stay when you replace the
+  game with a newer version. They are the same files as on Linux, so campaigns can move
+  between the two: copy the files from one save folder to the other.
+- **Safe window** in the game's folder starts in a small window, for screens the game has trouble with.
+- If the game cannot start or stops, a message says why. `game.log` in the save folder has the
+  details, and `game.previous.log` those of the start before; please send them with a report.
+- The options below work in a command window too, for example
+  `"Starfall Frontier.exe" --window-size 1600x900`.
+
+New on both systems:
+
+- The game brings its own font (DejaVu Sans), so text looks the same and fits everywhere.
+- The window has an icon.
+- On a 1440p or 4K screen the very first window is larger. A window size you have saved stays.
+
+`tools/build_windows.py` builds the download on Linux; the top of the file says what it needs.
 
 ## Difficulty tuning
 
@@ -1611,7 +1645,7 @@ Pausing stops flight sounds and softens the music. Distant effects fade and pan 
 your ship. Preferences persist separately from campaign saves, and the game can be played silently.
 
 Audio follows the default desktop output. For optical/TOSLINK, select that output
-in your Linux sound settings. If no audio device is available, play continues
+in your system's sound settings. If no audio device is available, play continues
 silently. Use Retry audio after fixing the device, or launch `python main.py
 --no-audio` to skip audio initialization entirely. Audio works offline and needs up to
 100 MB of memory for music; at music volume 0 the music is not loaded.
@@ -1678,7 +1712,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.75 writes save format 48 and imports formats 2–48** (v3.70 to v3.74 also wrote 48; v3.69 wrote 47; v3.68 wrote 46; v3.67 wrote 45; v3.66 wrote 44; v3.65 wrote 43; v3.64 wrote 42; v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.76 writes save format 48 and imports formats 2–48** (v3.70 to v3.75 also wrote 48; v3.69 wrote 47; v3.68 wrote 46; v3.67 wrote 45; v3.66 wrote 44; v3.65 wrote 43; v3.64 wrote 42; v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -1740,7 +1774,7 @@ settings or change your key bindings.
   before pressing it again to shoot.
 
 The main menu, window title, launch output, and save metadata now use one release
-value. Both menu and title should show **v3.75**. To check the extracted copy:
+value. Both menu and title should show **v3.76**. To check the extracted copy:
 
 ```sh
 bash run_linux.sh --version
@@ -1988,6 +2022,8 @@ or touching saves, close the game and run:
 ```sh
 bash run_linux.sh --safe-video
 ```
+
+On Windows, start **Safe window** in the game's folder.
 
 This starts in a **960×540 window**, reduced only if necessary for the desktop.
 It preserves other preferences and does not write settings during startup.
@@ -2657,6 +2693,11 @@ can change when you can afford fabrication.
 - **No sound:** check the desktop output and in-game master/mute settings, then
   use Settings → Sound / atmosphere → Retry audio. `--no-audio` runs silently.
 
+- **Windows, "The game's files are missing":** extract the whole zip file; do not start the game
+  inside it. A virus scanner may also have removed a file.
+- **Windows, the game does not start or stops:** read `game.log` in `%LOCALAPPDATA%\starfall-frontier`,
+  or `game.previous.log` if you have started the game again since.
+
 ## Checks and project structure
 
 Headless installation check, using a temporary data folder:
@@ -2802,6 +2843,8 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `visual_fx.py` | Per-system painted skies and planets, additive glow, bloom, painted effects, engine plumes and particles (cosmetic, never saved) |
 | `preferences.py` | Validated settings, bindings, continuous flight input mapping |
 | `platform_support.py` | User-data directories and atomic file replacement |
+| `windows_start.py` | How the Windows version starts: the log and the error messages |
+| `tools/build_windows.py` / `tools/windows/` | Builds the Windows download; its launcher, icon, read-me and licences |
 | `setup_linux.sh` / `run_linux.sh` | Isolated dependency setup and launcher |
 | `tests/` | Linux, saves, menus, targeting, maneuvers, discoveries, fitting, fleet builds, industry, and progression tests |
 | `VALIDATION.md` | Executed checks and remaining hardware verification |

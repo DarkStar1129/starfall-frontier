@@ -3,6 +3,7 @@ import math
 import time
 
 import pygame
+from preferences import DEFAULT_SETTINGS
 from rendering import draw, QUALITY_LABELS
 from interface import CARD, WHITE, DIM, CYAN, YELLOW
 
@@ -12,6 +13,7 @@ PRESETS = ((800,450), (960,540), (1024,768), (1152,648), (1280,720),
            (3440,1440), (3840,2160))
 VIDEO_KEYS = ('fullscreen', 'window_size', 'fullscreen_size')
 PREVIEW_SECONDS = 15
+LARGE_SCREEN = 2400
 
 
 def valid_size(value, native=False):
@@ -33,6 +35,14 @@ class VideoMixin:
     def desktop_size(self):
         sizes = pygame.display.get_desktop_sizes()
         return tuple(sizes[0]) if sizes else (1280,720)
+
+    def first_window_size(self):
+        """The window of a first start: larger on a 1440p or 4K screen, where the usual one would look tiny."""
+        width, height = self.desktop_size()
+        if width < LARGE_SCREEN:
+            return list(DEFAULT_SETTINGS['window_size'])
+        fitting = [s for s in PRESETS if s[0] * 9 == s[1] * 16 and s[0] <= width * .7 and s[1] <= height * .7]
+        return list(max(fitting, default=DEFAULT_SETTINGS['window_size']))
 
     def fit_window(self, size):
         desktop = self.desktop_size()

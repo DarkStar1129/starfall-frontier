@@ -1,3 +1,10 @@
+# v3.76 font and icon
+
+- `assets/fonts`: DejaVu Sans, regular and bold, unchanged from the DejaVu project (version 2.37).
+  `LICENSE.txt` beside them allows using and passing them on.
+- `assets/ui/icon.png` and `tools/windows/starfall.ico` are drawn by `tools/make_icon.py` from the
+  Rustwing's sprite. No new art was generated.
+
 # v3.73 music
 
 `tools/make_music.py` holds the notes of all ten pieces and synthesizes every instrument. No

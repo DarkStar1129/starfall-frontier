@@ -1,0 +1,26 @@
+#include <windows.h>
+1 ICON "starfall.ico"
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "launcher.manifest"
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION NUMBERS
+PRODUCTVERSION NUMBERS
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "Starfall Frontier"
+      VALUE "ProductName", "Starfall Frontier"
+      VALUE "InternalName", "Starfall Frontier"
+      VALUE "OriginalFilename", "Starfall Frontier.exe"
+      VALUE "FileVersion", TEXT_VERSION
+      VALUE "ProductVersion", TEXT_VERSION
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

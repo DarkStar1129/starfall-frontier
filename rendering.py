@@ -4,6 +4,7 @@ Canvas is a real Surface (screenshots and SDL still work). Only drawing calls
 use logical coordinates. The draw adapter never modifies pygame globally.
 """
 from collections import OrderedDict
+from pathlib import Path
 import weakref
 
 import pygame
@@ -14,6 +15,8 @@ LOGICAL_SIZE = (1280, 720)
 QUALITY_LABELS = {'native': 'Native / up to 4K', 'balanced': 'Balanced / up to 1440p',
                   'performance': 'Performance / 720p'}
 CACHE_BYTES = 96 * 1024 * 1024
+# The game brings its own font, so that text has the same size and fits on every system.
+FONT_DIR = Path(__file__).resolve().parent / 'assets' / 'fonts'
 
 
 def render_size(viewport_size, quality='native'):
@@ -77,9 +80,10 @@ def turn_artwork(source, angle):
 
 class Font:
     """Stable layout metrics with glyphs rasterized at the current density."""
-    def __init__(self, names, size, bold=False, density=1):
-        self.logical = pygame.font.SysFont(names, size, bold=bold)
-        self.high = pygame.font.SysFont(names, max(1, round(size*density)), bold=bold)
+    def __init__(self, size, bold=False, density=1):
+        path = FONT_DIR / ('DejaVuSans-Bold.ttf' if bold else 'DejaVuSans.ttf')
+        self.logical = pygame.font.Font(path, size)
+        self.high = pygame.font.Font(path, max(1, round(size*density)))
         self.density = density
         self.cache = OrderedDict()
 
