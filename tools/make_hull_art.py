@@ -1,4 +1,4 @@
-"""Builds the art of the Umbra, Hive and Paragon from parts of ships already in assets. Run tools/extract_art.py first.
+"""Builds the art of the Umbra, Hive, Paragon and Witness from parts of ships already in assets. Run tools/extract_art.py first.
 
     pip install -r requirements-art.txt
     python tools/make_hull_art.py [--out FOLDER]
@@ -162,6 +162,21 @@ def paragon():
     return canvas
 
 
+def witness():
+    """The last boss: the Warden's body, grown over with the Prophet's blades and a Guardian's arms, in pale stone and gold."""
+    canvas = Image.new('RGBA', (WORK, WORK))
+    gold = (255, 206, 120)
+    blades = recolor(load('enemies/hollow_prophet'), (150, 146, 140), gold, 1.15)
+    blades = blades.resize((round(blades.width * 1.5), blades.height), Image.LANCZOS)
+    paste(canvas, fit(blades, height=1130), (WORK / 2, 660))
+    arms = recolor(load('enemies/sentinel_guardian'), (128, 124, 120), gold, 1.05)
+    arms = arms.crop((0, round(arms.height * .52), round(arms.width * .42), arms.height))
+    mirrored(canvas, fit(arms, height=470), 250, 930, 12)
+    body = recolor(load('enemies/warden_axiom'), (196, 190, 178), gold, 1.1)
+    paste(canvas, fit(body, height=1230), (WORK / 2, 640), 16)
+    return canvas
+
+
 def finish(canvas):
     """Trim, centre and shrink to the final square, as sharp as the drawn ships."""
     art = canvas.crop(canvas.getchannel('A').point(lambda a: 255 if a > 20 else 0).getbbox())
@@ -174,16 +189,18 @@ def finish(canvas):
 
 
 HULLS = {'umbra': umbra, 'hive': hive, 'paragon': paragon}
+HOSTILES = {'witness': witness}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--out', type=Path, default=ROOT / 'ships')
+    parser.add_argument('--out', type=Path, default=ROOT)
     out = parser.parse_args().out
-    out.mkdir(parents=True, exist_ok=True)
-    for name, build in HULLS.items():
-        finish(build()).save(out / f'{name}.png', optimize=True)
-        print('Wrote', name)
+    for folder, pictures in (('ships', HULLS), ('enemies', HOSTILES)):
+        (out / folder).mkdir(parents=True, exist_ok=True)
+        for name, build in pictures.items():
+            finish(build()).save(out / folder / f'{name}.png', optimize=True)
+            print('Wrote', name)
 
 
 if __name__ == '__main__':

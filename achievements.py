@@ -80,6 +80,8 @@ ACHIEVEMENTS = {
     'three_banners': ('Three banners', 'Finish the story of every faction.',
                       lambda g: sum(r['stage'] == 6 for r in g.faction_stories['stories'].values()), 3),
     'lamplighter': ('Lamplighter', 'Finish the story of the Ashfall.', lambda g: int(g.ashfall['stage'] == 6), 1),
+    'last_watch': ('The last watch', 'Decide what becomes of the gate.', lambda g: int(g.finale['stage'] == 5), 1),
+    'everyone': ('Everyone came', 'Hold the gate with every ally at your side.', lambda g: len(g.finale['allies']) if g.finale['stage'] >= 4 else 0, 7),
     'new_horizons': ('New horizons', 'Begin a New Game+ after defeating the Warden of Axiom.',
                      lambda g: g.campaign.get('cycle', 0), 1),
     'challenger': ('Challenger', 'Finish a challenge run.', lambda g: int(g.challenge['state'] == 'done'), 1),

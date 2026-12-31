@@ -22,6 +22,7 @@ from weakref import WeakSet
 import pygame
 
 from rendering import draw, rotate_artwork
+from finale_data import GATE_TAG
 from traffic_data import HUNT_TAG, civilian
 
 Vec2 = pygame.Vector2
@@ -152,6 +153,9 @@ class HazardsMixin:
         if yours and self.hidden():
             self.alerted.discard(enemy)
             return 0.0
+        if enemy.name.startswith(GATE_TAG):      # They know where you are.
+            self.alerted.add(enemy)
+            return 1.0
         sight = (NEBULA_NOTICE if self.hazard() == 'Nebula' else 1.0) * (self.signature() if yours else 1.0)
         if sight >= 1 or enemy.boss or civilian(enemy.kind) or enemy.name.startswith(HUNT_TAG):
             return 1.0

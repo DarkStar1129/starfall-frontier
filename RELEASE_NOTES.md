@@ -1,3 +1,18 @@
+# v3.77 — The Last Watch
+
+Save format 49. Imports formats 2–49; v3.76 and earlier cannot read format-49 saves.
+
+- New: the campaign has an ending. Beat the Warden of Axiom, then open **The Last Watch** [O].
+  Build a lock for Axiom Gate and hold the gate against three waves of Sentinels and the Witness.
+- Up to seven allies come, by what you did: the three factions, the crew of the Tern, Lantern Rest,
+  your outpost, and a warlord you have beaten in three rematches.
+- The Witness uses attacks it has learned from the warlords you have beaten.
+- Three decisions about the gate, each with its own reward. One brings the Witness's Eye (utility).
+- An epilogue of six pages, written from your campaign. Keep flying afterwards or start New Game+.
+- Two new achievements: The last watch, and Everyone came.
+- Campaigns that have already beaten the Warden can start at once. New Game+ starts the story anew.
+- Player's guide: a chapter on The Last Watch; now `docs/Starfall_Frontier_v3.77_Players_Guide.pdf`.
+
 # v3.76 — Windows version
 
 Save format 48, the same as v3.70 to v3.75.

@@ -28,6 +28,7 @@ from persistence import object_data, restore_object
 from rendering import draw
 from reputation import FACTIONS
 from smuggling_data import GOODS
+from finale_data import GATE_TAG
 from traffic_data import HUNT_TAG, civilian
 from utils import clamp, rotate_sprite
 from visual_fx import engine_color
@@ -149,7 +150,7 @@ class BoardingMixin:
         self.note_engaged(enemy)
         fight = self.join_fight()
         fight['kills'][enemy.kind] = fight['kills'].get(enemy.kind, 0) + 1
-        name = enemy.name.removeprefix(HUNT_TAG)
+        name = enemy.name.removeprefix(HUNT_TAG).removeprefix(GATE_TAG)
         hulk = Hulk(enemy.kind, name, enemy.pos, enemy.elite)
         hulk.vel, hulk.angle = enemy.vel * .25, enemy.angle % 360
         self.hulks.append(hulk)
@@ -307,7 +308,7 @@ class BoardingMixin:
         return ''
 
     def disable_line(self, enemy):
-        return f'[{pygame.key.name(self.settings["bindings"]["Interact"]).upper()}] Disable the {enemy.name.removeprefix(HUNT_TAG)}'
+        return f'[{pygame.key.name(self.settings["bindings"]["Interact"]).upper()}] Disable the {enemy.name.removeprefix(HUNT_TAG).removeprefix(GATE_TAG)}'
 
     def draw_hulks(self):
         for hulk in self.hulks:

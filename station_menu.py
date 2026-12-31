@@ -182,10 +182,14 @@ class StationMenuMixin:
         """Marked when the next step can be taken here."""
         import ashfall
         import expedition
+        import finale
         import long_echo
-        if self.ashfall['followed']:
+        story = self.current_story()
+        if story == 'finale':
+            stage, last, problem = self.finale['stage'], finale.FINISHED, self.finale_problem()
+        elif story == 'ashfall':
             stage, last, problem = self.ashfall['stage'], len(ashfall.TITLES) - 1, self.ashfall_problem()
-        elif self.operation_available():
+        elif story == 'operation':
             stage, last, problem = self.operation['stage'], len(long_echo.TITLES) - 1, self.operation_problem()
         else:
             stage, last, problem = self.expedition['stage'], len(expedition.TITLES) - 1, self.expedition_problem()

@@ -37,7 +37,7 @@ from warlords import empty_rematches, rank_of, rank_threat
 Vec2 = pygame.Vector2
 
 STARTER = 'raider_scout'         # Always offered, so there is something to practise against from the start.
-NOT_OFFERED = {'hush_node'}      # Does not move or fight.
+NOT_OFFERED = {'hush_node', 'witness'}      # One does not move or fight, the other fights only for the gate.
 MAX_COUNT, MAX_THREAT = 6, 10
 MAX_RUNS = 5
 START_DISTANCE = 850
@@ -217,6 +217,7 @@ class SimulatorMixin:
     def enter_arena(self, ship, wing, setup):
         """Replace what is around the ship. Everything touched here is in the snapshot."""
         from ashfall import empty_ashfall
+        from finale import empty_finale
         from contract_board import empty_board
         from expedition import empty_expedition
         from faction_stories import empty_stories
@@ -235,6 +236,7 @@ class SimulatorMixin:
         self.pois, self.enemies, self.loot, self.mines, self.projectiles, self.floaters = [], [], [], [], [], []
         self.missions, self.tracked_mission, self.waypoint, self.outpost = [], None, None, None
         self.expedition, self.operation, self.ashfall = empty_expedition(self.systems), empty_operation(), empty_ashfall()
+        self.finale = empty_finale()
         self.faction_stories, self.first_flight = empty_stories(), empty_first_flight()
         self.contract_board, self.offensives, self.smuggling = empty_board(), empty_offensives(), empty_smuggling()
         self.travel_route = empty_route()

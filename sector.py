@@ -80,6 +80,7 @@ class SectorMixin:
             self.add_operation_sites(system, self.pois)
             self.add_story_sites(system, self.pois)
             self.add_ashfall_sites(system, self.pois)
+            self.add_finale_sites(system, self.pois)
             return
         self.pois = []
         margin = 450
@@ -104,6 +105,7 @@ class SectorMixin:
         self.add_operation_sites(system, self.pois)
         self.add_story_sites(system, self.pois)
         self.add_ashfall_sites(system, self.pois)
+        self.add_finale_sites(system, self.pois)
         # Reveal starting area.
         for poi in self.pois:
             if poi.pos.distance_to(self.player.pos) < self.player.stats["scan_range"] * 1.25:
@@ -209,6 +211,9 @@ class SectorMixin:
             return
         if poi.story_id:
             if self.player.pos.distance_to(poi.pos) < poi.radius + 75:
+                if ':finale:' in poi.story_id:
+                    self.open_finale()
+                    return
                 if ':ashfall:' in poi.story_id:
                     self.open_ashfall()
                     return
@@ -329,4 +334,5 @@ class SectorMixin:
         self.scan_operation_sites()
         self.scan_story_sites()
         self.scan_ashfall_sites()
+        self.scan_finale_sites()
         self.store_current_system_state()

@@ -1,4 +1,4 @@
-# Starfall Frontier v3.76 — Windows version
+# Starfall Frontier v3.77 — The Last Watch
 
 A native Python/Pygame space-exploration game for Linux and Windows.
 
@@ -6,7 +6,7 @@ A native Python/Pygame space-exploration game for Linux and Windows.
 
 For a 64-bit Windows 10 or 11. Nothing needs to be installed, Python included.
 
-1. Download `Starfall_Frontier_v3.76_Windows.zip` from the [releases page](https://github.com/DarkStar1129/starfall-frontier/releases).
+1. Download `Starfall_Frontier_v3.77_Windows.zip` from the [releases page](https://github.com/DarkStar1129/starfall-frontier/releases).
 2. Right-click it and choose **Extract All**. The game does not run from inside the zip.
 3. Open the new folder and double-click **Starfall Frontier**.
 
@@ -17,7 +17,50 @@ More is under [Windows version](#windows-version).
 
 ## Start on Linux
 
-Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.76 player’s guide](docs/Starfall_Frontier_v3.76_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+Run `bash setup_linux.sh` once, then `bash run_linux.sh` to play. See the [v3.77 player’s guide](docs/Starfall_Frontier_v3.77_Players_Guide.pdf) for controls, missions, ship fitting, and settings.
+
+## The Last Watch
+
+The campaign has an ending. Beat the **Warden of Axiom** and every Sentinel in the sector
+turns to face Axiom Gate. Open **The Last Watch** with O or from the Travel screen.
+
+1. **Accept** at any station (500 credits).
+2. **Find the Warden's seat** in Axiom Gate and scan it (600 credits).
+3. **Build the lock**: 12 shield parts, 10 engine parts and 4 alien fragments, delivered to any
+   station (900 credits). They are kept back from sales until then.
+4. **Hold the gate** against three waves of Sentinels and the Witness (2,500 credits). The
+   Witness uses attacks it has learned from the warlords you have beaten, so stay out of the marked areas.
+5. **Decide** at any station what becomes of the gate. It cannot be changed later.
+
+**Who will come** on the story's screen shows who would fight beside you and what is missing.
+You can go without any of them, but alone it is the hardest fight in the campaign.
+
+| Ally | What they need | What they do |
+|---|---|---|
+| The Union | Standing +50 (+80 if you betrayed them in their story) | Two patrol ships |
+| Helix | The same | A patrol ship, and full shields after every wave |
+| The Belt | The same | A patrol ship, and hull repairs after every wave |
+| The crew of the Tern | Long Echo finished, and the core not sold | The Witness attacks less often |
+| Lantern Rest | The Last Lantern finished, and the star given back | The Witness has half its shield |
+| Your outpost | Three module levels | Repair drones: your hull slowly mends |
+| An old enemy | Three rematches won against one warlord (not the Warden) | Keeps half of the second wave busy |
+
+A faction that wants you for robbery does not come. One whose story you finished on its side
+sends one patrol ship more. Your wingmen fly with you as always.
+
+If you leave or lose your ship, the battle starts again at the wave you had reached.
+
+| Decision | Reward |
+|---|---|
+| Lock it for good | 4,000 credits, +20 standing with every faction |
+| Open the gate | 10,000 credits |
+| Keep the watch | 2,000 credits, +10 standing, and the **Witness's Eye**: +40% scan range, +10% weapon damage, +6 energy a second |
+
+An **epilogue** of six pages then tells what became of the frontier, from what you did in this
+campaign. Keep flying afterwards, or start New Game+. The epilogue stays on the story's screen.
+
+- Two new achievements: **The last watch** and **Everyone came**.
+- Campaigns that have already beaten the Warden can start at once.
 
 ## Windows version
 
@@ -1000,7 +1043,8 @@ format 2–23 saves start with the founding layout.
 
 ## New Game+
 
-Defeating the **Warden of Axiom** unlocks **Pause > New Game+**. It restarts
+Defeating the **Warden of Axiom** unlocks **Pause > New Game+**. The last page of the
+[epilogue](#the-last-watch) offers it too. It restarts
 the sector from Vesper-9 as the next cycle (NG+1, NG+2, …), keeping:
 
 - your **boss trophy** counts and their equipment (fit free in the equipment bay;
@@ -1174,6 +1218,7 @@ described under [Combat log](#combat-log); the other two are:
 | Long echo | Complete Operation Long Echo |
 | Three banners | Finish the story of every faction |
 | Lamplighter | Finish the story of the Ashfall |
+| The last watch / Everyone came | Decide what becomes of the gate / hold it with all seven allies |
 | New horizons | Begin a New Game+ after defeating the Warden of Axiom |
 | Challenger / Purist | Finish a challenge run / with three or more rules |
 | Iron will | Play an ironman campaign for an hour |
@@ -1712,7 +1757,7 @@ If your original save is beside the older `main.py`, copy only
 `save_data_v2.json` beside the new `main.py`, then use Load game. Original legacy
 saves are never overwritten by this release. Back up that file before upgrading.
 
-**v3.76 writes save format 48 and imports formats 2–48** (v3.70 to v3.75 also wrote 48; v3.69 wrote 47; v3.68 wrote 46; v3.67 wrote 45; v3.66 wrote 44; v3.65 wrote 43; v3.64 wrote 42; v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
+**v3.77 writes save format 49 and imports formats 2–49** (v3.70 to v3.76 wrote 48; v3.69 wrote 47; v3.68 wrote 46; v3.67 wrote 45; v3.66 wrote 44; v3.65 wrote 43; v3.64 wrote 42; v3.63 wrote 41; v3.62 wrote 40; v3.61 wrote 39; v3.60 wrote 38; v3.59 wrote 37; v3.57 and v3.58 wrote 36; v3.56 wrote 35; v3.54 and v3.55 wrote 34; v3.53 wrote 33; v3.52 wrote 32; v3.50 and v3.51 wrote 31; v3.48 and v3.49 wrote 30; v3.47 wrote 29; v3.46 wrote 28; v3.45 wrote 27; v3.44 wrote 26; v3.42 and v3.43 wrote 25; v3.41 wrote 24; v3.40 wrote 23; v3.37–v3.39 wrote 22; v3.35 and v3.36 wrote 21; v3.32–v3.34 wrote 20, v3.31 wrote 19, v3.30 wrote 18, v3.29 wrote 17, v3.28 wrote 16, v3.27 wrote 15; v3.25 and v3.26 wrote 14). Existing campaigns
 receive two optional survey sites in each visited system without relocating
 existing objects or repeating rewards. Older saves also gain faction standings
 for claimed missions, archived discoveries, and completed Silent Forge. Builds
@@ -1774,7 +1819,7 @@ settings or change your key bindings.
   before pressing it again to shoot.
 
 The main menu, window title, launch output, and save metadata now use one release
-value. Both menu and title should show **v3.76**. To check the extracted copy:
+value. Both menu and title should show **v3.77**. To check the extracted copy:
 
 ```sh
 bash run_linux.sh --version
@@ -2770,6 +2815,9 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `smuggling.py` | Contraband: the black market, inspections, fines, bribes and their screens |
 | `ashfall.py` | The Ashfall region and its story: opening it, sites, fights, the decision, screens and save validation |
 | `ashfall_data.py` | The Ashfall's systems, hostiles and the Captured Star |
+| `finale.py` | The Last Watch: its stages, allies, the battle for the gate, the Witness, the decision, screens and save validation |
+| `finale_data.py` | The Last Watch's texts, waves, allies, rewards and the Witness |
+| `epilogue.py` | The epilogue: writing its pages from the campaign, showing them, and save validation |
 | `gravity.py` | Gravity wells, the Anchor's tether and the Stoker's thrown wells |
 | `boarding.py` | Boarding: disabling ships, the jobs aboard, captives, the explosion and its screen |
 | `boarding_data.py` | The Boarding Bay |
@@ -2784,7 +2832,7 @@ wingmen hired at the start (their fees and wages count against earnings).
 | `varied_sites.py` | Optional survey sites: the six types, their choices, rewards and records |
 | `slice_generated_assets.py` | A note on where the sprites come from; it does nothing |
 | `tools/extract_art.py` | Cuts the sprites out of `assets/source_sheets` at full resolution |
-| `tools/make_hull_art.py` | Builds the Umbra's, Hive's and Paragon's sprites from parts of existing ships |
+| `tools/make_hull_art.py` | Builds the Umbra's, Hive's, Paragon's and Witness's sprites from parts of existing ships |
 | `tools/make_hostile_art.py` | Builds the specialists', civilian ships', minelayer's, drone controller's and probe's sprites from existing art |
 | `hazards.py` | System hazards: asteroid rocks, nebula stealth, radiation waves, signal pulses, their warnings and drawing |
 | `weapon_upgrades.py` | Weapon marks and specialties: costs, effects, validation and the Weapon upgrades screen |

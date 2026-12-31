@@ -1,3 +1,9 @@
+# v3.77 the Witness
+
+`tools/make_hull_art.py` also builds `assets/enemies/witness.png`: the Warden of Axiom's body with
+the Hollow Prophet's blades and a Sentinel Guardian's arms, recolored in pale stone and gold.
+No new art was generated. The rings around the gate are drawn by the game.
+
 # v3.76 font and icon
 
 - `assets/fonts`: DejaVu Sans, regular and bold, unchanged from the DejaVu project (version 2.37).

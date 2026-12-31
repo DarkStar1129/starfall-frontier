@@ -5,6 +5,7 @@ import random
 import uuid
 
 import pygame
+from finale_data import GATE_TAG
 from rendering import draw
 from mining_feedback import ExtractionFeedbackMixin, planned_yield
 from fitting import fitted_items
@@ -231,7 +232,7 @@ class IndustryMixin(ExtractionFeedbackMixin):
                 self.stop_extraction('Cargo full. Return to a station to store or sell surplus.')
 
     def spawn_salvage_wreck(self, enemy):
-        self.salvage_wreck(enemy.pos, enemy.name, enemy.loot_table, enemy.boss)
+        self.salvage_wreck(enemy.pos, enemy.name.removeprefix(GATE_TAG), enemy.loot_table, enemy.boss)
 
     def salvage_wreck(self, pos, name, table, boss=False):
         component = 'shield_parts' if 'cult' in table else 'engine_parts' if 'drone' in table else 'weapon_parts'

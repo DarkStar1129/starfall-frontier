@@ -261,6 +261,23 @@ def capture(folder, save_dir):
     b.update_gravity(.05); b.notifications = []
     save(b, folder, 'ashfall', shots)
 
+    # The Witness marks a line of fire at the gate (The Last Watch chapter).
+    b = new_game(save_dir)
+    b.trophies['warden_axiom'] = 1; b.player.owned_modules.add('axiom_lattice'); b.first_flight_active = lambda: False
+    b.player.ship_id = 'bulwark'; b.player.owned_ships.add('bulwark'); b.player.recalculate_stats(reset=True)
+    b.reputation['standings'].update(union=60, helix=60, belt=60)
+    b.finale.update(warden=True, stage=3, wave=4); b.current_system = 4; b.generate_system_contents(b.systems[4])
+    b.clear_traffic(); b.reset_hazards(); b.enemies = []; b.docked = False; gate = b.finale_site(); gate.discovered = True
+    b.pois = [gate]; b.player.pos = main.Vec2(gate.pos) + main.Vec2(-60, 110); b.player.angle = -20
+    b.advance_finale(); b.finale['lull'] = .01; b.update_finale(.05)
+    boss = b.witness(); boss.pos = b.player.pos + main.Vec2(310, -120); boss.speed = 0; boss.cooldown = 9
+    for ship, spot in zip(b.traffic_ships, ((-230, -150), (-250, 60), (120, 170), (-90, -210))):
+        ship.pos = b.player.pos + main.Vec2(spot)
+    for probe, spot in zip([e for e in b.enemies if e is not boss], ((420, 60), (200, -240))):
+        probe.pos = b.player.pos + main.Vec2(spot)
+    b.next_move = 9; b.start_move(boss, 'charge'); b.target = None; b.fx.clear(); b.notifications = []; b.loot = []
+    save(b, folder, 'finale', shots)
+
     # Work aboard a disabled gunship (Boarding chapter).
     b = new_game(save_dir)
     b.enemies = []; b.pois = []; b.player.pos = main.Vec2(1300, 1300); b.player.angle = -20
