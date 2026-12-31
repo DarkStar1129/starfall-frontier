@@ -138,7 +138,7 @@ class AudioEngine:
             if hostiles:
                 self.combat_until = self.clock + 5
             self.music.feel(dt, hostiles, game.player)
-        if game.state == 'main_menu':
+        if game.state in ('main_menu', 'epilogue'):
             self.scene = 'title'
         elif game.docked:
             self.scene = 'station'

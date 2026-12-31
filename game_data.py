@@ -19,6 +19,7 @@ from industry import install_industry_data
 from platform_support import BASE_DIR
 from reputation import install_reputation_data
 from ashfall_data import install_ashfall_data
+from finale_data import install_finale_data
 from boarding_data import install_boarding_data
 from smuggling_data import install_smuggling_data
 from traffic_data import install_traffic_data
@@ -206,6 +207,7 @@ LOOT_TABLES: Dict[str, List[Tuple[str, int]]] = {
 }
 
 install_ashfall_data(MODULES, ENEMY_STATS, LOOT_TABLES)
+install_finale_data(MODULES, ENEMY_STATS)
 
 PREFIXES = ["Silent", "Broken", "Forgotten", "Ashen", "Cold", "Lost", "Crimson", "Hollow", "Drifting", "Shattered", "Vesper", "Iron", "Ghost"]
 CODES = ["XR-17", "K9", "Delta-4", "113-A", "Vesper", "Black-6", "Helix", "Theta-9", "Axiom", "Crown", "Mara", "Sable"]

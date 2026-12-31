@@ -138,6 +138,8 @@ class POI:
                 draw.line(surf,color,(screen.x+dx,screen.y+dy),(screen.x+dx*0.75,screen.y+dy),2)
         elif self.type in ("Forge Relay", "Echo Buoy", "Echo Array", "Jamming Site"):
             surf.blit(assets.beacon, assets.beacon.get_rect(center=screen))
+        elif self.type == "Finale Site":
+            surf.blit(assets.ruin, assets.ruin.get_rect(center=screen))
         elif self.type in ("Story Site", "Ashfall Site"):
             name = (site_art if self.type == "Story Site" else ashfall_art)(self.story_id)
             art = assets.ships.get(name) or getattr(assets, name)

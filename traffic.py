@@ -509,7 +509,7 @@ class TrafficMixin:
         _, terms = self.active_freighter()
         battle = self.offensive()
         here = self.systems[self.current_system].system_id
-        return (self.first_flight_active() or self.raid_active() or terms is not None and terms['state'] == 'moving'
+        return (self.first_flight_active() or self.finale['active'] or self.raid_active() or terms is not None and terms['state'] == 'moving'
                 or battle is not None and battle['side'] is not None and battle['station'] == here
                 or any(record['groups'] for _, record, _, _ in self.story_steps_here('guard'))
                 or any(e.alive and e.boss and e.pos.distance_to(self.player.pos) < 1500 for e in self.enemies)

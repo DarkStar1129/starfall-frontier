@@ -867,10 +867,11 @@ def content(d):
                 ('Grim Voss, Clan Reaver', 'Owned Railgun prototype.', 'Reaver Fire Control (utility): +20/30% kinetic, +15/25% missile damage.'),
                 ('Excavator Prime', 'Salvage Drone research unlock.', 'Excavator Drive Core (engine): +15/22% speed, +6/9 energy/s, +20/30% mining and salvage.'),
                 ('The Hollow Prophet', 'Phase Shield research unlock.', 'Hollow Veil (shield): +110/150 shield, +10/14 shield/s, +10/15% energy damage.'),
-                ('Warden of Axiom', 'Void Lance research and owned weapon.', 'Axiom Lattice (rig): +110/160 hull, +10/16% damage, -4% speed.'),
+                ('Warden of Axiom', 'Void Lance research and owned weapon. Opens The Last Watch.', 'Axiom Lattice (rig): +110/160 hull, +10/16% damage, -4% speed.'),
                 ('The Stoker', 'The Last Lantern story progress.', 'Stoker\'s Ballast (utility): immune to gravity wells and tethers, -12/18% shot energy.'),
                 ('Forge Warden', 'Silent Forge story progress.', 'None; return home for the final contract reward.'),
                 ('The Hush', 'Long Echo story progress.', 'None; the ending you choose at home decides the reward.'),
+                ('The Witness', 'The Last Watch: the decision about the gate.', 'None; the decision brings the reward.'),
             ], [1.3, 1.5, 2.6]),
             ('p', 'Trophies are free to fit and marked <b>Boss trophy</b> in the equipment bay. Later defeats pay a '
                   '400-credit bounty. Bosses return as <b>warlords</b>: an Overrun system can be taken over by its '
@@ -975,6 +976,34 @@ def content(d):
             ], [1.2, 3.6]),
             ('note', 'Every ending also gives 300 pilot XP and the Long echo achievement. Expect a fight about as hard as '
                      'Grim Voss or the Hollow Prophet: repair, and consider bringing wingmen.')),
+
+        chapter('Walkthrough - gameplay spoilers', 'The Last Watch',
+            ('p', 'The end of the campaign. It opens when you have beaten the Warden of Axiom: press O, or use the button on the '
+                  'Travel screen. You can keep flying afterwards.'),
+            ('image', 'finale', 'The Witness marks a line of fire across the gate. Step out of it.', 265),
+            ('steps', [
+                ('Accept', 'at any station, then scan the Warden\'s seat in Axiom Gate.'),
+                ('Build the lock.', 'Bring 12 shield parts, 10 engine parts and 4 alien fragments to any station.'),
+                ('Hold the gate.', 'Three waves of Sentinels, then the Witness. It uses attacks learned from the warlords you '
+                 'have beaten. If you leave or lose your ship, you start again at the wave you had reached.'),
+                ('Decide', 'at any station what becomes of the gate. It cannot be changed later.')]),
+            ('table', ['Who can help', 'What they need', 'What they do'], [
+                ('Union, Helix, Belt', 'Standing +50, or +80 if you betrayed them. Not while they want you for robbery.',
+                 'Union: two patrol ships. Helix: one, and full shields after every wave. Belt: one, and hull repairs. One '
+                 'more if you finished their story on their side.'),
+                ('The Tern', 'Long Echo finished, core not sold.', 'The Witness attacks less often.'),
+                ('Lantern Rest', 'The Last Lantern finished, star given back.', 'The Witness has half its shield.'),
+                ('Your outpost', 'Three module levels.', 'Your hull slowly mends.'),
+                ('An old enemy', 'Three rematches won against one warlord.', 'Keeps half of the second wave busy.'),
+            ], [1.1, 2.2, 2.6]),
+            ('table', ['Decision', 'Reward'], [
+                ('Lock it for good', '4,000 credits, +20 standing with every faction.'),
+                ('Open the gate', '10,000 credits.'),
+                ('Keep the watch', '2,000 credits, +10 standing, and the Witness\'s Eye (utility): +40% scan range, +10% weapon '
+                 'damage, +6 energy a second.'),
+            ], [1.2, 3.6]),
+            ('note', 'You can go alone, but it is the hardest fight in the campaign. Two wingmen or two or three allies make '
+                     'a big difference. An epilogue then tells what became of the people you met.')),
 
         chapter('Walkthrough - gameplay spoilers', 'Faction stories',
             ('p', 'Open station Faction reputation [8] &gt; Story. Accept each story at a station its faction runs, at Trusted '
@@ -1484,6 +1513,7 @@ def content(d):
                 ('Build capability', 'Choose cargo, shield, energy, or scanner improvements for your activity. Preview a specialist hull before buying.'),
                 ('Explore farther', 'Scan sites before engaging, take station contracts, fabricate discovery gear, and compare a return route.'),
                 ('Complete challenges', 'Finish Silent Forge and Long Echo, claim faction gear, and prepare for higher-threat bosses.'),
+                ('End the campaign', 'Beat the Warden of Axiom, gather allies and hold the gate in The Last Watch. Then start New Game+ or keep flying.'),
             ], [1.3, 3.5]),
             ('p', '<b>Before undocking:</b> correct hull and fitted tools; usable power/CPU; enough free cargo; mission '
                   'materials protected; ship serviced; destination and return funds checked; recent save.'),

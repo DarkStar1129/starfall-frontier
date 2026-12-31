@@ -1,4 +1,32 @@
-# Starfall Frontier v3.76 — validation
+# Starfall Frontier v3.77 — validation
+
+## v3.77 The Last Watch (2026-12-31 UTC)
+
+**Nobody has played the ending by hand yet.** Everything below was done by scripts and by looking at screenshots.
+
+- `check.sh` passed: compile, lint, 985 tests in 80 modules and the smoke test (51 menu views).
+- 20 new tests: every stage and reward, who comes and why not, what each ally does, the waves, the Witness and
+  what it has learned, leaving, losing and saving during the battle, every decision, the epilogue, New Game+,
+  other stories in progress, saves from before the ending, and damaged saves.
+- A test pilot fought the whole battle with five ships (Bulwark, Shrike, Kestrel, Horizon, Viper) on standard
+  difficulty, 30 battles for each row:
+
+  | Equipment | Pilot | Help | Won | Length |
+  |---|---|---|---|---|
+  | Specialist build | Dodges | None | 43% | 307 s |
+  | Late game | Dodges | None | 83% | 322 s |
+  | Late game | Drifts | The three factions | 90% | 157 s |
+  | Specialist build | Drifts | Everyone and two wingmen | 100% | 120 s |
+  | Specialist build or late game | Dodges | Everyone and two wingmen | 100% | 109 s |
+
+  Alone, the ship decides: the Horizon and Bulwark nearly always won, the Kestrel lost most battles. Relaxed
+  was always won with the three factions, and Hard mostly by a pilot who dodges.
+- Random play for ten minutes through all stages: no errors, and the saves made on the way were valid.
+- Campaigns saved by v3.76 load. All older screens have the same layout, and contracts and bounties earn the same.
+- The new screens were looked at with 100% and 130% text size, and the new guide page.
+- The Windows download was built and its smoke test passed with Wine, as did the tests of the ending with Python for
+  Windows. The rest of the tests did not run with it this time.
+- Not tested: the difficulty as people will feel it, and a real Windows computer.
 
 ## v3.76 Windows version (2026-12-24 UTC)
 

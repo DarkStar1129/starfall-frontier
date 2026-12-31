@@ -186,6 +186,7 @@ class StationMixin:
         self.leave_traffic()
         self.hulks = []
         self.leave_ashfall_fight()
+        self.leave_finale()
         self.leave_warlord()
         self.leave_hunters()
         self.leave_signal()

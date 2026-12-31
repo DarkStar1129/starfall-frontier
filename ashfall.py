@@ -474,6 +474,8 @@ class AshfallMixin:
     def menu_ashfall(self):
         stage = self.ashfall['stage']
         self.page_panel('The Last Lantern', 'A story of the Ashfall, five systems beyond Silent Halo. Esc returns.')
+        if self.finale['warden']:
+            self.button((912, 45, 286, 40), 'The Last Watch', self.open_finale)
         draw.rect(self.screen, CARD, (76, 132, 710, 456), border_radius=10)
         self.text(TITLES[stage], 94, 146, 672, CYAN)
         self.text(TEXTS[stage] if stage < FINISHED else CHOICES[self.ashfall['choice']][1], 94, 182, 672, WHITE, self.font, 6)

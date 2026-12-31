@@ -26,6 +26,7 @@ from interface import CARD, CYAN, DIM, GREEN, WHITE, YELLOW
 from persistence import object_data
 from rendering import draw
 
+STORY_NAMES = {'finale': 'The Last Watch', 'ashfall': 'The Last Lantern', 'operation': 'Long Echo', 'expedition': 'Silent Forge'}
 FINAL_STAGE = 7
 ECHO_SYSTEMS = ('sys_1', 'sys_2', 'sys_3')
 ARRAY_SYSTEM = 'sys_7'
@@ -462,16 +463,19 @@ class LongEchoMixin:
     # Screens
     # ------------------------------------------------------------------
     def story_label(self):
-        return 'The Last Lantern' if self.ashfall['followed'] else 'Long Echo' if self.operation_available() else 'Silent Forge'
+        return STORY_NAMES[self.current_story()]
+
+    def current_story(self):
+        """The one you follow. The ending comes forward once nothing else is in progress."""
+        if self.finale['followed'] or self.ashfall['followed']:
+            return 'finale' if self.finale['followed'] else 'ashfall'
+        story = 'operation' if self.operation_available() else 'expedition'
+        stage, last = (self.operation['stage'], FINAL_STAGE) if story == 'operation' else (self.expedition['stage'], 8)
+        return 'finale' if self.finale['warden'] and stage in (0, last) else story
 
     def open_story(self):
         """Open whichever story operation is current."""
-        if self.ashfall['followed']:
-            self.open_ashfall()
-        elif self.operation_available():
-            self.open_operation()
-        else:
-            self.open_expedition()
+        {'finale': self.open_finale, 'ashfall': self.open_ashfall, 'operation': self.open_operation, 'expedition': self.open_expedition}[self.current_story()]()
 
     def open_operation(self):
         if self.state != 'expedition':

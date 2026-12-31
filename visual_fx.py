@@ -51,7 +51,7 @@ FACTION_ENGINE = {
     'mining': (255, 214, 90), 'cutter': (255, 214, 90), 'drone': (255, 214, 90), 'excavator': (255, 200, 80),
     'cult': (230, 90, 255), 'hollow': (220, 80, 255),
     'sentinel': (90, 255, 230), 'warden': (110, 255, 240),
-    'ashen': (255, 110, 40), 'stoker': (255, 120, 40),
+    'ashen': (255, 110, 40), 'stoker': (255, 120, 40), 'witness': (255, 214, 140),
 }
 CIVILIAN_ENGINE = {'union': (130, 190, 255), 'helix': (100, 255, 220), 'belt': (255, 190, 100)}
 PLAYER_ENGINE = (110, 185, 255)

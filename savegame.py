@@ -51,6 +51,7 @@ from faction_stories import empty_stories, validate_stories
 from outpost import validate_outpost
 from paint import empty_paint, validate_paint
 from ashfall import empty_ashfall, validate_ashfall
+from finale import empty_finale, older_finale, validate_finale
 from boarding import empty_boarding, validate_boarding
 from simulator import older_fought, validate_fought
 from smuggling import empty_smuggling, validate_smuggling
@@ -190,6 +191,7 @@ class SaveGameMixin:
             "smuggling": self.smuggling,
             "boarding": self.boarding_record(),
             "ashfall": self.ashfall,
+            "finale": self.finale,
             "paint": self.paint,
             "log": self.log,
             "fought": self.fought,
@@ -420,6 +422,7 @@ class SaveGameMixin:
         mystery = validate_mystery(data.get("mystery", {**empty_mystery(), "next": sector_activity["jumps"] + 2} if version < 48 else None))
         paint = validate_paint(data.get("paint", empty_paint() if version < 41 else None))
         ashfall = validate_ashfall(data.get("ashfall", empty_ashfall() if version < 40 else None), decoded, systems, player)
+        finale = validate_finale(data.get("finale", older_finale(raw_trophies) if version < 49 else None), decoded, systems, current, player)
         territory = validate_territory(data.get("territory", initial_territory(systems) if version < 24 else None), systems)
         wingmen = validate_wingmen(data.get("wingmen", empty_wingmen() if version < 25 else None))
         offensives = validate_offensives(data.get("offensives", empty_offensives() if version < 26 else None), systems)
@@ -445,7 +448,7 @@ class SaveGameMixin:
         return dict(systems=systems, current_system=current, player=player, missions=missions,
                     system_states=states, entities=decoded[systems[current].system_id],
                     rng_state=rng_state, waypoint=waypoint, play_seconds=play_seconds,
-                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, operation=operation, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, outpost=outpost, traffic=traffic, traffic_ships=traffic_ships, smuggling=smuggling, boarding=boarding, hulks=hulks, ashfall=ashfall, paint=paint, log=log, fought=fought, ability_wait=ability_wait, rematches=rematches, freighters=freighters, passengers=passengers, mystery=mystery, faction_stories=stories, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, combat_stats=combat_stats, challenge=challenge, first_flight=first_flight)
+                    tracked_mission=tracked, docked=docked, session_id=session, target_ref=target_ref, exploration=exploration, loadout_presets=loadout_presets, expedition=expedition, operation=operation, hangars=hangars, maneuver=maneuver, reputation=reputation, travel_route=travel_route, contract_board=contract_board, sector_activity=sector_activity, market_stock_state=market_stock, territory=territory, wingmen=wingmen, offensives=offensives, news=news, outpost=outpost, traffic=traffic, traffic_ships=traffic_ships, smuggling=smuggling, boarding=boarding, hulks=hulks, ashfall=ashfall, finale=finale, paint=paint, log=log, fought=fought, ability_wait=ability_wait, rematches=rematches, freighters=freighters, passengers=passengers, mystery=mystery, faction_stories=stories, pilot=pilot, trophies=trophies, campaign=campaign, statistics=statistics, combat_stats=combat_stats, challenge=challenge, first_flight=first_flight)
 
     def load_game(self, path=None):
         if path is None:
@@ -508,6 +511,7 @@ class SaveGameMixin:
         self.reset_operation_ui()
         self.reset_story_ui()
         self.reset_ashfall_ui()
+        self.reset_finale_ui()
         self.reset_logistics_ui()
         self.reset_reputation_ui()
         self.reset_maneuvers()
@@ -560,6 +564,7 @@ class SaveGameMixin:
         self.smuggling = empty_smuggling()
         self.reset_boarding()
         self.ashfall = empty_ashfall()
+        self.finale = empty_finale()
         self.paint = empty_paint()
         self.fought = []
         self.setup_simulator()
@@ -608,6 +613,7 @@ class SaveGameMixin:
         self.reset_operation_ui()
         self.reset_story_ui()
         self.reset_ashfall_ui()
+        self.reset_finale_ui()
         self.reset_logistics_ui()
         self.reset_reputation_ui()
         self.reset_maneuvers()

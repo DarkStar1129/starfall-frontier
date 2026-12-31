@@ -4,6 +4,7 @@ import pygame
 import ui_style
 from rendering import draw
 from ashfall import TITLES as ASHFALL_TITLES
+from finale_data import TITLES as FINALE_TITLES
 from warlord_data import WARLORDS
 from faction_stories import STORIES
 from interface import PANEL, CARD, EDGE, WHITE, DIM, CYAN, GREEN, YELLOW, RED
@@ -207,6 +208,8 @@ class FlightHudMixin:
         stage=self.expedition['stage']
         if self.draw_first_flight():
             pass
+        elif self.finale['active'] or self.finale['followed'] and not self.challenge_here():
+            self.draw_objective('The Last Watch / '+FINALE_TITLES[self.finale['stage']],self.finale_progress())
         elif self.challenge_here():
             self.draw_objective('Challenge / '+WARLORDS[self.rematches['challenge']['kind']]['short'],self.challenge_progress())
         elif self.faction_stories['followed']:

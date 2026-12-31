@@ -16,6 +16,7 @@ import random
 
 import pygame
 
+from finale_data import WITNESS
 from interface import CARD, CYAN, DIM, GREEN, WHITE, YELLOW
 from rendering import draw
 from warlord_data import CATEGORY, ESCORT_NOTE, FIRST_REST, MK3, MK3_WINS, MOVES, PAY, RANKS, REPEAT_PAY, REST, WARLORDS, XP, rematch_modules
@@ -57,7 +58,7 @@ def rematch_pay(wins):
 def valid_marks(enemy):
     """Whether a loaded hostile's rank and phase make sense."""
     return type(enemy.rank) is int and type(enemy.phase) is int and 0 <= enemy.rank <= RANKS and \
-        (enemy.phase in (1, 2) and enemy.kind in WARLORDS if enemy.rank else enemy.phase == 1)
+        (enemy.phase in (1, 2) and enemy.kind in WARLORDS if enemy.rank else enemy.phase in (1, 1 + (enemy.kind == WITNESS)))
 
 
 def validate_rematches(raw, trophies, decoded, systems, current, jumps, player):
@@ -248,6 +249,11 @@ class WarlordsMixin:
 
     def update_warlord(self, dt):
         """Every flight frame, after hostiles have moved: watch for the open challenge and run the warlord's moves."""
+        if self.finale['active']:
+            boss = self.witness()
+            if boss:
+                self.run_witness(boss, dt)
+            return
         boss = self.rematch_boss()
         if boss is None:
             self.warlord_moves = []
@@ -329,6 +335,10 @@ class WarlordsMixin:
     # Drawing
     # ------------------------------------------------------------------
     def draw_warlord(self):
+        if self.finale['active']:
+            if boss := self.witness():
+                self.draw_witness(boss)
+            return
         boss = self.rematch_boss()
         if boss is None:
             challenge = self.challenge_here()
